@@ -960,6 +960,17 @@
       "notes": "Air entry slice implemented. Evidence distinguishes home/policy matrix, notice cases and feature journeys. Physical touch and screen-reader acceptance remain open; not every state was exercised at every dimension. Air 1.2.5 public privacy/navigation software audit passes; policy meaning/dates and editor work preserved. Full product/device gates remain separate."
     },
     {
+      "path": "src/components/ProductMark.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": ["light", "dark", "live appearance switch"],
+      "viewports": ["390px", "820px", "1280px", "1600px"],
+      "evidence": ["docs/air/ICON-2026-12-01.md"],
+      "notes": "The 36 px product mark was reviewed on the landing, in the editor and standalone tool headers, and on the privacy page."
+    },
+    {
       "path": "src/components/ProgressBar.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
