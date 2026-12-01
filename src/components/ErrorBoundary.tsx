@@ -1,3 +1,4 @@
+import { ProductMark } from "./ProductMark.tsx";
 import { AlertTriangle, ArrowUpRight, Check, Copy, RefreshCw } from "lucide-react";
 import { Component, createRef, type ErrorInfo, type ReactNode } from "react";
 
@@ -100,7 +101,7 @@ export class ErrorBoundary extends Component<Props, State> {
             aria-label="Reload CloakPDF"
             className="air-page-brand pdf-brand"
           >
-            <img src="/cloakpdf-mark.svg" alt="" width="36" height="36" className="air-page-mark" />
+            <ProductMark />
             <span translate="no">CloakPDF</span>
           </button>
           <nav className="air-page-nav" aria-label="Primary navigation">

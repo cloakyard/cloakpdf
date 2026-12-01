@@ -92,7 +92,12 @@ export default defineConfig({
     tailwindcss(),
     VitePWA({
       registerType: "prompt",
-      includeAssets: ["icons/favicon.svg", "icons/favicon.ico", "icons/apple-touch-icon.png"],
+      includeAssets: [
+        "cloakpdf-mark-*.svg",
+        "icons/favicon.svg",
+        "icons/favicon.ico",
+        "icons/apple-touch-icon.png",
+      ],
       manifest: {
         name: "CloakPDF",
         short_name: "CloakPDF",

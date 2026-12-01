@@ -1,3 +1,4 @@
+import { ProductMark } from "./ProductMark.tsx";
 /** Air shell shared by the entry, reading and standalone routes. */
 import { ArrowUpRight, ChevronDown, ChevronLeft } from "lucide-react";
 import { useRef, type ReactNode } from "react";
@@ -58,13 +59,7 @@ export function Layout({
               aria-label="CloakPDF home"
               className="air-page-brand pdf-brand"
             >
-              <img
-                src="/cloakpdf-mark.svg"
-                alt=""
-                width="36"
-                height="36"
-                className="air-page-mark"
-              />
+              <ProductMark />
               <span translate="no">CloakPDF</span>
             </button>
           </div>
