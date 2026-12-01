@@ -215,13 +215,12 @@ export function App() {
     );
   }
 
-  const showBack = view.kind !== "home";
   // Route identity resets local state when switching tools.
   const viewKey = view.kind === "tool" ? `tool:${view.toolId}` : view.kind;
 
   return (
     <div className="pdf-app">
-      <Layout onHome={goHome} showBack={showBack} privacy={view.kind === "privacy"}>
+      <Layout onHome={goHome} view={view.kind}>
         <div key={viewKey}>
           <ViewContent view={view} onSelectTool={handleSelectTool} onOpenEditor={openEditor} />
         </div>

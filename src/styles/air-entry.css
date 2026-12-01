@@ -96,12 +96,6 @@ textarea.editor-inline-text {
   flex: 1;
   min-inline-size: 0;
 }
-.pdf-brand-group {
-  display: flex;
-  align-items: center;
-  gap: var(--air-space-8);
-  min-inline-size: 0;
-}
 .pdf-brand {
   cursor: pointer;
   background: none;
@@ -537,7 +531,7 @@ textarea.editor-inline-text {
     grid-template-columns: minmax(0, 1fr) auto;
     padding-inline: var(--air-space-16);
   }
-  .pdf-brand-group {
+  .pdf-header > .pdf-brand {
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
