@@ -283,7 +283,7 @@ try {
   assert.ok(await page.$('[aria-label="Files to combine"] [role="listitem"]'));
   assert.ok(await page.$("body::-p-text(update-review.pdf)"));
   await page.click('button[aria-label="Dismiss update notification"]');
-  await page.click('[aria-label="Back to home"]');
+  await page.click('[aria-label="CloakPDF home"]');
   await page.waitForSelector(".air-update-actions button:last-child", { visible: true });
   // A route handoff racing an accepted update must also prevent the delayed reload.
   const sourceBytes = [...(await readFile(source))];

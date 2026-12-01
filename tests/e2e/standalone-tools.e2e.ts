@@ -158,6 +158,12 @@ async function openTool(page: Page, title: string): Promise<void> {
     { timeout: 30_000 },
     title,
   );
+  const readMark = (mark: Element) => {
+    const { x, width, height } = mark.getBoundingClientRect();
+    return { x, width, height };
+  };
+  const selector = '[aria-label="CloakPDF home"] img';
+  const homeMark = await page.$eval(selector, readMark);
   const clicked = await page.evaluate((expected) => {
     const cards = Array.from(document.querySelectorAll("button, a, [role=button]"));
     const card = cards.find(
@@ -175,6 +181,11 @@ async function openTool(page: Page, title: string): Promise<void> {
       ),
     { timeout: 30_000 },
     title,
+  );
+  const toolMark = await page.$eval(selector, readMark);
+  assert(
+    toolMark.x === homeMark.x && toolMark.width === 36 && toolMark.height === 36,
+    `${title} should preserve the home logo’s left edge and 36 px size.`,
   );
 }
 
@@ -1011,7 +1022,7 @@ async function main(): Promise<void> {
           "Failed comparison discarded inputs.",
         );
         await startComparison(1);
-        await page.locator('button[aria-label="Back to home"]').click();
+        await page.locator('button[aria-label="CloakPDF home"]').click();
         await page.waitForFunction(() => !document.querySelector(".pdf-compare"));
         assert(
           await page.evaluate(() =>

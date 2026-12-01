@@ -1,25 +1,23 @@
 import { ProductMark } from "./ProductMark.tsx";
 /** Air shell shared by the entry, reading and standalone routes. */
-import { ArrowUpRight, ChevronDown, ChevronLeft } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 
 import { PublicFooter } from "./PublicFooter.tsx";
 export function Layout({
   children,
   onHome,
-  showBack = false,
-  privacy = false,
+  view,
 }: {
   children: ReactNode;
   onHome: () => void;
-  showBack?: boolean;
-  privacy?: boolean;
+  view: "home" | "tool" | "privacy";
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
   const links = (
     <>
-      {privacy && <a href={import.meta.env.BASE_URL}>Home</a>}
-      {!showBack && (
+      {view === "privacy" && <a href={import.meta.env.BASE_URL}>Home</a>}
+      {view === "home" && (
         <>
           <a href="#workbench">Editor</a>
           <a href="#toolkit">Tools</a>
@@ -42,27 +40,15 @@ export function Layout({
       </a>
       <div className="pdf-header-shell">
         <header className="air-page-width air-page-header pdf-header">
-          <div className="pdf-brand-group">
-            {showBack && !privacy && (
-              <button
-                type="button"
-                className="air-icon-button air-button--quiet"
-                onClick={onHome}
-                aria-label="Back to home"
-              >
-                <ChevronLeft size={20} aria-hidden="true" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onHome}
-              aria-label="CloakPDF home"
-              className="air-page-brand pdf-brand"
-            >
-              <ProductMark />
-              <span translate="no">CloakPDF</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onHome}
+            aria-label="CloakPDF home"
+            className="air-page-brand pdf-brand"
+          >
+            <ProductMark />
+            <span translate="no">CloakPDF</span>
+          </button>
           <nav className="air-page-nav pdf-desktop-nav" aria-label="Primary navigation">
             {links}
           </nav>
@@ -98,10 +84,14 @@ export function Layout({
           </details>
         </header>
       </div>
-      <main id="main" tabIndex={-1} className={showBack ? "air-page-width pdf-main" : "pdf-main"}>
+      <main
+        id="main"
+        tabIndex={-1}
+        className={view === "home" ? "pdf-main" : "air-page-width pdf-main"}
+      >
         {children}
       </main>
-      <PublicFooter privacy={privacy} />
+      <PublicFooter privacy={view === "privacy"} />
     </div>
   );
 }

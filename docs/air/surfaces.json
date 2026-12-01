@@ -741,7 +741,8 @@
         "docs/air/hyperlinks-2026-10-19.md",
         "docs/air/evidence/family-comparison-2026-10-25/",
         "evidence/public-shell-2026-10-26/checks.json.gz",
-        "docs/air/compact-popups-2026-11-03.md"
+        "docs/air/compact-popups-2026-11-03.md",
+        "docs/air/ICON-2026-12-01.md"
       ],
       "notes": "Air entry slice implemented. Evidence distinguishes home/policy matrix, notice cases and feature journeys. Physical touch and screen-reader acceptance remain open; not every state was exercised at every dimension. 2026-10-25: Public family comparison: native in-flow compact header, canonical icon/gap, section tracking and privacy cadence corrected. Chrome/Firefox 160 local layouts plus Safari spot review pass; 461 units, 16 smoke suites, 66 recovery and 68 artwork layouts pass. Existing physical/assistive gates remain open. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates."
     },
