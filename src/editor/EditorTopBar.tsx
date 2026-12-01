@@ -1,3 +1,4 @@
+import { ProductMark } from "../components/ProductMark.tsx";
 // Air document identity, history and view controls. Canvas state stays in the provider.
 import {
   ChevronLeft,
@@ -68,7 +69,7 @@ export function EditorTopBar() {
           title="Back to home"
         >
           {!isCompact && <ChevronLeft aria-hidden="true" />}
-          <img src="/cloakpdf-mark.svg" alt="" width="36" height="36" className="air-page-mark" />
+          <ProductMark />
           {isCompact && pendingMarks > 0 && (
             <span
               className="editor-document-pending"

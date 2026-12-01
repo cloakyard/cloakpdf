@@ -1,12 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <title>CloakPDF</title>
-  <defs>
-    <mask id="printed-page" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
-      <path d="M5 3h4.6l2.05 2.05V13H5Z" fill="white"/>
-      <path d="M6.1 5.25h2.25M6.1 6.6h3.6" stroke="black" stroke-width=".75" stroke-linecap="round"/>
-      <path d="M6.1 8.1h4.5v3.5H6.1Zm2.65 0v3.5M6.1 9.8h4.5" fill="none" stroke="black" stroke-width=".75"/>
-      <path d="M9.6 3.25v2.05h1.8" fill="none" stroke="black" stroke-width=".5"/>
-    </mask>
-  </defs>
-  <path d="M5 3h4.6l2.05 2.05V13H5Z" mask="url(#printed-page)"/>
+  <g transform="rotate(3 64 64)">
+    <path fill-rule="evenodd" d="M38 22H76Q77.7 22 79 23.4L95.5 39.8Q97 41.3 97 43.4V98Q97 102 93 102H38Q34 102 34 98V26Q34 22 38 22Z M77 26V39H90Z M45 39H65V42H45Z M45 47H58V50H45Z M45 60H85V86H45Z"/>
+    <path d="M48 63H82V69H48Z M48 72H60V83H48Z M63 72H82V83H63Z"/>
+  </g>
 </svg>

@@ -1,76 +1,93 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title description" data-logo-spec="cloakyard-mark-v2">
-  <title id="title">CloakPDF</title>
-  <desc id="description">A white folded report on a blue enamel disc, with printed lines and a two-column table.</desc>
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128" role="img" aria-labelledby="name description">
+  <title id="name">CloakPDF · Round</title>
+  <desc id="description">A cobalt leaf slips behind a frosted report with a dog-ear and a small ruled table.</desc>
   <defs>
-    <linearGradient id="enamel" x1=".19" y1="0" x2=".75" y2="1">
-      <stop offset="0" stop-color="#83c8ff"/>
-      <stop offset=".47" stop-color="#327de5"/>
-      <stop offset="1" stop-color="#194db0"/>
+    <clipPath id="tile-clip">
+      <circle cx="64" cy="64" r="64" />
+    </clipPath>
+    <linearGradient id="glass-edge" x1="0.12" y1="0" x2="0.62" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="0.35" stop-color="#ffffff" stop-opacity="0.94" />
+      <stop offset="0.67" stop-color="#d7edef" stop-opacity="0.52" />
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0.9" />
     </linearGradient>
-    <linearGradient id="rim" x1=".24" y1="0" x2=".76" y2="1">
-      <stop stop-color="#fff" stop-opacity=".88"/>
-      <stop offset=".39" stop-color="#fff" stop-opacity=".08"/>
-      <stop offset=".7" stop-color="#0a1540" stop-opacity=".24"/>
-      <stop offset="1" stop-color="#fff" stop-opacity=".46"/>
-    </linearGradient>
-    <radialGradient id="bloom" cx=".24" cy=".16" r=".8">
-      <stop stop-color="#fff" stop-opacity=".27"/>
-      <stop offset=".68" stop-color="#fff" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="stock" x1="0" y1="0" x2=".72" y2="1">
-      <stop offset="0" stop-color="#fff"/>
-      <stop offset="0.68" stop-color="#fff"/>
-      <stop offset="1" stop-color="#e6e9ec"/>
-    </linearGradient>
-    <filter id="cast" x="-25%" y="-20%" width="150%" height="155%">
-      <feGaussianBlur stdDeviation="3.2"/>
+    <filter id="shade" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.45" />
     </filter>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="-50" y="-50" width="228" height="228" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.9" />
+    </filter>
+    <linearGradient id="cobalt" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0" stop-color="#83C8FF" stop-opacity="1" class="air-tone-16" />
+      <stop offset="0.26" stop-color="#327DE5" stop-opacity="1" class="air-tone-17" />
+      <stop offset="0.7" stop-color="#327DE5" stop-opacity="1" class="air-tone-18" />
+      <stop offset="1" stop-color="#194DB0" stop-opacity="1" class="air-tone-19" />
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="0" x2="0.65" y2="1">
+      <stop offset="0" stop-color="#D5ECFF" stop-opacity="1" class="air-tone-21" />
+      <stop offset="0.15" stop-color="#83C8FF" stop-opacity="1" class="air-tone-22" />
+      <stop offset="0.31" stop-color="#327DE5" stop-opacity="1" class="air-tone-23" />
+      <stop offset="0.85" stop-color="#327DE5" stop-opacity="1" class="air-tone-24" />
+      <stop offset="1" stop-color="#245FBA" stop-opacity="1" class="air-tone-25" />
+    </linearGradient>
+    <g id="pigment" transform="rotate(-7 63 64)">
+      <path d="M35 24H77L92 39V98Q92 101 89 101H35Q31 101 31 97V28Q31 24 35 24Z" fill="url(#cobalt)" />
+    </g>
+    <path id="pane" d="M38 22H76Q77.7 22 79 23.4L95.5 39.8Q97 41.3 97 43.4V98Q97 102 93 102H38Q34 102 34 98V26Q34 22 38 22Z" />
+    <clipPath id="pane-clip">
+      <use href="#pane" />
+    </clipPath>
+    <linearGradient id="frost" x1="0" y1="0" x2=".28" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.94" />
+      <stop offset="0.31" stop-color="#f9feff" stop-opacity="0.62" />
+      <stop offset="0.72" stop-color="#d9eeff" stop-opacity="0.27" />
+      <stop offset="1" stop-color="#f0f9ff" stop-opacity="0.86" />
+    </linearGradient>
     <style>
       @media (prefers-color-scheme: dark) {
-        [stop-color="#83c8ff"] { stop-color: #599cce }
-        [stop-color="#327de5"] { stop-color: #285c9a }
-        [stop-color="#194db0"] { stop-color: #1c3870 }
-        [fill="#2253af"] { fill: #1d447f }
-        [stroke="#183b7b"] { stroke: #112a51 }
-        [stroke="#5989df"] { stroke: #4d79bb }
-        [stroke="#163675"] { stroke: #183970 }
-        [stroke="#6783aa"] { stroke: #637fa9 }
-        [fill="#eef4fb"] { fill: #e2ecf7 }
-        [stroke="#335da5"] { stroke: #315995 }
-        [fill="#335da5"] { fill: #315995 }
-        [stroke="#eef4fb"] { stroke: #e2ecf7 }
+        .air-tone-16 { stop-color: #599CCE; }
+        .air-tone-17 { stop-color: #285C9A; }
+        .air-tone-18 { stop-color: #285C9A; }
+        .air-tone-19 { stop-color: #1C3870; }
+        .air-tone-21 { stop-color: #BAD7EC; }
+        .air-tone-22 { stop-color: #599CCE; }
+        .air-tone-23 { stop-color: #285C9A; }
+        .air-tone-24 { stop-color: #285C9A; }
+        .air-tone-25 { stop-color: #254879; }
+        .air-tone-38 { fill: #232830; }
+        .air-tone-39 { stroke: #363D48; }
+        .air-tone-54 { stroke: #285C9A; }
+        .air-tone-55 { stroke: #315995; }
+        .air-tone-56 { stroke: #183970; }
       }
     </style>
   </defs>
-  <g id="disc">
-    <circle id="disc-base" cx="32" cy="32" r="30" fill="url(#enamel)"/>
-    <circle id="disc-rim" cx="32" cy="32" r="29.5" fill="url(#bloom)" stroke="url(#rim)" stroke-width="1"/>
-  </g>
-  <g id="artwork">
-    <g id="ground" transform="translate(32.25 32) scale(.22) translate(-128 -128)">
-      <g transform="rotate(-8 128 128)">
-        <rect x="60" y="53" width="138" height="163" rx="10" fill="#17345f" opacity=".2" filter="url(#cast)"/>
-        <rect x="59" y="49" width="137" height="164" rx="9" fill="#2253af" stroke="#183b7b" stroke-width="2"/>
-        <path d="M67 206h118" fill="none" stroke="#5989df" stroke-width="2"/>
-      </g>
+  <g clip-path="url(#tile-clip)">
+    <g id="field">
+      <rect width="128" height="128" fill="#F0F2F6" class="air-icon-field air-tone-38" />
+      <circle cx="64" cy="64" r="64" class="air-icon-contour air-tone-39" fill="none" stroke="#E1E5EB" stroke-width="1.65" />
     </g>
-    <g id="page" transform="translate(32.25 32) scale(.22) translate(-128 -128)">
-      <g transform="rotate(4 128 128)">
-        <path d="M65 41h98l32 32v130a8 8 0 0 1-8 8H65a8 8 0 0 1-8-8V49a8 8 0 0 1 8-8Z" transform="translate(1 4)" fill="#142e59" opacity=".28" filter="url(#cast)"/>
-        <path d="M65 41h98l32 32v130a8 8 0 0 1-8 8H65a8 8 0 0 1-8-8V49a8 8 0 0 1 8-8Z" transform="translate(0 2)" fill="#a0a9b1" stroke="#a0a9b1" stroke-width="1.5"/>
-        <path d="M65 41h98l32 32v130a8 8 0 0 1-8 8H65a8 8 0 0 1-8-8V49a8 8 0 0 1 8-8Z" fill="url(#stock)" stroke="#a0a9b1" stroke-width="1.5"/>
-        <path d="M163 42v23a8 8 0 0 0 8 8h23" fill="#d9dfe4" stroke="#a0a9b1" stroke-width="1.5" stroke-linejoin="round"/>
-      </g>
-    </g>
-    <g id="print" transform="translate(32.25 32) scale(.22) translate(-128 -128)">
-      <g transform="rotate(4 128 128)">
-        <path d="M77 70h47" stroke="#163675" stroke-width="7" stroke-linecap="round"/>
-        <path d="M77 88h69" stroke="#6783aa" stroke-width="4.5" stroke-linecap="round"/>
-        <path d="M77 99h49" stroke="#6783aa" stroke-width="4.5" stroke-linecap="round"/>
-        <rect x="75" y="121" width="99" height="57" rx="2" fill="#eef4fb" stroke="#335da5" stroke-width="3.5"/>
-        <path d="M75 134v-11q0-2 2-2h95q2 0 2 2v11Z" fill="#335da5"/>
-        <path d="M134 134v44M75 156h99" fill="none" stroke="#335da5" stroke-width="3.5"/>
-        <path d="M134 122v12" stroke="#eef4fb" stroke-width="2.8"/>
+    <g id="motif">
+      <use href="#pigment" />
+      <g transform="rotate(3 64 64)">
+        <g opacity=".2" transform="translate(0 1.7)" filter="url(#shade)">
+          <use href="#pane" fill="#35394c" />
+        </g>
+        <use href="#pane" fill="#fbf8ee" />
+        <g clip-path="url(#pane-clip)">
+          <g transform="translate(1 2.2)" opacity="0.66" filter="url(#soft)">
+            <use href="#pigment" />
+          </g>
+        </g>
+        <use href="#pane" fill="url(#frost)" />
+        <use href="#pane" fill="none" stroke="#5e7d9f" stroke-opacity=".38" stroke-width="1.45" stroke-linejoin="round" />
+        <use href="#pane" fill="none" stroke="url(#glass-edge)" stroke-width=".87" stroke-linejoin="round" />
+        <path d="M76 22.3L96.6 42.7 81.4 42Q76.9 41.8 76.7 37.5Z" fill="#3d6da4" transform="translate(.2 1.05)" opacity=".37" filter="url(#shade)" />
+        <path d="M76 22.3L96.6 42.7 81.4 42Q76.9 41.8 76.7 37.5Z" fill="url(#fold)" stroke="#f5fcff" stroke-width=".85" stroke-linejoin="round" />
+        <path d="M45 40h20M45 47.5h13" fill="none" stroke="#327DE5" stroke-width="3.5" stroke-linecap="round" class="air-tone-54" />
+        <rect x="45" y="61" width="39" height="24" rx="2" fill="none" stroke="#335DA5" stroke-width="2.9" class="air-tone-55" />
+        <path d="M45.8 69.5h37.3M61.5 70v14" fill="none" stroke="#163675" stroke-width="2.25" class="air-tone-56" />
       </g>
     </g>
   </g>

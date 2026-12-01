@@ -100,7 +100,7 @@ Run `vp check`, `pnpm check:dead`, `vp test run tests/unit` and `vp run build` b
 CloakPDF follows the shared Cloakyard mark and installed-app icon contract in
 **[docs/logo-spec.md](docs/logo-spec.md)**. The circular UI mark lives at
 `public/cloakpdf-mark.svg`; installable PWA assets are generated from the
-separate, full-bleed `public/icons/cloakpdf-app-icon.svg`.
+square `public/icons/cloakpdf-app-icon.svg` on a full-bleed Air surface.
 
 After changing the logo source, run `pnpm generate-icons`. Refresh application
 captures with `pnpm generate-screenshots`, then run `pnpm generate-og` to render

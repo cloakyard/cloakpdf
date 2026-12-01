@@ -38,8 +38,8 @@ nonstandard Chrome/Chromium binary. The capture script opens isolated contexts,
 selects Annotate through the real UI, waits for decoded pages/fonts, captures both
 appearances and removes its temporary PDF. It never clears user storage.
 
-`artwork/social.json` configures the shared 1200×630 Air card with the original
-family mark and the static landing page stack. `pnpm generate-og` renders it from
+`artwork/social.json` configures the shared 1200×630 Air card with the circular
+CloakPDF mark and the static landing page stack. `pnpm generate-og` renders it from
 the local production build. See [the portable workflow](air/social-previews.md).
 The PNG is `public/icons/og-image.png`; OG/Twitter titles, dimensions and image
 alternatives are in `index.html`. Inspect the PNG at full size and card scale.

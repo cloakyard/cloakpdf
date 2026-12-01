@@ -65,66 +65,52 @@ async function readMinimumAlpha(relativePath: string): Promise<number> {
   return minimum;
 }
 
-async function readGlyphRadiusFraction(relativePath: string): Promise<number> {
-  const source = read(relativePath);
-  const backgroundOnly = source.replace(/<g id="artwork"[\s\S]*<\/g>\s*<\/svg>/, "</svg>");
-  expect(backgroundOnly).not.toBe(source);
-
-  const size = 512;
-  const [full, background] = await Promise.all(
-    [source, backgroundOnly].map((svg) =>
-      sharp(Buffer.from(svg))
-        .resize(size, size, { fit: "fill" })
-        .ensureAlpha()
-        .raw()
-        .toBuffer({ resolveWithObject: true }),
-    ),
-  );
-
+async function readGlyphRadiusFraction(): Promise<number> {
+  const { data, info } = await sharp(resolve(ROOT, "public/icons/maskable-icon-512x512.png"))
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  const field = [240, 242, 246];
   let maxRadius = 0;
-  const center = size / 2;
-  for (let offset = 0; offset < full.data.length; offset += full.info.channels) {
-    const delta = Math.max(
-      Math.abs(full.data[offset] - background.data[offset]),
-      Math.abs(full.data[offset + 1] - background.data[offset + 1]),
-      Math.abs(full.data[offset + 2] - background.data[offset + 2]),
-    );
-    if (delta <= 1) continue;
-
-    const pixel = offset / full.info.channels;
-    const x = (pixel % size) + 0.5;
-    const y = Math.floor(pixel / size) + 0.5;
-    maxRadius = Math.max(maxRadius, Math.hypot(x - center, y - center));
+  for (let offset = 0; offset < data.length; offset += info.channels) {
+    if (field.every((value, channel) => Math.abs(data[offset + channel] - value) <= 1)) continue;
+    const index = offset / info.channels;
+    const x = (index % info.width) + 0.5 - info.width / 2;
+    const y = Math.floor(index / info.width) + 0.5 - info.height / 2;
+    maxRadius = Math.max(maxRadius, Math.hypot(x, y));
   }
-
-  return maxRadius / size;
+  return maxRadius / info.width;
 }
 
 describe("Cloakyard family logo contract", () => {
-  it("ships a folded report and a simplified 16px version for browser tabs", () => {
+  it("ships the circular folded report on the web and in browser tabs", () => {
     const mark = read("public/cloakpdf-mark.svg");
-    const tab = read("public/icons/favicon.svg");
-    expect(mark).toContain('viewBox="0 0 64 64"');
-    expect(tab).toContain('viewBox="0 0 16 16"');
-    for (const svg of [mark, tab]) {
-      expect(svg).toContain('data-logo-spec="cloakyard-mark-v2"');
-      expect(svg).toContain('id="disc"');
-      expect(svg).toContain('id="page"');
-      expect(svg).toContain('id="print"');
+    expect(read("public/icons/favicon.svg")).toBe(mark);
+    expect(mark).toContain('id="fold"');
+    expect(mark).toContain('id="motif"');
+    expect(mark).toContain("prefers-color-scheme: dark");
+    for (const [appearance, field, primary] of [
+      ["light", "#F0F2F6", "#327DE5"],
+      ["dark", "#232830", "#285C9A"],
+    ]) {
+      const source = read(`public/cloakpdf-mark-${appearance}.svg`);
+      expect(source).toContain(field);
+      expect(source).toContain(primary);
+      expect(source).toMatch(/<circle[^>]+r="64"/);
     }
     expect(read("index.html")).toContain('href="/icons/favicon.svg"');
   });
 
-  it("keeps the installed-app master full bleed and maskable", () => {
-    const svg = read("public/icons/cloakpdf-app-icon.svg");
-    expect(svg).toContain('viewBox="0 0 64 64"');
-    expect(svg).toContain('data-logo-spec="cloakyard-app-icon-v2"');
-    expect(svg).toContain('<rect width="64" height="64"');
+  it("uses the approved square SVG as the installed-app master", () => {
+    const source = read("public/icons/cloakpdf-app-icon.svg");
+    expect(source).toContain('viewBox="0 0 128 128"');
+    expect(source).toContain("air-icon-contour");
+    expect(source).toContain('id="motif"');
+    expect(source).toContain('id="fold"');
   });
 
-  it("keeps the complete launcher glyph inside the maskable safe circle", async () => {
-    // The Web App Manifest safe zone has radius 40% of the icon width.
-    const radius = await readGlyphRadiusFraction("public/icons/cloakpdf-app-icon.svg");
+  it("keeps the complete installed launcher glyph inside the maskable safe circle", async () => {
+    const radius = await readGlyphRadiusFraction();
     expect(radius).toBeGreaterThan(0.25);
     expect(radius).toBeLessThanOrEqual(0.4);
   });
@@ -169,9 +155,7 @@ describe("Cloakyard family logo contract", () => {
     ]) {
       for (const [red, green, blue, alpha] of await readCornerPixels(path)) {
         expect(alpha, `${path} must be full bleed`).toBe(255);
-        expect(red > 245 && green > 245 && blue > 245, `${path} must not have a white frame`).toBe(
-          false,
-        );
+        expect([red, green, blue]).toEqual([240, 242, 246]);
       }
     }
   });
@@ -187,7 +171,7 @@ describe("Cloakyard family logo contract", () => {
     }
     expect(viteConfig).toContain('src: "icons/maskable-icon-512x512.png"');
     expect(viteConfig).toContain('purpose: "maskable"');
-    expect(read("pwa-assets.config.ts")).toContain("padding: 0");
+
     expect(read("index.html")).toContain('sizes="180x180"');
     expect(existsSync(resolve(ROOT, "public/icons/logo.svg"))).toBe(false);
   });

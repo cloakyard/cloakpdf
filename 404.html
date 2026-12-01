@@ -40,7 +40,7 @@
     <meta property="og:description" content="The requested CloakPDF page does not exist." />
     <meta
       property="og:image"
-      content="https://pdf.cloakyard.com/icons/og-image.png?v=logo-refinements-20261124"
+      content="https://pdf.cloakyard.com/icons/og-image.png?v=air-icons-20261201"
     />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
@@ -55,7 +55,7 @@
     <meta name="twitter:description" content="The requested CloakPDF page does not exist." />
     <meta
       name="twitter:image"
-      content="https://pdf.cloakyard.com/icons/og-image.png?v=logo-refinements-20261124"
+      content="https://pdf.cloakyard.com/icons/og-image.png?v=air-icons-20261201"
     />
     <meta
       name="twitter:image:alt"
@@ -66,13 +66,16 @@
     <a class="air-button air-page-skip" href="#main-content">Skip to content</a>
     <header class="air-page-header air-page-width">
       <a class="air-page-brand" href="%BASE_URL%" aria-label="CloakPDF home">
-        <img
-          class="air-page-mark"
-          src="%BASE_URL%cloakpdf-mark.svg"
-          width="36"
-          height="36"
-          alt=""
-        />
+        <picture>
+          <source media="(prefers-color-scheme: dark)" srcset="%BASE_URL%cloakpdf-mark-dark.svg" />
+          <img
+            class="air-page-mark"
+            src="%BASE_URL%cloakpdf-mark-light.svg"
+            width="36"
+            height="36"
+            alt=""
+          />
+        </picture>
         <span translate="no">CloakPDF</span>
       </a>
       <nav class="air-page-nav" aria-label="Primary navigation">
