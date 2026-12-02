@@ -378,7 +378,7 @@ export function ExportButton() {
               ref={previewTitle}
               tabIndex={-1}
             >
-              {proof ? "Final PDF preview" : "Export document"}
+              {proof ? "PDF preview" : "Export document"}
             </h2>
           </div>
           <ModalCloseButton
@@ -388,23 +388,22 @@ export function ExportButton() {
           />
         </header>
         <div className="air-scroll pdf-dialog__body pdf-export-body">
-          <p id="export-dialog-description" className="pdf-dialog__description">
-            {proof ? (
-              <>
+          {proof ? (
+            <>
+              <FinalPdfPreview file={proof.file} initialPage={proof.page} />
+              <p id="export-dialog-description" className="pdf-dialog__description">
                 <strong>{outputSize(proof.file.size)}</strong>
                 <br />
                 {proof.file.name}
-              </>
-            ) : doc ? (
-              `${doc.fileName} · ${doc.pageCount} ${doc.pageCount === 1 ? "page" : "pages"}`
-            ) : (
-              "Choose a format for your download."
-            )}
-          </p>
-          {proof ? (
-            <FinalPdfPreview file={proof.file} initialPage={proof.page} />
+              </p>
+            </>
           ) : (
             <>
+              <p id="export-dialog-description" className="pdf-dialog__description">
+                {doc
+                  ? `${doc.fileName} · ${doc.pageCount} ${doc.pageCount === 1 ? "page" : "pages"}`
+                  : "Choose a format for your download."}
+              </p>
               {isPdf && (
                 <button
                   type="button"
@@ -591,7 +590,13 @@ export function ExportButton() {
           )}
         </div>
         <footer className="pdf-dialog__footer pdf-export-footer">
-          <div className="pdf-export-feedback" role="status" aria-live="polite" aria-atomic="true">
+          <div
+            className="pdf-export-feedback"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            hidden={!!proof && !error && !phase}
+          >
             {error ? (
               <div className="air-notice air-notice--error">
                 <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />

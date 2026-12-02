@@ -83,7 +83,7 @@ try {
   await enter();
   await page.waitForFunction((sel) => document.activeElement?.matches(sel), {}, options);
   assert.equal(await page.$eval(options, (el) => el.textContent?.includes("PDF page 1")), true);
-  await page.locator(options + "::-p-text(Page label · PDF page 5 of 8)").click();
+  await page.locator(options + "::-p-text(Page label · PDF page 5)").click();
   await at(5);
   await open();
   await fill("1");
@@ -106,7 +106,7 @@ try {
   await fill("ii");
   await enter();
   await page.waitForFunction((sel) => document.activeElement?.matches(sel), {}, options);
-  await page.locator(options + "::-p-text(Page label · PDF page 8 of 8)").click();
+  await page.locator(options + "::-p-text(Page label · PDF page 8)").click();
   await at(8);
   await open();
   // Composition and Clear both keep keyboard users in the search field.
@@ -177,6 +177,41 @@ try {
   );
   assert.equal(await page.$$eval(options, (n) => n.length), 24);
 
+  // Narrowing a long outline must not move the field under the user's finger.
+  await page.setViewport({ width: 390, height: 844 });
+  const measureField = () =>
+    page.$eval(field, (input) => {
+      const box = input.getBoundingClientRect();
+      return {
+        y: box.y,
+        reachable: document.elementFromPoint(box.x + 10, box.y + box.height / 2) === input,
+      };
+    });
+  const initial = await measureField();
+  assert.ok(initial.reachable, "Loading more results hid the page field");
+  for (const [query, count] of [
+    ["Appendix B", 1],
+    ["absent", 0],
+    ["long", 20],
+  ] as const) {
+    await fill(query);
+    await page.waitForFunction(
+      ({ selector, length }) => document.querySelectorAll(selector).length === length,
+      {},
+      { selector: options, length: count },
+    );
+    const changed = await measureField();
+    assert.ok(
+      changed.reachable && Math.abs(changed.y - initial.y) <= 1,
+      "Filtering moved or obscured the page field",
+    );
+  }
+  assert.equal(await page.$eval(".pdf-page-jump-results", (list) => list.scrollTop), 0);
+  assert.equal(
+    await page.$eval(".pdf-page-jump-context p", (node) => node.textContent),
+    "Page 5 of 8 · 1",
+  );
+
   const sizes = [
     [320, 568],
     [375, 812],
@@ -229,6 +264,16 @@ try {
           await page.screenshot({ path: join(evidence, `labels-${width}.png`) });
       }
   await writeFile(join(evidence, "layouts.json"), JSON.stringify(report));
+  // Labels are browsable even when a document has no bookmarks to suggest.
+  const labelsOnly = join(evidence, "Printed labels.pdf");
+  await writeFile(labelsOnly, await pdf.save());
+  const labelsPage = await browser.newPage();
+  await labelsPage.goto(process.env.E2E_URL ?? "http://localhost:5173");
+  await (await labelsPage.waitForSelector("input[type=file]"))!.uploadFile(labelsOnly);
+  await labelsPage.locator(jump).click();
+  await labelsPage.locator('ul[aria-label="Page labels"] button::-p-text(A-3)').click();
+  await labelsPage.waitForSelector('img[alt="Page 7"]');
+
   // A malformed bookmark must leave valid named destinations and page labels available.
   const damaged = await PDFDocument.load(written);
   const outlines = damaged.catalog.lookup(PDFName.of("Outlines"), PDFDict);

@@ -146,6 +146,8 @@ export function OcrWordReview({
   onClose: () => void;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const composing = useRef(false);
+  const confirmingCandidate = useRef(false);
   useEffect(() => {
     heading.current?.focus();
   }, [review.index]);
@@ -161,7 +163,7 @@ export function OcrWordReview({
         aria-label="Correct the recognised word"
         onSubmit={(event) => {
           event.preventDefault();
-          onStep(review.index + 1);
+          if (!composing.current && !confirmingCandidate.current) onStep(review.index + 1);
         }}
       >
         <label className="pdf-property-field">
@@ -171,7 +173,30 @@ export function OcrWordReview({
             name="recognised-word"
             value={word.text}
             autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
             enterKeyHint={last ? "done" : "next"}
+            onCompositionStart={() => {
+              composing.current = true;
+            }}
+            onCompositionEnd={() => {
+              composing.current = false;
+            }}
+            onKeyDown={(event) => {
+              confirmingCandidate.current =
+                event.key === "Enter" &&
+                (composing.current ||
+                  event.nativeEvent.isComposing ||
+                  event.nativeEvent.keyCode === 229);
+            }}
+            onKeyUp={() => {
+              confirmingCandidate.current = false;
+            }}
+            onBlur={() => {
+              composing.current = false;
+              confirmingCandidate.current = false;
+            }}
             onChange={(event) => onChange(event.currentTarget.value)}
           />
         </label>

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.6",
+  "contractVersion": "1.8.7",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -899,7 +899,8 @@
         "reduced-motion",
         "forced-colors",
         "Direct page navigation, numeric entry, validation, cancel and focus return",
-        "Search physical pages, printed labels and bookmark titles with ambiguous results and retry"
+        "Search physical pages, printed labels and bookmark titles with ambiguous results and retry",
+        "Keep the page search field stationary when destinations are filtered or expanded"
       ],
       "viewports": [
         "320x568",
@@ -922,7 +923,8 @@
         "docs/air/validation.md",
         "docs/air/evidence/compare-2026-10-14.json",
         "docs/air/evidence/mobile-navigation-2026-11-21.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air comparison inputs, persistent file context, results and shared page navigation. 484 geometry observations, representative visual review, native Safari/Firefox 200%, source/pixel/geometry checks and lifecycle cancellation/cleanup pass. Mobile editor pager also verified. Physical touch and assistive acceptance remain open."
     },
@@ -1600,7 +1602,8 @@
         "forced-colors",
         "Review unapplied annotations, signatures and codes before download",
         "Quiet compact Export icon, 44×44 target at 100% and 200% text",
-        "Prepare, inspect and download the same final PDF with exact byte size"
+        "Prepare, inspect and download the same final PDF with exact byte size",
+        "Prioritise the inspected page and keep Download reachable on short screens"
       ],
       "viewports": [
         "320x568",
@@ -1627,7 +1630,8 @@
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/mobile-export-320-dark.png",
         "docs/air/evidence/canvas-release-2026-11-21.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air interior implemented. 320 theme/viewport/text cases; real outputs for every format/modifier; source/history unchanged; redaction verified across all formats; Safari/Firefox keyboard and 200% zoom pass. Physical/assistive acceptance remains open. No cancellable processing API; preparation is explicitly protected until settlement."
     },
@@ -1638,7 +1642,8 @@
       "airImplemented": true,
       "validated": false,
       "states": [
-        "Fit, zoom, pan and change output pages, including invalid input and render retry"
+        "Fit, zoom, pan and change output pages, including invalid input and render retry",
+        "Complete fitted page at 568×320 and enlarged text, stable page entry and continuous redraw"
       ],
       "viewports": [
         "320x568",
@@ -1653,7 +1658,10 @@
         "1440x900",
         "1920x1080"
       ],
-      "evidence": ["docs/air/evidence/canvas-precision-review-2026-12-02/review.json"],
+      "evidence": [
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+      ],
       "notes": ""
     },
     {
@@ -1680,7 +1688,8 @@
         "One-tap Annotate, Sign and Fill form",
         "Keyboard toolbar navigation and return to its invoking shortcut",
         "Grouped All tools with stable portrait page bounds and a keyboard-sized search field",
-        "Action search opens the subtool and Back restores the originating result"
+        "Action search opens the subtool and Back restores the originating result",
+        "Validate four resting shortcuts and their focus return with enlarged text"
       ],
       "viewports": [
         "320x568",
@@ -1717,7 +1726,8 @@
         "docs/air/evidence/mobile-navigation-2026-11-21.json",
         "docs/air/evidence/canvas-release-2026-11-21.json",
         "docs/air/evidence/mobile-quick-toolbar-2026-11-23.json",
-        "docs/air/evidence/editor-actions-2026-12-02/review.json"
+        "docs/air/evidence/editor-actions-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -2008,14 +2018,16 @@
         "keyboard crosshair",
         "two-tap selection",
         "pointer cancellation",
-        "Magnify table capture gestures without changing region selection"
+        "Magnify table capture gestures without changing region selection",
+        "A tap on a divider preserves its position and dragging preserves the grab offset"
       ],
       "viewports": [
         "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
       ],
       "evidence": [
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": ""
     },
@@ -2146,7 +2158,8 @@
         "delete and undo",
         "mixed annotation apply",
         "Keyboard focus on entering and leaving link placement",
-        "Destination test and return, preview invalidation and a new link after a prior edit"
+        "Destination test and return, preview invalidation and a new link after a prior edit",
+        "Select resize handles at zoom and canvas boundaries"
       ],
       "viewports": [
         "320x568",
@@ -2171,7 +2184,8 @@
         "docs/air/evidence/annotate-2026-10-15.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
-        "docs/air/evidence/editor-actions-2026-12-02/review.json"
+        "docs/air/evidence/editor-actions-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air annotation inspector: selected text, fill and glyph settings; raw numeric drafts, custom selection, guarded deferred history and awaited Apply/mobile Done. All drawing modes and icon repeat stamping preserved. 110 size/theme regions, 18 enlarged-text states and forced colours/reduced motion inspected. Native Safari and Firefox actual 200% pass. Physical touch/software keyboard, OS IME and assistive speech remain open."
     },
@@ -2321,7 +2335,8 @@
         "coarse/fine input",
         "forced-colors",
         "reduced-motion",
-        "Decode a placement locally at a simulated 150 dpi"
+        "Decode a placement locally at a simulated 150 dpi",
+        "Select resize handles at zoom and canvas boundaries"
       ],
       "viewports": [
         "320x568",
@@ -2344,7 +2359,8 @@
         "docs/air/evidence/geometry-2026-10-14.json",
         "docs/air/validation.md",
         "docs/air/evidence/codes-2026-10-15.json",
-        "docs/air/evidence/canvas-tools-2026-11-21.json"
+        "docs/air/evidence/canvas-tools-2026-11-21.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air code controls and shared signature/code placement actions. Real vector output and quiet-zone pixels on mixed pages, input validation/persistence, awaited mobile Apply/failure/retry, Undo/Redo and Cancel checked. 88 viewport/theme captures, 12 enlarged-text views and forced colours/reduced motion. Physical touch/software keyboard, OS IME and assistive speech remain open."
     },
@@ -2359,7 +2375,8 @@
         "reading/cancel/no-text/too-few/failure/retry; source-owned drafts; promised mobile Done",
         "actual crop/straighten output; rotated/CropBox/UserUnit geometry; catalog/forms/attachments; Undo",
         "Preview the prepared straightened pages before applying",
-        "Adjust existing crop edges and corners under the touch magnifier"
+        "Adjust existing crop edges and corners under the touch magnifier",
+        "Page-edge touch target, zoom and direct margin entry"
       ],
       "viewports": [
         "320/375/390/430 phones; 844x390 coarse landscape; 768/1024 tablets; 1280/1366 laptops; 1440/1920 desktops; light/dark",
@@ -2373,7 +2390,8 @@
         "docs/air/evidence/geometry-2026-10-14.json",
         "docs/air/evidence/crop-furniture-2026-10-15.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air interior implemented. 44 required layouts and 12 enlarged-text cases reviewed; real crop/deskew output and mobile failure/retry pass. Replaced skins, duplicated preview-margin state and void apply callbacks removed. Existing WholeDocPanel/Segmented adapters remain for live Signature/Stamp consumers. Physical touch/software keyboard, real OS IME and assistive speech remain open; this is not full-product acceptance."
     },
@@ -2625,7 +2643,8 @@
         "forced colours",
         "reduced motion",
         "Correct a recognised word before writing its invisible text layer",
-        "Enter, finish, pause and resume an uncertain-word review"
+        "Enter, finish, pause and resume an uncertain-word review",
+        "Preserve reviewed words when replacing a scan fails or when corrections change during a rescan"
       ],
       "viewports": [
         "1440x900",
@@ -2643,7 +2662,8 @@
         "docs/air/validation.md",
         "docs/air/evidence/ocr-2026-10-14.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air OCR controls and responsive review; real OCR, independent rotated/cropped/UserUnit output checks, explicit font/position errors, late-result protection and redaction privacy. Existing native text is preserved once. Physical touch/software keyboard and assistive speech remain open; broader Unicode font support and full product migration are incomplete."
     },
@@ -2654,7 +2674,8 @@
       "airImplemented": true,
       "validated": false,
       "states": [
-        "Inspect original scan pixels, keep or correct a word, move across pages and retry a crop"
+        "Inspect original scan pixels, keep or correct a word, move across pages and retry a crop",
+        "Preserve exact transcription, support IME composition and focus the next task on completion"
       ],
       "viewports": [
         "320x568",
@@ -2669,7 +2690,10 @@
         "1440x900",
         "1920x1080"
       ],
-      "evidence": ["docs/air/evidence/canvas-precision-review-2026-12-02/review.json"],
+      "evidence": [
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+      ],
       "notes": ""
     },
     {
@@ -2766,7 +2790,8 @@
         "undo",
         "forced-colours",
         "reduced-motion",
-        "Select a placed erase region for editing"
+        "Select a placed erase region for editing",
+        "Select a specific pending mark for precise position adjustment"
       ],
       "viewports": [
         "320x568",
@@ -2784,7 +2809,8 @@
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/privacy-panels-2026-10-15.json",
-        "docs/air/evidence/canvas-tools-2026-11-21.json"
+        "docs/air/evidence/canvas-tools-2026-11-21.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air panel/colour/collection implementation. 44 panel and 22 picker layouts; native Safari and Firefox including 200% zoom. Actual detection/search, cancel/retry/stale bytes, mark undo and all erase-method output verified. Physical touch/software keyboard, OS IME and assistive speech remain open. Author colours/gradient/erase content are output data."
     },
@@ -2911,7 +2937,8 @@
         "reduced-motion",
         "Candidate review by type and page with individual exclusion",
         "Inspect literal match context, exclude occurrences and apply selected boxes",
-        "Adjust a selected pending redaction and undo its resize"
+        "Adjust a selected pending redaction and undo its resize",
+        "Page-edge touch target and keyboard adjustment of the selected pending box"
       ],
       "viewports": [
         "320x568",
@@ -2931,7 +2958,8 @@
         "docs/air/evidence/privacy-panels-2026-10-15.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air panel/colour/collection implementation. 44 panel and 22 picker layouts; native Safari and Firefox including 200% zoom. Actual detection/search, cancel/retry/stale bytes, mark undo and all erase-method output verified. Physical touch/software keyboard, OS IME and assistive speech remain open. Author colours/gradient/erase content are output data."
     },
@@ -3024,7 +3052,8 @@
         "undo",
         "forced-colours",
         "reduced-motion",
-        "Typed name or initials with on-page placement"
+        "Typed name or initials with on-page placement",
+        "Select resize handles at zoom and canvas boundaries"
       ],
       "viewports": [
         "320x568",
@@ -3044,7 +3073,8 @@
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/signature-panel-2026-10-15.json",
-        "docs/air/evidence/canvas-tools-2026-11-21.json"
+        "docs/air/evidence/canvas-tools-2026-11-21.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air Signature sources, persistent strokes, single focus contour, owned/error-aware image preparation, keyboard placement/selection/adjustment, mixed-page aspect and awaited Apply. Real PDF output, Undo and failure/retry are covered. Physical touch/software keyboard and assistive speech remain open; full product refresh is unfinished. Code checkpoint: keyboard placement actions now share PlacementActions; the former duplicated button markup and CSS selector are removed."
     },
@@ -3131,7 +3161,8 @@
         "clipboard and manual fallback",
         "Clipboard denial announcement and manual text selection",
         "Continue across pages, inspect combined rows, omit repeated headers and copy once",
-        "Inspect a region edge or divider under the finger"
+        "Inspect a region edge or divider under the finger",
+        "Touch and keyboard control of table dividers"
       ],
       "viewports": [
         "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
@@ -3139,7 +3170,8 @@
       "evidence": [
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": ""
     },
@@ -3213,7 +3245,10 @@
       "sourceReviewed": true,
       "airImplemented": true,
       "validated": false,
-      "states": ["baseline default/empty; available selected and disabled states"],
+      "states": [
+        "baseline default/empty; available selected and disabled states",
+        "Shared labelled page margin fields preserve incomplete numeric edits"
+      ],
       "viewports": ["1440×900 light fine", "390×844 dark coarse"],
       "evidence": [
         "docs/air/editor-audit.md",
@@ -3221,7 +3256,8 @@
         "docs/air/editor-mobile-audit.json",
         "docs/air/evidence/page-numbers-2026-10-15.json",
         "docs/air/evidence/annotate-2026-10-15.json",
-        "docs/air/evidence/fill-form-2026-10-19.json"
+        "docs/air/evidence/fill-form-2026-10-19.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Consumer audit after Fill form: removed final Labeled/Toggle/SwitchTrack and obsolete switch CSS. Remaining rendered control is the Air PositionGrid, validated with Page numbers/Bates. Rgb and the document transparency checker retain live consumers. No legacy input adapter remains. Physical-device and spoken-assistive acceptance remain open."
     },
@@ -3843,7 +3879,8 @@
         "scrollable table preview",
         "responsive annotation picker",
         "Four mobile shortcuts at 320px and 200% text, and a responsive tool picker",
-        "Air controls and responsive reflow for PDF proofing, page destinations, touch magnification and OCR corrections"
+        "Air controls and responsive reflow for PDF proofing, page destinations, touch magnification and OCR corrections",
+        "Reflow preview, OCR actions, page destinations and redaction fields while keeping canvas space"
       ],
       "viewports": [
         "320x568",
@@ -3894,7 +3931,8 @@
         "docs/air/evidence/mobile-export-320-dark.png",
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
         "docs/air/evidence/mobile-quick-toolbar-2026-11-23.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/editor-usability-2026-12-02/review.json"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },

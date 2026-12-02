@@ -4,15 +4,26 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 import { pdfjsLib, renderPage } from "../utils/pdf-renderer.ts";
 import { PDFJS_WASM_URL } from "../utils/pdfjs-config.ts";
 
+function releaseCanvas(canvas: HTMLCanvasElement) {
+  canvas.remove();
+  canvas.width = canvas.height = 0;
+}
+
 export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage: number }) {
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(initialPage + 1);
   const [entry, setEntry] = useState(String(initialPage + 1));
+  const [submitted, setSubmitted] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [paint, setPaint] = useState<"loading" | "ready" | "error">("loading");
   const paper = useRef<HTMLDivElement>(null);
+  const displayed = useRef<{
+    pdf: PDFDocumentProxy;
+    page: number;
+    canvas: HTMLCanvasElement;
+  } | null>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const [space, setSpace] = useState({ width: 0, height: 0 });
   const anchor = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
@@ -54,12 +65,24 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
     return () => observer.disconnect();
   }, []);
 
+  useEffect(
+    () => () => {
+      if (displayed.current) releaseCanvas(displayed.current.canvas);
+      displayed.current = null;
+    },
+    [],
+  );
+
   useEffect(() => {
     const host = paper.current;
     if (!pdf || !host || !space.width || !space.height) return;
     const controller = new AbortController();
-    let canvas: HTMLCanvasElement | undefined;
-    setPaint("loading");
+    const previous = displayed.current;
+    if (!previous || previous.pdf !== pdf || previous.page !== pageNumber) {
+      if (previous) releaseCanvas(previous.canvas);
+      displayed.current = null;
+      setPaint("loading");
+    }
     void (async () => {
       try {
         const page = await pdf.getPage(pageNumber);
@@ -68,7 +91,7 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
         const fit = Math.min(space.width / natural.width, space.height / natural.height);
         const width = natural.width * fit * zoom;
         const scale = fit * zoom * (window.devicePixelRatio || 1);
-        ({ canvas } = await renderPage(pdf, pageNumber, scale, true, controller.signal));
+        const { canvas } = await renderPage(pdf, pageNumber, scale, true, controller.signal);
         if (controller.signal.aborted) {
           canvas.width = canvas.height = 0;
           return;
@@ -76,7 +99,10 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
         canvas.setAttribute("role", "img");
         canvas.setAttribute("aria-label", `Final PDF, page ${pageNumber} of ${pdf.numPages}`);
         host.style.width = width + "px";
+        // Keep the last sharp view visible while the same page is being redrawn.
         host.replaceChildren(canvas);
+        if (displayed.current) releaseCanvas(displayed.current.canvas);
+        displayed.current = { pdf, page: pageNumber, canvas };
         const scroll = viewport.current;
         if (scroll && anchor.current) {
           const point = anchor.current;
@@ -90,16 +116,14 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
         }
         setPaint("ready");
       } catch {
-        if (!controller.signal.aborted) setPaint("error");
+        if (!controller.signal.aborted) {
+          if (displayed.current) releaseCanvas(displayed.current.canvas);
+          displayed.current = null;
+          setPaint("error");
+        }
       }
     })();
-    return () => {
-      controller.abort();
-      if (canvas) {
-        canvas.remove();
-        canvas.width = canvas.height = 0;
-      }
-    };
+    return () => controller.abort();
   }, [pdf, pageNumber, space, zoom]);
 
   const magnify = (factor: number) => {
@@ -123,10 +147,12 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
     anchor.current = null;
     setPageNumber(value);
     setEntry(String(value));
+    setSubmitted(false);
     viewport.current?.scrollTo(0, 0);
   };
   const typedPage = /^\d+$/.test(entry.trim()) ? Number(entry) : NaN;
-  const invalid = !!pdf && !(typedPage >= 1 && typedPage <= pdf.numPages);
+  const editing = entry !== String(pageNumber);
+  const invalid = submitted && !!pdf && !(typedPage >= 1 && typedPage <= pdf.numPages);
   const failed = loadError || paint === "error";
   return (
     <>
@@ -139,6 +165,7 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
               aria-label="Preview page navigation"
               onSubmit={(e) => {
                 e.preventDefault();
+                setSubmitted(true);
                 go(typedPage);
               }}
             >
@@ -151,7 +178,13 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
               >
                 <ChevronLeft aria-hidden="true" />
               </button>
+              <label htmlFor="pdf-proof-page" className="air-help">
+                Page
+              </label>
               <input
+                id="pdf-proof-page"
+                name="preview-page"
+                autoComplete="off"
                 type="text"
                 inputMode="numeric"
                 enterKeyHint="go"
@@ -160,24 +193,22 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? "pdf-proof-page-error" : "pdf-proof-page-count"}
                 value={entry}
-                onChange={(e) => setEntry(e.currentTarget.value)}
+                onChange={(e) => {
+                  setEntry(e.currentTarget.value);
+                  setSubmitted(false);
+                }}
               />
               <span className="air-help" id="pdf-proof-page-count">
                 of {pdf.numPages}
               </span>
-              {entry !== String(pageNumber) && (
-                <button type="submit" className="air-button" disabled={invalid}>
-                  Go
-                </button>
-              )}
               <button
-                type="button"
+                type={editing ? "submit" : "button"}
                 className="air-icon-button air-button--quiet"
-                aria-label="Next preview page"
-                disabled={pageNumber >= pdf.numPages}
-                onClick={() => go(pageNumber + 1)}
+                aria-label={editing ? "Go to preview page" : "Next preview page"}
+                disabled={!editing && pageNumber >= pdf.numPages}
+                onClick={editing ? undefined : () => go(pageNumber + 1)}
               >
-                <ChevronRight aria-hidden="true" />
+                {editing ? "Go" : <ChevronRight aria-hidden="true" />}
               </button>
             </form>
           )}
@@ -205,16 +236,17 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
         </div>
       )}
       {invalid && (
-        <p id="pdf-proof-page-error" className="air-help air-help--error">
+        <p id="pdf-proof-page-error" role="alert" className="air-help air-help--error">
           Enter a page from 1 to {pdf?.numPages}.
         </p>
       )}
       <div
         className="pdf-proof-viewport air-scroll"
+        data-zoomed={zoom > 1 || undefined}
         ref={viewport}
         role="region"
         aria-label="Final PDF page preview"
-        tabIndex={0}
+        tabIndex={zoom > 1 ? 0 : undefined}
       >
         {(!pdf || paint !== "ready") && (
           <div className="pdf-proof-status">

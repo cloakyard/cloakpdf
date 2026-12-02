@@ -93,6 +93,7 @@ import {
   HANDLE_CURSOR,
   HANDLE_IDS,
   hitHandle,
+  TOUCH_HANDLE_RADIUS,
   resizeBBox,
   resizeBBoxAspect,
 } from "../resize-handles.ts";
@@ -1174,7 +1175,7 @@ function MarkStage() {
             w,
             h,
             handlesFor(selAnn),
-            e.pointerType === "touch" ? 22 : undefined,
+            e.pointerType === "touch" ? TOUCH_HANDLE_RADIUS : undefined,
           );
           if (handle) {
             resizeStartRef.current = {

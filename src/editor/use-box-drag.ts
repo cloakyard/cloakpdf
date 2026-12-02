@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { hitHandle, resizeBBox, type HandleId } from "./resize-handles.ts";
+import { hitHandle, resizeBBox, TOUCH_HANDLE_RADIUS, type HandleId } from "./resize-handles.ts";
 import type { StagePoint } from "./stage.tsx";
 import type { FractionRect } from "./types.ts";
 
@@ -74,7 +74,7 @@ export function useBoxDrag({
               size.width,
               size.height,
               undefined,
-              e.pointerType === "touch" ? 16 : 8,
+              e.pointerType === "touch" ? TOUCH_HANDLE_RADIUS : 8,
             )
           : null;
       gesture.current = { start: p, handle, original: selected ?? undefined };

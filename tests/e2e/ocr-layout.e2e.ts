@@ -250,6 +250,11 @@ try {
     await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!),
     /Air readable document/,
   );
+  const settings = ".pdf-ocr-scan-settings";
+  const openSettings = async () => {
+    if (!(await page.$eval(settings, (el) => (el as HTMLDetailsElement).open)))
+      await page.click(settings + " summary");
+  };
   const layouts = [];
   const reviewLayouts = [];
   for (const theme of ["light", "dark"]) {
@@ -292,7 +297,7 @@ try {
       );
       const open = await page.$('[aria-label="All tools"]');
       if (open) await open.click();
-      await page.waitForSelector("#ocr-language", { visible: true });
+      await page.waitForSelector(settings + " summary", { visible: true });
       const narrow = await page.$eval(
         ".pdf-ocr-preview__switch",
         (n) => getComputedStyle(n).display !== "none",
@@ -304,7 +309,7 @@ try {
             paper = n.querySelector("img")!;
           const p = paper.getBoundingClientRect(),
             t = pre.getBoundingClientRect();
-          const trigger = document.querySelector("#ocr-language")!;
+          const trigger = document.querySelector(".pdf-ocr-scan-settings summary")!;
           return {
             overflow: document.documentElement.scrollWidth > innerWidth,
             previewHeight: n.getBoundingClientRect().height,
@@ -372,6 +377,7 @@ try {
       if (width === 390 || width === 1440)
         await page.screenshot({ path: join(output, `${width}-${theme}-review.png`) });
       await page.locator("button::-p-text(Back to OCR)").click();
+      await openSettings();
       await page.focus("#ocr-language");
       await page.keyboard.press("Enter");
       await page.waitForSelector('[role="listbox"]', { visible: true });
@@ -394,6 +400,7 @@ try {
         JSON.stringify(menu),
       );
       await page.keyboard.press("Escape");
+      await page.click(settings + " summary");
     }
   }
   // Text enlargement and forced colours retain each preview and reachable controls.
@@ -415,6 +422,7 @@ try {
     );
     const open = await page.$('[aria-label="All tools"]');
     if (open) await open.click();
+    await openSettings();
     await page.focus("#ocr-language");
     await page.keyboard.press("Enter");
     await page.keyboard.press("Escape");
@@ -445,6 +453,21 @@ try {
   assert.match(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!), /No text detected/);
   await page.click('[aria-label="Previous page"]');
   await page.click('[aria-label="Previous page"]');
+  await openSettings();
+  await page.locator("button::-p-text(Replace scan)").click();
+  await page.waitForFunction(
+    () => {
+      const settings = document.querySelector(
+        ".pdf-ocr-scan-settings",
+      ) as HTMLDetailsElement | null;
+      return (
+        settings &&
+        !settings.open &&
+        document.activeElement?.matches('.pdf-ocr-panel p[role="status"]')
+      );
+    },
+    { timeout: 120000 },
+  );
   // Simulate the browser failing one canvas allocation, then release the original method.
   await page.evaluate(() => {
     // eslint-disable-next-line @typescript-eslint/unbound-method
@@ -465,6 +488,23 @@ try {
   await page.waitForSelector(".pdf-ocr-word-crop canvas:not([hidden])", { visible: true });
   await page.$eval(guidedInput, (el) => (el as HTMLInputElement).select());
   await page.type(guidedInput, "Approved");
+  assert.ok(await page.$eval(".pdf-ocr-preview details", (n) => (n as HTMLElement).hidden));
+  // Some mobile IMEs finish composing immediately before a form submit. The
+  // Enter that accepts a candidate must keep the reviewer on the current word.
+  await page.$eval(guidedInput, (node) => {
+    const el = node as HTMLInputElement;
+    el.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    el.dispatchEvent(
+      new KeyboardEvent("keydown", { bubbles: true, key: "Enter", isComposing: true }),
+    );
+    el.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+    el.form!.requestSubmit();
+    el.dispatchEvent(new KeyboardEvent("keyup", { bubbles: true, key: "Enter" }));
+  });
+  assert.match(
+    await page.$eval('section[aria-label="Review uncertain words"] h3', (n) => n.textContent!),
+    /Word 1 of/,
+  );
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => document.activeElement?.textContent?.includes("Word 2 of"));
   await page.locator("button::-p-text(Previous word)").click();
@@ -491,7 +531,9 @@ try {
     /Page 4/,
   );
   await page.locator("button::-p-text(Finish review)").click();
-  await page.waitForFunction(() => document.activeElement?.textContent?.includes("Review again"));
+  await page.waitForFunction(
+    () => document.activeElement?.textContent?.trim() === "Make searchable",
+  );
   for (let i = 0; i < 3; i++) await page.click('[aria-label="Previous page"]');
   assert.match(await page.$eval(".pdf-ocr-preview pre", (el) => el.textContent!), /Approved/);
   await page.click(".pdf-ocr-preview details summary");
@@ -510,6 +552,61 @@ try {
         return Promise.reject(new Error("OCR test read failed"));
       };
     });
+  const holdNextRead = () =>
+    page.evaluate(() => {
+      // Restored verbatim; invoked with its original receiver via call(this).
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      const read = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = function () {
+        File.prototype.arrayBuffer = read;
+        return new Promise<ArrayBuffer>((resolve) => {
+          (window as unknown as { releaseOcr: () => void }).releaseOcr = () => {
+            void read.call(this).then(resolve);
+          };
+        });
+      };
+    });
+  const releaseRead = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { releaseOcr?: () => void };
+      w.releaseOcr?.();
+      delete w.releaseOcr;
+    });
+  await openSettings();
+  await page.click("#ocr-language");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  assert.match(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!), /Corrected/);
+  await failNextRead();
+  await page.locator("button::-p-text(Replace scan)").click();
+  await page.waitForFunction(() =>
+    document
+      .querySelector('.pdf-ocr-panel [role="alert"]')
+      ?.textContent?.includes("OCR test read failed"),
+  );
+  assert.match(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!), /Corrected/);
+  assert.match(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!), /Approved/);
+  await page.click("#ocr-language");
+  await page.keyboard.press("Home");
+  await page.keyboard.press("Enter");
+  // Corrections made in the full-word editor while OCR is running win over a late rescan.
+  await holdNextRead();
+  await page.locator("button::-p-text(Replace scan)").click();
+  await page.waitForFunction(() => !!(window as unknown as { releaseOcr?: () => void }).releaseOcr);
+  await page.locator(corrected).fill("Corrected while scanning");
+  await releaseRead();
+  await page.waitForFunction(
+    () =>
+      document
+        .querySelector('.pdf-ocr-panel [role="alert"]')
+        ?.textContent?.includes("A word changed during the scan"),
+    { timeout: 120000 },
+  );
+  assert.match(
+    await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!),
+    /Corrected while scanning/,
+  );
+  await page.click(settings + " summary");
   await failNextRead();
   await page.locator("button::-p-text(Make searchable)").click();
   await page.waitForFunction(() => document.body.innerText.includes("OCR test read failed"));
@@ -550,23 +647,11 @@ try {
     false,
   );
   // Hold an in-flight read, leave the tool, then release it. No late preview may appear.
-  await page.evaluate(() => {
-    // Restored verbatim; invoked with its original receiver via call(this).
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    const read = File.prototype.arrayBuffer;
-    File.prototype.arrayBuffer = function () {
-      File.prototype.arrayBuffer = read;
-      return new Promise<ArrayBuffer>((resolve) => {
-        (window as unknown as { releaseOcr: () => void }).releaseOcr = () => {
-          void read.call(this).then(resolve);
-        };
-      });
-    };
-  });
+  await holdNextRead();
   await page.locator("button::-p-text(Extract text)").click();
   await page.waitForFunction(() => !!(window as unknown as { releaseOcr?: unknown }).releaseOcr);
   await page.click('[aria-label="Redact"]');
-  await page.evaluate(() => (window as unknown as { releaseOcr: () => void }).releaseOcr());
+  await releaseRead();
   // Add a mark at unchanged page count; previous recognition must never be reused.
   const paper = (await page.$('.editor-paper[role="region"]'))!,
     bounds = (await paper.boundingBox())!;

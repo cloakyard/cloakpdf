@@ -9,9 +9,11 @@ const METHOD = { fill: "Fill", inpaint: "Blend", pixelate: "Pixelate" } as const
 export function PendingMarkList({
   kind,
   onSelect,
+  selectedId,
 }: {
   kind: "redaction" | "erase";
   onSelect?: (id: string) => void;
+  selectedId?: string;
 }) {
   const { doc } = useEditorRead();
   const { removeObject, removeObjects, setSelectedPage, setViewMode } = useEditorActions();
@@ -53,6 +55,7 @@ export function PendingMarkList({
               <button
                 type="button"
                 className="pdf-mark-list__location"
+                aria-current={mark.id === selectedId ? "true" : undefined}
                 onClick={() => {
                   setSelectedPage(mark.pageIndex);
                   onSelect?.(mark.id);

@@ -211,8 +211,9 @@ try {
   await page.focus(input);
   await page.$eval(input, (node) => (node as HTMLInputElement).select());
   await page.keyboard.type("9");
-  assert.equal(await page.$eval(input, (node) => node.getAttribute("aria-invalid")), "true");
+  assert.equal(await page.$eval(input, (node) => node.hasAttribute("aria-invalid")), false);
   await page.keyboard.press("Enter");
+  assert.equal(await page.$eval(input, (node) => node.getAttribute("aria-invalid")), "true");
   await proofPage(2);
   await page.focus(input);
   await page.$eval(input, (node) => (node as HTMLInputElement).select());
@@ -220,6 +221,14 @@ try {
   await page.keyboard.press("Enter");
   await proofPage(1);
   const beforeZoom = await page.$eval(canvas, (node) => node.getBoundingClientRect().width);
+  await page.$eval(canvas, (node) => {
+    const host = node.parentElement!;
+    const observer = new MutationObserver(() => {
+      if (!host.querySelector("canvas")) host.dataset.observedBlank = "true";
+    });
+    observer.observe(host, { childList: true });
+    Reflect.set(window, "stopZoomObserver", () => observer.disconnect());
+  });
   await page.click('button[aria-label="Zoom into preview"]');
   await page.waitForFunction(
     (oldWidth) =>
@@ -228,8 +237,44 @@ try {
     {},
     beforeZoom,
   );
+  assert.equal(
+    await page.$eval(".pdf-proof-paper", (node) => node.hasAttribute("data-observed-blank")),
+    false,
+    "Zooming briefly removed the current page",
+  );
+  await page.evaluate(() => {
+    Reflect.get(window, "stopZoomObserver")();
+    Reflect.deleteProperty(window, "stopZoomObserver");
+  });
   await page.click('button[aria-label="Zoom out of preview"]');
   await proofPage(1);
+  const desktop = page.viewport()!;
+  for (const [width, height, font] of [
+    [568, 320, 16],
+    [320, 568, 32],
+  ]) {
+    await page.setViewport({ width, height });
+    await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true });
+    await page.evaluate((size) => {
+      document.documentElement.style.fontSize = size + "px";
+    }, font);
+    await page.waitForFunction(() => {
+      const panel = document.querySelector(".pdf-dialog__body")!;
+      const sheet = panel.getBoundingClientRect();
+      const paper = panel.querySelector("canvas")?.getBoundingClientRect();
+      return (
+        paper &&
+        paper.height >= 96 &&
+        paper.top >= sheet.top - 1 &&
+        paper.bottom <= sheet.bottom + 1
+      );
+    });
+  }
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await page.setViewport(desktop);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "16px";
+  });
   await auditAirDialog(page, "export-final-preview", evidence);
   const finalPath = await download();
   assert.ok(

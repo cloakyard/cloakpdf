@@ -33,6 +33,14 @@ function regionCuts(region: TableRegion, dividers: number[]) {
   return dividers.map((value) => bounds.xPct + value * bounds.wPct);
 }
 
+/** The slider and the on-paper guide share the same reachable endpoints. */
+function dividerLimits(bounds: FracRect, cuts: number[], i: number) {
+  const left = cuts[i - 1] ?? bounds.xPct;
+  const right = cuts[i + 1] ?? bounds.xPct + bounds.wPct;
+  const gap = (right - left) * 0.01;
+  return { min: Math.min(cuts[i], left + gap), max: Math.max(cuts[i], right - gap) };
+}
+
 function useCapture(page: TextPage) {
   const { patchToolState } = useEditorActions();
   const saved = useToolSlice(TOOL).capture as Capture | undefined;
@@ -78,9 +86,16 @@ export function TableStage({ page }: { page: TextPage }) {
   const guides = useMemo(() => {
     if (!capture || !region) return;
     const bounds = regionBounds(region);
-    return regionCuts(region, capture.dividers).map((xPct) =>
-      readingRect({ ...bounds, xPct, wPct: 0 }, -rotation),
-    );
+    const cuts = regionCuts(region, capture.dividers);
+    const lineAt = (xPct: number) => readingRect({ ...bounds, xPct, wPct: 0 }, -rotation);
+    return cuts.map((cut, i) => {
+      const { min, max } = dividerLimits(bounds, cuts, i);
+      const line = lineAt(cut);
+      const axis = line.wPct === 0 ? "xPct" : "yPct";
+      const a = lineAt(min)[axis],
+        b = lineAt(max)[axis];
+      return { ...line, min: Math.min(a, b), max: Math.max(a, b) };
+    });
   }, [capture, region, rotation]);
   const onBox = useCallback(
     (area: FracRect) => {
@@ -105,12 +120,7 @@ export function TableStage({ page }: { page: TextPage }) {
     (i: number, point: Pick<FracRect, "xPct" | "yPct">) => {
       if (!capture || !region) return;
       const bounds = regionBounds(region);
-      const cuts = regionCuts(region, capture.dividers);
-      const x = readingRect({ ...point, wPct: 0, hPct: 0 }, rotation).xPct;
-      const left = cuts[i - 1] ?? bounds.xPct,
-        right = cuts[i + 1] ?? bounds.xPct + bounds.wPct;
-      const margin = (right - left) * 0.01;
-      const cut = Math.max(left + margin, Math.min(right - margin, x));
+      const cut = readingRect({ ...point, wPct: 0, hPct: 0 }, rotation).xPct;
       save({
         ...capture,
         dividers: capture.dividers.map((v, j) => (j === i ? (cut - bounds.xPct) / bounds.wPct : v)),
@@ -338,8 +348,7 @@ export function TablePanel({ page }: { page: TextPage }) {
               <input
                 id={"table-cut-" + i}
                 type="range"
-                min={edges[i]}
-                max={edges[i + 2]}
+                {...dividerLimits(bounds, cuts, i)}
                 step="any"
                 aria-valuetext={
                   Math.round(((cut - bounds.xPct) / bounds.wPct) * 100) + "% across the table"
@@ -348,8 +357,7 @@ export function TablePanel({ page }: { page: TextPage }) {
                 disabled={!!busyLabel}
                 onChange={(e) => {
                   const x = e.currentTarget.valueAsNumber;
-                  if (x > edges[i] && x < edges[i + 2])
-                    changeCuts(cuts.map((old, j) => (j === i ? x : old)));
+                  changeCuts(cuts.map((old, j) => (j === i ? x : old)));
                 }}
               />
               <button

@@ -32,6 +32,8 @@ export const HANDLE_CURSOR: Record<HandleId, string> = {
 /** Hit slop (CSS px) around a resize handle — generous so a finger can grab
  *  it on a phone, where the fit-to-screen page renders small. */
 const HANDLE_TOL_PX = 14;
+/** Half of the Air 44px touch target, measured after page zoom. */
+export const TOUCH_HANDLE_RADIUS = 22;
 /** Painted half-size (CSS px) of a resize-handle square. */
 const HANDLE_HALF_PX = 5;
 /** Padding (CSS px) between a mark's bbox and its selection chrome. */
@@ -47,16 +49,29 @@ export interface Box {
   h: number;
 }
 
-/** Device-px centres of the eight handles around a fraction bbox (+chrome pad). */
+/** The paper clips overlay pixels and owns hit testing. Keep a complete handle
+ * or touch target inside it, including when the selected box meets an edge. */
+function insetCenter(value: number, length: number, radius: number): number {
+  return length <= radius * 2 ? length / 2 : Math.max(radius, Math.min(length - radius, value));
+}
+
+// A crop can leave a pending mark entirely off-paper. Its coordinates must
+// stay intact for Undo without projecting phantom grips onto the visible edge.
+function offPaper(b: Box): boolean {
+  return b.x > 1 || b.y > 1 || b.x + b.w < 0 || b.y + b.h < 0;
+}
+
+/** Displayed-pixel centres of the eight handles around a fraction bbox. */
 export function handleCenters(
   b: Box,
   w: number,
   h: number,
 ): Record<HandleId, { x: number; y: number }> {
-  const x0 = b.x * w - SELECT_PAD;
-  const y0 = b.y * h - SELECT_PAD;
-  const x1 = (b.x + b.w) * w + SELECT_PAD;
-  const y1 = (b.y + b.h) * h + SELECT_PAD;
+  const inset = HANDLE_HALF_PX + 1;
+  const x0 = insetCenter(b.x * w - SELECT_PAD, w, inset);
+  const y0 = insetCenter(b.y * h - SELECT_PAD, h, inset);
+  const x1 = insetCenter((b.x + b.w) * w + SELECT_PAD, w, inset);
+  const y1 = insetCenter((b.y + b.h) * h + SELECT_PAD, h, inset);
   const mx = (x0 + x1) / 2;
   const my = (y0 + y1) / 2;
   return {
@@ -82,15 +97,17 @@ export function hitHandle(
   ids: HandleId[] = HANDLE_IDS,
   tolerance = HANDLE_TOL_PX,
 ): HandleId | null {
+  if (offPaper(b)) return null;
   const centers = handleCenters(b, w, h);
   let nearest: HandleId | null = null;
   let distance = Infinity;
   for (const id of ids) {
     const c = centers[id];
-    const dx = Math.abs(px - c.x),
-      dy = Math.abs(py - c.y);
-    const d = dx * dx + dy * dy;
-    if (dx <= tolerance && dy <= tolerance && d < distance) {
+    const x = insetCenter(c.x, w, tolerance);
+    const y = insetCenter(c.y, h, tolerance);
+    // Where targets overlap, use the visible grip to break the tie.
+    const d = (px - c.x) ** 2 + (py - c.y) ** 2;
+    if (Math.abs(px - x) <= tolerance && Math.abs(py - y) <= tolerance && d < distance) {
       nearest = id;
       distance = d;
     }
@@ -189,6 +206,7 @@ export function drawSelectionChrome(
   h: number,
   opts: { handles?: HandleId[] } = {},
 ): void {
+  if (offPaper(b)) return;
   const accent = canvasAccent(ctx);
   const handles = opts.handles ?? HANDLE_IDS;
   const x = b.x * w - SELECT_PAD;

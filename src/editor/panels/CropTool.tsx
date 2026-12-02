@@ -7,6 +7,7 @@ import { renderPagePreviews, revokeThumbnails } from "../../utils/pdf-renderer.t
 // pending marks from the same fractional rect, including mixed sizes and saved
 // rotation. Hidden content stays in the file.
 
+import { PageMarginFields } from "./controls.tsx";
 import { cropDoc, cropMarginsFromRect, parseCropMargins, type CropMargins } from "../crop.ts";
 import { AlertTriangle, Scan, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -303,27 +304,14 @@ export function Panel() {
             disabled={busy}
           />
         </div>
-        <div className="pdf-crop-margins">
-          {(["top", "right", "bottom", "left"] as const).map((edge) => (
-            <div className="pdf-property-field" key={edge}>
-              <label className="air-label" htmlFor={`crop-${edge}`}>
-                {edge[0].toUpperCase() + edge.slice(1)} (%)
-              </label>
-              <input
-                id={`crop-${edge}`}
-                data-busy-focus-fallback={edge === "top" || undefined}
-                className="air-field"
-                type="text"
-                inputMode="decimal"
-                value={margins[edge]}
-                aria-invalid={!!error}
-                aria-describedby={error ? "crop-error" : "crop-help"}
-                disabled={busy}
-                onChange={(e) => setMargins({ ...margins, [edge]: e.target.value })}
-              />
-            </div>
-          ))}
-        </div>
+        <PageMarginFields
+          prefix="crop"
+          margins={margins}
+          onChange={setMargins}
+          disabled={busy}
+          error={error}
+          busyFocusFallback
+        />
         {error && (
           <p id="crop-error" className="air-help air-help--error" role="alert">
             {error}

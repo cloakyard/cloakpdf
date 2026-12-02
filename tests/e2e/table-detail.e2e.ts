@@ -187,19 +187,49 @@ try {
   await page.locator('[aria-label="Remove divider 3"]').click();
   await page.focus("#table-cut-0");
   await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
+  assert.ok(
+    await page.$eval("#table-cut-0", (e) => {
+      const input = e as HTMLInputElement;
+      return Math.abs(input.valueAsNumber - Number(input.max)) < 1e-7;
+    }),
+    "The keyboard endpoint should be reachable",
+  );
   await drag(0.07, 0.17, 0.9, 0.39);
   assert.deepEqual(await cells(), rows);
   // Move a real on-paper divider far enough to merge two cells into the first column.
   const firstCut = await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber);
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
   const dividerStart = await point(firstCut, 0.27);
+  const nearDivider = { x: dividerStart.x + 10, y: dividerStart.y };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [nearDivider] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await settle();
+  assert.equal(
+    await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber),
+    firstCut,
+    "An ordinary tap beside a divider must preserve the columns",
+  );
   const dividerEnd = await point(0.56, 0.27);
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [dividerStart] });
-  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [dividerEnd] });
+  // A finger can land near the edge of the 44px hit area. The guide should
+  // follow the displacement instead of jumping to the initial contact point.
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ ...dividerStart, x: dividerStart.x + 20 }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ ...dividerEnd, x: dividerEnd.x + 20 }],
+  });
   await page.waitForSelector(".editor-touch-magnifier:not([hidden])");
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await page.waitForSelector(".editor-touch-magnifier[hidden]");
   assert.equal((await cells())[0][0], "Item Area");
+  assert.ok(
+    Math.abs(
+      (await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber)) - 0.56,
+    ) < 0.002,
+  );
   await drag(0.07, 0.17, 0.9, 0.39);
   await page.setViewport({ width: 390, height: 844 });
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });

@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.6
+version: 1.8.7
 status: approved
 date: 2026-12-02
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: dc4c1fafdbac0b3bdeee1165efccac053ea7197090af6ccd50398a36cd3ff108
+family-contract-sha256: 73a636b3bcb83ce96290a30fa8f430e58d3cd20a99b8466cc06f07feed4f89f3
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.6 — installed web app updates** · Direction: **Air** · Updated: **2026-12-02**
+Version: **1.8.7 — compact editor workflows** · Direction: **Air** · Updated: **2026-12-02**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -405,8 +405,11 @@ No glass blur behind forms, body copy, tables, or document content.
   platform's duplicate search-cancel decoration only when this equivalent exists.
 - Filtering preserves the typed query, handles composition before updating
   results, and announces meaningful result-count/no-results changes without
-  moving focus. No-results copy offers recovery. A product search still needs its
-  real loading, failure, result-navigation and selection behavior validated.
+  moving focus. No-results copy offers recovery. In a picker, keep the query
+  in place while its results scroll, filter or load more. Check zero, one and
+  many matches with the field focused. Starting a new query returns to its
+  first result. When the current page or selection helps users choose, keep
+  that context visible during typing. Test loading, failure and selection.
 - Numeric controls use native number semantics, explicit bounds/step and suitable
   input mode. The reference hides platform spinner chrome while retaining native
   arrow-key stepping and direct entry; do not add a second keyboard implementation.
@@ -1140,6 +1143,11 @@ Public shell content follows the same recipe across the family:
   photos retain their actual colours; transparency uses the shared checkerboard.
 - Real selection handles, masks, redaction marks, rulers and annotations remain
   distinct from UI decoration. Their controls and surrounding panels use Air.
+- Give draggable on-paper handles a 44×44 CSS pixel touch target at the current
+  zoom. Keep the usable hit area inside the interactive canvas at its edges.
+  Resolve overlapping targets by proximity and retain a precise keyboard or
+  field alternative. A second finger, pointer cancellation or lost capture ends
+  the pending drag and restores the last committed position.
 - Two shared editor compositions preserve the existing task flow. PDF and IMG use
   rail → stage → right inspector (328px, 288px compact). Resume uses rail → left
   writing panel → preview (420px reference; 400–560px where space allows, 360px
@@ -1179,9 +1187,18 @@ Public shell content follows the same recipe across the family:
   Rich text, image/logo pickers and date fields retain their full behaviour and
   follow the same field/focus rules. Do not replace these with plain text inputs
   during migration merely because a reduced design specimen uses plain text.
-- Small screens use one active tool/section, a persistent preview, and a reachable
-  working panel. Default split can be 50:50 when usable; short heights and software
-  keyboards require an expanded editing/preview mode instead of clipped controls.
+- Small screens show one active tool or section. Use the product's familiar
+  entry points. IMG groups image tools by task. Resume opens a writing section
+  against the live page. Keep the resting toolbar compact and the full tool or
+  section list reachable.
+- Check the actual visible paper or image with controls open, including final
+  output previews. In short landscape or with enlarged text, reflow controls
+  alongside the preview or let them scroll. Account for the header, actions,
+  safe areas and software keyboard. Test that users can see the content, reach
+  the active control, and return to their place.
+- When reprocessing a source that users have already reviewed, keep the last
+  successful result and their corrections available until a replacement succeeds.
+  A failed or cancelled retry preserves that work for the same source revision.
 - Opening, replacing, editing, undoing, cancelling, saving/exporting, and returning
   must have consistent feedback. Destructive actions require confirmation or undo.
 
@@ -1486,7 +1503,9 @@ journeys across all apps; it is not inferred from the pilot alone.
   Keep the desktop filename alone beside the mark; the page selector owns the count.
 - Editor widths follow 768/1024px. Below 1024px, a height under 500px uses the
   working sheet to avoid a shallow three-pane layout. A 1280×720 laptop keeps
-  its desktop rail. The phone picker uses full-name rows and persistent search.
+  its desktop rail. At rest, the compact drawer shows Annotate, Sign,
+  Fill form and All tools. All tools opens the full-name catalogue and its
+  search field.
 - Split the phone workspace evenly between preview and controls. Portrait stacks
   them vertically. Landscape uses adjacent columns from 536px wide below 500px high. Reserve at least
   40% for paper. Give the inspector 320px when space allows.
@@ -1495,9 +1514,14 @@ journeys across all apps; it is not inferred from the pilot alone.
   Back to tools preserves the draft, query and focused result. Apply or Cancel ends
   the edit and returns focus to Tools. Use the shared 48px actions and a labelled
   Close for inspection.
-- The page count opens Go to page. Keep previous and next page available in the
-  toolbar. Enter or Go navigates to a valid whole page and restores focus to the
-  count. Closing the dialog preserves the current page and the active tool draft.
+- The page count opens Go to page. Accept physical page numbers, printed page
+  labels and bookmark titles. Show the current page once and distinguish
+  ambiguous matches by their physical page. Keep the query stationary while
+  people browse or filter the list. A completed jump restores focus to the page
+  count. Closing preserves the current page and active tool draft.
+- The optional final PDF preview uses the prepared download bytes. Keep the
+  inspected page visible and its page controls, zoom and Download reachable
+  on short landscape screens and at enlarged text sizes.
 - A new tool search scrolls the best match into view. While an input method is
   composing text, keep the existing results and allow the keyboard to confirm
   its candidate before submitting a search.
@@ -1551,6 +1575,9 @@ journeys across all apps; it is not inferred from the pilot alone.
 - Fit invisible OCR text to word boxes in the cropped, rotated physical page frame.
   Missing positions or unencodable characters must fail explicitly and retain the
   preview for copy/retry; never report success after silently dropping words.
+- When reviewing uncertain OCR words, show the original scan beside the
+  correction workflow. Preserve corrected words and the review position if
+  recognition is retried and fails for the same document.
 
 - Preview failure must not discard readable PDF bytes or represent missing content
   as a blank page. Name unavailable previews across the canvas and page collections;

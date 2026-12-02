@@ -1,4 +1,4 @@
-import { AlertTriangle, Loader2, ScanText } from "lucide-react";
+import { AlertTriangle, ChevronDown, Loader2, ScanText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { Select } from "../../components/Select.tsx";
@@ -59,6 +59,9 @@ export function OcrPreview() {
       (recognised?.items.length ?? 1) - 1,
     ),
   );
+  const activeReview = slice.wordReview as WordReview | undefined;
+  const reviewingPage =
+    activeReview?.open && activeReview.words[activeReview.index]?.pageIndex === selectedPage;
   const text = recognised?.text ?? "";
   const view = (slice.previewView as "text" | "source") ?? "text";
   return (
@@ -83,7 +86,7 @@ export function OcrPreview() {
           <h3 className="air-label">Recognised text</h3>
           <pre tabIndex={0}>{text.trim() || "No text detected on this page."}</pre>
           {recognised?.source === "ocr" && recognised.items.length > 0 && (
-            <details>
+            <details hidden={reviewingPage}>
               <summary className="air-button">Correct a word</summary>
               <div className="pdf-property-field">
                 <label>
@@ -106,6 +109,11 @@ export function OcrPreview() {
                   Corrected text
                   <input
                     className="air-field"
+                    name="corrected-word"
+                    autoComplete="off"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                     value={recognised.items[wordIndex]?.text ?? ""}
                     onChange={(e) =>
                       patchToolState(OCR_ID, {
@@ -149,7 +157,12 @@ export function Panel() {
   const review = hasPreview ? (slice.wordReview as WordReview | undefined) : undefined;
   const current = review?.open ? review.words[review.index] : undefined;
   const reviewButton = useRef<HTMLButtonElement>(null);
-  const returnFocus = useRef(false);
+  const applyButton = useRef<HTMLButtonElement>(null);
+  const readyMessage = useRef<HTMLParagraphElement>(null);
+  const scanSettings = useRef<HTMLDetailsElement>(null);
+  const returnFocus = useRef<"review" | "apply" | "result" | null>(null);
+  const latestLayout = useRef(slice.layout);
+  latestLayout.current = slice.layout;
   const newPages = layout.filter((p) => p.source === "ocr" && p.items.length > 0).length;
   const missingPositions = layout.some(
     (p) => p.source === "ocr" && p.text.trim() && !p.items.length,
@@ -158,6 +171,7 @@ export function Panel() {
   const [progress, setProgress] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const request = useRef<AbortController | null>(null);
+  const reviewed = !!review?.words.length && review.index === review.words.length;
   const busy = busyLabel !== null;
   const pending = !!doc?.objects.length;
 
@@ -182,17 +196,23 @@ export function Panel() {
   useEffect(() => {
     if (current && current.pageIndex !== selectedPage && review)
       patchToolState(OCR_ID, { wordReview: { ...review, open: false } });
-    if (!current && returnFocus.current) {
-      returnFocus.current = false;
-      reviewButton.current?.focus();
+    if (!current && !extracting && returnFocus.current) {
+      const target =
+        returnFocus.current === "result"
+          ? readyMessage
+          : returnFocus.current === "apply" && !applyButton.current?.disabled
+            ? applyButton
+            : reviewButton;
+      returnFocus.current = null;
+      target.current?.focus();
     }
-  }, [current, selectedPage, review, patchToolState]);
+  }, [current, selectedPage, review, extracting, patchToolState]);
 
   const step = (index: number) => {
     if (!review) return;
     const target = review.words[index];
     if (target) setSelectedPage(target.pageIndex);
-    else returnFocus.current = true;
+    else returnFocus.current = "apply";
     patchToolState(OCR_ID, { wordReview: { ...review, index, open: !!target } });
   };
 
@@ -205,7 +225,7 @@ export function Panel() {
     setExtracting(true);
     setError(null);
     setProgress("Reading pages…");
-    patchToolState(OCR_ID, { sourceDoc: null, layout: null, wordReview: null, notice: null });
+    patchToolState(OCR_ID, { notice: null });
     try {
       const pages = await extractTextGeometry(docToFile(doc), {
         language,
@@ -221,13 +241,32 @@ export function Panel() {
           if (!signal.aborted) setProgress(`Recognised ${done} of ${total} scanned pages…`);
         },
       });
-      if (!signal.aborted)
-        patchToolState(OCR_ID, {
-          sourceDoc: doc,
-          layout: pages,
-          previewView: "text",
-          wordReview: prepareWordReview(pages),
-        });
+      if (signal.aborted) return;
+      // A fresh scan only replaces the review it started from. The full-word
+      // editor remains usable while the new language model is being loaded.
+      if (slice.layout !== latestLayout.current) {
+        setError("A word changed during the scan. Your corrections are still ready to apply.");
+        return;
+      }
+      if (newPages && !pages.some((page) => page.source === "ocr" && page.items.length)) {
+        setError(
+          "The new scan found no words on the scanned pages. Your previous text is still available.",
+        );
+        return;
+      }
+      if (
+        document.activeElement === document.body ||
+        scanSettings.current?.contains(document.activeElement)
+      ) {
+        returnFocus.current = "result";
+      }
+      if (scanSettings.current) scanSettings.current.open = false;
+      patchToolState(OCR_ID, {
+        sourceDoc: doc,
+        layout: pages,
+        previewView: "text",
+        wordReview: prepareWordReview(pages),
+      });
     } catch (e) {
       if (!signal.aborted)
         setError(
@@ -244,7 +283,7 @@ export function Panel() {
   };
 
   const makeSearchable = async () => {
-    if (!hasPreview || !newPages || missingPositions || pending || busy) return;
+    if (!hasPreview || !newPages || missingPositions || pending || busy || extracting) return;
     try {
       let applied = false;
       await applyTransform(async (d) => {
@@ -278,38 +317,41 @@ export function Panel() {
         }
         onStep={step}
         onClose={() => {
-          returnFocus.current = true;
+          returnFocus.current = "review";
           patchToolState(OCR_ID, { wordReview: { ...review, open: false } });
         }}
       />
     );
   }
 
+  const languageField = (
+    <div>
+      <label htmlFor="ocr-language" className="air-label">
+        Text language
+      </label>
+      <Select
+        id="ocr-language"
+        value={language}
+        options={LANGUAGES}
+        disabled={extracting || busy}
+        onChange={(value) => {
+          setError(null);
+          patchToolState(OCR_ID, { language: value, notice: null });
+        }}
+      />
+    </div>
+  );
+
   return (
     <div className="pdf-ocr-panel">
-      <p>
-        Make scanned pages searchable. Review the text alongside your original before adding it.
-      </p>
-      <div>
-        <label htmlFor="ocr-language" className="air-label">
-          Text language
-        </label>
-        <Select
-          id="ocr-language"
-          value={language}
-          options={LANGUAGES}
-          disabled={extracting || busy}
-          onChange={(value) =>
-            patchToolState(OCR_ID, {
-              language: value,
-              sourceDoc: null,
-              layout: null,
-              wordReview: null,
-              notice: null,
-            })
-          }
-        />
-      </div>
+      {!hasPreview && (
+        <>
+          <p>
+            Make scanned pages searchable. Review the recognised text before adding it to your PDF.
+          </p>
+          {languageField}
+        </>
+      )}
       {pending && (
         <div className="air-notice pdf-ocr-panel__notice" role="status">
           <p>Apply pending marks before extracting text, so recognition uses the finished page.</p>
@@ -345,57 +387,62 @@ export function Panel() {
       )}
       {hasPreview ? (
         <>
-          <p className="air-help" role="status">
+          <p ref={readyMessage} tabIndex={-1} className="air-help" role="status">
+            {reviewed &&
+              (review.words.length === 1
+                ? "Word reviewed. "
+                : `Reviewed all ${review.words.length} uncertain words. `)}
             {missingPositions
-              ? "Word positions are missing. Re-extract before making this PDF searchable."
+              ? "Word positions are missing. Open Scan settings to scan these pages again."
               : newPages
-                ? `${newPages} ${newPages === 1 ? "page is" : "pages are"} ready. Check the recognised text before applying.`
+                ? `${newPages} scanned ${newPages === 1 ? "page is" : "pages are"} ready.`
                 : layout.some((p) => p.items.length)
                   ? "This document already has searchable text. Its existing text layer will be kept."
                   : "No text detected. Check the source and language, then try again."}
           </p>
           {review && review.words.length > 0 && (
-            <>
-              <button
-                ref={reviewButton}
-                type="button"
-                className="air-button"
-                disabled={busy}
-                onClick={() => step(review.index === review.words.length ? 0 : review.index)}
-              >
-                {review.index === review.words.length
-                  ? "Review again"
-                  : review.index
-                    ? "Resume word review"
-                    : "Review uncertain words"}{" "}
-                ({review.words.length})
-              </button>
-              {review.index === review.words.length && (
-                <p className="air-help" role="status">
-                  {review.words.length === 1
-                    ? "Reviewed the flagged word."
-                    : `Reviewed all ${review.words.length} flagged words.`}
-                </p>
-              )}
-            </>
+            <button
+              ref={reviewButton}
+              type="button"
+              className="air-button"
+              disabled={busy || extracting}
+              onClick={() => step(reviewed ? 0 : review.index)}
+            >
+              {reviewed
+                ? "Review again"
+                : review.index
+                  ? `Resume word review (${review.index + 1} of ${review.words.length})`
+                  : `Review uncertain words (${review.words.length})`}
+            </button>
           )}
           <button
             type="button"
             className="air-button air-button--primary"
+            ref={applyButton}
             onClick={() => void makeSearchable()}
-            disabled={busy || !newPages || missingPositions || pending}
+            disabled={busy || extracting || !newPages || missingPositions || pending}
             aria-busy={busy}
           >
             Make searchable
           </button>
-          <button
-            type="button"
-            className="air-button"
-            disabled={busy || pending}
-            onClick={() => void extract()}
-          >
-            Re-extract
-          </button>
+          <details ref={scanSettings} className="pdf-ocr-scan-settings">
+            <summary className="air-button air-button--quiet">
+              Scan settings <ChevronDown aria-hidden="true" size={16} />
+            </summary>
+            <div className="pdf-ocr-panel">
+              {languageField}
+              <p className="air-help">A new scan replaces the current text and corrections.</p>
+              <button
+                type="button"
+                className="air-button"
+                disabled={busy || pending || extracting}
+                aria-busy={extracting}
+                onClick={() => void extract()}
+              >
+                {extracting ? "Scanning…" : "Replace scan"}
+              </button>
+            </div>
+          </details>
         </>
       ) : (
         <button
@@ -429,10 +476,11 @@ export function Panel() {
           <span>{error}</span>
         </p>
       )}
-      <p className="air-help">
-        Existing text is kept. Pages without a text layer are recognised on your device. The first
-        scan downloads a language model; your PDF stays in this browser.
-      </p>
+      {!hasPreview && (
+        <p className="air-help">
+          Recognition runs on your device. The first scan downloads the selected language model.
+        </p>
+      )}
     </div>
   );
 }

@@ -23,16 +23,18 @@ import {
   DEFAULT_REDACTION_FILL,
   docToFile,
   type CanvasDoc,
+  type CanvasObject,
   type RedactionPayload,
 } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
 import { drawRedactionMark } from "../overlay-paint.ts";
 import { drawSelectionChrome } from "../resize-handles.ts";
 import { selectionBox, useBoxDrag } from "../use-box-drag.ts";
+import { cropMarginsFromRect, parseCropMargins, type CropMargins } from "../crop.ts";
 import { type StagePoint, useStageProps } from "../stage.tsx";
 import type { FractionRect } from "../types.ts";
 import { ColorPicker, hexToRgb, rgbToHex } from "../../components/ColorPicker.tsx";
-import type { Rgb } from "./controls.tsx";
+import { PageMarginFields, type Rgb } from "./controls.tsx";
 import { PendingMarkList } from "./PendingMarkList.tsx";
 
 const TOOL_ID = "redact-pdf";
@@ -74,14 +76,17 @@ export function Stage() {
           p.yPct <= r.yPct + r.hPct
         );
       });
-      patchToolState(TOOL_ID, { selectedId: hit?.id });
+      patchToolState(TOOL_ID, { selectedId: hit?.id, positionDraft: undefined });
     },
     [doc?.objects, patchToolState],
   );
   const commit = useCallback(
     (rect: FractionRect, resizing: boolean) => {
       if (resizing) {
-        if (selected) moveObject(selected.id, { rect }, "Resize redaction", selected.payload);
+        if (selected) {
+          moveObject(selected.id, { rect }, "Resize redaction", selected.payload);
+          patchToolState(TOOL_ID, { positionDraft: undefined });
+        }
         return;
       }
       const id = addObject({
@@ -90,7 +95,7 @@ export function Stage() {
         rect,
         payload: { fill: fillColor, border: borderColor } satisfies RedactionPayload,
       });
-      patchToolState(TOOL_ID, { selectedId: id });
+      patchToolState(TOOL_ID, { selectedId: id, positionDraft: undefined });
     },
     [selected, moveObject, addObject, selectedPage, fillColor, borderColor, patchToolState],
   );
@@ -242,11 +247,103 @@ export function RedactionSearch() {
   return null;
 }
 
+type PositionDraft = { mark: CanvasObject; margins: CropMargins };
+
+function BoxPosition({
+  mark,
+  rect,
+  disabled,
+}: {
+  mark: CanvasObject;
+  rect: FractionRect;
+  disabled: boolean;
+}) {
+  const { moveObject, patchToolState } = useEditorActions();
+  const saved = useToolSlice(TOOL_ID).positionDraft as PositionDraft | undefined;
+  const draft = saved?.mark === mark ? saved : undefined;
+  const trigger = useRef<HTMLButtonElement>(null);
+  const original = cropMarginsFromRect(rect);
+  const { keep, error } = parseCropMargins(draft?.margins ?? original);
+  const changed =
+    !!draft &&
+    Object.entries(original).some(
+      ([edge, value]) => Number(draft.margins[edge as keyof CropMargins]) !== Number(value),
+    );
+  const edit = (margins?: CropMargins) =>
+    patchToolState(TOOL_ID, {
+      positionDraft: margins ? { mark, margins } : undefined,
+    });
+  const close = () => {
+    trigger.current?.focus({ preventScroll: true });
+    edit();
+  };
+  return (
+    <section className="pdf-redaction-position" aria-label="Selected box position">
+      <button
+        className="air-button"
+        type="button"
+        aria-expanded={!!draft}
+        ref={trigger}
+        disabled={disabled}
+        onClick={() => edit(draft ? undefined : original)}
+      >
+        Adjust selected box
+      </button>
+      {draft && (
+        <form
+          aria-label="Adjust selected box"
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (disabled || error || !changed) return;
+            // Zero margins describe the entire page for a redaction.
+            moveObject(
+              mark.id,
+              { rect: keep ?? { xPct: 0, yPct: 0, wPct: 1, hPct: 1 } },
+              "Resize redaction",
+              mark.payload,
+            );
+            close();
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              event.stopPropagation();
+              close();
+            }
+          }}
+        >
+          <p className="air-help" id="redaction-box-help">
+            Set the distance from each page edge.
+          </p>
+          <PageMarginFields
+            prefix="redaction-box"
+            margins={draft.margins}
+            onChange={edit}
+            disabled={disabled}
+            error={error}
+          />
+          {error && (
+            <p id="redaction-box-error" className="air-help air-help--error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="air-button" type="submit" disabled={disabled || !!error || !changed}>
+            Update box
+          </button>
+        </form>
+      )}
+    </section>
+  );
+}
+
 export function Panel() {
-  const { doc, busyLabel } = useEditorRead();
+  const { doc, busyLabel, selectedPage } = useEditorRead();
   const { addObjects, patchToolState, setSelectedPage } = useEditorActions();
   const slice = useToolSlice(TOOL_ID);
   const { fillColor, borderColor } = readStyle(slice);
+  const selected = doc?.objects.find(
+    (o) => o.id === slice.selectedId && o.kind === "redaction" && o.pageIndex === selectedPage,
+  );
   const piiTypes = (slice.piiTypes as Set<PiiType> | undefined) ?? defaultPiiTypes;
   type CandidateReview = Review<ReturnType<typeof detectPiiRects>[number]>;
   const review = slice.review as CandidateReview | undefined;
@@ -582,8 +679,10 @@ export function Panel() {
       </section>
       <PendingMarkList
         kind="redaction"
-        onSelect={(selectedId) => patchToolState(TOOL_ID, { selectedId })}
+        selectedId={selected?.id}
+        onSelect={(selectedId) => patchToolState(TOOL_ID, { selectedId, positionDraft: undefined })}
       />
+      {selected?.rect && <BoxPosition mark={selected} rect={selected.rect} disabled={blocked} />}
       <p className="air-help">
         Marks stay editable until export or another operation changes the PDF. Then marked pages
         become images: covered text is permanently removed, selectable text is lost on those pages,

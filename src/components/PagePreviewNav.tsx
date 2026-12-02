@@ -40,7 +40,7 @@ function findDestinations(query: string, total: number, directory: Directory): D
     const isExact = name === term;
     (isExact ? exact : related).push({ title, page, kind, exact: isExact });
   }
-  if (term)
+  if (term || directory.bookmarks.length === 0)
     directory.labels.forEach((label, i) => {
       if (label !== String(i + 1)) add(label, i + 1, "Page label");
     });
@@ -58,7 +58,7 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
   const [retry, setRetry] = useState(0);
   const field = useRef<HTMLInputElement>(null);
   const composing = useRef(false);
-  const results = useRef<HTMLUListElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const nextResult = useRef<number | null>(null);
   const id = useId();
   const status = `Page ${page + 1} of ${total}`;
@@ -71,6 +71,7 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
     setSearch(value);
     setSubmitted(false);
     setLimit(pageSize);
+    if (results.current) results.current.scrollTop = 0;
   }
 
   const data = bytes
@@ -112,24 +113,30 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
       setSubmitted(false);
       setOpen(false);
       onChange(target - 1);
-    } else if (ambiguous) results.current?.querySelector("button")?.focus();
+    } else if (ambiguous) results.current?.querySelector<HTMLButtonElement>("li button")?.focus();
     else field.current?.focus();
   }, [open, submitted, data, unique, ambiguous, target, onChange]);
 
   useEffect(() => {
     if (nextResult.current === null) return;
-    results.current?.children[nextResult.current]?.querySelector("button")?.focus();
+    results.current?.querySelectorAll<HTMLButtonElement>("li button")[nextResult.current]?.focus();
     nextResult.current = null;
   }, [limit]);
 
   const choices = ambiguous ? candidates : matches;
   const showList = choices.some((match) => match.kind !== "PDF page");
-  const canSearchNames =
-    !data ||
-    data.bookmarks.length > 0 ||
-    data.labels.some((label, i) => label && label !== String(i + 1));
+  // Base the drawer on the original list, so typing or loading more keeps the field still.
+  const browseCount = useMemo(
+    () =>
+      data?.bookmarks.length ||
+      data?.labels.filter((label, i) => label && label !== String(i + 1)).length ||
+      0,
+    [data],
+  );
+  const canSearchNames = !data || browseCount > 0;
   const noResults = !!data && !!search.trim() && !matches.length && !invalid;
   const label = data?.labels[page];
+  const currentPage = label && label !== String(page + 1) ? `${status} · ${label}` : status;
   return (
     <>
       <button
@@ -157,12 +164,20 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
         open={open}
         onClose={close}
         labelledBy={`${id}-title`}
-        panelClassName="pdf-page-jump-dialog"
+        describedBy={`${id}-current`}
+        panelClassName={
+          browseCount ? "pdf-page-jump-dialog pdf-page-jump-dialog--search" : "pdf-page-jump-dialog"
+        }
       >
         <header className="pdf-dialog__header">
-          <h2 id={`${id}-title`} className="pdf-dialog__title">
-            Go to page
-          </h2>
+          <div className="pdf-page-jump-context">
+            <h2 id={`${id}-title`} className="pdf-dialog__title">
+              Go to page
+            </h2>
+            <p id={`${id}-current`} className="air-help" title={currentPage}>
+              {currentPage}
+            </p>
+          </div>
           <ModalCloseButton onClick={close} label="Close page navigation" />
         </header>
         <form
@@ -174,148 +189,156 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
             if (!composing.current) setSubmitted(true);
           }}
         >
-          <label className="air-label" htmlFor={`${id}-number`}>
-            {canSearchNames ? "Page number, label or bookmark" : `Page number (1–${total})`}
-          </label>
-          <div className="pdf-page-jump-fields">
-            <div className="air-field-group">
-              <input
-                ref={field}
-                id={`${id}-number`}
-                className="air-field"
-                type={bytes ? "search" : "number"}
-                name="page"
-                min={bytes ? undefined : 1}
-                max={bytes ? undefined : total}
-                step={bytes ? undefined : 1}
-                required
-                inputMode={canSearchNames ? "text" : "numeric"}
-                onCompositionStart={() => {
-                  composing.current = true;
-                }}
-                onCompositionEnd={(event) => {
-                  composing.current = false;
-                  updateSearch(event.currentTarget.value);
-                }}
-                onKeyDown={(event) => {
-                  if (
-                    event.key === "Enter" &&
-                    (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
-                  )
-                    event.preventDefault();
-                }}
-                enterKeyHint="go"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={
-                  label && label !== String(page + 1)
-                    ? `Current: ${label} · PDF page ${page + 1}`
-                    : `Current: PDF page ${page + 1} of ${total}`
-                }
-                value={query}
-                data-dialog-initial-focus
-                aria-invalid={invalid || undefined}
-                aria-describedby={invalid ? `${id}-error` : undefined}
-                onChange={(event) => {
-                  setQuery(event.currentTarget.value);
-                  if (!composing.current) updateSearch(event.currentTarget.value);
-                }}
-              />
-              {bytes && (
-                <span className="air-field-actions">
-                  <button
-                    type="button"
-                    className="air-icon-button air-button--quiet air-field-clear"
-                    aria-label="Clear page search"
-                    hidden={!query}
-                    onClick={() => {
-                      setQuery("");
-                      updateSearch("");
-                      field.current?.focus();
-                    }}
-                  >
-                    <X size={18} strokeWidth={1.6} aria-hidden="true" />
-                  </button>
-                </span>
-              )}
-            </div>
-            <button type="submit" className="air-button air-button--primary">
-              Go
-            </button>
-          </div>
-          {invalid && (
-            <p id={`${id}-error`} role="alert" className="air-help air-help--error">
-              {query.trim() ? "No matching destination. " : ""}Enter a page from 1 to {total}
-              {canSearchNames ? ", a page label or a bookmark." : "."}
-            </p>
-          )}
-          <p className={!data || ambiguous || noResults ? "air-help" : "sr-only"} role="status">
-            {!data
-              ? "Reading page labels and bookmarks…"
-              : ambiguous
-                ? "Choose a destination below."
-                : noResults
-                  ? "No match. Try another page number or name."
-                  : showList
-                    ? `${choices.length} ${choices.length === 1 ? "destination" : "destinations"}`
-                    : ""}
-          </p>
-          {data?.partial && (
-            <div>
-              <p className="air-help">
-                Some page labels or bookmarks couldn’t be read. PDF page numbers are available.
-              </p>
-              <button
-                className="air-button"
-                type="button"
-                onClick={() => {
-                  setDirectory(undefined);
-                  setRetry((n) => n + 1);
-                }}
-              >
-                Retry
+          <div className="pdf-page-jump-query">
+            <label className="air-label" htmlFor={`${id}-number`}>
+              {canSearchNames ? "Page number, label or bookmark" : "Page number"}
+            </label>
+            <div className="pdf-page-jump-fields">
+              <div className="air-field-group">
+                <input
+                  ref={field}
+                  id={`${id}-number`}
+                  className="air-field"
+                  type={bytes ? "search" : "number"}
+                  name="page"
+                  min={bytes ? undefined : 1}
+                  max={bytes ? undefined : total}
+                  step={bytes ? undefined : 1}
+                  required
+                  inputMode={canSearchNames ? "text" : "numeric"}
+                  onCompositionStart={() => {
+                    composing.current = true;
+                  }}
+                  onCompositionEnd={(event) => {
+                    composing.current = false;
+                    updateSearch(event.currentTarget.value);
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.key === "Enter" &&
+                      (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                    )
+                      event.preventDefault();
+                  }}
+                  enterKeyHint="go"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={query}
+                  data-dialog-initial-focus
+                  aria-invalid={invalid || undefined}
+                  aria-describedby={invalid ? `${id}-error` : undefined}
+                  onChange={(event) => {
+                    setQuery(event.currentTarget.value);
+                    if (!composing.current) updateSearch(event.currentTarget.value);
+                  }}
+                />
+                {bytes && (
+                  <span className="air-field-actions">
+                    <button
+                      type="button"
+                      className="air-icon-button air-button--quiet air-field-clear"
+                      aria-label="Clear page search"
+                      hidden={!query}
+                      onClick={() => {
+                        setQuery("");
+                        updateSearch("");
+                        field.current?.focus();
+                      }}
+                    >
+                      <X size={18} strokeWidth={1.6} aria-hidden="true" />
+                    </button>
+                  </span>
+                )}
+              </div>
+              <button type="submit" className="air-button air-button--primary">
+                Go
               </button>
             </div>
-          )}
-          {showList && (
-            <ul
-              ref={results}
-              className="pdf-page-destinations"
-              aria-label={search.trim() ? "Matching destinations" : "Bookmarks"}
-            >
-              {choices.slice(0, limit).map((match, i) => (
-                <li key={`${match.kind}-${match.page}-${i}`}>
-                  <button
-                    type="button"
-                    className="air-button air-button--quiet"
-                    onClick={() => {
-                      onChange(match.page - 1);
-                      close();
-                    }}
-                  >
-                    <span>{match.title}</span>
-                    <span className="air-help">
-                      {match.kind === "PDF page"
-                        ? `Physical page ${match.page} of ${total}`
-                        : `${match.kind} · PDF page ${match.page} of ${total}`}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {showList && choices.length > limit && (
-            <button
-              type="button"
-              className="air-button"
-              onClick={() => {
-                nextResult.current = limit;
-                setLimit(limit + pageSize);
-              }}
-            >
-              Show more destinations
-            </button>
-          )}
+            {invalid && (
+              <p id={`${id}-error`} role="alert" className="air-help air-help--error">
+                {query.trim() ? "No matching destination. " : ""}Enter a page from 1 to {total}
+                {canSearchNames ? ", a page label or a bookmark." : "."}
+              </p>
+            )}
+          </div>
+          <div
+            ref={results}
+            className="pdf-page-jump-results air-scroll"
+            style={browseCount ? { blockSize: `${Math.min(browseCount, 6) * 3.75}rem` } : undefined}
+          >
+            <p className={!data || ambiguous || noResults ? "air-help" : "sr-only"} role="status">
+              {!data
+                ? "Reading page labels and bookmarks…"
+                : ambiguous
+                  ? "Choose a destination below."
+                  : noResults
+                    ? "No match. Try another page number or name."
+                    : showList
+                      ? `${choices.length} ${choices.length === 1 ? "destination" : "destinations"}`
+                      : ""}
+            </p>
+            {data?.partial && (
+              <div>
+                <p className="air-help">
+                  Some page labels or bookmarks couldn’t be read. PDF page numbers are available.
+                </p>
+                <button
+                  className="air-button"
+                  type="button"
+                  onClick={() => {
+                    setDirectory(undefined);
+                    setRetry((n) => n + 1);
+                  }}
+                >
+                  Retry
+                </button>
+              </div>
+            )}
+            {showList && (
+              <ul
+                className="pdf-page-destinations"
+                aria-label={
+                  search.trim()
+                    ? "Matching destinations"
+                    : data?.bookmarks.length
+                      ? "Bookmarks"
+                      : "Page labels"
+                }
+              >
+                {choices.slice(0, limit).map((match, i) => (
+                  <li key={`${match.kind}-${match.page}-${i}`}>
+                    <button
+                      type="button"
+                      className="air-button air-button--quiet"
+                      onClick={() => {
+                        onChange(match.page - 1);
+                        close();
+                      }}
+                    >
+                      <span>{match.title}</span>
+                      {match.kind !== "PDF page" && (
+                        <span className="air-help">
+                          {match.kind} · PDF page {match.page}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {showList && choices.length > limit && (
+              <button
+                type="button"
+                className="air-button"
+                onClick={() => {
+                  nextResult.current = limit;
+                  setLimit(limit + pageSize);
+                }}
+              >
+                Show more destinations
+              </button>
+            )}
+          </div>
         </form>
       </ModalShell>
     </>

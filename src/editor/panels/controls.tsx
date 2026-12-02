@@ -1,3 +1,4 @@
+import type { CropMargins } from "../crop.ts";
 // controls.tsx — Small shared form controls for the option-bearing overlay
 // tools (page numbers, Bates and other overlay panels). Designed to read well
 // in the narrow right panel AND the mobile bottom sheet: large tap targets,
@@ -65,3 +66,46 @@ export const TRANSPARENCY_CHECKER: React.CSSProperties = {
   backgroundPosition: "0 0,0 6px,6px -6px,-6px 0",
   backgroundColor: "#f8fafc",
 };
+
+/** Fractions of the visible page, expressed as editable distances from its edges. */
+export function PageMarginFields({
+  prefix,
+  margins,
+  onChange,
+  disabled,
+  error,
+  busyFocusFallback,
+}: {
+  prefix: string;
+  margins: CropMargins;
+  onChange: (next: CropMargins) => void;
+  disabled: boolean;
+  error: string;
+  busyFocusFallback?: boolean;
+}) {
+  return (
+    <div className="pdf-crop-margins">
+      {(["top", "right", "bottom", "left"] as const).map((edge) => (
+        <div className="pdf-property-field" key={edge}>
+          <label className="air-label" htmlFor={`${prefix}-${edge}`}>
+            {edge[0].toUpperCase() + edge.slice(1)} (%)
+          </label>
+          <input
+            id={`${prefix}-${edge}`}
+            name={edge}
+            data-busy-focus-fallback={(busyFocusFallback && edge === "top") || undefined}
+            className="air-field"
+            type="text"
+            inputMode="decimal"
+            value={margins[edge]}
+            aria-invalid={!!error}
+            aria-describedby={`${prefix}-${error ? "error" : "help"}`}
+            disabled={disabled}
+            autoComplete="off"
+            onChange={(e) => onChange({ ...margins, [edge]: e.target.value })}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
