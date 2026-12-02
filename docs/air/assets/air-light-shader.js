@@ -1,5 +1,5 @@
 /* Air light / Shaders 5.0.0. Generated; see THIRD_PARTY_LICENSES.txt. */
-// node_modules/.pnpm/shaders@5.0.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/shaders/dist/core/rolldown-runtime-D8jQpDG7.js
+// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/rolldown-runtime-D8jQpDG7.js
 var e = Object.defineProperty, t = (t, n) => {
 	let r = {};
 	for (var i in t) e(r, i, {
@@ -8,7 +8,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	});
 	return n || e(r, Symbol.toStringTag, { value: "Module" }), r;
 };
-// node_modules/.pnpm/shaders@5.0.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/shaders/dist/core/library-B40-fiN_.js
+// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/library-B40-fiN_.js
 function n(e) {
 	Symbol[e] === void 0 && Object.defineProperty(Symbol, e, {
 		value: Symbol.for(`Symbol.${e}`),
@@ -5219,7 +5219,7 @@ function Fd(e) {
 function Id() {
 	return Pd;
 }
-// node_modules/.pnpm/shaders@5.0.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/shaders/dist/core/transformations-BJOGLXXG.js
+// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/transformations-BJOGLXXG.js
 function Ld(e, t) {
 	let n = e.length, r, i, a = !1, o = !1;
 	Array.isArray(e[0]) ? r = e : (r = [e], n = r.length, a = !0), Array.isArray(t[0]) ? i = t : (i = t.length > 0 ? t.map((e) => [e]) : [[]], o = !0);
@@ -5640,7 +5640,7 @@ var bf = {
 	rad: 180 / Math.PI,
 	turn: 360
 }, xf = {
-	function: /^([a-z]+)\(((?:calc\(NaN\)|.)+?)\)$/i,
+	function: /^([a-z]+)\((.+)\)$/i,
 	number: /^([-+]?(?:[0-9]*\.)?[0-9]+(e[-+]?[0-9]+)?)$/i,
 	unitValue: RegExp(`(${Object.keys(bf).join("|")})$`),
 	singleArgument: /\/?\s*(none|NaN|calc\(NaN\)|[-+\w.]+(?:%|deg|g?rad|turn)?)/g
@@ -10608,7 +10608,7 @@ var Oy = (e) => Dy(e), ky = (e) => {
 	}[e.toLowerCase()];
 	return t === void 0 ? (console.warn(`Invalid color space mode: ${e}. Defaulting to 'linear'.`), 0) : t;
 };
-// node_modules/.pnpm/shaders@5.0.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/shaders/dist/core/source-NuViLsYo.js
+// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/source-NuViLsYo.js
 function Ny(e) {
 	return e?.[x];
 }
@@ -97988,7 +97988,7 @@ var nV = (e, t = !1) => ({
 	}, n)
 });
 iV("algebra", "a + b", Bz), iV("algebra", "a − b", Vz), iV("algebra", "a × b (scalar × vector broadcasts)", Hz), iV("algebra", "a ÷ b", Uz), aV("algebra", "min(a, b)", Qz), aV("algebra", "max(a, b)", $z), aV("algebra", "0 below edge a, 1 at/above: step(a, b) = b ≥ a ? 1 : 0", tB), rV("algebra", "−x", Wz), rV("algebra", "|x|", Gz), rV("algebra", "floor(x)", Kz), rV("algebra", "fract(x) — the repeating 0..1 sawtooth", qz), rV("algebra", "√x (x clamped ≥ 0)", (e, t) => Jz($z(e, t(0)))), rV("algebra", "e^x", Yz), rV("algebra", "sin(x) (radians)", Xz), rV("algebra", "cos(x) (radians)", Zz), rV("algebra", "clamp(x, 0, 1)", (e, t) => eB(e, t(0), t(1))), rV("algebra", "1 − x", (e) => Vz(1, e)), Object.entries(vd).filter(([, e]) => typeof e == "object" && !!e && e.kind === "wgslLib").map(([e]) => e);
-// node_modules/.pnpm/shaders@5.0.0_react-dom@19.3.1_react@19.3.1__react@19.3.1/node_modules/shaders/dist/core/index.js
+// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/index.js
 // @__NO_SIDE_EFFECTS__
 function oV() {
 	let e = /* @__PURE__ */ new Uint8Array(4), t = new Uint32Array(e.buffer);
