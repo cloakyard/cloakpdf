@@ -10,6 +10,7 @@ import {
 import { createSearchablePdfFromLayout } from "../../utils/pdf-operations.ts";
 import { type CanvasDoc, placedMarkTools, docToFile, hasPendingDestructive } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
+import { OcrWordReview, prepareWordReview, type WordReview } from "./OcrWordReview.tsx";
 import { PageThumb } from "../PageThumb.tsx";
 
 export const OCR_ID = "ocr";
@@ -33,6 +34,13 @@ const LANGUAGES = [
  * cannot distinguish a crop, rotation, undo or new redaction from its source. */
 export function ocrHasPreview(slice: Record<string, unknown>, doc: CanvasDoc | null): boolean {
   return !!doc && slice.sourceDoc === doc && Array.isArray(slice.layout);
+}
+
+function correctWord(layout: LayoutPage[], page: LayoutPage, index: number, text: string) {
+  const items = page.items.map((word, i) => (i === index ? { ...word, text } : word));
+  const edited = { ...page, items, text: "" };
+  edited.text = layoutToReadingOrderText(edited);
+  return layout.map((p) => (p === page ? edited : p));
 }
 
 export function OcrPreview() {
@@ -99,16 +107,11 @@ export function OcrPreview() {
                   <input
                     className="air-field"
                     value={recognised.items[wordIndex]?.text ?? ""}
-                    onChange={(e) => {
-                      const items = recognised.items.map((word, i) =>
-                        i === wordIndex ? { ...word, text: e.target.value } : word,
-                      );
-                      const edited = { ...recognised, items, text: "" };
-                      edited.text = layoutToReadingOrderText(edited);
+                    onChange={(e) =>
                       patchToolState(OCR_ID, {
-                        layout: layout.map((p) => (p === recognised ? edited : p)),
-                      });
-                    }}
+                        layout: correctWord(layout, recognised, wordIndex, e.currentTarget.value),
+                      })
+                    }
                   />
                 </label>
               </div>
@@ -137,12 +140,16 @@ export function OcrPreview() {
 }
 
 export function Panel() {
-  const { doc, busyLabel } = useEditorRead();
-  const { applyTransform, patchToolState, setActiveTool } = useEditorActions();
+  const { doc, busyLabel, selectedPage } = useEditorRead();
+  const { applyTransform, patchToolState, setActiveTool, setSelectedPage } = useEditorActions();
   const slice = useToolSlice(OCR_ID);
   const language = (slice.language as string) ?? "eng";
   const hasPreview = ocrHasPreview(slice, doc);
   const layout = hasPreview ? (slice.layout as LayoutPage[]) : [];
+  const review = hasPreview ? (slice.wordReview as WordReview | undefined) : undefined;
+  const current = review?.open ? review.words[review.index] : undefined;
+  const reviewButton = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef(false);
   const newPages = layout.filter((p) => p.source === "ocr" && p.items.length > 0).length;
   const missingPositions = layout.some(
     (p) => p.source === "ocr" && p.text.trim() && !p.items.length,
@@ -167,9 +174,27 @@ export function Panel() {
       patchToolState(OCR_ID, {
         sourceDoc: null,
         layout: null,
+        wordReview: null,
         notice: "Document changed. Extract again to use the current pages.",
       });
   }, [doc, slice.sourceDoc, patchToolState]);
+
+  useEffect(() => {
+    if (current && current.pageIndex !== selectedPage && review)
+      patchToolState(OCR_ID, { wordReview: { ...review, open: false } });
+    if (!current && returnFocus.current) {
+      returnFocus.current = false;
+      reviewButton.current?.focus();
+    }
+  }, [current, selectedPage, review, patchToolState]);
+
+  const step = (index: number) => {
+    if (!review) return;
+    const target = review.words[index];
+    if (target) setSelectedPage(target.pageIndex);
+    else returnFocus.current = true;
+    patchToolState(OCR_ID, { wordReview: { ...review, index, open: !!target } });
+  };
 
   const extract = async () => {
     if (!doc || busy || pending || extracting) return;
@@ -180,7 +205,7 @@ export function Panel() {
     setExtracting(true);
     setError(null);
     setProgress("Reading pages…");
-    patchToolState(OCR_ID, { sourceDoc: null, layout: null, notice: null });
+    patchToolState(OCR_ID, { sourceDoc: null, layout: null, wordReview: null, notice: null });
     try {
       const pages = await extractTextGeometry(docToFile(doc), {
         language,
@@ -197,7 +222,12 @@ export function Panel() {
         },
       });
       if (!signal.aborted)
-        patchToolState(OCR_ID, { sourceDoc: doc, layout: pages, previewView: "text" });
+        patchToolState(OCR_ID, {
+          sourceDoc: doc,
+          layout: pages,
+          previewView: "text",
+          wordReview: prepareWordReview(pages),
+        });
     } catch (e) {
       if (!signal.aborted)
         setError(
@@ -227,12 +257,33 @@ export function Panel() {
         patchToolState(OCR_ID, {
           sourceDoc: null,
           layout: null,
+          wordReview: null,
           notice: "Searchable text added. You can undo this change.",
         });
     } catch {
       /* The editor's error banner preserves the preview for retry/copy. */
     }
   };
+
+  if (doc && review && current && current.pageIndex === selectedPage) {
+    const page = layout[current.pageIndex];
+    return (
+      <OcrWordReview
+        bytes={doc.bytes}
+        page={page}
+        word={page.items[current.wordIndex]}
+        review={review}
+        onChange={(value) =>
+          patchToolState(OCR_ID, { layout: correctWord(layout, page, current.wordIndex, value) })
+        }
+        onStep={step}
+        onClose={() => {
+          returnFocus.current = true;
+          patchToolState(OCR_ID, { wordReview: { ...review, open: false } });
+        }}
+      />
+    );
+  }
 
   return (
     <div className="pdf-ocr-panel">
@@ -249,7 +300,13 @@ export function Panel() {
           options={LANGUAGES}
           disabled={extracting || busy}
           onChange={(value) =>
-            patchToolState(OCR_ID, { language: value, sourceDoc: null, layout: null, notice: null })
+            patchToolState(OCR_ID, {
+              language: value,
+              sourceDoc: null,
+              layout: null,
+              wordReview: null,
+              notice: null,
+            })
           }
         />
       </div>
@@ -297,6 +354,31 @@ export function Panel() {
                   ? "This document already has searchable text. Its existing text layer will be kept."
                   : "No text detected. Check the source and language, then try again."}
           </p>
+          {review && review.words.length > 0 && (
+            <>
+              <button
+                ref={reviewButton}
+                type="button"
+                className="air-button"
+                disabled={busy}
+                onClick={() => step(review.index === review.words.length ? 0 : review.index)}
+              >
+                {review.index === review.words.length
+                  ? "Review again"
+                  : review.index
+                    ? "Resume word review"
+                    : "Review uncertain words"}{" "}
+                ({review.words.length})
+              </button>
+              {review.index === review.words.length && (
+                <p className="air-help" role="status">
+                  {review.words.length === 1
+                    ? "Reviewed the flagged word."
+                    : `Reviewed all ${review.words.length} flagged words.`}
+                </p>
+              )}
+            </>
+          )}
           <button
             type="button"
             className="air-button air-button--primary"

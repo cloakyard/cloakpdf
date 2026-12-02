@@ -86,12 +86,14 @@ export function paintDestructiveMarks(
   pageIndex: number,
   objects: readonly CanvasObject[],
   pageBitmap?: HTMLCanvasElement | null,
+  redactionPreview?: { id: string; rect: FractionRect },
 ): void {
   for (const o of objects) {
     if (o.pageIndex !== pageIndex || !o.rect) continue;
     if (o.kind === "redaction") {
       const p = (o.payload ?? {}) as Partial<RedactionPayload>;
-      drawRedactionMark(ctx, o.rect, w, h, p.fill, p.border);
+      const rect = redactionPreview?.id === o.id ? redactionPreview.rect : o.rect;
+      drawRedactionMark(ctx, rect, w, h, p.fill, p.border);
     } else if (o.kind === "erase") {
       const p = (o.payload ?? {}) as Partial<ErasePayload>;
       drawEraseMark(ctx, o.rect, w, h, pageBitmap, p.mode ?? "fill", p.blockFrac);

@@ -27,6 +27,7 @@ import {
   useSetPageHost,
   useActiveStageProps,
 } from "./stage.tsx";
+import { useTouchMagnifier } from "./touch-magnifier.ts";
 import type { ViewState } from "./types.ts";
 import {
   distanceBetween,
@@ -298,6 +299,8 @@ export function PdfStage() {
   const availRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const { lensRef, show, hide, refresh } = useTouchMagnifier(stageRef, imageRef, canvasRef);
   const panStart = useRef<{
     pointerId: number;
     x: number;
@@ -310,6 +313,12 @@ export function PdfStage() {
   const pointersRef = useRef(new Map<number, ViewportPoint>());
   const pinchRef = useRef<PinchSnapshot | null>(null);
   const pinchActiveRef = useRef(false);
+  useLayoutEffect(() => {
+    return () => {
+      hide();
+      if (stageProps.touchMagnifier) toolPointerIdRef.current = null;
+    };
+  }, [hide, stageProps.touchMagnifier, selectedPage, doc?.bytes]);
   const page = doc?.pages[selectedPage] ?? null;
   const [available, setAvailable] = useState({ width: 0, height: 0 });
   const fit = useMemo(() => {
@@ -518,9 +527,18 @@ export function PdfStage() {
     // Always-on base layer: the pending destructive marks (redaction / erase),
     // so they stay visible no matter which tool is active — they aren't burned
     // into the page until export. The active tool's overlay paints on top.
-    paintDestructiveMarks(ctx, width, height, selectedPage, doc?.objects ?? [], pageBitmap);
+    paintDestructiveMarks(
+      ctx,
+      width,
+      height,
+      selectedPage,
+      doc?.objects ?? [],
+      pageBitmap,
+      stageProps.redactionPreview,
+    );
     stageProps.paintOverlay?.(ctx, width, height, selectedPage, pageBitmap);
-  }, [stageProps, selectedPage, doc?.objects, pageBitmap, view.zoom]);
+    refresh();
+  }, [stageProps, selectedPage, doc?.objects, pageBitmap, view.zoom, refresh]);
 
   // Always call the freshest repaint without re-subscribing the observer.
   const repaintRef = useRef(repaint);
@@ -616,6 +634,7 @@ export function PdfStage() {
       // Second finger down → enter pinch: zoom + two-finger pan the view,
       // overriding any tool draw or single-finger pan already in progress.
       if (pointersRef.current.size >= 2) {
+        hide();
         panStart.current = null;
         setIsPanning(false);
         // Tell the active tool to drop the draft the first finger started, so a
@@ -652,6 +671,7 @@ export function PdfStage() {
       if (hasToolPointer && pageHit && !isMiddleButton) {
         toolPointerIdRef.current = e.pointerId;
         stageProps.onPointerDown?.(toPoint(e), e);
+        if (isTouch && stageProps.touchMagnifier) show(e.clientX, e.clientY);
         return;
       }
       // Empty canvas always pans. With a tool active, a middle-button drag also
@@ -665,7 +685,16 @@ export function PdfStage() {
       setIsPanning(true);
       transientActiveRef.current = true;
     },
-    [beginPinch, editorOpen, finishWheelInteraction, hasToolPointer, stageProps, toPoint],
+    [
+      beginPinch,
+      editorOpen,
+      finishWheelInteraction,
+      hasToolPointer,
+      stageProps,
+      toPoint,
+      hide,
+      show,
+    ],
   );
 
   const onPointerMove = useCallback(
@@ -691,6 +720,7 @@ export function PdfStage() {
 
       if (toolPointerIdRef.current === e.pointerId) {
         stageProps.onPointerMove?.(toPoint(e), e);
+        if (e.pointerType === "touch" && stageProps.touchMagnifier) show(e.clientX, e.clientY);
         return;
       }
       const p = panStart.current;
@@ -711,7 +741,7 @@ export function PdfStage() {
         stageProps.onPointerMove?.(toPoint(e), e);
       }
     },
-    [hasToolPointer, setTransientView, stageProps, toPoint],
+    [hasToolPointer, setTransientView, stageProps, toPoint, show],
   );
 
   const onPointerUp = useCallback(
@@ -733,6 +763,7 @@ export function PdfStage() {
       }
       if (toolPointerIdRef.current === e.pointerId) {
         toolPointerIdRef.current = null;
+        hide();
         stageProps.onPointerUp?.(toPoint(e), e);
         return;
       }
@@ -742,13 +773,14 @@ export function PdfStage() {
         commitTransientView();
       }
     },
-    [beginPinch, commitTransientView, stageProps, toPoint],
+    [beginPinch, commitTransientView, stageProps, toPoint, hide],
   );
 
   // Pointer cancellation is an interruption, never a successful release. Drop
   // all local gesture state and tell the active tool to discard its draft
   // without committing a partial mark.
   const onPointerCancel = useCallback(() => {
+    hide();
     const toolWasActive = toolPointerIdRef.current != null;
     pointersRef.current.clear();
     pinchRef.current = null;
@@ -760,7 +792,7 @@ export function PdfStage() {
     // must be discarded.
     commitTransientView();
     if (toolWasActive) stageProps.onPointerCancel?.();
-  }, [commitTransientView, stageProps]);
+  }, [commitTransientView, stageProps, hide]);
 
   // The page surface is keyboard-focusable. Give the active tool first refusal
   // so a content key (e.g. Arrow to nudge a selected annotation) cannot also
@@ -905,6 +937,9 @@ export function PdfStage() {
       onPointerMove={page.thumbUrl ? onPointerMove : undefined}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
+      onLostPointerCapture={(e) => {
+        if (e.target === e.currentTarget && pointersRef.current.has(e.pointerId)) onPointerCancel();
+      }}
     >
       <div ref={availRef} className="relative flex h-full w-full items-center justify-center">
         <m.div
@@ -939,6 +974,7 @@ export function PdfStage() {
           {thumbUrl && (
             <img
               key={thumbUrl}
+              ref={imageRef}
               src={thumbUrl}
               alt={`Page ${selectedPage + 1}`}
               className="editor-paper-image"
@@ -968,6 +1004,7 @@ export function PdfStage() {
           )}
         </m.div>
       </div>
+      <canvas ref={lensRef} hidden aria-hidden="true" className="editor-touch-magnifier" />
       {!page.thumbUrl && (
         <div
           className="editor-canvas-unavailable"

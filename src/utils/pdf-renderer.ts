@@ -73,11 +73,12 @@ export function revokeThumbnails(urls: string[]): void {
  * @param scale - Render scale factor.
  * @returns `{ canvas, ctx }` ready for use.
  */
-async function renderPage(
+export async function renderPage(
   pdf: PDFDocumentProxy,
   pageNum: number,
   scale: number,
   preview = false,
+  signal?: AbortSignal,
 ): Promise<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D }> {
   const page = await pdf.getPage(pageNum);
   const natural = page.getViewport({ scale: 1 });
@@ -86,13 +87,21 @@ async function renderPage(
   const viewport = page.getViewport({ scale: boundedScale });
   const canvas = document.createElement("canvas");
   try {
+    signal?.throwIfAborted();
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error(`Failed to acquire 2D canvas context for page ${pageNum}`);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
+    const task = page.render({ canvasContext: ctx, viewport, canvas });
+    const cancel = () => task.cancel();
+    signal?.addEventListener("abort", cancel, { once: true });
+    try {
+      await task.promise;
+    } finally {
+      signal?.removeEventListener("abort", cancel);
+    }
     return { canvas, ctx };
   } catch (error) {
     canvas.width = canvas.height = 0;
@@ -229,73 +238,114 @@ export async function pageWhitenessScores(file: File): Promise<number[]> {
   }
 }
 
-/** Resolve named and explicit outline destinations against the current page tree. */
-export async function readPageBookmarks(bytes: Uint8Array, signal: AbortSignal) {
+/** Read catalog navigation without retaining a PDF.js worker or transferring editor bytes. */
+async function readNavigationData<T>(
+  bytes: Uint8Array,
+  signal: AbortSignal,
+  read: (pdf: PDFDocumentProxy) => Promise<T>,
+): Promise<T> {
+  signal.throwIfAborted();
   const task = pdfjsLib.getDocument({ data: bytes.slice(), wasmUrl: PDFJS_WASM_URL });
-  const abort = () => {
-    void task.destroy();
-  };
+  const abort = () => void task.destroy();
   signal.addEventListener("abort", abort, { once: true });
   try {
-    const pdf = await task.promise;
-    const roots = (await pdf.getOutline()) ?? [];
-    const rows: (Pick<BookmarkEntry, "destination" | "appearance" | "originalTarget"> & {
-      title: string;
-      page: number;
-      level: number;
-    })[] = [];
-    async function visit(nodes: typeof roots, parent: number[]) {
-      for (const [position, node] of nodes.entries()) {
-        const path = [...parent, position],
-          level = path.length;
-        signal.throwIfAborted();
-        const dest =
-          typeof node.dest === "string" ? await pdf.getDestination(node.dest) : node.dest;
-        const appearance = { bold: node.bold, italic: node.italic, color: Array.from(node.color) };
-        if (!Array.isArray(dest) || dest[0] == null) {
-          rows.push({
-            title: node.title,
-            page: 1,
-            level,
-            appearance,
-            originalTarget: {
-              title: node.title,
-              path,
-              label:
-                node.url ||
-                node.unsafeUrl ||
-                (node.items.length ? "Outline section" : "Original bookmark action"),
-            },
-          });
-          await visit(node.items, path);
-          continue;
-        }
-        const index = typeof dest[0] === "number" ? dest[0] : await pdf.getPageIndex(dest[0]);
-        if (index < 0 || index >= pdf.numPages)
-          throw new Error("A bookmark points outside this document.");
-        const mode = dest[1]?.name,
-          args = dest.slice(2);
-        if (
-          typeof mode !== "string" ||
-          !args.every(
-            (value) => value === null || (typeof value === "number" && Number.isFinite(value)),
-          )
-        )
-          throw new Error("A bookmark has an unsupported destination.");
-        rows.push({
-          title: node.title,
-          page: index + 1,
-          level,
-          destination: { mode, args },
-          appearance,
-        });
-        await visit(node.items, path);
-      }
-    }
-    await visit(roots, []);
-    return rows;
+    return await read(await task.promise);
   } finally {
     signal.removeEventListener("abort", abort);
     await task.destroy();
   }
+}
+
+/** Resolve named and explicit outline destinations against the current page tree. */
+async function resolvePageBookmarks(
+  pdf: PDFDocumentProxy,
+  signal: AbortSignal,
+  onInvalid?: () => void,
+) {
+  const roots = (await pdf.getOutline()) ?? [];
+  type Row = Pick<BookmarkEntry, "destination" | "appearance" | "originalTarget"> & {
+    title: string;
+    page: number;
+    level: number;
+  };
+  const rows: Row[] = [];
+  async function readRow(node: (typeof roots)[number], path: number[]): Promise<Row> {
+    const dest = typeof node.dest === "string" ? await pdf.getDestination(node.dest) : node.dest;
+    const base = {
+      title: node.title,
+      level: path.length,
+      appearance: { bold: node.bold, italic: node.italic, color: Array.from(node.color) },
+    };
+    if (!Array.isArray(dest) || dest[0] == null) {
+      return {
+        ...base,
+        page: 1,
+        originalTarget: {
+          title: node.title,
+          path,
+          label:
+            node.url ||
+            node.unsafeUrl ||
+            (node.items.length ? "Outline section" : "Original bookmark action"),
+        },
+      };
+    }
+    const index = typeof dest[0] === "number" ? dest[0] : await pdf.getPageIndex(dest[0]);
+    if (!Number.isInteger(index) || index < 0 || index >= pdf.numPages)
+      throw new Error("A bookmark points outside this document.");
+    const mode = dest[1]?.name,
+      args = dest.slice(2);
+    if (
+      typeof mode !== "string" ||
+      !args.every(
+        (value) => value === null || (typeof value === "number" && Number.isFinite(value)),
+      )
+    )
+      throw new Error("A bookmark has an unsupported destination.");
+    return { ...base, page: index + 1, destination: { mode, args } };
+  }
+  async function visit(nodes: typeof roots, parent: number[]) {
+    for (const [position, node] of nodes.entries()) {
+      const path = [...parent, position];
+      signal.throwIfAborted();
+      try {
+        rows.push(await readRow(node, path));
+      } catch (error) {
+        // The editor preserves every row on save. The picker can still offer valid siblings.
+        signal.throwIfAborted();
+        if (!onInvalid) throw error;
+        onInvalid();
+      }
+      await visit(node.items, path);
+    }
+  }
+  await visit(roots, []);
+  return rows;
+}
+
+export function readPageBookmarks(bytes: Uint8Array, signal: AbortSignal) {
+  return readNavigationData(bytes, signal, (pdf) => resolvePageBookmarks(pdf, signal));
+}
+
+export function readPageNavigation(bytes: Uint8Array, signal: AbortSignal) {
+  return readNavigationData(bytes, signal, async (pdf) => {
+    let invalidBookmark = false;
+    const [labels, outline] = await Promise.allSettled([
+      pdf.getPageLabels(),
+      resolvePageBookmarks(pdf, signal, () => {
+        invalidBookmark = true;
+      }),
+    ]);
+    signal.throwIfAborted();
+    return {
+      labels: labels.status === "fulfilled" ? (labels.value ?? []) : [],
+      bookmarks:
+        outline.status === "fulfilled"
+          ? outline.value
+              .filter((row) => !row.originalTarget && row.title.trim())
+              .map(({ title, page }) => ({ title, page }))
+          : [],
+      partial: invalidBookmark || labels.status === "rejected" || outline.status === "rejected",
+    };
+  });
 }

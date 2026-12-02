@@ -94,6 +94,7 @@ export function EditorTopBar() {
               page={selectedPage}
               total={doc.pageCount}
               onChange={setSelectedPage}
+              bytes={doc.bytes}
               compact
             />
           )}

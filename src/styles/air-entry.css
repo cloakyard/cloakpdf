@@ -12,6 +12,14 @@
   touch-action: none;
   user-select: none;
 }
+.editor-touch-magnifier {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+  border-radius: var(--air-radius-panel);
+  outline: 1px solid var(--air-line-control);
+  box-shadow: var(--air-shadow-dialog);
+}
 .editor-paper {
   position: relative;
   background: white;
@@ -1141,6 +1149,26 @@ body:has(.pdf-site) {
   min-width: 0;
   font-size: max(16px, var(--air-text-body));
 }
+.pdf-page-destinations {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.pdf-page-destinations li {
+  border-block-start: 1px solid var(--air-line);
+}
+.pdf-page-destinations button {
+  display: grid;
+  justify-items: start;
+  justify-content: stretch;
+  gap: 2px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 .pdf-compare,
 .pdf-compare-file,
 .pdf-compare-results {
@@ -1838,6 +1866,73 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 
 .pdf-export-feedback:has(.air-notice) {
   flex-basis: 100%;
+}
+
+/* The scrollable paper is the prepared PDF. Controls stay in the export sheet. */
+.pdf-export-preview-button {
+  justify-self: start;
+}
+.pdf-dialog.pdf-dialog--proof {
+  width: min(48rem, 100%);
+}
+.pdf-dialog--proof .pdf-dialog__header {
+  align-items: center;
+}
+.pdf-dialog--proof .pdf-export-body {
+  gap: 12px;
+}
+.pdf-dialog--proof .pdf-dialog__description {
+  overflow-wrap: anywhere;
+}
+.pdf-proof-controls,
+.pdf-proof-controls form,
+.pdf-proof-controls [role="group"] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.pdf-proof-controls {
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.pdf-proof-controls input {
+  inline-size: 4.5em;
+  min-inline-size: 44px;
+  text-align: center;
+}
+.pdf-proof-controls span {
+  font-variant-numeric: tabular-nums;
+}
+.pdf-proof-viewport {
+  scrollbar-gutter: stable;
+  position: relative;
+  min-inline-size: 0;
+  block-size: clamp(9rem, 48dvh, 35rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--air-surface-soft);
+  border: 1px solid var(--air-line);
+  border-radius: var(--air-radius-control);
+}
+.pdf-proof-paper {
+  margin-inline: auto;
+}
+.pdf-proof-paper canvas {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  background: white;
+}
+.pdf-proof-status {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 12px;
+  color: var(--air-ink-secondary);
+}
+.pdf-proof-status button {
+  margin-block-start: 8px;
 }
 
 /* Ask PDF: quiet reading space, one-contour composer, immediate token updates. */
@@ -2833,6 +2928,35 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 }
 .pdf-ocr-panel__notice {
   gap: var(--air-space-8);
+}
+.pdf-ocr-word-crop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--air-space-8);
+  min-width: 0;
+  min-height: 5rem;
+  overflow: hidden;
+  border: 1px solid var(--air-line);
+  border-radius: var(--air-radius-control);
+  background: var(--air-surface-soft);
+}
+.pdf-ocr-word-crop canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 5rem;
+  object-fit: contain;
+}
+.pdf-ocr-word-crop canvas[hidden] {
+  display: none;
+}
+.pdf-ocr-review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--air-space-8);
+}
+.pdf-ocr-review-actions .air-button {
+  flex: 1 1 auto;
 }
 .pdf-ocr-preview {
   container-type: inline-size;

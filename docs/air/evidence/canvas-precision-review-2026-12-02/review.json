@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-02",
+  "scope": "Touch precision, final PDF preview, page-label and bookmark navigation, and guided OCR word review in the canvas editor.",
+  "evidence": "layouts.json.gz",
+  "touchMagnifier": {
+    "regressions": [
+      "tests/e2e/precision-touch.e2e.ts",
+      "tests/e2e/crop-furniture.e2e.ts",
+      "tests/e2e/table-detail.e2e.ts",
+      "tests/e2e/editor-interactions.e2e.ts"
+    ],
+    "checks": [
+      "Compare lens pixels with a colour fixture and a staged redaction",
+      "Move crop and redaction handles, cancel the edit, and undo a committed resize",
+      "Drag a table divider with touch",
+      "Release capture, switch tools and pinch to navigate",
+      "Keep the lens inside the visible stage and clear of the finger"
+    ],
+    "coverage": "Chromium covered 44 viewport, theme and text-size combinations. WebKit sampled five viewport sizes with simulated touch pointer input."
+  },
+  "finalPdfPreview": {
+    "regression": "tests/e2e/export-dialog.e2e.ts",
+    "checks": [
+      "Observe the original red rectangle and the resulting grayscale pixels after changing output options",
+      "Match the exact output byte count and compare the actual download byte for byte with the inspected File",
+      "Confirm a pending redaction is burned into both the inspected page and the downloaded PDF",
+      "Go to another page by button or keyboard, handle invalid entry, zoom in and return to fit",
+      "Retry after a failed preview and keep Download reachable with enlarged text"
+    ],
+    "coverage": "Chromium exercised 64 layout states of the export preview. Production Chromium and WebKit each exercised 48 viewport, theme and text-size combinations at 320–1920 CSS px. Chromium also exercised native browser zoom at 200%."
+  },
+  "pageDestinations": {
+    "regressions": ["tests/e2e/page-destinations.e2e.ts", "tests/e2e/editor-navigation.e2e.ts"],
+    "checks": [
+      "Choose a duplicate label or bookmark by its physical PDF page",
+      "Jump to Roman and prefixed labels and named destinations",
+      "Keep staged edits and restore focus to the page counter",
+      "Handle missing destinations while keeping valid siblings available",
+      "Refresh destinations after changing PDF bookmarks"
+    ],
+    "coverage": "Chromium and WebKit each exercised 48 layouts. The navigation regression also exercised 176 tool selections and 176 responsive navigation states."
+  },
+  "ocrWordReview": {
+    "regression": "tests/e2e/ocr-layout.e2e.ts",
+    "checks": [
+      "Queue OCR words with valid recognition confidence below 80",
+      "Magnify original scan pixels from a rotated and cropped page",
+      "Keep, correct, revisit and resume words across pages",
+      "Confirm corrected searchable text and unchanged visible PDF pixels",
+      "Recover from an unavailable source crop",
+      "Through the production UI in Chromium and iPhone WebKit, finish a real review and download a four-page PDF whose text independently contains the correction"
+    ],
+    "coverage": "Chromium exercised 22 guided layouts in light and dark, alongside 34 standard OCR preview states. WebKit exercised 16 layouts with default and enlarged text."
+  },
+  "visualExamples": [
+    "mobile-pdf-preview.png",
+    "mobile-touch-magnifier.png",
+    "mobile-original-word.png",
+    "mobile-page-destinations.png"
+  ],
+  "limitations": "Viewport, touch and zoom checks used browser automation. Physical handsets and spoken screen reader output were outside this run."
+}

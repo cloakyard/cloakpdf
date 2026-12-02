@@ -28,8 +28,10 @@ export function RegionStage({
   busy,
   revision,
   paintUnderlay,
+  touchMagnifier,
 }: {
   area?: FracRect;
+  touchMagnifier?: PdfStageProps["touchMagnifier"];
   paintUnderlay?: PdfStageProps["paintOverlay"];
   onBox: (area: FracRect) => void;
   onTap?: (point: Point) => boolean;
@@ -176,6 +178,7 @@ export function RegionStage({
     [area, anchor, cursor, guides, paintUnderlay],
   );
   useStageProps({
+    touchMagnifier: busy ? undefined : touchMagnifier,
     paintOverlay,
     cursor: busy ? "default" : "crosshair",
     onPointerDown: busy ? undefined : onPointerDown,

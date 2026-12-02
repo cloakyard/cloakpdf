@@ -5,6 +5,7 @@
 // unmount so a stale overlay never bleeds into the next tool. This is what
 // keeps the page raster from flashing when the user changes tools.
 
+import type { FractionRect } from "./types.ts";
 import {
   createContext,
   type CSSProperties,
@@ -68,6 +69,10 @@ export interface PdfStageProps {
   keyboardHelp?: string;
   /** Additional active-tool shortcuts exposed on the page region. */
   keyboardShortcuts?: string;
+  /** Identifies precision tools that show the lens during a single touch. */
+  touchMagnifier?: "crop" | "redact" | "table";
+  /** Substitute the live rectangle at its original paint order during a resize. */
+  redactionPreview?: { id: string; rect: FractionRect };
   cursor?: CSSProperties["cursor"];
 }
 
@@ -191,6 +196,8 @@ function shallowEqual(a: PdfStageProps, b: PdfStageProps): boolean {
     a.onKeyDown === b.onKeyDown &&
     a.keyboardHelp === b.keyboardHelp &&
     a.keyboardShortcuts === b.keyboardShortcuts &&
+    a.touchMagnifier === b.touchMagnifier &&
+    a.redactionPreview === b.redactionPreview &&
     a.cursor === b.cursor
   );
 }

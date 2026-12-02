@@ -41,6 +41,8 @@ import { textSelectionBounds } from "./text-select.ts";
 
 /** A single positioned text run. Coordinates are PDF points, top-left origin. */
 export interface LayoutItem {
+  /** Tesseract word certainty, 0–100. Native text and engines without a score omit it. */
+  confidence?: number;
   text: string;
   x: number;
   y: number;
@@ -1188,6 +1190,11 @@ async function ocrScannedPages(
                     const { x0, y0, x1, y1 } = word.bbox;
                     items.push({
                       text,
+                      ...(Number.isFinite(word.confidence) &&
+                      word.confidence >= 0 &&
+                      word.confidence <= 100
+                        ? { confidence: word.confidence }
+                        : {}),
                       x: x0 / pageScale,
                       y: y0 / pageScale,
                       width: (x1 - x0) / pageScale,

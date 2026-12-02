@@ -120,6 +120,7 @@ export function TableStage({ page }: { page: TextPage }) {
   );
   return (
     <RegionStage
+      touchMagnifier="table"
       revision={page.bytes}
       area={region?.area}
       guides={guides}

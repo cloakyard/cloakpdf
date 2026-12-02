@@ -6,10 +6,10 @@
 // (text physically destroyed) only at export, or just before the next byte
 // transform — see EditorContext.applyTransform + doc.ts flattenDestructiveObjects.
 // The committed boxes paint as an always-on base layer in PdfStage; the Stage
-// here only draws the in-progress drag box. Shares the geometry + PII pipeline with text extraction. See CLAUDE.md (redaction is destructive).
+// here paints the in-progress box and selected handles. Shares the geometry + PII pipeline with text extraction. See CLAUDE.md (redaction is destructive).
 
 import { AlertTriangle, ScanSearch, Search } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import {
   detectPiiRects,
   extractTextGeometry,
@@ -27,6 +27,8 @@ import {
 } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
 import { drawRedactionMark } from "../overlay-paint.ts";
+import { drawSelectionChrome } from "../resize-handles.ts";
+import { selectionBox, useBoxDrag } from "../use-box-drag.ts";
 import { type StagePoint, useStageProps } from "../stage.tsx";
 import type { FractionRect } from "../types.ts";
 import { ColorPicker, hexToRgb, rgbToHex } from "../../components/ColorPicker.tsx";
@@ -51,103 +53,75 @@ function readStyle(slice: Record<string, unknown>): RedactStyle {
 }
 
 export function Stage() {
-  const { selectedPage } = useEditorRead();
-  const { addObject } = useEditorActions();
-  const { fillColor, borderColor } = readStyle(useToolSlice(TOOL_ID));
-  const startRef = useRef<{ x: number; y: number } | null>(null);
-  const [box, setBox] = useState<FractionRect | null>(null);
-
-  // rAF-coalesce the in-progress drag box: a 120Hz pointer stream otherwise
-  // fires setBox (→ a Stage re-render → an overlay repaint) on every raw move.
-  // Buffer the latest rect in a ref and flush at most once per frame — mirrors
-  // PdfStage's scheduleView idiom.
-  const pendingRef = useRef<FractionRect | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const scheduleBox = useCallback((r: FractionRect) => {
-    pendingRef.current = r;
-    if (frameRef.current != null) return;
-    frameRef.current = requestAnimationFrame(() => {
-      frameRef.current = null;
-      if (pendingRef.current) setBox(pendingRef.current);
-    });
-  }, []);
-  const cancelFrame = useCallback(() => {
-    if (frameRef.current != null) {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
-    pendingRef.current = null;
-  }, []);
-  useEffect(() => cancelFrame, [cancelFrame]);
-
-  // Committed redaction boxes paint as the PdfStage base layer (always visible);
-  // here we draw only the in-progress drag box, in the current chosen colours.
+  const { doc, selectedPage } = useEditorRead();
+  const { addObject, moveObject, patchToolState } = useEditorActions();
+  const slice = useToolSlice(TOOL_ID);
+  const { fillColor, borderColor } = readStyle(slice);
+  const selected = doc?.objects.find(
+    (o) => o.kind === "redaction" && o.id === slice.selectedId && o.pageIndex === selectedPage,
+  );
+  const tap = useCallback(
+    (p: StagePoint) => {
+      const hit = doc?.objects.findLast((o) => {
+        const r = o.rect;
+        return (
+          o.kind === "redaction" &&
+          o.pageIndex === p.pageIndex &&
+          r &&
+          p.xPct >= r.xPct &&
+          p.xPct <= r.xPct + r.wPct &&
+          p.yPct >= r.yPct &&
+          p.yPct <= r.yPct + r.hPct
+        );
+      });
+      patchToolState(TOOL_ID, { selectedId: hit?.id });
+    },
+    [doc?.objects, patchToolState],
+  );
+  const commit = useCallback(
+    (rect: FractionRect, resizing: boolean) => {
+      if (resizing) {
+        if (selected) moveObject(selected.id, { rect }, "Resize redaction", selected.payload);
+        return;
+      }
+      const id = addObject({
+        kind: "redaction",
+        pageIndex: selectedPage,
+        rect,
+        payload: { fill: fillColor, border: borderColor } satisfies RedactionPayload,
+      });
+      patchToolState(TOOL_ID, { selectedId: id });
+    },
+    [selected, moveObject, addObject, selectedPage, fillColor, borderColor, patchToolState],
+  );
+  const { draft, handlers } = useBoxDrag({
+    selected: selected?.rect,
+    selectionId: selected?.id,
+    revision: doc?.bytes,
+    page: selectedPage,
+    minimum: 0.01,
+    commit,
+    tap,
+  });
   const paintOverlay = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-      if (box) drawRedactionMark(ctx, box, w, h, fillColor, borderColor);
+      if (!draft && selected?.rect) drawSelectionChrome(ctx, selectionBox(selected.rect), w, h);
+      if (draft && !draft.resizing)
+        drawRedactionMark(ctx, draft.rect, w, h, fillColor, borderColor);
     },
-    [box, fillColor, borderColor],
+    [draft, fillColor, borderColor, selected],
   );
-
-  // Memoised handlers so the stage-props registration shallow-bails on renders
-  // that don't change the draft box (keeps the overlay from re-registering per
-  // frame). The final rect is recomputed from startRef + the up-point, so it
-  // never depends on the throttled draft state.
-  const onPointerDown = useCallback((p: StagePoint) => {
-    startRef.current = { x: p.xPct, y: p.yPct };
-  }, []);
-  const onPointerMove = useCallback(
-    (p: StagePoint) => {
-      const s = startRef.current;
-      if (!s) return;
-      scheduleBox({
-        xPct: Math.min(s.x, p.xPct),
-        yPct: Math.min(s.y, p.yPct),
-        wPct: Math.abs(p.xPct - s.x),
-        hPct: Math.abs(p.yPct - s.y),
-      });
-    },
-    [scheduleBox],
+  const redactionPreview = useMemo(
+    () => (draft?.resizing && selected ? { id: selected.id, rect: draft.rect } : undefined),
+    [draft, selected],
   );
-  const onPointerUp = useCallback(
-    (p: StagePoint) => {
-      const s = startRef.current;
-      startRef.current = null;
-      cancelFrame();
-      setBox(null);
-      if (!s) return;
-      const rect: FractionRect = {
-        xPct: Math.min(s.x, p.xPct),
-        yPct: Math.min(s.y, p.yPct),
-        wPct: Math.abs(p.xPct - s.x),
-        hPct: Math.abs(p.yPct - s.y),
-      };
-      if (rect.wPct > 0.01 && rect.hPct > 0.01) {
-        addObject({
-          kind: "redaction",
-          pageIndex: selectedPage,
-          rect,
-          payload: { fill: fillColor, border: borderColor } satisfies RedactionPayload,
-        });
-      }
-    },
-    [addObject, selectedPage, fillColor, borderColor, cancelFrame],
-  );
-  const onPointerCancel = useCallback(() => {
-    startRef.current = null;
-    cancelFrame();
-    setBox(null);
-  }, [cancelFrame]);
-
   useStageProps({
+    touchMagnifier: "redact",
     cursor: "crosshair",
     paintOverlay,
-    onPointerDown,
-    onPointerMove,
-    onPointerUp,
-    onPointerCancel,
+    ...handlers,
+    redactionPreview,
   });
-
   return null;
 }
 
@@ -365,7 +339,7 @@ export function Panel() {
           Applying another edit also embeds existing marks on redacted pages before covering them.
         </p>
       )}
-      <p>Find sensitive text or draw boxes on the page. Review each mark before exporting.</p>
+      <p>Find sensitive text or draw a box. Select a box to adjust its handles before exporting.</p>
       <section aria-label="Smart redaction">
         <fieldset className="air-choice-group" disabled={blocked}>
           <legend>Detect sensitive data</legend>
@@ -606,7 +580,10 @@ export function Panel() {
         />
         <p className="air-help">Colours apply to the next boxes you add.</p>
       </section>
-      <PendingMarkList kind="redaction" />
+      <PendingMarkList
+        kind="redaction"
+        onSelect={(selectedId) => patchToolState(TOOL_ID, { selectedId })}
+      />
       <p className="air-help">
         Marks stay editable until export or another operation changes the PDF. Then marked pages
         become images: covered text is permanently removed, selectable text is lost on those pages,

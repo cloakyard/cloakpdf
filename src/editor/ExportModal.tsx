@@ -1,6 +1,8 @@
 // Export choices transform private document bytes; the working document and history stay intact.
 import {
   AlertTriangle,
+  ArrowLeft,
+  Eye,
   Download,
   FileCode2,
   FileText,
@@ -10,7 +12,7 @@ import {
   Scissors,
   Type,
 } from "lucide-react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ModalCloseButton, ModalShell } from "../components/ModalShell.tsx";
 import { downloadBlob, downloadPdf, pdfFilename } from "../utils/file-helpers.ts";
 import { extractLayout, extractMarkdown, layoutToPlainText } from "../utils/layout-extract.ts";
@@ -24,11 +26,24 @@ import {
   stripMetadata,
 } from "../utils/pdf-operations.ts";
 import { renderPagesToBlobs } from "../utils/pdf-renderer.ts";
+import { FinalPdfPreview } from "./FinalPdfPreview.tsx";
 import { placedMarkTools, flattenDestructiveObjects } from "./doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "./EditorContext.tsx";
 import { hasPendingPageChanges, ORGANIZE_ID } from "./panels/OrganizeTool.tsx";
 
 const IMAGE_DPI = 150;
+
+type Intent = "preview" | "download";
+
+function outputSize(bytes: number) {
+  const exact = `${bytes.toLocaleString()} bytes`;
+  if (bytes < 1000) return exact;
+  const mb = bytes >= 1_000_000;
+  const amount = (bytes / (mb ? 1_000_000 : 1000)).toLocaleString(undefined, {
+    maximumFractionDigits: 2,
+  });
+  return `${amount} ${mb ? "MB" : "kB"} (${exact})`;
+}
 
 type Quality = "low" | "medium" | "high";
 type Format = "pdf" | "images" | "contact" | "split" | "text" | "markdown";
@@ -94,14 +109,19 @@ function OptionRow({
 }
 
 export function ExportButton() {
-  const { doc, busyLabel, layout } = useEditorRead();
+  const { doc, busyLabel, layout, selectedPage } = useEditorRead();
   const compact = layout !== "desktop";
   const { setActiveTool, setViewMode, setSelectedPage } = useEditorActions();
   const unapplied = placedMarkTools.filter((t) => doc?.objects.some((o) => o.kind === t.kind));
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const running = useRef(false);
+  const running = useRef<{ intent: Intent; controller: AbortController } | null>(null);
+  const [intent, setIntent] = useState<Intent>("download");
+  const [showPreview, setShowPreview] = useState(false);
+  const previewButton = useRef<HTMLButtonElement>(null);
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+  useEffect(() => () => running.current?.controller.abort(), []);
 
   // Output selection + modifiers. Modifiers only apply to a PDF output.
   const [format, setFormat] = useState<Format>("pdf");
@@ -113,9 +133,6 @@ export function ExportButton() {
   const [stripMeta, setStripMeta] = useState(false);
 
   const busy = phase !== null;
-  const close = () => {
-    if (!running.current) setOpen(false);
-  };
 
   const baseName = doc ? doc.fileName.replace(/\.pdf$/i, "") : "document";
   // Pending redaction / erase marks are flattened into the bytes at export — so
@@ -146,51 +163,76 @@ export function ExportButton() {
   // Build the final PDF by applying the enabled modifiers in a fixed order:
   // flatten (bake vectors) → grayscale → compress (rasterise) → repair (clean up).
   // Each op takes a File and returns bytes, so we re-wrap between steps.
-  const buildPdf = useCallback(async (): Promise<{ bytes: Uint8Array; suffix: string }> => {
-    if (!doc) throw new Error("No document");
-    const tags: string[] = [];
-    let bytes = await flattenDestructiveObjects(doc);
-    // Private copy (slice) so the first modifier's PDF.js worker can't detach
-    // the doc's canonical bytes — flatten returns them verbatim when empty.
-    let file = new File([bytes.slice(0) as Uint8Array<ArrayBuffer>], doc.fileName, {
-      type: "application/pdf",
-    });
-    const next = (b: Uint8Array) => {
-      bytes = b;
-      file = new File([b as Uint8Array<ArrayBuffer>], doc.fileName, { type: "application/pdf" });
-    };
-    if (flatten) {
-      next(await flattenPdf(file));
-      tags.push("flattened");
-    }
-    if (grayscale) {
-      next(await grayscalePdf(file));
-      tags.push("grayscale");
-    }
-    if (compress) {
-      next(await compressPdf(file, quality));
-      tags.push("compressed");
-    }
-    if (repair) {
-      next(await repairPdf(file));
-      tags.push("repaired");
-    }
-    // Strip last so it also clears any metadata the rasterising / rebuild steps
-    // (compress, grayscale, repair) may have stamped on the way out.
-    if (stripMeta) {
-      next(await stripMetadata(file));
-      tags.push("no-metadata");
-    }
-    return { bytes, suffix: tags.length ? `_${tags.join("-")}` : "_edited" };
-  }, [doc, flatten, grayscale, compress, repair, stripMeta, quality]);
+  const buildPdf = useCallback(
+    async (signal: AbortSignal): Promise<File> => {
+      if (!doc) throw new Error("No document");
+      const tags: string[] = [];
+      let file = await flattenedFile();
+      signal.throwIfAborted();
+      const next = (b: Uint8Array) => {
+        signal.throwIfAborted();
+        file = new File([b as Uint8Array<ArrayBuffer>], doc.fileName, { type: "application/pdf" });
+      };
+      if (flatten) {
+        next(await flattenPdf(file));
+        tags.push("flattened");
+      }
+      if (grayscale) {
+        next(await grayscalePdf(file));
+        tags.push("grayscale");
+      }
+      if (compress) {
+        next(await compressPdf(file, quality));
+        tags.push("compressed");
+      }
+      if (repair) {
+        next(await repairPdf(file));
+        tags.push("repaired");
+      }
+      // Strip last so it also clears any metadata the rasterising / rebuild steps
+      // (compress, grayscale, repair) may have stamped on the way out.
+      if (stripMeta) {
+        next(await stripMetadata(file));
+        tags.push("no-metadata");
+      }
+      const suffix = tags.length ? `_${tags.join("-")}` : "_edited";
+      return new File([file], pdfFilename(doc.fileName, suffix), { type: "application/pdf" });
+    },
+    [doc, flattenedFile, flatten, grayscale, compress, repair, stripMeta, quality],
+  );
+
+  const [prepared, setPrepared] = useState<{
+    build: typeof buildPdf;
+    file: File;
+    page: number;
+  } | null>(null);
+  const current = prepared?.build === buildPdf && format === "pdf" ? prepared : null;
+  const proof = showPreview && current;
+  const lastBuild = useRef(buildPdf);
+  lastBuild.current = buildPdf;
+  const close = () => {
+    if (running.current?.intent === "download") return;
+    running.current?.controller.abort();
+    running.current = null;
+    setPhase(null);
+    setOpen(false);
+  };
+  const wasPreview = useRef(false);
+  useEffect(() => {
+    if (open && proof) previewTitle.current?.focus({ preventScroll: true });
+    else if (open && wasPreview.current) previewButton.current?.focus();
+    wasPreview.current = Boolean(open && proof);
+  }, [open, proof]);
 
   // Export owns its progress/error state. The modal protects the working doc;
   // transforms receive private bytes and never create editor history entries.
-  const handleDownload = async () => {
+  const prepare = async (action: Intent) => {
     if (!doc || running.current || busyLabel !== null) return;
-    running.current = true;
+    const request = { intent: action, controller: new AbortController() };
+    running.current = request;
+    setIntent(action);
     setError(null);
-    setPhase("Preparing your download…");
+    setPhase(action === "preview" ? "Preparing the final PDF…" : "Preparing your download…");
     try {
       if (format === "images") {
         setPhase("Rendering PNG pages…");
@@ -247,19 +289,30 @@ export function ExportButton() {
           `${baseName}.${isMd ? "md" : "txt"}`,
         );
       } else {
-        const { bytes, suffix } = await buildPdf();
-        downloadPdf(bytes, pdfFilename(doc.fileName, suffix));
+        const file = current?.file ?? (await buildPdf(request.controller.signal));
+        request.controller.signal.throwIfAborted();
+        if (lastBuild.current !== buildPdf)
+          throw new Error("The document changed. Please prepare it again.");
+        if (action === "preview") {
+          setPrepared({ file, build: buildPdf, page: selectedPage });
+          setShowPreview(true);
+          return;
+        }
+        downloadBlob(file, file.name);
       }
       setOpen(false);
     } catch (cause) {
+      if (request.controller.signal.aborted) return;
       setError(
         cause instanceof Error
           ? cause.message
           : "The download could not be prepared. Please try again.",
       );
     } finally {
-      running.current = false;
-      setPhase(null);
+      if (running.current === request) {
+        running.current = null;
+        setPhase(null);
+      }
     }
   };
 
@@ -273,6 +326,7 @@ export function ExportButton() {
         onClick={(event) => {
           event.currentTarget.focus();
           setError(null);
+          setShowPreview(false);
           setOpen(true);
         }}
         disabled={!doc || busyLabel !== null || busy}
@@ -291,188 +345,249 @@ export function ExportButton() {
       <ModalShell
         open={open}
         onClose={close}
-        dismissOnBackdrop={!busy}
-        dismissOnEscape={!busy}
+        onAfterClose={() => {
+          setPrepared(null);
+          setShowPreview(false);
+        }}
+        dismissOnBackdrop={!busy || intent === "preview"}
+        dismissOnEscape={!busy || intent === "preview"}
+        panelClassName={proof ? "pdf-dialog--proof" : undefined}
         labelledBy="export-dialog-title"
         describedBy="export-dialog-description"
         testId="export-dialog"
       >
         <header className="pdf-dialog__header">
+          {proof && (
+            <button
+              type="button"
+              className="air-icon-button air-button--quiet"
+              aria-label="Back to export settings"
+              title="Back to export settings"
+              onClick={() => {
+                setError(null);
+                setShowPreview(false);
+              }}
+            >
+              <ArrowLeft aria-hidden="true" />
+            </button>
+          )}
           <div className="min-w-0 flex-1">
-            <h2 id="export-dialog-title" className="pdf-dialog__title">
-              Export document
+            <h2
+              id="export-dialog-title"
+              className="pdf-dialog__title"
+              ref={previewTitle}
+              tabIndex={-1}
+            >
+              {proof ? "Final PDF preview" : "Export document"}
             </h2>
           </div>
-          <ModalCloseButton onClick={close} label="Close export" disabled={busy} />
+          <ModalCloseButton
+            onClick={close}
+            label="Close export"
+            disabled={busy && intent === "download"}
+          />
         </header>
         <div className="air-scroll pdf-dialog__body pdf-export-body">
           <p id="export-dialog-description" className="pdf-dialog__description">
-            {doc
-              ? `${doc.fileName} · ${doc.pageCount} ${doc.pageCount === 1 ? "page" : "pages"}`
-              : "Choose a format for your download."}
+            {proof ? (
+              <>
+                <strong>{outputSize(proof.file.size)}</strong>
+                <br />
+                {proof.file.name}
+              </>
+            ) : doc ? (
+              `${doc.fileName} · ${doc.pageCount} ${doc.pageCount === 1 ? "page" : "pages"}`
+            ) : (
+              "Choose a format for your download."
+            )}
           </p>
-          {pendingMarks > 0 && (
-            <div className="air-notice air-notice--warning" role="note">
-              <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
-              <p>
-                {pendingMarks} redaction/erase mark{pendingMarks === 1 ? "" : "s"} will be
-                permanently burned into the pages on export. Marked pages become images, lose
-                selectable text and may increase the file size.
-              </p>
-            </div>
-          )}
-          {unapplied.length > 0 && (
-            <section className="air-notice" aria-label="Unapplied edits">
-              <p>These placed edits still need to be applied before downloading.</p>
-              {unapplied.map((t) => (
+          {proof ? (
+            <FinalPdfPreview file={proof.file} initialPage={proof.page} />
+          ) : (
+            <>
+              {isPdf && (
                 <button
-                  key={t.id}
                   type="button"
-                  className="air-button"
-                  onClick={() => {
-                    close();
-                    const first = doc?.objects.find((o) => o.kind === t.kind);
-                    if (first) setSelectedPage(first.pageIndex);
-                    setActiveTool(t.id);
-                    setViewMode("focus");
+                  ref={previewButton}
+                  className="air-button pdf-export-preview-button"
+                  disabled={!doc || unapplied.length > 0}
+                  aria-disabled={busy || unapplied.length > 0}
+                  aria-busy={busy && intent === "preview"}
+                  onClick={() => void prepare("preview")}
+                >
+                  <Eye size={18} aria-hidden="true" />
+                  {busy && intent === "preview"
+                    ? "Preparing preview…"
+                    : error && intent === "preview"
+                      ? "Retry preview"
+                      : "Preview final PDF"}
+                </button>
+              )}
+              {pendingMarks > 0 && (
+                <div className="air-notice air-notice--warning" role="note">
+                  <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
+                  <p>
+                    {pendingMarks} redaction/erase mark{pendingMarks === 1 ? "" : "s"} will be
+                    permanently burned into the pages on export. Marked pages become images, lose
+                    selectable text and may increase the file size.
+                  </p>
+                </div>
+              )}
+              {unapplied.length > 0 && (
+                <section className="air-notice" aria-label="Unapplied edits">
+                  <p>These placed edits still need to be applied before downloading.</p>
+                  {unapplied.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      className="air-button"
+                      onClick={() => {
+                        close();
+                        const first = doc?.objects.find((o) => o.kind === t.kind);
+                        if (first) setSelectedPage(first.pageIndex);
+                        setActiveTool(t.id);
+                        setViewMode("focus");
+                      }}
+                    >
+                      Review and apply {t.label}
+                    </button>
+                  ))}
+                </section>
+              )}
+              {pendingPageChanges && (
+                <div className="air-notice air-notice--warning" role="alert">
+                  <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
+                  <p>
+                    You have unapplied page changes (rotate / reorder / delete). Close this and
+                    choose <strong>Apply changes</strong> in Organize first, or they won't be in the
+                    download.
+                  </p>
+                </div>
+              )}
+              <fieldset className="air-choice-group" disabled={busy}>
+                <legend>Export format</legend>
+                <div
+                  className="pdf-export-formats"
+                  onKeyDown={(event) => {
+                    // Native radios own arrows/Space; preserve the existing Home/End shortcuts.
+                    if (event.key !== "Home" && event.key !== "End") return;
+                    event.preventDefault();
+                    const inputs = event.currentTarget.querySelectorAll<HTMLInputElement>("input");
+                    const input = inputs[event.key === "Home" ? 0 : inputs.length - 1];
+                    input?.focus();
+                    input?.click();
                   }}
                 >
-                  Review and apply {t.label}
-                </button>
-              ))}
-            </section>
-          )}
-          {pendingPageChanges && (
-            <div className="air-notice air-notice--warning" role="alert">
-              <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
-              <p>
-                You have unapplied page changes (rotate / reorder / delete). Close this and choose{" "}
-                <strong>Apply changes</strong> in Organize first, or they won't be in the download.
-              </p>
-            </div>
-          )}
-          <fieldset className="air-choice-group" disabled={busy}>
-            <legend>Export format</legend>
-            <div
-              className="pdf-export-formats"
-              onKeyDown={(event) => {
-                // Native radios own arrows/Space; preserve the existing Home/End shortcuts.
-                if (event.key !== "Home" && event.key !== "End") return;
-                event.preventDefault();
-                const inputs = event.currentTarget.querySelectorAll<HTMLInputElement>("input");
-                const input = inputs[event.key === "Home" ? 0 : inputs.length - 1];
-                input?.focus();
-                input?.click();
-              }}
-            >
-              {FORMATS.map(({ value, icon: Icon, label, hint }) => (
-                <label key={value} className="air-check-label pdf-export-format">
-                  <input
-                    type="radio"
-                    name="export-format"
-                    value={value}
-                    className="air-check"
-                    aria-label={label}
-                    aria-describedby={`export-${value}-hint`}
-                    checked={format === value}
-                    onChange={() => {
-                      setFormat(value);
-                      setError(null);
-                    }}
-                    data-dialog-initial-focus={format === value ? "true" : undefined}
+                  {FORMATS.map(({ value, icon: Icon, label, hint }) => (
+                    <label key={value} className="air-check-label pdf-export-format">
+                      <input
+                        type="radio"
+                        name="export-format"
+                        value={value}
+                        className="air-check"
+                        aria-label={label}
+                        aria-describedby={`export-${value}-hint`}
+                        checked={format === value}
+                        onChange={() => {
+                          setFormat(value);
+                          setError(null);
+                        }}
+                        data-dialog-initial-focus={format === value ? "true" : undefined}
+                      />
+                      <span>
+                        <span className="pdf-export-format-title">
+                          <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+                          {label}
+                        </span>
+                        <small id={`export-${value}-hint`}>{hint}</small>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              {isText && (
+                <p className="air-help">
+                  {format === "markdown"
+                    ? "Headings, lists and links are detected on-device. "
+                    : "Reading order is reconstructed on-device. "}
+                  Scanned pages use OCR, which may need a one-time engine download. Your document
+                  stays here.
+                </p>
+              )}
+              {format === "images" && (
+                <p className="air-help">
+                  PNG images at {IMAGE_DPI} DPI. One page downloads as a PNG; multiple pages
+                  download together in a ZIP.
+                </p>
+              )}
+              {isPdf && (
+                <fieldset className="air-choice-group pdf-export-options" disabled={busy}>
+                  <legend>
+                    PDF options <span className="pdf-export-optional">Optional</span>
+                  </legend>
+                  <OptionRow
+                    label="Compress"
+                    hint="Keep text sharp; reduce image size where possible"
+                    checked={compress}
+                    onChange={setCompress}
+                  >
+                    <fieldset
+                      className="air-choice-group pdf-export-quality"
+                      aria-describedby="export-quality-hint"
+                    >
+                      <legend>Compression</legend>
+                      <div className="air-segments">
+                        {(
+                          [
+                            { value: "low", label: "Light" },
+                            { value: "medium", label: "Balanced" },
+                            { value: "high", label: "Maximum" },
+                          ] as const
+                        ).map((item) => (
+                          <label key={item.value} className="air-segment">
+                            <input
+                              type="radio"
+                              name="export-quality"
+                              value={item.value}
+                              checked={quality === item.value}
+                              onChange={() => setQuality(item.value)}
+                            />
+                            {item.label}
+                          </label>
+                        ))}
+                      </div>
+                      <p id="export-quality-hint" className="air-help">
+                        {COMPRESS_INFO[quality]}
+                      </p>
+                    </fieldset>
+                  </OptionRow>
+                  <OptionRow
+                    label="Grayscale"
+                    hint="Remove all colour"
+                    checked={grayscale}
+                    onChange={setGrayscale}
                   />
-                  <span>
-                    <span className="pdf-export-format-title">
-                      <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
-                      {label}
-                    </span>
-                    <small id={`export-${value}-hint`}>{hint}</small>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          {isText && (
-            <p className="air-help">
-              {format === "markdown"
-                ? "Headings, lists and links are detected on-device. "
-                : "Reading order is reconstructed on-device. "}
-              Scanned pages use OCR, which may need a one-time engine download. Your document stays
-              here.
-            </p>
-          )}
-          {format === "images" && (
-            <p className="air-help">
-              PNG images at {IMAGE_DPI} DPI. One page downloads as a PNG; multiple pages download
-              together in a ZIP.
-            </p>
-          )}
-          {isPdf && (
-            <fieldset className="air-choice-group pdf-export-options" disabled={busy}>
-              <legend>
-                PDF options <span className="pdf-export-optional">Optional</span>
-              </legend>
-              <OptionRow
-                label="Compress"
-                hint="Keep text sharp; reduce image size where possible"
-                checked={compress}
-                onChange={setCompress}
-              >
-                <fieldset
-                  className="air-choice-group pdf-export-quality"
-                  aria-describedby="export-quality-hint"
-                >
-                  <legend>Compression</legend>
-                  <div className="air-segments">
-                    {(
-                      [
-                        { value: "low", label: "Light" },
-                        { value: "medium", label: "Balanced" },
-                        { value: "high", label: "Maximum" },
-                      ] as const
-                    ).map((item) => (
-                      <label key={item.value} className="air-segment">
-                        <input
-                          type="radio"
-                          name="export-quality"
-                          value={item.value}
-                          checked={quality === item.value}
-                          onChange={() => setQuality(item.value)}
-                        />
-                        {item.label}
-                      </label>
-                    ))}
-                  </div>
-                  <p id="export-quality-hint" className="air-help">
-                    {COMPRESS_INFO[quality]}
-                  </p>
+                  <OptionRow
+                    label="Flatten"
+                    hint="Bake in forms and annotations"
+                    checked={flatten}
+                    onChange={setFlatten}
+                  />
+                  <OptionRow
+                    label="Repair"
+                    hint="Rebuild the file structure"
+                    checked={repair}
+                    onChange={setRepair}
+                  />
+                  <OptionRow
+                    label="Strip metadata"
+                    hint="Remove title, author, dates and XMP"
+                    checked={stripMeta}
+                    onChange={setStripMeta}
+                  />
                 </fieldset>
-              </OptionRow>
-              <OptionRow
-                label="Grayscale"
-                hint="Remove all colour"
-                checked={grayscale}
-                onChange={setGrayscale}
-              />
-              <OptionRow
-                label="Flatten"
-                hint="Bake in forms and annotations"
-                checked={flatten}
-                onChange={setFlatten}
-              />
-              <OptionRow
-                label="Repair"
-                hint="Rebuild the file structure"
-                checked={repair}
-                onChange={setRepair}
-              />
-              <OptionRow
-                label="Strip metadata"
-                hint="Remove title, author, dates and XMP"
-                checked={stripMeta}
-                onChange={setStripMeta}
-              />
-            </fieldset>
+              )}
+            </>
           )}
         </div>
         <footer className="pdf-dialog__footer pdf-export-footer">
@@ -481,23 +596,27 @@ export function ExportButton() {
               <div className="air-notice air-notice--error">
                 <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
                 <p>
-                  <strong>Couldn’t prepare the download.</strong> {error} Your document and options
-                  are unchanged. Try again.
+                  <strong>
+                    {intent === "preview"
+                      ? "Couldn’t prepare the preview."
+                      : "Couldn’t prepare the download."}
+                  </strong>{" "}
+                  {error} Your document and options are unchanged. Try again.
                 </p>
               </div>
             ) : (
               <p>
                 {phase ?? "Your document stays on this device."}
-                {busy && " Keep this window open while it finishes."}
+                {busy && intent === "download" && " Keep this window open while it finishes."}
               </p>
             )}
           </div>
           <button
             type="button"
-            onClick={() => void handleDownload()}
+            onClick={() => void prepare("download")}
             disabled={!doc || unapplied.length > 0}
             aria-disabled={busy || unapplied.length > 0}
-            aria-busy={busy}
+            aria-busy={busy && intent === "download"}
             className="air-button air-button--primary"
             data-export-download
           >
@@ -505,7 +624,12 @@ export function ExportButton() {
             <span className="air-action-labels">
               {["Download", "Preparing…", "Retry download"].map((label) => {
                 const active =
-                  label === (busy ? "Preparing…" : error ? "Retry download" : "Download");
+                  label ===
+                  (intent === "download" && busy
+                    ? "Preparing…"
+                    : intent === "download" && error
+                      ? "Retry download"
+                      : "Download");
                 return (
                   <span key={label} data-active={active ? "" : undefined} aria-hidden={!active}>
                     {label}

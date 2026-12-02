@@ -191,7 +191,14 @@ try {
   assert.deepEqual(await cells(), rows);
   // Move a real on-paper divider far enough to merge two cells into the first column.
   const firstCut = await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber);
-  await drag(firstCut, 0.27, 0.56, 0.27);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const dividerStart = await point(firstCut, 0.27);
+  const dividerEnd = await point(0.56, 0.27);
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [dividerStart] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [dividerEnd] });
+  await page.waitForSelector(".editor-touch-magnifier:not([hidden])");
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForSelector(".editor-touch-magnifier[hidden]");
   assert.equal((await cells())[0][0], "Item Area");
   await drag(0.07, 0.17, 0.9, 0.39);
   await page.setViewport({ width: 390, height: 844 });

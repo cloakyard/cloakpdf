@@ -1,6 +1,6 @@
 /** Controlled page navigation; moving the preview never changes page selection. */
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ModalCloseButton, ModalShell } from "./ModalShell.tsx";
 
 interface PagePreviewNavProps {
@@ -10,16 +10,126 @@ interface PagePreviewNavProps {
   onChange: (next: number) => void;
   /** Interactive page count for constrained editor chrome. */
   compact?: boolean;
+  /** Current PDF revision; only the open page picker reads its navigation data. */
+  bytes?: Uint8Array;
 }
 
-function PageJump({ page, total, onChange }: PagePreviewNavProps) {
+type Directory = Awaited<ReturnType<typeof import("../utils/pdf-renderer.ts").readPageNavigation>>;
+const emptyDirectory: Directory = { labels: [], bookmarks: [], partial: false };
+const pageCache = new WeakMap<Uint8Array, Directory>();
+const pageSize = 20;
+
+interface Destination {
+  title: string;
+  page: number;
+  kind: "PDF page" | "Page label" | "Bookmark";
+  exact: boolean;
+}
+
+function findDestinations(query: string, total: number, directory: Directory): Destination[] {
+  const term = query.trim().toLowerCase();
+  const ordinal = /^\d+$/.test(term) ? Number(term) : 0;
+  const exact: Destination[] = [],
+    related: Destination[] = [];
+  if (ordinal >= 1 && ordinal <= total) {
+    exact.push({ title: `PDF page ${ordinal}`, page: ordinal, kind: "PDF page", exact: true });
+  }
+  function add(title: string, page: number, kind: "Bookmark" | "Page label") {
+    const name = title.trim().toLowerCase();
+    if (!name || !name.includes(term)) return;
+    const isExact = name === term;
+    (isExact ? exact : related).push({ title, page, kind, exact: isExact });
+  }
+  if (term)
+    directory.labels.forEach((label, i) => {
+      if (label !== String(i + 1)) add(label, i + 1, "Page label");
+    });
+  directory.bookmarks.forEach(({ title, page }) => add(title, page, "Bookmark"));
+  return [...exact, ...related];
+}
+
+function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
   const [open, setOpen] = useState(false);
-  const [invalid, setInvalid] = useState(false);
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [submitted, setSubmitted] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+  const [directory, setDirectory] = useState<{ bytes: Uint8Array; value: Directory }>();
+  const [retry, setRetry] = useState(0);
   const field = useRef<HTMLInputElement>(null);
+  const composing = useRef(false);
+  const results = useRef<HTMLUListElement>(null);
+  const nextResult = useRef<number | null>(null);
   const id = useId();
   const status = `Page ${page + 1} of ${total}`;
-  const close = () => setOpen(false);
+  const close = () => {
+    composing.current = false;
+    setSubmitted(false);
+    setOpen(false);
+  };
+  function updateSearch(value: string) {
+    setSearch(value);
+    setSubmitted(false);
+    setLimit(pageSize);
+  }
 
+  const data = bytes
+    ? directory?.bytes === bytes
+      ? directory.value
+      : pageCache.get(bytes)
+    : emptyDirectory;
+  useEffect(() => {
+    if (!open || !bytes || pageCache.has(bytes)) return;
+    const controller = new AbortController();
+    void import("../utils/pdf-renderer.ts")
+      .then(({ readPageNavigation }) => readPageNavigation(bytes, controller.signal))
+      .then((value) => {
+        if (controller.signal.aborted) return;
+        if (!value.partial) pageCache.set(bytes, value);
+        setDirectory({ bytes, value });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setDirectory({ bytes, value: { ...emptyDirectory, partial: true } });
+      });
+    return () => controller.abort();
+  }, [open, bytes, retry]);
+
+  const matches = useMemo(
+    () => findDestinations(search, total, data ?? emptyDirectory),
+    [search, total, data],
+  );
+  const exact = matches.filter((m) => m.exact);
+  const candidates = exact.length ? exact : matches;
+  const target = candidates[0]?.page;
+  const unique =
+    !!search.trim() && target !== undefined && candidates.every((m) => m.page === target);
+  const invalid = submitted && !!data && (!search.trim() || !matches.length);
+  const ambiguous = submitted && !!data && !!search.trim() && matches.length > 0 && !unique;
+  useEffect(() => {
+    if (!open || !submitted || !data) return;
+    if (unique) {
+      setSubmitted(false);
+      setOpen(false);
+      onChange(target - 1);
+    } else if (ambiguous) results.current?.querySelector("button")?.focus();
+    else field.current?.focus();
+  }, [open, submitted, data, unique, ambiguous, target, onChange]);
+
+  useEffect(() => {
+    if (nextResult.current === null) return;
+    results.current?.children[nextResult.current]?.querySelector("button")?.focus();
+    nextResult.current = null;
+  }, [limit]);
+
+  const choices = ambiguous ? candidates : matches;
+  const showList = choices.some((match) => match.kind !== "PDF page");
+  const canSearchNames =
+    !data ||
+    data.bookmarks.length > 0 ||
+    data.labels.some((label, i) => label && label !== String(i + 1));
+  const noResults = !!data && !!search.trim() && !matches.length && !invalid;
+  const label = data?.labels[page];
   return (
     <>
       <button
@@ -31,7 +141,9 @@ function PageJump({ page, total, onChange }: PagePreviewNavProps) {
         title="Go to page"
         onClick={(event) => {
           event.currentTarget.focus();
-          setInvalid(false);
+          setQuery("");
+          updateSearch("");
+          if (data?.partial) setDirectory(undefined);
           setOpen(true);
         }}
       >
@@ -59,19 +171,11 @@ function PageJump({ page, total, onChange }: PagePreviewNavProps) {
           noValidate
           onSubmit={(event) => {
             event.preventDefault();
-            const input = field.current;
-            if (!input) return;
-            if (!input.validity.valid) {
-              setInvalid(true);
-              input.focus();
-              return;
-            }
-            onChange(input.valueAsNumber - 1);
-            close();
+            if (!composing.current) setSubmitted(true);
           }}
         >
           <label className="air-label" htmlFor={`${id}-number`}>
-            Page number (1–{total})
+            {canSearchNames ? "Page number, label or bookmark" : `Page number (1–${total})`}
           </label>
           <div className="pdf-page-jump-fields">
             <div className="air-field-group">
@@ -79,23 +183,61 @@ function PageJump({ page, total, onChange }: PagePreviewNavProps) {
                 ref={field}
                 id={`${id}-number`}
                 className="air-field"
-                type="number"
+                type={bytes ? "search" : "number"}
                 name="page"
-                min={1}
-                max={total}
-                step={1}
+                min={bytes ? undefined : 1}
+                max={bytes ? undefined : total}
+                step={bytes ? undefined : 1}
                 required
-                inputMode="numeric"
+                inputMode={canSearchNames ? "text" : "numeric"}
+                onCompositionStart={() => {
+                  composing.current = true;
+                }}
+                onCompositionEnd={(event) => {
+                  composing.current = false;
+                  updateSearch(event.currentTarget.value);
+                }}
+                onKeyDown={(event) => {
+                  if (
+                    event.key === "Enter" &&
+                    (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229)
+                  )
+                    event.preventDefault();
+                }}
                 enterKeyHint="go"
                 autoComplete="off"
-                placeholder={`Current page ${page + 1}`}
+                spellCheck={false}
+                placeholder={
+                  label && label !== String(page + 1)
+                    ? `Current: ${label} · PDF page ${page + 1}`
+                    : `Current: PDF page ${page + 1} of ${total}`
+                }
+                value={query}
                 data-dialog-initial-focus
                 aria-invalid={invalid || undefined}
                 aria-describedby={invalid ? `${id}-error` : undefined}
                 onChange={(event) => {
-                  if (invalid && event.currentTarget.validity.valid) setInvalid(false);
+                  setQuery(event.currentTarget.value);
+                  if (!composing.current) updateSearch(event.currentTarget.value);
                 }}
               />
+              {bytes && (
+                <span className="air-field-actions">
+                  <button
+                    type="button"
+                    className="air-icon-button air-button--quiet air-field-clear"
+                    aria-label="Clear page search"
+                    hidden={!query}
+                    onClick={() => {
+                      setQuery("");
+                      updateSearch("");
+                      field.current?.focus();
+                    }}
+                  >
+                    <X size={18} strokeWidth={1.6} aria-hidden="true" />
+                  </button>
+                </span>
+              )}
             </div>
             <button type="submit" className="air-button air-button--primary">
               Go
@@ -103,8 +245,76 @@ function PageJump({ page, total, onChange }: PagePreviewNavProps) {
           </div>
           {invalid && (
             <p id={`${id}-error`} role="alert" className="air-help air-help--error">
-              Enter a whole page number from 1 to {total}.
+              {query.trim() ? "No matching destination. " : ""}Enter a page from 1 to {total}
+              {canSearchNames ? ", a page label or a bookmark." : "."}
             </p>
+          )}
+          <p className={!data || ambiguous || noResults ? "air-help" : "sr-only"} role="status">
+            {!data
+              ? "Reading page labels and bookmarks…"
+              : ambiguous
+                ? "Choose a destination below."
+                : noResults
+                  ? "No match. Try another page number or name."
+                  : showList
+                    ? `${choices.length} ${choices.length === 1 ? "destination" : "destinations"}`
+                    : ""}
+          </p>
+          {data?.partial && (
+            <div>
+              <p className="air-help">
+                Some page labels or bookmarks couldn’t be read. PDF page numbers are available.
+              </p>
+              <button
+                className="air-button"
+                type="button"
+                onClick={() => {
+                  setDirectory(undefined);
+                  setRetry((n) => n + 1);
+                }}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {showList && (
+            <ul
+              ref={results}
+              className="pdf-page-destinations"
+              aria-label={search.trim() ? "Matching destinations" : "Bookmarks"}
+            >
+              {choices.slice(0, limit).map((match, i) => (
+                <li key={`${match.kind}-${match.page}-${i}`}>
+                  <button
+                    type="button"
+                    className="air-button air-button--quiet"
+                    onClick={() => {
+                      onChange(match.page - 1);
+                      close();
+                    }}
+                  >
+                    <span>{match.title}</span>
+                    <span className="air-help">
+                      {match.kind === "PDF page"
+                        ? `Physical page ${match.page} of ${total}`
+                        : `${match.kind} · PDF page ${match.page} of ${total}`}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          {showList && choices.length > limit && (
+            <button
+              type="button"
+              className="air-button"
+              onClick={() => {
+                nextResult.current = limit;
+                setLimit(limit + pageSize);
+              }}
+            >
+              Show more destinations
+            </button>
           )}
         </form>
       </ModalShell>
@@ -112,7 +322,13 @@ function PageJump({ page, total, onChange }: PagePreviewNavProps) {
   );
 }
 
-export function PagePreviewNav({ page, total, onChange, compact = false }: PagePreviewNavProps) {
+export function PagePreviewNav({
+  page,
+  total,
+  onChange,
+  compact = false,
+  bytes,
+}: PagePreviewNavProps) {
   if (total <= 1) return null;
   return (
     <nav className="pdf-page-nav" aria-label="Preview pages">
@@ -126,7 +342,7 @@ export function PagePreviewNav({ page, total, onChange, compact = false }: PageP
         <ChevronLeft size={18} strokeWidth={1.6} aria-hidden="true" />
       </button>
       {compact ? (
-        <PageJump page={page} total={total} onChange={onChange} />
+        <PageJump page={page} total={total} onChange={onChange} bytes={bytes} />
       ) : (
         <span role="status" aria-label={`Page ${page + 1} of ${total}`}>
           Page {page + 1} of {total}

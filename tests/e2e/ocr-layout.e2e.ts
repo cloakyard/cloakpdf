@@ -19,7 +19,7 @@ await mkdir(output, { recursive: true });
 const fixture = await PDFDocument.create();
 const scan = await sharp(
   Buffer.from(
-    `<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="600" fill="white"/><g font-family="Arial" font-size="36" fill="black"><text x="64" y="128">Air readable document</text><text x="64" y="240">Private number 7429</text></g></svg>`,
+    `<svg width="800" height="600" xmlns="http://www.w3.org/2000/svg"><rect width="800" height="600" fill="white"/><g font-family="Arial" font-size="36" fill="black"><text x="64" y="128">Air readable document</text><text x="64" y="240">Private number 7429</text><text x="64" y="350">Approval IlllI l1I1</text><text x="64" y="450">Receipt I01lIl 85.O5</text></g></svg>`,
   ),
 )
   .png()
@@ -51,7 +51,7 @@ fixture.addPage([400, 300]).drawText("Already searchable.", { x: 32, y: 240, siz
 fixture.addPage([400, 300]);
 const bytes = await fixture.save();
 const short = await PDFDocument.create();
-for (const page of await short.copyPages(fixture, [5, 8, 9])) short.addPage(page);
+for (const page of await short.copyPages(fixture, [5, 8, 9, 3])) short.addPage(page);
 const file = join(output, "Air OCR study.pdf");
 await writeFile(file, await short.save());
 const browser = await launch({
@@ -66,7 +66,7 @@ page.on("pageerror", (e) => errors.push(String(e)));
 await page.setBypassServiceWorker(true);
 try {
   await page.setViewport({ width: 1440, height: 900 });
-  await page.goto(process.env.E2E_URL ?? "http://127.0.0.1:8122", { waitUntil: "networkidle2" });
+  await page.goto(process.env.E2E_URL ?? "http://localhost:5173", { waitUntil: "networkidle2" });
   const metrics = await page.evaluate(async (input) => {
     const module = async (path: string) => import(path);
     const { createSearchablePdfFromLayout } = await module("/src/utils/pdf/ocr.ts");
@@ -169,6 +169,28 @@ try {
       layout[8].source === "text" && layout[9].items.length === 0,
       "native and blank page classification",
     );
+    const { prepareWordReview } = await module("/src/editor/panels/OcrWordReview.tsx");
+    const review = prepareWordReview(layout);
+    check(
+      review.words.length >= 8 &&
+        review.words.every(
+          ({ pageIndex, wordIndex }: { pageIndex: number; wordIndex: number }) =>
+            pageIndex < 8 && layout[pageIndex].items[wordIndex].confidence < 80,
+        ),
+      "uncertain OCR words keep their real scores",
+    );
+    check(
+      layout[8].items.every((w: { confidence?: number }) => w.confidence === undefined),
+      "native text has no OCR confidence",
+    );
+    const scores = [undefined, null, -1, 0, 79, 80, 100, NaN];
+    const triage = prepareWordReview([
+      { ...layout[0], items: scores.map((confidence) => ({ confidence })) },
+    ]);
+    check(
+      triage.words.map((w: { wordIndex: number }) => w.wordIndex).join(",") === "3,4",
+      "only known scores below the cutoff are reviewed",
+    );
     const searchable = await inspect(await createSearchablePdfFromLayout(asFile(source), layout));
     // PDF.js coalesces neighbouring words into lines; compare each resulting
     // line against the union of its original, independently recognised boxes.
@@ -229,6 +251,7 @@ try {
     /Air readable document/,
   );
   const layouts = [];
+  const reviewLayouts = [];
   for (const theme of ["light", "dark"]) {
     await page.emulateMediaFeatures([
       { name: "prefers-color-scheme", value: theme },
@@ -239,11 +262,15 @@ try {
       document.documentElement.classList.toggle("dark", t === "dark");
     }, theme);
     for (const [width, height] of [
+      [1920, 1080],
       [1440, 900],
+      [1366, 768],
       [1280, 720],
       [1024, 768],
       [768, 1024],
+      [430, 932],
       [390, 844],
+      [375, 812],
       [844, 390],
       [320, 568],
     ]) {
@@ -305,6 +332,46 @@ try {
         if ([1440, 1280, 768, 390].includes(width))
           await page.screenshot({ path: join(output, `${width}-${theme}-${view}.png`) });
       }
+      await page.locator("button::-p-text(Review uncertain words)").click();
+      const crop = ".pdf-ocr-word-crop canvas:not([hidden])";
+      await page.waitForSelector(crop, { visible: true });
+      const cropBounds = await page.$eval(crop, (el) => {
+        const canvas = el as HTMLCanvasElement;
+        const rect = canvas.getBoundingClientRect();
+        const pixels = canvas
+          .getContext("2d")!
+          .getImageData(0, 0, canvas.width, canvas.height).data;
+        let ink = 0;
+        for (let i = 0; i < pixels.length; i += 4) if (pixels[i] < 128) ink++;
+        const input = document
+          .querySelector('input[name="recognised-word"]')!
+          .getBoundingClientRect();
+        return {
+          width: rect.width,
+          height: rect.height,
+          ink,
+          overflow: document.documentElement.scrollWidth > innerWidth,
+          fieldLeft: input.left,
+          fieldRight: input.right,
+          fieldHeight: input.height,
+          coarse: matchMedia("(pointer: coarse)").matches,
+        };
+      });
+      assert.ok(
+        cropBounds.ink > 100 && cropBounds.width >= 36 && cropBounds.height >= 32,
+        JSON.stringify(cropBounds),
+      );
+      assert.ok(
+        !cropBounds.overflow &&
+          cropBounds.fieldLeft >= 0 &&
+          cropBounds.fieldRight <= width + 1 &&
+          cropBounds.fieldHeight >= (cropBounds.coarse ? 44 : 40),
+        JSON.stringify(cropBounds),
+      );
+      reviewLayouts.push({ theme, width, height, crop: cropBounds });
+      if (width === 390 || width === 1440)
+        await page.screenshot({ path: join(output, `${width}-${theme}-review.png`) });
+      await page.locator("button::-p-text(Back to OCR)").click();
       await page.focus("#ocr-language");
       await page.keyboard.press("Enter");
       await page.waitForSelector('[role="listbox"]', { visible: true });
@@ -378,6 +445,55 @@ try {
   assert.match(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!), /No text detected/);
   await page.click('[aria-label="Previous page"]');
   await page.click('[aria-label="Previous page"]');
+  // Simulate the browser failing one canvas allocation, then release the original method.
+  await page.evaluate(() => {
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = new Proxy(context, {
+      apply(original, canvas: HTMLCanvasElement, args: unknown[]) {
+        if (canvas.closest(".pdf-ocr-word-crop")) {
+          HTMLCanvasElement.prototype.getContext = original;
+          return null;
+        }
+        return Reflect.apply(original, canvas, args);
+      },
+    });
+  });
+  await page.locator("button::-p-text(Review uncertain words)").click();
+  const guidedInput = 'input[name="recognised-word"]';
+  await page.locator("button::-p-text(Retry preview)").click();
+  await page.waitForSelector(".pdf-ocr-word-crop canvas:not([hidden])", { visible: true });
+  await page.$eval(guidedInput, (el) => (el as HTMLInputElement).select());
+  await page.type(guidedInput, "Approved");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(() => document.activeElement?.textContent?.includes("Word 2 of"));
+  await page.locator("button::-p-text(Previous word)").click();
+  assert.equal(await page.$eval(guidedInput, (el) => (el as HTMLInputElement).value), "Approved");
+  await page.locator("button::-p-text(Next word)").click();
+  await page.locator("button::-p-text(Back to OCR)").click();
+  await page.locator("button::-p-text(Resume word review)").click();
+  assert.match(
+    await page.$eval('section[aria-label="Review uncertain words"] h3', (n) => n.textContent!),
+    /Word 2 of/,
+  );
+  await page.click('[aria-label="Next page"]');
+  await page.waitForSelector(guidedInput, { hidden: true });
+  await page.locator("button::-p-text(Resume word review)").click();
+  assert.match(
+    await page.$eval('section[aria-label="Review uncertain words"] h3', (n) => n.textContent!),
+    /Page 1/,
+  );
+  while (await page.$('button[type="submit"]::-p-text(Next word)')) {
+    await page.locator('button[type="submit"]::-p-text(Next word)').click();
+  }
+  assert.match(
+    await page.$eval('section[aria-label="Review uncertain words"] h3', (n) => n.textContent!),
+    /Page 4/,
+  );
+  await page.locator("button::-p-text(Finish review)").click();
+  await page.waitForFunction(() => document.activeElement?.textContent?.includes("Review again"));
+  for (let i = 0; i < 3; i++) await page.click('[aria-label="Previous page"]');
+  assert.match(await page.$eval(".pdf-ocr-preview pre", (el) => el.textContent!), /Approved/);
   await page.click(".pdf-ocr-preview details summary");
   const corrected = ".pdf-ocr-preview details input";
   await page.$eval(corrected, (el) => (el as HTMLInputElement).select());
@@ -405,6 +521,10 @@ try {
   assert.match(
     await page.$eval("#selected-page-text", (el) => (el as HTMLTextAreaElement).value),
     /Corrected/,
+  );
+  assert.match(
+    await page.$eval("#selected-page-text", (el) => (el as HTMLTextAreaElement).value),
+    /Approved/,
   );
   await page.click('[aria-label="OCR"]');
   await page.locator("button::-p-text(Extract text)").click();
@@ -489,9 +609,10 @@ try {
     await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!),
     /Private|7429/,
   );
+  await writeFile(join(output, "word-review.json"), JSON.stringify(reviewLayouts, null, 2));
   await writeFile(join(output, "layouts.json"), JSON.stringify(layouts, null, 2));
   console.log(
-    `PASS ${layouts.length} responsive/theme preview states, keyboard language menu, 200% text, forced colours, errors/retry, apply/undo, stale extraction and redaction privacy.`,
+    `PASS ${layouts.length} responsive/theme preview states, ${reviewLayouts.length} guided review layouts, keyboard language menu, 200% text, forced colours, errors/retry, apply/undo, stale extraction and redaction privacy.`,
   );
   assert.deepEqual(errors, []);
 } finally {

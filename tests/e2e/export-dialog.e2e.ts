@@ -152,6 +152,99 @@ try {
     "✓ Native format/quality groups have one Tab stop, arrow keys and persistent choices; plain PDF bytes are exact",
   );
 
+  // Capture only the final file handed to PDF.js, then compare it with the browser download.
+  await page.evaluate(() => {
+    const createUrl = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (object) => {
+      if (object instanceof File && object.type === "application/pdf")
+        Reflect.set(window, "exportProofFile", object);
+      return createUrl(object);
+    };
+    Reflect.set(window, "restoreExportUrls", () => {
+      URL.createObjectURL = createUrl;
+      Reflect.deleteProperty(window, "exportProofFile");
+      Reflect.deleteProperty(window, "restoreExportUrls");
+    });
+  });
+  await open();
+  const proofButton = ".pdf-export-preview-button";
+  const canvas = ".pdf-proof-paper canvas";
+  const proofPage = (number: number) =>
+    page.waitForSelector(canvas + `[aria-label="Final PDF, page ${number} of 2"]`);
+  const pixel = () =>
+    page.$eval(canvas, (node) => {
+      const bitmap = node as HTMLCanvasElement;
+      return Array.from(
+        bitmap
+          .getContext("2d")!
+          .getImageData(Math.floor(bitmap.width / 6), Math.floor(bitmap.height * 0.4), 1, 1).data,
+      );
+    });
+  await page.click(proofButton);
+  await proofPage(1);
+  assert.ok(await page.$eval("#export-dialog-title", (node) => document.activeElement === node));
+  const [red, green] = await pixel();
+  assert.ok(red > green + 80, "Original proof should contain a red rectangle");
+  await page.click('button[aria-label="Back to export settings"]');
+  assert.ok(await page.$eval(proofButton, (node) => document.activeElement === node));
+  await page.click('input[aria-label="Grayscale"]');
+  await page.click(proofButton);
+  await proofPage(1);
+  const [r, g, b] = await pixel();
+  assert.ok(
+    r > 15 && r < 225 && Math.max(r, g, b) - Math.min(r, g, b) <= 2,
+    "Grayscale proof must render the transformed pixels",
+  );
+  const inspected = await page.evaluate(async () => {
+    const file = Reflect.get(window, "exportProofFile") as File;
+    const description = document.querySelector("#export-dialog-description")!.textContent;
+    if (
+      !description?.includes(file.size.toLocaleString() + " bytes") ||
+      !description.includes(file.name)
+    )
+      throw Error("The preview must identify the exact output size and name");
+    return Array.from(new Uint8Array(await file.arrayBuffer()));
+  });
+  await page.click('button[aria-label="Next preview page"]');
+  await proofPage(2);
+  const input = 'input[aria-label="Preview page number"]';
+  await page.focus(input);
+  await page.$eval(input, (node) => (node as HTMLInputElement).select());
+  await page.keyboard.type("9");
+  assert.equal(await page.$eval(input, (node) => node.getAttribute("aria-invalid")), "true");
+  await page.keyboard.press("Enter");
+  await proofPage(2);
+  await page.focus(input);
+  await page.$eval(input, (node) => (node as HTMLInputElement).select());
+  await page.keyboard.type("1");
+  await page.keyboard.press("Enter");
+  await proofPage(1);
+  const beforeZoom = await page.$eval(canvas, (node) => node.getBoundingClientRect().width);
+  await page.click('button[aria-label="Zoom into preview"]');
+  await page.waitForFunction(
+    (oldWidth) =>
+      (document.querySelector(".pdf-proof-paper canvas")?.getBoundingClientRect().width ?? 0) >
+      oldWidth * 1.9,
+    {},
+    beforeZoom,
+  );
+  await page.click('button[aria-label="Zoom out of preview"]');
+  await proofPage(1);
+  await auditAirDialog(page, "export-final-preview", evidence);
+  const finalPath = await download();
+  assert.ok(
+    Buffer.from(inspected).equals(await readFile(finalPath)),
+    "Downloaded bytes differ from the inspected PDF",
+  );
+  await page.evaluate(() => Reflect.get(window, "restoreExportUrls")());
+  await open();
+  await page.click('input[aria-label="Grayscale"]');
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(modal, { hidden: true });
+  console.log(
+    "✓ Final PDF preview updates with export options, shows exact size, supports keyboard page entry and zoom, and downloads byte-identical output",
+  );
+
   // Hold the actual lazy ZIP module so busy behavior is exercised deterministically.
   let held: HTTPRequest | undefined;
   await page.setRequestInterception(true);
@@ -349,6 +442,16 @@ try {
   for (const format of ["pdf", "images", "split", "contact", "text", "markdown"]) {
     if (!(await page.$(modal))) await open();
     await select(format);
+    if (format === "pdf") {
+      await page.click(proofButton);
+      await page.waitForSelector(canvas + '[aria-label="Final PDF, page 1 of 1"]');
+      assert.deepEqual(
+        (await pixel()).slice(0, 3),
+        [30, 41, 59],
+        "Preview lost the burned redaction",
+      );
+      assert.equal(await page.$('input[aria-label="Preview page number"]'), null);
+    }
     const path = await download();
     if (format === "images") {
       const pixel = await sharp(await readFile(path))
