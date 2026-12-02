@@ -1,6 +1,6 @@
 Air light study — locally bundled third-party software
 
-shaders 4.0.7 (MIT)
+shaders 5.0.0 (MIT)
 MIT License
 
 Copyright (c) 2026 Shader Effects Inc.
@@ -24,7 +24,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-typegpu 0.12.3 (MIT)
+typegpu 0.12.11 (MIT)
 MIT License
 
 Copyright (c) 2025 Software Mansion <swmansion.com>

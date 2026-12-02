@@ -16,6 +16,7 @@
  * embedder and reranker. E2E_FRESH=1 clears that profile only when a fresh download
  * is intentionally required. Cached runs do not establish cold-download progress.
  */
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -1275,7 +1276,7 @@ async function main() {
     };
     console.log(`E2E_SUMMARY ${JSON.stringify(summary)}`);
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 

@@ -24,6 +24,7 @@
  *
  * Run:  node --experimental-strip-types tests/e2e/compress.e2e.ts
  */
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { launch } from "puppeteer-core";
@@ -203,7 +204,7 @@ async function main() {
     console.error(`✗ Compress smoke failed: ${e instanceof Error ? e.message : String(e)}`);
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 void main();

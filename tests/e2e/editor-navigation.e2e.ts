@@ -1,4 +1,5 @@
 /** Air editor navigation: real document, responsive chrome, state and keyboard ownership. */
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -759,10 +760,5 @@ try {
   );
   throw error;
 } finally {
-  const chrome = browser.process();
-  await browser.close();
-  // Chrome's helper processes can retain the launcher's stderr pipe after the
-  // browser exits. Release these owned streams so the smoke chain can finish.
-  chrome?.stdout?.destroy();
-  chrome?.stderr?.destroy();
+  await closeTestBrowser(browser);
 }

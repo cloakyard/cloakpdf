@@ -17,6 +17,7 @@
  * Run:  node --experimental-strip-types tests/e2e/signature-pen.e2e.ts
  */
 
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { CDPSession, Page } from "puppeteer-core";
@@ -293,7 +294,7 @@ async function main() {
     }
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 

@@ -12,7 +12,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { Layout } from "./components/Layout.tsx";
 import { LoadingState } from "./components/LoadingState.tsx";
-import { PrivacyPolicy } from "./components/PrivacyPolicy.tsx";
 import { ReloadPrompt } from "./components/ReloadPrompt.tsx";
 import { HomeScreen } from "./home/HomeScreen.tsx";
 import {
@@ -30,6 +29,7 @@ import { NAVIGATE_TOOL_EVENT, OPEN_EDITOR_EVENT } from "./utils/nav.ts";
 // Lazy-loaded so its pdf-lib / PDF.js graph stays off the home critical path,
 // and rendered full-screen outside <Layout> (it owns its own chrome).
 const EditorView = lazy(() => import("./editor/EditorView.tsx"));
+const PrivacyPolicy = lazy(() => import("./components/PrivacyPolicy.tsx"));
 
 // ═══════════════════════════════════════════════════════════════════
 //  Sub-components (defined at module level per rerender-no-inline-
@@ -231,7 +231,7 @@ export function App() {
 }
 
 interface ViewContentProps {
-  view: View;
+  view: Exclude<View, { kind: "editor" }>;
   onSelectTool: (id: ToolId) => void;
   onOpenEditor: (file?: File | null) => void;
 }
@@ -247,12 +247,12 @@ function ViewContent({ view, onSelectTool, onOpenEditor }: ViewContentProps) {
         return <HomeScreen onSelectTool={onSelectTool} onOpenEditor={onOpenEditor} />;
       return <ToolView tool={meta} Component={Component} />;
     }
-    case "editor":
-      // Rendered full-screen in App before <Layout>; never reached here. The
-      // case satisfies the exhaustiveness check below.
-      return null;
     case "privacy":
-      return <PrivacyPolicy />;
+      return (
+        <Suspense fallback={<LoadingState label="Opening the privacy policy…" />}>
+          <PrivacyPolicy />
+        </Suspense>
+      );
     default: {
       // Exhaustiveness check — TypeScript will flag missing cases.
       const _exhaustive: never = view;

@@ -13,6 +13,7 @@
  * Run:  node --experimental-strip-types tests/e2e/editor-features.e2e.ts
  */
 
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "puppeteer-core";
@@ -201,7 +202,7 @@ async function main() {
     console.error(`✗ Failed: ${e instanceof Error ? e.message : String(e)}`);
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 
