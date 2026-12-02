@@ -70,7 +70,7 @@ export interface PdfStageProps {
   /** Additional active-tool shortcuts exposed on the page region. */
   keyboardShortcuts?: string;
   /** Identifies precision tools that show the lens during a single touch. */
-  touchMagnifier?: "crop" | "redact" | "table";
+  touchMagnifier?: "crop" | "redact" | "table" | "figure";
   /** Substitute the live rectangle at its original paint order during a resize. */
   redactionPreview?: { id: string; rect: FractionRect };
   cursor?: CSSProperties["cursor"];

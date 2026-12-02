@@ -42,29 +42,65 @@ export function suggestDividers(lines: SelWord[][], bounds: FracRect): number[] 
   return cuts;
 }
 
-export function tableCells(lines: SelWord[][], cuts: number[]) {
-  return lines.map((line) => {
-    const cells: string[][] = Array.from({ length: cuts.length + 1 }, () => []);
+/** Identify a cell by its source words within the captured row. Moving a
+ * divider keeps a correction when those words stay together, even if their
+ * column number changes. Empty cells are anchored to their column boundaries. */
+export function tableRows(lines: SelWord[][], cuts: number[], bounds: FracRect) {
+  return lines.map((line, rowIndex) => {
+    const groups: SelWord[][] = Array.from({ length: cuts.length + 1 }, () => []);
     let column = 0;
-    for (const { text, rect } of line) {
-      while (column < cuts.length && rect.xPct + rect.wPct / 2 > cuts[column]) column++;
-      cells[column].push(text);
+    for (const word of line) {
+      while (column < cuts.length && word.rect.xPct + word.rect.wPct / 2 > cuts[column]) column++;
+      groups[column].push(word);
     }
-    return cells.map((words) => words.join(" ").replace(/\s+/gu, " ").trim());
+    const top = Math.min(...line.map((word) => word.rect.yPct));
+    const bottom = Math.max(...line.map((word) => word.rect.yPct + word.rect.hPct));
+    const padding = (bottom - top) * 0.35;
+    const yPct = Math.max(0, top - padding);
+    let position = 0;
+    const cells = groups.map((words, i) => {
+      const left = cuts[i - 1] ?? bounds.xPct;
+      const right = cuts[i] ?? bounds.xPct + bounds.wPct;
+      const start = position;
+      position += words.length;
+      const key = words.length
+        ? `${rowIndex}/${start}-${position}`
+        : `${rowIndex}/empty/${left}-${right}`;
+      const original = words
+        .map((word) => word.text)
+        .join(" ")
+        .replace(/\s+/gu, " ")
+        .trim();
+      const centre = words.length
+        ? (words[0].rect.xPct +
+            words[words.length - 1].rect.xPct +
+            words[words.length - 1].rect.wPct) /
+          2
+        : (left + right) / 2;
+      return { key, original, focusAt: (centre - bounds.xPct) / bounds.wPct };
+    });
+    return {
+      source: { ...bounds, yPct, hPct: Math.min(1, bottom + padding) - yPct },
+      cells,
+    };
   });
 }
 
-export function spreadsheetText(rows: string[][]) {
-  // Spreadsheet apps evaluate formula-like text even when pasted as plain TSV.
+export function spreadsheetText(rows: string[][], format: "tsv" | "csv" = "tsv") {
+  const csv = format === "csv";
   return rows
     .map((row) =>
       row
         .map((cell) => {
+          // Preserve signed numbers, and keep formula-like input literal in spreadsheet apps.
           const value =
-            /^[=+@-]/u.test(cell) && !/^[+-]?\d+(?:\.\d+)?%?$/u.test(cell) ? "'" + cell : cell;
-          return /["\t\r\n]/u.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
+            /^\s*[=+@-]/u.test(cell) && !/^[+-]?\d+(?:\.\d+)?%?$/u.test(cell.trim())
+              ? "'" + cell
+              : cell;
+          const quote = /["\t\r\n]/u.test(value) || (csv && value.includes(","));
+          return quote ? '"' + value.replaceAll('"', '""') + '"' : value;
         })
-        .join("\t"),
+        .join(csv ? "," : "\t"),
     )
-    .join("\n");
+    .join(csv ? "\r\n" : "\n");
 }

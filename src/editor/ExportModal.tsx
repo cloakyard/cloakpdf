@@ -25,7 +25,7 @@ import {
   splitPdfIntoParts,
   stripMetadata,
 } from "../utils/pdf-operations.ts";
-import { renderPagesToBlobs } from "../utils/pdf-renderer.ts";
+import { readChapterOutline, renderPagesToBlobs } from "../utils/pdf-renderer.ts";
 import { FinalPdfPreview } from "./FinalPdfPreview.tsx";
 import { placedMarkTools, flattenDestructiveObjects } from "./doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "./EditorContext.tsx";
@@ -61,7 +61,12 @@ const FORMATS: { value: Format; icon: LucideIcon; label: string; hint: string }[
   { value: "pdf", icon: FileText, label: "PDF", hint: "The edited document" },
   { value: "images", icon: ImageIcon, label: "Images", hint: "PNG pages; ZIP for multiple" },
   { value: "contact", icon: LayoutGrid, label: "Contact sheet", hint: "3×3 overview PDF" },
-  { value: "split", icon: Scissors, label: "Split pages (.zip)", hint: "One PDF per page" },
+  {
+    value: "split",
+    icon: Scissors,
+    label: "Split pages (.zip)",
+    hint: "One PDF per page or chapter",
+  },
   { value: "text", icon: Type, label: "Text (.txt)", hint: "Reading-order plain text" },
   {
     value: "markdown",
@@ -131,6 +136,34 @@ export function ExportButton() {
   const [flatten, setFlatten] = useState(false);
   const [repair, setRepair] = useState(false);
   const [stripMeta, setStripMeta] = useState(false);
+
+  const splitBytes = open && format === "split" ? doc?.bytes : null;
+  const [chaptersFor, setChaptersFor] = useState<Uint8Array | null>(null);
+  const [outline, setOutline] = useState<{
+    bytes: Uint8Array;
+    plan: Awaited<ReturnType<typeof readChapterOutline>>["plan"];
+    partial: boolean;
+  } | null>(null);
+  const [outlineAttempt, setOutlineAttempt] = useState(0);
+  useEffect(() => {
+    if (!splitBytes) return;
+    const controller = new AbortController();
+    void readChapterOutline(splitBytes, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setOutline({ bytes: splitBytes, ...result });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setOutline((previous) => ({
+            bytes: splitBytes,
+            plan: previous?.bytes === splitBytes ? previous.plan : [],
+            partial: true,
+          }));
+      });
+    return () => controller.abort();
+  }, [splitBytes, outlineAttempt]);
+  const directory = outline?.bytes === splitBytes ? outline : null;
+  const chapters = chaptersFor === splitBytes && directory?.plan.length ? directory.plan : null;
 
   const busy = phase !== null;
 
@@ -262,17 +295,26 @@ export function ExportButton() {
           pdfFilename(doc.fileName, "_contact-sheet"),
         );
       } else if (format === "split") {
-        setPhase("Splitting pages…");
-        const parts = Array.from({ length: doc.pageCount }, (_, i) => [i]);
+        setPhase(chapters ? "Splitting chapters…" : "Splitting pages…");
+        const entries =
+          chapters ??
+          Array.from({ length: doc.pageCount }, (_, i) => ({
+            first: i + 1,
+            last: i + 1,
+            fileName: `${baseName}_p${String(i + 1).padStart(3, "0")}.pdf`,
+          }));
+        const parts = entries.map(({ first, last }) =>
+          Array.from({ length: last - first + 1 }, (_, i) => first - 1 + i),
+        );
         const pdfs = await splitPdfIntoParts(await flattenedFile(), parts);
         const { makeZip } = await import("../utils/zip.ts");
         const zip = await makeZip(
           pdfs.map((bytes, i) => ({
-            name: `${baseName}_p${String(i + 1).padStart(3, "0")}.pdf`,
+            name: entries[i].fileName,
             data: bytes,
           })),
         );
-        downloadBlob(zip, `${baseName}_pages.zip`);
+        downloadBlob(zip, `${baseName}_${chapters ? "chapters" : "pages"}.zip`);
       } else if (format === "text" || format === "markdown") {
         const isMd = format === "markdown";
         setPhase(isMd ? "Building Markdown…" : "Extracting text…");
@@ -348,6 +390,8 @@ export function ExportButton() {
         onAfterClose={() => {
           setPrepared(null);
           setShowPreview(false);
+          setChaptersFor(null);
+          setOutline(null);
         }}
         dismissOnBackdrop={!busy || intent === "preview"}
         dismissOnEscape={!busy || intent === "preview"}
@@ -504,6 +548,66 @@ export function ExportButton() {
                   ))}
                 </div>
               </fieldset>
+              {format === "split" && (
+                <div className="pdf-chapter-options">
+                  {Boolean(directory?.plan.length) && (
+                    <fieldset className="air-choice-group" disabled={busy}>
+                      <legend>Split by</legend>
+                      <div className="air-segments">
+                        {(["Page", "Chapter"] as const).map((label) => (
+                          <label className="air-segment" key={label}>
+                            <input
+                              type="radio"
+                              name="split-by"
+                              checked={Boolean(chapters) === (label === "Chapter")}
+                              onChange={() =>
+                                setChaptersFor(label === "Chapter" ? (splitBytes ?? null) : null)
+                              }
+                            />
+                            {label}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
+                  )}
+                  <p className="air-help" role="status">
+                    {!directory
+                      ? "Reading chapter bookmarks…"
+                      : directory.partial
+                        ? "Some bookmarks could not be read. You can retry or download by page."
+                        : !directory.plan.length
+                          ? "One file per page. To split by chapter, add top-level page bookmarks in the Bookmarks tool."
+                          : chapters
+                            ? `${chapters.length} ${chapters.length === 1 ? "PDF" : "PDFs"} in page order, named from the chapter bookmarks.`
+                            : "One file per page."}
+                  </p>
+                  {directory?.partial && (
+                    <button
+                      type="button"
+                      className="air-button"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!directory.plan.length) setOutline(null);
+                        setOutlineAttempt((value) => value + 1);
+                      }}
+                    >
+                      Retry bookmarks
+                    </button>
+                  )}
+                  {chapters && (
+                    <ul className="pdf-chapter-list" aria-label="Files in chapter download">
+                      {chapters.map(({ fileName, first, last }) => (
+                        <li key={first}>
+                          <span>{fileName}</span>
+                          <small className="air-help">
+                            {first === last ? `Page ${first}` : `Pages ${first}–${last}`}
+                          </small>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
               {isText && (
                 <p className="air-help">
                   {format === "markdown"

@@ -7,31 +7,42 @@
 import { prepareDetailLinkCopy } from "./links.ts";
 import { PDFDocument, PDFName, degrees, type PDFPage } from "@pdfme/pdf-lib";
 
-/**
- * Merge multiple PDF files into a single document.
- *
- * Pages are appended in the order the files appear in the array.
- * Each source PDF's pages are copied (not referenced) into the merged document
- * so the originals can be safely discarded.
- *
- * @param files - Two or more PDF File objects to combine.
- * @returns The merged PDF as raw bytes.
- */
-export async function mergePdfs(files: File[]): Promise<Uint8Array> {
+/** Sequence two scan stacks, keeping every unpaired page in scan order. */
+export function alternateScanPages(fronts: number, backs: number, reverseBacks: boolean) {
+  const plan: { side: 0 | 1; page: number }[] = [];
+  for (let i = 0; i < Math.max(fronts, backs); i++) {
+    if (i < fronts) plan.push({ side: 0, page: i });
+    if (i < backs) plan.push({ side: 1, page: reverseBacks ? backs - 1 - i : i });
+  }
+  return plan;
+}
+
+/** Append PDFs in file order, or interleave two single-sided scans. */
+export async function mergePdfs(
+  files: File[],
+  alternate?: { reverseBacks: boolean },
+): Promise<Uint8Array> {
   if (files.length === 0) throw new Error("At least one PDF file is required to merge.");
+  if (alternate && files.length !== 2) throw new Error("Choose two PDFs to alternate pages.");
   const merged = await PDFDocument.create();
+  const stacks: PDFPage[][] = [];
 
   for (const file of files) {
-    const arrayBuffer = await file.arrayBuffer();
-    const pdf = await PDFDocument.load(arrayBuffer);
+    const pdf = await PDFDocument.load(await file.arrayBuffer());
     const restoreLinks = prepareDetailLinkCopy(pdf);
     const pages = await merged.copyPages(pdf, pdf.getPageIndices());
     restoreLinks(pages.map((page, index) => ({ page, index })));
-    for (const page of pages) {
-      merged.addPage(page);
-    }
+    if (alternate) stacks.push(pages);
+    else for (const page of pages) merged.addPage(page);
   }
-
+  if (alternate) {
+    for (const entry of alternateScanPages(
+      stacks[0].length,
+      stacks[1].length,
+      alternate.reverseBacks,
+    ))
+      merged.addPage(stacks[entry.side][entry.page]);
+  }
   return merged.save();
 }
 

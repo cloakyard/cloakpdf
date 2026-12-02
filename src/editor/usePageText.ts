@@ -98,7 +98,7 @@ export function usePageText(enabled = true) {
   const retry = slice.retry;
   useEffect(() => {
     if (!enabled || !doc || blocked || page) return;
-    let live = true;
+    const controller = new AbortController();
     const previous = slice.page as TextPage | undefined;
     patchToolState(TOOL, {
       selection: undefined,
@@ -106,13 +106,16 @@ export function usePageText(enabled = true) {
         ? { capture: undefined, recognized: undefined, recognition: undefined }
         : {}),
     });
-    void extractPageTextGeometry(docToFile(doc), selectedPage + 1, { selectionBounds: true }).then(
+    void extractPageTextGeometry(docToFile(doc), selectedPage + 1, {
+      selectionBounds: true,
+      signal: controller.signal,
+    }).then(
       (layout) => {
-        if (!live) return;
+        if (controller.signal.aborted) return;
         patchToolState(TOOL, { page: toTextPage(doc.bytes, selectedPage, layout) });
       },
       () => {
-        if (live)
+        if (!controller.signal.aborted)
           patchToolState(TOOL, {
             page: {
               bytes: doc.bytes,
@@ -123,9 +126,7 @@ export function usePageText(enabled = true) {
           });
       },
     );
-    return () => {
-      live = false;
-    };
+    return () => controller.abort();
     // Only byte/page changes or an explicit retry invalidate the text geometry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, bytes, selectedPage, blocked, retry, patchToolState]);

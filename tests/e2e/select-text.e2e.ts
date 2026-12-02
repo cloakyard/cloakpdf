@@ -361,6 +361,47 @@ try {
   await page.evaluate(() => (window as any).airActions.undo());
   await ready();
   assert.equal(await page.$(".pdf-selecttext-panel button::-p-text(Review redactions)"), null);
+  // A rejected PDF.js load also owns a worker. Stale reads must never start one.
+  const cleanup = await page.evaluate(async () => {
+    const path = "/src/utils/layout-extract.ts";
+    const { extractPageTextGeometry: read } = await import(path);
+    const NativeWorker = window.Worker;
+    let created = 0,
+      terminated = 0;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        created++;
+      }
+      override terminate() {
+        terminated++;
+        super.terminate();
+      }
+    };
+    try {
+      const malformed = new File(["malformed"], "invalid.pdf");
+      const rejected = await read(malformed, 1).then(
+        () => false,
+        () => true,
+      );
+      const bad = { created, terminated };
+      const controller = new AbortController();
+      malformed.arrayBuffer = async () => {
+        controller.abort();
+        return new ArrayBuffer(0);
+      };
+      const cancelled = await read(malformed, 1, { signal: controller.signal }).then(
+        () => false,
+        () => true,
+      );
+      return { rejected, cancelled, bad, created, terminated };
+    } finally {
+      window.Worker = NativeWorker;
+    }
+  });
+  assert.ok(cleanup.rejected && cleanup.cancelled && cleanup.bad.created > 0);
+  assert.equal(cleanup.bad.created, cleanup.bad.terminated);
+  assert.equal(cleanup.created, cleanup.bad.created);
   // Empty page, OCR handoff, failed reading/retry and late results after tool exit.
   await page.evaluate(() => (window as any).airActions.setSelectedPage(2));
   await ready();

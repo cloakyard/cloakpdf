@@ -1,7 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import type { RenderTask, PDFDocumentLoadingTask, PDFPageProxy } from "pdfjs-dist";
-import { pdfjsLib } from "../../utils/pdf-renderer.ts";
-import { PDFJS_WASM_URL } from "../../utils/pdfjs-config.ts";
+import { useEffect, useRef } from "react";
+import { PdfSourceCrop } from "./PdfSourceCrop.tsx";
 import type { LayoutItem, LayoutPage } from "../../utils/layout-extract.ts";
 
 export interface WordReview {
@@ -22,110 +20,6 @@ export function prepareWordReview(layout: LayoutPage[]): WordReview {
       : [],
   );
   return { words, index: 0, open: false };
-}
-
-/** Render a small window of the original, already-rotated PDF page. Rendering
- * the window directly avoids upscaling a page thumbnail or allocating a large
- * zoomed page canvas. Consecutive words share the same PDF.js document. */
-function WordCrop({
-  bytes,
-  page,
-  word,
-}: {
-  bytes: Uint8Array;
-  page: LayoutPage;
-  word: LayoutItem;
-}) {
-  const task = useRef<PDFDocumentLoadingTask | null>(null);
-  const decodedPage = useRef<PDFPageProxy | null>(null);
-  const surface = useRef<HTMLCanvasElement>(null);
-  const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const { x, y, width, height } = word;
-  const { pageNumber, width: pageWidth, height: pageHeight } = page;
-
-  useEffect(() => {
-    const loading = pdfjsLib.getDocument({ data: bytes.slice(), wasmUrl: PDFJS_WASM_URL });
-    task.current = loading;
-    return () => {
-      task.current = null;
-      decodedPage.current = null;
-      void loading.destroy();
-    };
-  }, [bytes, attempt]);
-
-  useEffect(() => {
-    const canvas = surface.current;
-    const loading = task.current;
-    if (!canvas || !loading) return;
-    let active = true;
-    let rendering: RenderTask | undefined;
-    setStatus("loading");
-    const render = async () => {
-      const pdf = await loading.promise;
-      if (!active) return;
-      const source = await pdf.getPage(pageNumber);
-      if (!active) return;
-      // Reuse decoded page images across nearby words, releasing them at page boundaries.
-      if (decodedPage.current !== source) {
-        decodedPage.current?.cleanup();
-        decodedPage.current = source;
-      }
-      const left = Math.max(0, x - 0.3 * height);
-      const top = Math.max(0, y - 0.55 * height);
-      const right = Math.min(pageWidth, x + width + 0.3 * height);
-      const bottom = Math.min(pageHeight, y + 1.65 * height);
-      if (right <= left || bottom <= top || height <= 0) throw new Error("Empty source region");
-      const scale = Math.min(8, 56 / height, 1000 / (right - left), 220 / (bottom - top));
-      canvas.width = Math.max(1, Math.ceil((right - left) * scale));
-      canvas.height = Math.max(1, Math.ceil((bottom - top) * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Source preview unavailable");
-      rendering = source.render({
-        canvas,
-        canvasContext: ctx,
-        viewport: source.getViewport({ scale }),
-        transform: [1, 0, 0, 1, -left * scale, -top * scale],
-        background: "#ffffff",
-      });
-      await rendering.promise;
-      if (active) setStatus("ready");
-    };
-    void render().catch(() => {
-      if (active) setStatus("error");
-    });
-    return () => {
-      active = false;
-      rendering?.cancel();
-    };
-  }, [bytes, attempt, pageNumber, pageWidth, pageHeight, x, y, width, height]);
-
-  return (
-    <div className="pdf-ocr-word-crop">
-      <canvas
-        key={`${pageNumber}-${x}-${y}-${width}-${height}-${attempt}`}
-        ref={surface}
-        hidden={status !== "ready"}
-        role="img"
-        aria-label={`Original scan around the word on page ${pageNumber}`}
-      />
-      {status === "loading" && (
-        <span className="air-help" role="status">
-          Opening original…
-        </span>
-      )}
-      {status === "error" && (
-        <>
-          <span className="air-help" role="status">
-            Original preview unavailable.
-          </span>
-          <button type="button" className="air-button" onClick={() => setAttempt(attempt + 1)}>
-            Retry preview
-          </button>
-        </>
-      )}
-    </div>
-  );
 }
 
 export function OcrWordReview({
@@ -151,13 +45,27 @@ export function OcrWordReview({
   useEffect(() => {
     heading.current?.focus();
   }, [review.index]);
+  const left = Math.max(0, word.x - 0.3 * word.height);
+  const top = Math.max(0, word.y - 0.55 * word.height);
+  const right = Math.min(page.width, word.x + word.width + 0.3 * word.height);
+  const bottom = Math.min(page.height, word.y + 1.65 * word.height);
   const last = review.index === review.words.length - 1;
   return (
     <section className="pdf-ocr-panel" aria-label="Review uncertain words">
       <h3 className="air-label" tabIndex={-1} ref={heading}>
         Word {review.index + 1} of {review.words.length} · Page {page.pageNumber}
       </h3>
-      <WordCrop bytes={bytes} page={page} word={word} />
+      <PdfSourceCrop
+        bytes={bytes}
+        pageNumber={page.pageNumber}
+        area={{
+          xPct: left / page.width,
+          yPct: top / page.height,
+          wPct: (right - left) / page.width,
+          hPct: (bottom - top) / page.height,
+        }}
+        label={`Original scan around the word on page ${page.pageNumber}`}
+      />
       <form
         className="pdf-ocr-panel"
         aria-label="Correct the recognised word"

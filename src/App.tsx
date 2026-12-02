@@ -9,7 +9,15 @@
  * Tool metadata and lazy components live in `config/tool-registry.ts`.
  */
 
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type ComponentType,
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Layout } from "./components/Layout.tsx";
 import { LoadingState } from "./components/LoadingState.tsx";
 import { ReloadPrompt } from "./components/ReloadPrompt.tsx";
@@ -17,6 +25,7 @@ import { HomeScreen } from "./home/HomeScreen.tsx";
 import {
   findTool,
   findToolComponent,
+  type StandaloneLoader,
   type StandaloneToolId,
   type ToolId,
 } from "./config/tool-registry.ts";
@@ -46,8 +55,7 @@ function EditorLoadingFallback() {
 interface ToolViewProps {
   /** Metadata for the currently active tool. */
   tool: Tool;
-  /** The lazy-loaded component to render. */
-  Component: React.LazyExoticComponent<React.ComponentType>;
+  load: StandaloneLoader;
 }
 
 /**
@@ -62,7 +70,7 @@ interface ToolViewProps {
  * the home page (one container, uniform edges). Content-intrinsic caps
  * (chat-bubble measure, diff-image width) live inside the tools.
  */
-function ToolView({ tool, Component }: ToolViewProps) {
+function ToolView({ tool, load }: ToolViewProps) {
   const Icon = tool.icon;
   const blockedOnMobile = tool.desktopOnly && isMobileDevice();
   return (
@@ -82,12 +90,38 @@ function ToolView({ tool, Component }: ToolViewProps) {
         {blockedOnMobile ? (
           <DesktopOnlyNotice tool={tool} />
         ) : (
-          <Suspense fallback={<LoadingState label={`Opening ${tool.title}…`} />}>
-            <Component />
-          </Suspense>
+          <ToolWorkspace load={load} title={tool.title} />
         )}
       </section>
     </div>
+  );
+}
+
+/** Show the route's status immediately, then mount as soon as its chunk resolves.
+ * A newly suspended React.lazy boundary can hold a ready tool behind its fallback. */
+function ToolWorkspace({ load, title }: { load: StandaloneLoader; title: string }) {
+  const [result, setResult] = useState<{ Component: ComponentType } | { error: unknown }>();
+  useEffect(() => {
+    let active = true;
+    void load().then(
+      ({ default: Component }) => {
+        if (active) setResult({ Component });
+      },
+      (error: unknown) => {
+        if (active) setResult({ error });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [load]);
+  if (result && "error" in result) throw result.error;
+  const loading = <LoadingState label={`Opening ${title}…`} />;
+  if (!result) return loading;
+  return (
+    <Suspense fallback={loading}>
+      <result.Component />
+    </Suspense>
   );
 }
 
@@ -242,10 +276,10 @@ function ViewContent({ view, onSelectTool, onOpenEditor }: ViewContentProps) {
       return <HomeScreen onSelectTool={onSelectTool} onOpenEditor={onOpenEditor} />;
     case "tool": {
       const meta = findTool(view.toolId);
-      const Component = findToolComponent(view.toolId);
-      if (!meta || !Component)
+      const load = findToolComponent(view.toolId);
+      if (!meta || !load)
         return <HomeScreen onSelectTool={onSelectTool} onOpenEditor={onOpenEditor} />;
-      return <ToolView tool={meta} Component={Component} />;
+      return <ToolView tool={meta} load={load} />;
     }
     case "privacy":
       return (

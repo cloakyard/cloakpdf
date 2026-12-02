@@ -32,16 +32,9 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
-function crc32(bytes: Uint8Array): number {
-  let c = 0xffffffff;
-  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xff] ^ (c >>> 8);
-  return (c ^ 0xffffffff) >>> 0;
-}
-
-async function toBytes(data: ZipData): Promise<Uint8Array> {
-  if (data instanceof Uint8Array) return data;
-  if (data instanceof ArrayBuffer) return new Uint8Array(data);
-  return new Uint8Array(await data.arrayBuffer()); // Blob
+function updateCrc(crc: number, bytes: Uint8Array): number {
+  for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+  return crc;
 }
 
 const U32_MAX = 0xffffffff;
@@ -56,72 +49,81 @@ const UTF8_FLAG = 0x0800; // general-purpose bit 11: file names are UTF-8
  * or hold more than 65 535 entries.
  */
 export async function makeZip(entries: ZipEntry[]): Promise<Blob> {
-  const encoder = new TextEncoder();
-  const files = await Promise.all(
-    entries.map(async (e) => {
-      const data = await toBytes(e.data);
-      return { name: encoder.encode(e.name), data, crc: crc32(data) };
-    }),
-  );
-  if (files.length > 0xffff) throw new Error("ZIP holds too many entries (max 65535).");
+  if (entries.length > 0xffff) throw new Error("ZIP holds too many entries (max 65535).");
 
+  const encoder = new TextEncoder();
   let localSize = 0;
   let centralSize = 0;
-  for (const f of files) {
-    if (f.data.length > U32_MAX) throw new Error("ZIP entry too large (ZIP64 unsupported).");
-    localSize += 30 + f.name.length + f.data.length;
-    centralSize += 46 + f.name.length;
-  }
-  const total = localSize + centralSize + 22;
-  if (total > U32_MAX) throw new Error("ZIP too large (ZIP64 unsupported).");
+  const files = entries.map(({ name: title, data }) => {
+    const name = encoder.encode(title);
+    const size = data instanceof Blob ? data.size : data.byteLength;
+    if (name.length > 0xffff) throw new Error("ZIP filename is too long.");
+    if (size > U32_MAX) throw new Error("ZIP entry too large (ZIP64 unsupported).");
+    const offset = localSize;
+    localSize += 30 + name.length + size;
+    centralSize += 46 + name.length;
+    return { name, data, size, offset };
+  });
+  if (localSize + centralSize + 22 > U32_MAX) throw new Error("ZIP too large (ZIP64 unsupported).");
 
-  const out = new Uint8Array(total);
-  const view = new DataView(out.buffer);
-  const offsets: number[] = [];
+  // Keep page/image payloads as Blob parts. An archive-sized Uint8Array would
+  // duplicate every payload and then be copied again into the download Blob.
+  const parts: BlobPart[] = [];
+  const directory = new Uint8Array(centralSize + 22);
+  const view = new DataView(directory.buffer);
   let off = 0;
+  const blockSize = 1024 * 1024;
+  let deadline = performance.now() + 16;
 
-  // Local file header + stored data, one per entry.
-  for (const f of files) {
-    offsets.push(off);
-    view.setUint32(off, 0x04034b50, true); // local file header signature
-    view.setUint16(off + 4, 20, true); // version needed to extract (2.0)
-    view.setUint16(off + 6, UTF8_FLAG, true);
-    view.setUint16(off + 8, 0, true); // method: 0 = stored
-    view.setUint16(off + 10, DOS_TIME, true);
-    view.setUint16(off + 12, DOS_DATE, true);
-    view.setUint32(off + 14, f.crc, true);
-    view.setUint32(off + 18, f.data.length, true); // compressed size == size
-    view.setUint32(off + 22, f.data.length, true); // uncompressed size
-    view.setUint16(off + 26, f.name.length, true);
-    view.setUint16(off + 28, 0, true); // extra field length
-    out.set(f.name, off + 30);
-    out.set(f.data, off + 30 + f.name.length);
-    off += 30 + f.name.length + f.data.length;
-  }
+  for (const { name, size, offset, data } of files) {
+    const header = new Uint8Array(30 + name.length);
+    parts.push(header);
+    let crc = 0xffffffff;
+    const raw = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
+    for (let start = 0; start < size; start += blockSize) {
+      const end = Math.min(size, start + blockSize);
+      const bytes =
+        raw instanceof Blob
+          ? new Uint8Array(await raw.slice(start, end, raw.type).arrayBuffer())
+          : raw.subarray(start, end);
+      const snapshot =
+        bytes.buffer instanceof ArrayBuffer ? (bytes as Uint8Array<ArrayBuffer>) : bytes.slice();
+      crc = updateCrc(crc, snapshot);
+      if (!(raw instanceof Blob)) parts.push(new Blob([snapshot]));
+      if (performance.now() >= deadline) {
+        if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+        else await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        deadline = performance.now() + 16;
+      }
+    }
+    crc = (crc ^ 0xffffffff) >>> 0;
 
-  // Central directory.
-  const centralStart = off;
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    view.setUint32(off, 0x02014b50, true); // central directory header signature
-    view.setUint16(off + 4, 20, true); // version made by
-    view.setUint16(off + 6, 20, true); // version needed
+    const local = new DataView(header.buffer);
+    local.setUint32(0, 0x04034b50, true);
+    local.setUint16(4, 20, true);
+    local.setUint16(6, UTF8_FLAG, true);
+    local.setUint16(10, DOS_TIME, true);
+    local.setUint16(12, DOS_DATE, true);
+    local.setUint32(14, crc, true);
+    local.setUint32(18, size, true);
+    local.setUint32(22, size, true);
+    local.setUint16(26, name.length, true);
+    header.set(name, 30);
+    if (raw instanceof Blob) parts.push(raw);
+
+    view.setUint32(off, 0x02014b50, true);
+    view.setUint16(off + 4, 20, true);
+    view.setUint16(off + 6, 20, true);
     view.setUint16(off + 8, UTF8_FLAG, true);
-    view.setUint16(off + 10, 0, true); // method: stored
     view.setUint16(off + 12, DOS_TIME, true);
     view.setUint16(off + 14, DOS_DATE, true);
-    view.setUint32(off + 16, f.crc, true);
-    view.setUint32(off + 20, f.data.length, true);
-    view.setUint32(off + 24, f.data.length, true);
-    view.setUint16(off + 28, f.name.length, true);
-    view.setUint16(off + 30, 0, true); // extra length
-    view.setUint16(off + 32, 0, true); // comment length
-    view.setUint16(off + 34, 0, true); // disk number start
-    view.setUint16(off + 36, 0, true); // internal attributes
-    view.setUint32(off + 38, 0, true); // external attributes
-    view.setUint32(off + 42, offsets[i], true); // local header offset
-    out.set(f.name, off + 46);
-    off += 46 + f.name.length;
+    view.setUint32(off + 16, crc, true);
+    view.setUint32(off + 20, size, true);
+    view.setUint32(off + 24, size, true);
+    view.setUint16(off + 28, name.length, true);
+    view.setUint32(off + 42, offset, true);
+    directory.set(name, off + 46);
+    off += 46 + name.length;
   }
 
   // End of central directory record.
@@ -130,9 +132,10 @@ export async function makeZip(entries: ZipEntry[]): Promise<Blob> {
   view.setUint16(off + 6, 0, true); // disk with central directory
   view.setUint16(off + 8, files.length, true); // entries on this disk
   view.setUint16(off + 10, files.length, true); // total entries
-  view.setUint32(off + 12, off - centralStart, true); // central directory size
-  view.setUint32(off + 16, centralStart, true); // central directory offset
+  view.setUint32(off + 12, centralSize, true); // central directory size
+  view.setUint32(off + 16, localSize, true); // central directory offset
   view.setUint16(off + 20, 0, true); // comment length
 
-  return new Blob([out], { type: "application/zip" });
+  parts.push(directory);
+  return new Blob(parts, { type: "application/zip" });
 }

@@ -8,6 +8,8 @@ interface PagePreviewNavProps {
   page: number;
   total: number;
   onChange: (next: number) => void;
+  /** Aligned comparison entries can represent different physical page numbers. */
+  unit?: "page" | "result";
   /** Interactive page count for constrained editor chrome. */
   compact?: boolean;
   /** Current PDF revision; only the open page picker reads its navigation data. */
@@ -349,16 +351,21 @@ export function PagePreviewNav({
   page,
   total,
   onChange,
+  unit = "page",
   compact = false,
   bytes,
 }: PagePreviewNavProps) {
   if (total <= 1) return null;
+  const count = `${unit === "page" ? "Page" : "Result"} ${page + 1} of ${total}`;
   return (
-    <nav className="pdf-page-nav" aria-label="Preview pages">
+    <nav
+      className="pdf-page-nav"
+      aria-label={unit === "page" ? "Preview pages" : "Comparison results"}
+    >
       <button
         type="button"
         className="air-icon-button air-button--quiet"
-        aria-label="Previous page"
+        aria-label={`Previous ${unit}`}
         disabled={page <= 0}
         onClick={() => onChange(Math.max(0, page - 1))}
       >
@@ -367,14 +374,14 @@ export function PagePreviewNav({
       {compact ? (
         <PageJump page={page} total={total} onChange={onChange} bytes={bytes} />
       ) : (
-        <span role="status" aria-label={`Page ${page + 1} of ${total}`}>
-          Page {page + 1} of {total}
+        <span role="status" aria-label={count}>
+          {count}
         </span>
       )}
       <button
         type="button"
         className="air-icon-button air-button--quiet"
-        aria-label="Next page"
+        aria-label={`Next ${unit}`}
         disabled={page >= total - 1}
         onClick={() => onChange(Math.min(total - 1, page + 1))}
       >

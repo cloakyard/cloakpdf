@@ -18,7 +18,7 @@ import {
 import { previewCanvasScale } from "../utils/pdf/raster.ts";
 import { FileImage } from "lucide-react";
 import { m, useMotionValue } from "../components/motion.tsx";
-import { useEditorActions, useEditorRead, useEditorView } from "./EditorContext.tsx";
+import { useActiveTool, useEditorActions, useEditorRead, useEditorView } from "./EditorContext.tsx";
 import { paintDestructiveMarks } from "./overlay-paint.ts";
 import {
   type InlineEditorDescriptor,
@@ -90,7 +90,7 @@ function usePageBitmap(thumbUrl: string | null | undefined): HTMLCanvasElement |
       if (bitmap) bitmap.width = bitmap.height = 0;
     };
   }, [thumbUrl]);
-  return decoded && decoded.url === thumbUrl ? decoded.canvas : null;
+  return decoded?.url === thumbUrl && decoded?.canvas.width ? decoded.canvas : null;
 }
 
 /** Coarse-pointer (touch) primary input — phones/tablets, where the fit-to-screen
@@ -286,6 +286,7 @@ function InlineTextEditor({
 
 export function PdfStage() {
   const { doc, selectedPage } = useEditorRead();
+  const activeTool = useActiveTool();
   const view = useEditorView();
   const { setView, reportPreviewFailure } = useEditorActions();
   const setPageHost = useSetPageHost();
@@ -476,7 +477,10 @@ export function PdfStage() {
   // Decoded raster of the focused page — fed to the overlay painters so erase
   // marks render as a true fill / mosaic preview rather than a flat placeholder.
   const thumbUrl = page?.thumbUrl;
-  const pageBitmap = usePageBitmap(thumbUrl);
+  const samplesPixels =
+    activeTool === "smart-erase" ||
+    doc?.objects.some((object) => object.pageIndex === selectedPage && object.kind === "erase");
+  const pageBitmap = usePageBitmap(samplesPixels ? thumbUrl : null);
 
   // Fit-contain: size the page box to the largest rect with the page's exact
   // aspect ratio that fits the available area — never stretches, in either
@@ -946,11 +950,13 @@ export function PdfStage() {
           ref={wrapRef}
           role="region"
           tabIndex={page.thumbUrl ? 0 : -1}
-          data-preview-unavailable={!page.thumbUrl || undefined}
+          data-preview-unavailable={page.thumbUrl === null || undefined}
           aria-label={
             page.thumbUrl
               ? `Page ${selectedPage + 1} editing canvas. ${keyboardHelp} Scroll to pan; pinch or Control or Command plus scroll to zoom; use 0 to reset the view.`
-              : `Page ${selectedPage + 1} preview unavailable. Use Retry previews to restore the editing canvas.`
+              : page.thumbUrl === undefined
+                ? `Preparing page ${selectedPage + 1}…`
+                : `Page ${selectedPage + 1} preview unavailable. Use Retry previews to restore the editing canvas.`
           }
           aria-keyshortcuts={page.thumbUrl ? keyboardShortcuts : undefined}
           className="editor-paper"
@@ -1009,10 +1015,14 @@ export function PdfStage() {
         <div
           className="editor-canvas-unavailable"
           role="img"
-          aria-label={`Page ${selectedPage + 1}: preview unavailable`}
+          aria-label={
+            page.thumbUrl === undefined
+              ? `Preparing page ${selectedPage + 1}…`
+              : `Page ${selectedPage + 1}: preview unavailable`
+          }
         >
           <FileImage size={20} aria-hidden="true" />
-          <span>Preview unavailable</span>
+          <span>{page.thumbUrl === undefined ? "Preparing page…" : "Preview unavailable"}</span>
         </div>
       )}
     </div>

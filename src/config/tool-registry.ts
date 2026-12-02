@@ -24,7 +24,7 @@ import {
   Lock,
   MessageSquare,
 } from "lucide-react";
-import { lazy } from "react";
+import type { ComponentType } from "react";
 import type { EditorToolId } from "../editor/tools.ts";
 import type { Tool } from "../types.ts";
 
@@ -124,14 +124,15 @@ export type StandaloneToolId = (typeof HOME_CARD_TOOLS)[number]["id"];
 export type ToolId = StandaloneToolId | EditorToolId;
 
 // Metadata stays on the home path; heavy implementations load only on selection.
-const toolComponents: Record<StandaloneToolId, React.LazyExoticComponent<React.ComponentType>> = {
-  merge: lazy(() => import("../standalone/MergePdf.tsx")),
-  "images-to-pdf": lazy(() => import("../standalone/ImagesToPdf.tsx")),
-  "extract-images": lazy(() => import("../standalone/ExtractImages.tsx")),
-  "pdf-password": lazy(() => import("../standalone/PdfPassword.tsx")),
-  "compare-pdf": lazy(() => import("../standalone/ComparePdf.tsx")),
-  "digital-signature": lazy(() => import("../standalone/DigitalSignature.tsx")),
-  "ask-pdf": lazy(() => import("../standalone/AskPdf.tsx")),
+export type StandaloneLoader = () => Promise<{ default: ComponentType }>;
+const toolComponents: Record<StandaloneToolId, StandaloneLoader> = {
+  merge: () => import("../standalone/MergePdf.tsx"),
+  "images-to-pdf": () => import("../standalone/ImagesToPdf.tsx"),
+  "extract-images": () => import("../standalone/ExtractImages.tsx"),
+  "pdf-password": () => import("../standalone/PdfPassword.tsx"),
+  "compare-pdf": () => import("../standalone/ComparePdf.tsx"),
+  "digital-signature": () => import("../standalone/DigitalSignature.tsx"),
+  "ask-pdf": () => import("../standalone/AskPdf.tsx"),
 };
 
 // ── Category definitions for the home screen ─────────────────────
@@ -165,8 +166,6 @@ export function findTool(id: string): Tool | null {
 }
 
 /** Look up a tool's lazy component by id, or `null` if unknown. */
-export function findToolComponent(
-  id: string,
-): React.LazyExoticComponent<React.ComponentType> | null {
+export function findToolComponent(id: string): StandaloneLoader | null {
   return Object.hasOwn(toolComponents, id) ? toolComponents[id as StandaloneToolId] : null;
 }

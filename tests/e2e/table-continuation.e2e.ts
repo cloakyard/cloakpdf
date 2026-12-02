@@ -1,8 +1,8 @@
 /** Real page-scoped OCR and continued table capture, through the shipping editor. */
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PDFDocument } from "@pdfme/pdf-lib";
+import { degrees, PDFDocument, rgb } from "@pdfme/pdf-lib";
 import { launch } from "puppeteer-core";
 import sharp from "sharp";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
@@ -14,6 +14,10 @@ for (const [label, amount] of [
   ["South", "58"],
 ]) {
   const page = pdf.addPage([400, 500]);
+  if (label === "South") {
+    page.setRotation(degrees(90));
+    page.drawRectangle({ x: 285, y: 360, width: 12, height: 8, color: rgb(0, 0, 1) });
+  }
   for (const [x, y, text] of [
     [50, 390, "Region"],
     [245, 390, "Units"],
@@ -69,7 +73,7 @@ try {
   await page.goto(url);
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(file);
   await page.locator('button[aria-label="Select text"]').click();
-  await button("Capture a table").click();
+  await page.locator('[aria-label="Selection mode"] button::-p-text(Table)').click();
   await page.waitForSelector('section[aria-label="Table capture"]');
   const paper = page.locator('.editor-paper[role="region"]');
   const bounds = await paper.map((e) => e.getBoundingClientRect().toJSON()).wait();
@@ -156,6 +160,124 @@ try {
     }
     await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
   };
+  await page.click('button[aria-label="Edit row 3, column 2, 58"]');
+  await page.waitForSelector(".pdf-table-row-source canvas:not([hidden])", { visible: true });
+  // The blue patch is present only in this physical row of the rotated page.
+  assert.ok(
+    await page.$eval(".pdf-table-row-source canvas", (node) => {
+      const canvas = node as HTMLCanvasElement;
+      const data = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+      return data.some(
+        (value, i) => i % 4 === 0 && value < 30 && data[i + 1] < 30 && data[i + 2] > 220,
+      );
+    }),
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".pdf-table-cell-dialog", { hidden: true });
+  // Focus moves through the table without tabbing through every cell.
+  const north = 'button[aria-label="Edit row 2, column 2, 24"]';
+  await page.focus('button[aria-label="Edit row 1, column 1, Region"]');
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  assert.ok(await page.$eval(north, (button) => button === document.activeElement));
+  await page.keyboard.press("Enter");
+  await page.waitForSelector(".pdf-table-row-source canvas:not([hidden])", { visible: true });
+  assert.ok(
+    await page.$eval(".pdf-table-row-source canvas", (node) => {
+      const canvas = node as HTMLCanvasElement;
+      const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height).data;
+      return (
+        canvas.getAttribute("aria-label") === "Original row on page 1" &&
+        pixels.some((value, i) => i % 4 === 0 && value < 80)
+      );
+    }),
+  );
+  await page.locator("#captured-cell-value").fill("25");
+  // Switching between the two real editor layouts must keep the open draft
+  // and its own source page, even though page 2 is the current canvas.
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  for (const [width, height] of sizes) {
+    await page.setViewport({ width, height });
+    await cdp.send("Emulation.setTouchEmulationEnabled", {
+      enabled: width <= 1024,
+      maxTouchPoints: 5,
+    });
+    for (const theme of ["dark", "light"]) {
+      for (const fontSize of [16, 32]) {
+        await page.evaluate(
+          ({ theme, fontSize }) => {
+            document.documentElement.dataset.airTheme = theme;
+            document.documentElement.style.fontSize = fontSize + "px";
+          },
+          { theme, fontSize },
+        );
+        await page.waitForSelector(".pdf-table-row-source canvas:not([hidden])", { visible: true });
+        await page.waitForFunction(
+          () => {
+            const dialog = document.querySelector<HTMLElement>(".pdf-table-cell-dialog");
+            return dialog && dialog.getBoundingClientRect().bottom <= innerHeight + 1;
+          },
+          { timeout: 5000 },
+        );
+        const layout = await page.evaluate(async () => {
+          await new Promise(requestAnimationFrame);
+          const dialog = document.querySelector<HTMLElement>(".pdf-table-cell-dialog")!;
+          const body = dialog.querySelector<HTMLElement>(".pdf-dialog__body")!;
+          const field = dialog.querySelector<HTMLInputElement>("input")!;
+          const save = dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+          return {
+            value: field.value,
+            overflow: Math.max(
+              body.scrollWidth - body.clientWidth,
+              document.documentElement.scrollWidth - innerWidth,
+            ),
+            height: body.clientHeight,
+            actionBottom: save.getBoundingClientRect().bottom,
+            heightAvailable: innerHeight,
+          };
+        });
+        assert.ok(
+          layout.value === "25" &&
+            layout.overflow <= 2 &&
+            layout.height >= 40 &&
+            layout.actionBottom <= layout.heightAvailable + 1,
+          JSON.stringify({ width, height, theme, fontSize, layout }),
+        );
+        if (width === 390 && fontSize === 16)
+          await page.screenshot({ path: join(output, `edit-cell-390-${theme}.png`) });
+      }
+    }
+  }
+  await page.evaluate(() => document.documentElement.style.removeProperty("font-size"));
+  await button("Save cell").click();
+  const corrected = 'button[aria-label="Edit row 2, column 2, 25, corrected"]';
+  await page.waitForSelector(corrected);
+  await button("Copy table").click();
+  await awaitState("Table copied.");
+  assert.equal(
+    await page.evaluate(() => navigator.clipboard.readText()),
+    "Region\tUnits\nNorth\t25\nSouth\t58",
+  );
+  // Editing column boundaries must never attach a correction to other words.
+  await page.locator("summary::-p-text(Adjust columns)").click();
+  await page.focus("#table-cut-0");
+  await page.keyboard.press("ArrowRight");
+  assert.ok(await page.$(corrected));
+  await page.locator("button[aria-label='Remove divider 1']").click();
+  await awaitState("3 rows × 1 column");
+  assert.equal(await page.$(corrected), null);
+  await button("Add divider").click();
+  await page.waitForSelector(corrected);
+  // The output and labels remain stable after an edit is cancelled or reset.
+  await page.click(corrected);
+  await page.locator("#captured-cell-value").fill("oops");
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".pdf-table-cell-dialog", { hidden: true });
+  assert.ok(await page.$(corrected));
+  await page.click(corrected);
+  await button("Restore extracted value").click();
+  await button("Save cell").click();
+  await page.waitForSelector(north);
   await matrix("continued table", ".pdf-table-preview");
   await button("Add next page").click();
   await awaitState("Recognize this page");
@@ -236,7 +358,7 @@ try {
   await page.keyboard.press("Enter");
   await button("Return to captured table").click();
   await awaitState("4 rows × 2 columns");
-  await button("Capture a table").click();
+  await page.locator('[aria-label="Selection mode"] button::-p-text(Text)').click();
   await button("Select page text").click();
   const words = await page.$eval("#selected-page-text", (e) => (e as HTMLTextAreaElement).value);
   assert.match(words, /West/);
@@ -259,10 +381,11 @@ try {
   await phone.locator("button::-p-text(Recognize this page)").click();
   await phone.waitForSelector('section[aria-label="Table capture"]', { timeout: 90000 });
   assert.equal(
-    await phone.$eval(".pdf-selecttext-panel button[aria-pressed]", (button) =>
-      button.getAttribute("aria-pressed"),
+    await phone.$eval(
+      '[aria-label="Selection mode"] button[aria-pressed="true"]',
+      (button) => button.textContent,
     ),
-    "true",
+    "Table",
   );
   const sheet = await phone.$eval('.editor-paper[role="region"]', (node) =>
     node.getBoundingClientRect().toJSON(),
@@ -270,17 +393,36 @@ try {
   await phone.touchscreen.tap(sheet.x + sheet.width * 0.08, sheet.y + sheet.height * 0.13);
   await phone.touchscreen.tap(sheet.x + sheet.width * 0.89, sheet.y + sheet.height * 0.35);
   await phone.waitForSelector(".pdf-table-preview tbody td");
+  await phone.locator('button[aria-label="Edit row 2, column 2, 72"]').click();
+  await phone.waitForSelector(".pdf-table-row-source canvas:not([hidden])", { visible: true });
+  await phone.locator("#captured-cell-value").fill("73");
+  await phone.locator("button::-p-text(Save cell)").click();
   await phone.locator("button::-p-text(Copy table)").click();
   await phone.waitForFunction(() =>
     document.getElementById("capture-copy-status")?.textContent?.includes("Table copied."),
   );
   assert.equal(
     await phone.evaluate(() => navigator.clipboard.readText()),
-    "Region\tUnits\nWest\t72",
+    "Region\tUnits\nWest\t73",
   );
+  const download = await phone.createCDPSession();
+  await download.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: output });
+  await phone.locator("button::-p-text(Save CSV)").click();
+  await phone.waitForFunction(() =>
+    document
+      .querySelector("#capture-copy-status")
+      ?.textContent?.includes("CSV download requested."),
+  );
+  const csv = join(output, "scanned report-table.csv");
+  let content;
+  for (let i = 0; i < 50 && !content; i++) {
+    content = await readFile(csv, "utf8").catch(() => "");
+    if (!content) await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  assert.equal(content, "\uFEFFRegion,Units\r\nWest,73");
   assert.deepEqual(errors, []);
   console.log(
-    "PASS continued table and single-page OCR: 120 responsive states, native and scanned pages, empty page, cached navigation, combined clipboard, and direct mobile search to scanned table.",
+    "PASS continued table and single-page OCR: 180 responsive states, original row review, cross-layout drafts, cancel/restore, native and scanned pages, corrected clipboard and CSV, cached navigation and direct mobile search.",
   );
 } finally {
   await browser.close();

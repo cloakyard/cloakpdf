@@ -1,5 +1,5 @@
 /** Local visual comparison with cancellable rendering and owned preview URLs. */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionButton } from "../components/ActionButton.tsx";
 import { AlertBox } from "../components/AlertBox.tsx";
 import { FileDropZone } from "../components/FileDropZone.tsx";
@@ -17,15 +17,26 @@ type Side = 0 | 1;
 type ViewMode = "side-by-side" | "diff-overlay";
 const names = ["Original", "Modified"] as const;
 function pageStatus(page: PageComparison) {
-  if (!page.thumbA) return "Only in modified PDF";
-  if (!page.thumbB) return "Only in original PDF";
+  if (page.original === null) return "Added";
+  if (page.modified === null) return "Removed";
   return page.diffPercent === 0 ? "Identical" : `${page.diffPercent.toFixed(1)}% changed`;
+}
+
+function pageLabel(page: PageComparison) {
+  if (page.original === null) return `Modified page ${page.modified}`;
+  if (page.modified === null) return `Original page ${page.original}`;
+  if (page.original === page.modified) return `Page ${page.original}`;
+  return `Original ${page.original} · Modified ${page.modified}`;
 }
 
 export default function ComparePdf() {
   const [files, setFiles] = useState<[FileSlot, FileSlot]>([null, null]);
   const [comparisons, setComparisons] = useState<PageComparison[]>([]);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+    phase?: "matching";
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
@@ -130,8 +141,8 @@ export default function ComparePdf() {
       const results = await comparePdfFiles(
         [files[0].file, files[1].file],
         controller.signal,
-        (done, total) => {
-          if (current()) setProgress({ done, total });
+        (done, total, phase) => {
+          if (current()) setProgress({ done, total, phase });
         },
       );
       if (!current()) {
@@ -174,7 +185,23 @@ export default function ComparePdf() {
     setShowDiff(true);
     focusRequest.current = '[data-compare-side="0"] input[type="file"]';
   };
-  const identical = comparisons.filter((page) => page.diffPercent === 0).length;
+  const changes = useMemo(
+    () => comparisons.flatMap((page, i) => (page.diffPercent > 0 ? [i] : [])),
+    [comparisons],
+  );
+  const nextChange = changes.find((index) => index > currentPage);
+  const changeTarget = nextChange ?? changes[0];
+  const added = comparisons.filter((page) => page.original === null).length;
+  const removed = comparisons.filter((page) => page.modified === null).length;
+  const changed = changes.length - added - removed;
+  const summary = [
+    `${comparisons.length - changes.length} identical`,
+    changed && `${changed} edited`,
+    added && `${added} added`,
+    removed && `${removed} removed`,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const current = comparisons[currentPage];
   const base = current?.thumbA ?? current?.thumbB;
   const ready = files.every((file) => file?.state === "ready");
@@ -250,7 +277,7 @@ export default function ComparePdf() {
             <ProgressBar
               current={progress?.done ?? 0}
               total={progress?.total ?? 0}
-              label="Comparing pages…"
+              label={progress?.phase === "matching" ? "Matching pages…" : "Comparing pages…"}
             />
           )}
           {error && (
@@ -268,11 +295,9 @@ export default function ComparePdf() {
           <div className="air-collection-heading">
             <div>
               <h2 id="comparison-heading" tabIndex={-1}>
-                {comparisons.length} {comparisons.length === 1 ? "page" : "pages"} compared
+                {comparisons.length} page {comparisons.length === 1 ? "comparison" : "comparisons"}
               </h2>
-              <p className="air-help">
-                {identical} identical · {comparisons.length - identical} changed
-              </p>
+              <p className="air-help">{summary}</p>
             </div>
             <button type="button" className="air-button" onClick={reset}>
               New comparison
@@ -289,6 +314,7 @@ export default function ComparePdf() {
               ]}
             />
             <PagePreviewNav
+              unit="result"
               page={currentPage}
               total={comparisons.length}
               onChange={setCurrentPage}
@@ -296,9 +322,23 @@ export default function ComparePdf() {
           </div>
           <div className="pdf-compare-page-status">
             <p role="status">
-              <span>Page {current.page}</span>
+              <span>{pageLabel(current)}</span>
               <span>{pageStatus(current)}</span>
             </p>
+            {changes.length > 0 && comparisons.length > 1 && (
+              <button
+                type="button"
+                className="air-button"
+                aria-disabled={changeTarget === currentPage}
+                onClick={() => {
+                  if (changeTarget !== currentPage) setCurrentPage(changeTarget);
+                }}
+              >
+                {nextChange !== undefined || changeTarget === currentPage
+                  ? "Next change"
+                  : "First change"}
+              </button>
+            )}
             {viewMode === "diff-overlay" && current.diffThumb && (
               <label className="air-check-label">
                 <input
@@ -316,13 +356,17 @@ export default function ComparePdf() {
               {([current.thumbA, current.thumbB] as const).map((url, side) => (
                 <figure key={side} className="pdf-compare-preview">
                   <figcaption>
-                    {names[side]} · Page {current.page}
+                    {names[side]}
+                    {url && ` · Page ${side === 0 ? current.original : current.modified}`}
                   </figcaption>
                   {url ? (
-                    <img src={url} alt={`${names[side]} — page ${current.page}`} />
+                    <img
+                      src={url}
+                      alt={`${names[side]} — page ${side === 0 ? current.original : current.modified}`}
+                    />
                   ) : (
                     <div className="pdf-compare-missing">
-                      No page {current.page} in the {names[side].toLowerCase()} PDF
+                      {side === 0 ? "Added in the modified PDF" : "Removed from the modified PDF"}
                     </div>
                   )}
                 </figure>
@@ -331,7 +375,8 @@ export default function ComparePdf() {
           ) : (
             <figure className="pdf-compare-overlay">
               <figcaption>
-                {current.thumbA ? "Original" : "Modified"} · Page {current.page}
+                {current.thumbA ? "Original" : "Modified"} · Page{" "}
+                {current.original ?? current.modified}
                 {showDiff && current.diffThumb ? " · Differences in red" : ""}
               </figcaption>
               <div
@@ -344,7 +389,7 @@ export default function ComparePdf() {
                 {base && (
                   <img
                     src={base}
-                    alt={`${current.thumbA ? "Original" : "Modified"} — page ${current.page}`}
+                    alt={`${current.thumbA ? "Original" : "Modified"} — page ${current.original ?? current.modified}`}
                     style={{
                       width: `${((current.thumbA ? current.widthA : current.widthB) / current.width) * 100}%`,
                       height: `${((current.thumbA ? current.heightA : current.heightB) / current.height) * 100}%`,
@@ -352,7 +397,10 @@ export default function ComparePdf() {
                   />
                 )}
                 {showDiff && current.diffThumb && (
-                  <img src={current.diffThumb} alt={`Differences — page ${current.page}`} />
+                  <img
+                    src={current.diffThumb}
+                    alt={`Differences — ${pageLabel(current).toLowerCase()}`}
+                  />
                 )}
               </div>
             </figure>
@@ -366,21 +414,30 @@ export default function ComparePdf() {
               {comparisons.map((page, index) => (
                 <button
                   type="button"
-                  key={page.page}
+                  key={`${page.original}-${page.modified}`}
                   aria-pressed={index === currentPage}
-                  aria-label={`Page ${page.page}: ${pageStatus(page)}`}
+                  aria-label={`${pageLabel(page)}: ${pageStatus(page)}`}
                   onClick={() => setCurrentPage(index)}
                 >
                   <span className="pdf-compare-thumbnail">
-                    <img src={(page.thumbA ?? page.thumbB)!} alt="" />
+                    <img
+                      src={(page.thumbA ?? page.thumbB)!}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
-                  <span>Page {page.page}</span>
+                  <span>{pageLabel(page)}</span>
                   <span className="air-help">{pageStatus(page)}</span>
                 </button>
               ))}
             </div>
           )}
-          <p className="air-help">Visual comparison only. Your original PDFs are unchanged.</p>
+          <p className="air-help">
+            {current.reducedResolution
+              ? "This large page is compared at reduced resolution. Small differences may be harder to see."
+              : "Visual comparison only. Your original PDFs are unchanged."}
+          </p>
         </section>
       )}
     </div>

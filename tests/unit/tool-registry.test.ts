@@ -19,8 +19,7 @@ describe("tool routing boundaries", () => {
   });
 
   it("keeps every standalone implementation lazy", () => {
-    for (const tool of HOME_CARD_TOOLS)
-      expect(findToolComponent(tool.id)?.$$typeof).toBe(Symbol.for("react.lazy"));
+    for (const tool of HOME_CARD_TOOLS) expect(typeof findToolComponent(tool.id)).toBe("function");
   });
 
   it("rejects unknown, inherited and editor identities at the standalone boundary", () => {
