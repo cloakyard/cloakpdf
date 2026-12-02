@@ -24,3 +24,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 /manifest.webmanifest
   Cache-Control: public, max-age=0, must-revalidate
+
+# Install screenshots keep stable names across releases.
+/screenshots/*
+  Cache-Control: public, max-age=0, must-revalidate

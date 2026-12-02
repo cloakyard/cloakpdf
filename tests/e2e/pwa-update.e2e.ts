@@ -12,6 +12,7 @@ const output = createEvidenceDirectory("cloakpdf-air-pwa-update");
 await mkdir(output, { recursive: true });
 const downloads = await mkdtemp(resolve(output, "downloads-"));
 let revision = 1;
+let hostOffline = false;
 const mime: Record<string, string> = {
   ".html": "text/html",
   ".js": "text/javascript",
@@ -24,6 +25,10 @@ const mime: Record<string, string> = {
   ".wasm": "application/wasm",
 };
 const server = createServer(async (req, res) => {
+  if (hostOffline) {
+    res.destroy();
+    return;
+  }
   try {
     let path = new URL(req.url ?? "/", "http://localhost").pathname;
     if (path === "/") path = "/index.html";
@@ -84,6 +89,98 @@ try {
     page.click(".air-update-actions button:last-child"),
   ]);
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+  // After the first explicit reload the current page is controlled. A later
+  // revision will remain waiting until this page or another client accepts it.
+  revision++;
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  await page.waitForSelector(".air-update-actions button:last-child", { visible: true });
+  // Exercise the installed worker and real notice. Intercept only the next
+  // SKIP_WAITING delivery to reproduce a rejected or stranded activation request.
+  const interceptNextActivation = (mode: "throw" | "drop") =>
+    page.evaluate(async (mode) => {
+      const worker = (await navigator.serviceWorker.ready).waiting!;
+      const original = worker.postMessage.bind(worker);
+      worker.postMessage = function (data, ...args) {
+        if (data?.type === "SKIP_WAITING") {
+          Reflect.deleteProperty(worker, "postMessage");
+          if (mode === "throw") throw new DOMException("Worker unavailable", "InvalidStateError");
+          return;
+        }
+        Reflect.apply(original, worker, [data, ...args]);
+      };
+    }, mode);
+  const showRetry = () =>
+    page.waitForFunction(() => {
+      const panel = document.querySelector(".air-update-panel");
+      return panel?.querySelector('[role="alert"]') && panel.textContent?.includes("Try again");
+    });
+  const originalPage = await page.evaluate(() => performance.timeOrigin);
+  await interceptNextActivation("throw");
+  await page.click(".air-update-actions button:last-child");
+  await showRetry();
+  assert.equal(await page.evaluate(() => performance.timeOrigin), originalPage);
+  await interceptNextActivation("drop");
+  await page.click(".air-update-actions button:last-child");
+  await page.waitForSelector('.air-update-actions button[aria-busy="true"]');
+  await showRetry();
+  assert.equal(await page.evaluate(() => performance.timeOrigin), originalPage);
+
+  // A subsequently offered revision can supersede a worker this tab was trying
+  // to activate. A different worker still needs explicit acceptance.
+  const oldWaiting = await page.evaluateHandle(
+    async () => (await navigator.serviceWorker.ready).waiting,
+  );
+  await interceptNextActivation("drop");
+  await page.click(".air-update-actions button:last-child");
+  revision++;
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  await page.waitForFunction(
+    async (previous) => {
+      const next = (await navigator.serviceWorker.ready).waiting;
+      return next && next !== previous && previous?.state === "redundant";
+    },
+    {},
+    oldWaiting,
+  );
+  await oldWaiting.dispose();
+  await page.waitForFunction(() => {
+    const action = document.querySelector(".air-update-actions button:last-child");
+    return action && action.getAttribute("aria-disabled") !== "true";
+  });
+  assert.equal(await page.evaluate(() => performance.timeOrigin), originalPage);
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "networkidle2" }),
+    page.click(".air-update-actions button:last-child"),
+  ]);
+  hostOffline = true;
+  await page.setCacheEnabled(false);
+  await page.setOfflineMode(true);
+  try {
+    const offlineResponse = await page.reload({ waitUntil: "domcontentloaded" });
+    assert.equal(offlineResponse?.fromServiceWorker(), true);
+    await page.waitForSelector("#toolkit");
+    assert.equal(
+      await page.evaluate(() =>
+        fetch("/offline-probe", { cache: "no-store" }).then(
+          () => false,
+          () => true,
+        ),
+      ),
+      true,
+    );
+    const core = await page.evaluate(async () => {
+      const key = (await caches.keys()).find((name) => name.includes("precache"))!;
+      return (await (await caches.open(key)).keys()).map((r) => new URL(r.url).pathname);
+    });
+    assert.ok(core.includes("/index.html"));
+    assert.ok(
+      core.every((path) => !path.startsWith("/screenshots/") && path !== "/icons/og-image.png"),
+    );
+  } finally {
+    hostOffline = false;
+    await page.setOfflineMode(false);
+    await page.setCacheEnabled(true);
+  }
   const source = resolve(output, "update-review.pdf");
   const pdf = await PDFDocument.create();
   pdf.addPage([420, 595]);
@@ -320,6 +417,10 @@ try {
         rows,
         errors,
         checks: [
+          "rejected activation exposes Try again without reloading",
+          "stalled activation exposes Try again without reloading",
+          "superseded waiting worker requires explicit retry",
+          "offline relaunch renders cached home without install and social media",
           "pending editor draft protected from pointer/keyboard update",
           "Dismissing the update retains draft and resurfaces on home",
           "Save + real PDF export retains metadata/page",

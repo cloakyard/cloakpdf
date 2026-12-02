@@ -76,6 +76,7 @@ else {
     "landing-reveal.mjs",
     "landing-reveal.d.mts",
     "update-notice.tsx",
+    "pwa-updates.ts",
     "privacy.tsx",
     "colour.mjs",
     "colour.d.mts",
