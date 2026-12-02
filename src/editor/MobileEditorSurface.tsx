@@ -4,6 +4,14 @@ import { ToolCompletion } from "./ToolCompletion.tsx";
 import { ChevronDown, ChevronLeft, ChevronRight, LayoutGrid, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useActiveTool, useEditorActions, useEditorRead } from "./EditorContext.tsx";
+import {
+  TOOL_ACTIONS,
+  ToolSearchMatch,
+  type ToolEntry,
+  searchScore,
+  searchTokens,
+  useOpenToolEntry,
+} from "./tool-search.tsx";
 import { ToolControls } from "./ToolControls.tsx";
 import { type EditorTool, EDITOR_TOOLS, editorToolGroups, findEditorTool } from "./tools.ts";
 
@@ -16,7 +24,7 @@ function MobileQuickToolbar({
   onPick,
   onOpen,
 }: {
-  onPick: (id: string) => void;
+  onPick: (tool: EditorTool) => void;
   onOpen: () => void;
 }) {
   const nativeFocus = "focusGroup" in HTMLElement.prototype;
@@ -68,19 +76,22 @@ function MobileQuickToolbar({
       }
     >
       <div role="group" aria-label="Editing shortcuts" className="editor-mobile-dock__shortcuts">
-        {shortcuts.map(({ id, railLabel, name, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className="air-button air-button--quiet"
-            data-entry={id}
-            tabIndex={nativeFocus ? undefined : tabStop === id ? 0 : -1}
-            onClick={() => onPick(id)}
-          >
-            <Icon aria-hidden="true" />
-            <span>{railLabel ?? name}</span>
-          </button>
-        ))}
+        {shortcuts.map((tool) => {
+          const { id, railLabel, name, icon: Icon } = tool;
+          return (
+            <button
+              key={id}
+              type="button"
+              className="air-button air-button--quiet"
+              data-entry={id}
+              tabIndex={nativeFocus ? undefined : tabStop === id ? 0 : -1}
+              onClick={() => onPick(tool)}
+            >
+              <Icon aria-hidden="true" />
+              <span>{railLabel ?? name}</span>
+            </button>
+          );
+        })}
       </div>
       <span
         role="separator"
@@ -105,58 +116,10 @@ function MobileQuickToolbar({
   );
 }
 
-function mobileSearchTokens(query: string): string[] {
-  return [...new Set(query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean))];
-}
-
-function scoreEditorTool(
-  tool: EditorTool,
-  normalizedQuery: string,
-  tokens: string[],
-): number | null {
-  const name = tool.name.toLocaleLowerCase();
-  const description = tool.description.toLocaleLowerCase();
-  const haystack = `${name} ${description}`;
-  if (!tokens.every((token) => haystack.includes(token))) return null;
-
-  let score = 0;
-  if (name === normalizedQuery) score += 1_200;
-  else if (name.startsWith(normalizedQuery)) score += 900;
-  else if (name.includes(normalizedQuery)) score += 700;
-  if (description.includes(normalizedQuery)) score += 180;
-  for (const token of tokens) {
-    if (name === token) score += 180;
-    else if (name.startsWith(token)) score += 140;
-    else if (name.includes(token)) score += 100;
-    else if (description.includes(token)) score += 20;
-  }
-  return score;
-}
-
-function MobileSearchMatch({ text, query }: { text: string; query: string }) {
-  const tokens = mobileSearchTokens(query).sort((a, b) => b.length - a.length);
-  if (tokens.length === 0) return text;
-
-  const escapedTokens = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const parts = text.split(new RegExp(`(${escapedTokens.join("|")})`, "gi"));
-  return (
-    <>
-      {parts.map((part, index) =>
-        tokens.includes(part.toLocaleLowerCase()) ? (
-          <mark key={`${part}-${index}`} className="pdf-command-match">
-            {part}
-          </mark>
-        ) : (
-          part
-        ),
-      )}
-    </>
-  );
-}
-
 export function MobileEditorSurface() {
   const activeTool = useActiveTool();
-  const { setActiveTool, setViewMode } = useEditorActions();
+  const { setActiveTool } = useEditorActions();
+  const openEntry = useOpenToolEntry();
   const { busyLabel } = useEditorRead();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [toolQuery, setToolQuery] = useState("");
@@ -178,6 +141,7 @@ export function MobileEditorSurface() {
   const bodyRef = presence.ref;
   const previousTool = useRef(activeTool);
   const returnTool = useRef<string | null>(null);
+  const pickedRow = useRef<ToolEntry | null>(null);
   useEffect(() => {
     // Reflow may mount this panel while the persistent toolbar owns focus.
     // Move only for a tool change or when the old panel lost its focused node.
@@ -212,13 +176,12 @@ export function MobileEditorSurface() {
   }, [open, activeTool]);
 
   const pick = useCallback(
-    (id: string) => {
-      setActiveTool(id);
-      const picked = findEditorTool(id);
-      if (picked?.mode === "focus" || picked?.mode === "overview") setViewMode(picked.mode);
+    (entry: ToolEntry) => {
+      pickedRow.current = entry;
+      openEntry(entry);
       setPickerOpen(false);
     },
-    [setActiveTool, setViewMode],
+    [openEntry],
   );
   const resetQuery = () => {
     confirmingCandidate.current = false;
@@ -235,14 +198,22 @@ export function MobileEditorSurface() {
     searchRef.current?.focus();
   };
   const activeToolQuery = (queryBeforeComposition ?? toolQuery).trim();
-  const visibleTools = useMemo(() => {
+  const visibleTools = useMemo<readonly ToolEntry[]>(() => {
     if (!activeToolQuery) return EDITOR_TOOLS;
     const normalized = activeToolQuery.toLocaleLowerCase();
-    const tokens = mobileSearchTokens(activeToolQuery);
-    return EDITOR_TOOLS.flatMap((candidate, order) => {
-      const score = scoreEditorTool(candidate, normalized, tokens);
-      return score === null ? [] : [{ candidate, score, order }];
-    })
+    const tokens = searchTokens(normalized);
+    return [...EDITOR_TOOLS, ...TOOL_ACTIONS]
+      .flatMap((candidate, order) => {
+        const action = "toolId" in candidate;
+        const score = searchScore(
+          candidate.name,
+          action ? "" : candidate.description,
+          normalized,
+          tokens,
+          action ? candidate.aliases : [],
+        );
+        return score ? [{ candidate, score, order }] : [];
+      })
       .sort((a, b) => b.score - a.score || a.order - b.order)
       .map(({ candidate }) => candidate);
   }, [activeToolQuery]);
@@ -273,9 +244,9 @@ export function MobileEditorSurface() {
     >
       {!open && (
         <MobileQuickToolbar
-          onPick={(id) => {
-            entry.current = id;
-            pick(id);
+          onPick={(tool) => {
+            entry.current = tool.id;
+            pick(tool);
           }}
           onOpen={() => {
             entry.current = "all";
@@ -296,7 +267,9 @@ export function MobileEditorSurface() {
                 onClick={() => {
                   if (finishing.current) return;
                   entry.current = "all";
-                  returnTool.current = tool.id;
+                  const row = pickedRow.current;
+                  returnTool.current =
+                    row && "toolId" in row && row.toolId === tool.id ? row.id : tool.id;
                   setPickerOpen(true);
                   setActiveTool(null);
                 }}
@@ -330,7 +303,15 @@ export function MobileEditorSurface() {
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (queryBeforeComposition !== null || confirmingCandidate.current) return;
-                  if (visibleTools.length === 1) pick(visibleTools[0].id);
+                  const first = visibleTools[0];
+                  const query = activeToolQuery.toLowerCase();
+                  if (
+                    first &&
+                    (visibleTools.length === 1 ||
+                      ("aliases" in first &&
+                        (first.name.toLowerCase() === query || first.aliases.includes(query))))
+                  )
+                    pick(first);
                   else
                     bodyRef.current
                       ?.querySelector<HTMLButtonElement>(".editor-mobile-tool-list button")
@@ -414,7 +395,7 @@ export function MobileEditorSurface() {
               role="status"
             >
               {activeToolQuery
-                ? `${visibleTools.length} matching ${visibleTools.length === 1 ? "tool" : "tools"}`
+                ? `${visibleTools.length} matching ${visibleTools.length === 1 ? "result" : "results"}`
                 : `${EDITOR_TOOLS.length} editor tools`}
             </p>
 
@@ -432,7 +413,7 @@ export function MobileEditorSurface() {
                         <li key={candidate.id}>
                           <button
                             type="button"
-                            onClick={() => pick(candidate.id)}
+                            onClick={() => pick(candidate)}
                             data-tool-id={candidate.id}
                             aria-label={candidate.name}
                             aria-describedby={`mobile-tool-help-${candidate.id}`}
@@ -440,13 +421,13 @@ export function MobileEditorSurface() {
                             <Icon aria-hidden="true" />
                             <span>
                               <span className="editor-mobile-tool-list__name">
-                                <MobileSearchMatch text={candidate.name} query={activeToolQuery} />
+                                <ToolSearchMatch text={candidate.name} query={activeToolQuery} />
                               </span>
                               <span
                                 className={activeToolQuery ? "air-help" : "sr-only"}
                                 id={`mobile-tool-help-${candidate.id}`}
                               >
-                                <MobileSearchMatch
+                                <ToolSearchMatch
                                   text={candidate.description}
                                   query={activeToolQuery}
                                 />

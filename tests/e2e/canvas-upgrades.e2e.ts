@@ -83,7 +83,7 @@ try {
   await page.waitForSelector(".pdf-code-panel");
   console.log("Verified on-page form editing, local QR decoding and export review.");
   await tool("Organize");
-  await page.click('[aria-label="Select page 1 for extraction"]');
+  await page.click('[aria-label="Select page 1"]');
   await page.click('[aria-label="Rotate page 1"]');
   await page.evaluate(() => {
     const files: Promise<Blob>[] = [];
@@ -147,7 +147,7 @@ try {
   assert.equal(copy.getPage(0).getRotation().angle, 90);
   assert.equal(await decodeOutput(0), content);
   assert.equal(
-    await page.$$eval('input[aria-label*="for extraction"]', (nodes) => nodes.length),
+    await page.$$eval('.editor-page-organize input[type="checkbox"]', (nodes) => nodes.length),
     3,
   );
   await button("Apply marks and rotate");

@@ -41,6 +41,8 @@ import { textSelectionBounds } from "./text-select.ts";
 
 /** A single positioned text run. Coordinates are PDF points, top-left origin. */
 export interface LayoutItem {
+  /** Tesseract word certainty, 0–100. Native text and engines without a score omit it. */
+  confidence?: number;
   text: string;
   x: number;
   y: number;
@@ -1188,6 +1190,11 @@ async function ocrScannedPages(
                     const { x0, y0, x1, y1 } = word.bbox;
                     items.push({
                       text,
+                      ...(Number.isFinite(word.confidence) &&
+                      word.confidence >= 0 &&
+                      word.confidence <= 100
+                        ? { confidence: word.confidence }
+                        : {}),
                       x: x0 / pageScale,
                       y: y0 / pageScale,
                       width: (x1 - x0) / pageScale,
@@ -1490,13 +1497,25 @@ export async function extractTextGeometry(
   return pages;
 }
 
+/** Recognize only the requested page for on-canvas selection, without editing the PDF. */
+export async function recognizePageTextGeometry(
+  file: File,
+  pageNumber: number,
+  language: string,
+  signal: AbortSignal,
+): Promise<LayoutPage> {
+  signal.throwIfAborted();
+  const page: LayoutPage = { pageNumber, width: 0, height: 0, items: [], text: "" };
+  await ocrScannedPages(file, [page], [pageNumber], language, 200, undefined, undefined, signal);
+  signal.throwIfAborted();
+  return page;
+}
+
 /**
  * Extract positioned text for a SINGLE page via PDF.js's text layer.
  *
  * A deliberately light path for the annotate tool's font-size auto-suggest:
- * unlike {@link extractTextGeometry} it never loops the whole document and never
- * OCRs — a scanned / text-sparse page simply returns zero items, and the caller
- * falls back to a default size. Coordinates are the same top-left point space
+ * unlike {@link extractTextGeometry} it never loops the whole document or runs OCR. Coordinates are the same top-left point space
  * (with /Rotate applied), and each item's `fontSize` is the glyph-bbox height —
  * the dependable size proxy (PDF.js's own font-size is degenerate on many PDFs).
  *

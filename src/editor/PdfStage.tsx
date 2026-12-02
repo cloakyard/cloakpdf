@@ -11,9 +11,11 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { previewCanvasScale } from "../utils/pdf/raster.ts";
 import { FileImage } from "lucide-react";
 import { m, useMotionValue } from "../components/motion.tsx";
 import { useEditorActions, useEditorRead, useEditorView } from "./EditorContext.tsx";
@@ -25,6 +27,7 @@ import {
   useSetPageHost,
   useActiveStageProps,
 } from "./stage.tsx";
+import { useTouchMagnifier } from "./touch-magnifier.ts";
 import type { ViewState } from "./types.ts";
 import {
   distanceBetween,
@@ -296,6 +299,8 @@ export function PdfStage() {
   const availRef = useRef<HTMLDivElement>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  const { lensRef, show, hide, refresh } = useTouchMagnifier(stageRef, imageRef, canvasRef);
   const panStart = useRef<{
     pointerId: number;
     x: number;
@@ -308,17 +313,41 @@ export function PdfStage() {
   const pointersRef = useRef(new Map<number, ViewportPoint>());
   const pinchRef = useRef<PinchSnapshot | null>(null);
   const pinchActiveRef = useRef(false);
-  const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    return () => {
+      hide();
+      if (stageProps.touchMagnifier) toolPointerIdRef.current = null;
+    };
+  }, [hide, stageProps.touchMagnifier, selectedPage, doc?.bytes]);
+  const page = doc?.pages[selectedPage] ?? null;
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
+  const fit = useMemo(() => {
+    if (!page || !available.width || !available.height) return null;
+    const scale = Math.min(available.width / page.widthPt, available.height / page.heightPt);
+    return { w: Math.round(page.widthPt * scale), h: Math.round(page.heightPt * scale) };
+  }, [available, page]);
   const [isPanning, setIsPanning] = useState(false);
   const target = stageProps.focusTarget;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!fit || !target || target.pageIndex !== selectedPage) return;
-    setView((v) => ({
-      ...v,
-      panX: (0.5 - target.xPct - target.wPct / 2) * fit.w * v.zoom,
-      panY: (0.5 - target.yPct - target.hPct / 2) * fit.h * v.zoom,
-    }));
-  }, [fit, target, selectedPage, setView]);
+    setView((v) => {
+      // A tested link fits its destination as a PDF FitR link would. Search
+      // results keep the existing zoom and only centre the highlighted match.
+      const zoom = target.fitRegion
+        ? Math.min(
+            MAX_VIEW_ZOOM,
+            (available.width * 0.9) / (fit.w * target.wPct),
+            (available.height * 0.9) / (fit.h * target.hPct),
+          )
+        : v.zoom;
+      return {
+        ...v,
+        zoom,
+        panX: (0.5 - target.xPct - target.wPct / 2) * fit.w * zoom,
+        panY: (0.5 - target.yPct - target.hPct / 2) * fit.h * zoom,
+      };
+    });
+  }, [available, fit, target, selectedPage, setView]);
 
   // Gesture values are transient: Motion writes the full compositor transform
   // without re-rendering React for every 120Hz pointer/wheel event. The final
@@ -444,7 +473,6 @@ export function PdfStage() {
     [],
   );
 
-  const page = doc?.pages[selectedPage] ?? null;
   // Decoded raster of the focused page — fed to the overlay painters so erase
   // marks render as a true fill / mosaic preview rather than a flat placeholder.
   const thumbUrl = page?.thumbUrl;
@@ -457,18 +485,12 @@ export function PdfStage() {
   useLayoutEffect(() => {
     const avail = availRef.current;
     if (!avail || !page) return;
-    const aspect = page.widthPt / page.heightPt;
     const measure = () => {
-      const aw = avail.clientWidth;
-      const ah = avail.clientHeight;
-      if (!aw || !ah) return;
-      let w = aw;
-      let h = aw / aspect;
-      if (h > ah) {
-        h = ah;
-        w = ah * aspect;
-      }
-      setFit({ w: Math.round(w), h: Math.round(h) });
+      const width = avail.clientWidth;
+      const height = avail.clientHeight;
+      setAvailable((prior) =>
+        prior.width === width && prior.height === height ? prior : { width, height },
+      );
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -488,9 +510,9 @@ export function PdfStage() {
     // CSS-resolution canvas made annotation text look soft next to it.
     const { width, height } = wrap.getBoundingClientRect();
     if (!width || !height) return;
-    const dpr = window.devicePixelRatio || 1;
-    const bw = Math.round(width * dpr);
-    const bh = Math.round(height * dpr);
+    const scale = previewCanvasScale(width, height, window.devicePixelRatio || 1);
+    const bw = Math.max(1, Math.floor(width * scale));
+    const bh = Math.max(1, Math.floor(height * scale));
     if (canvas.width !== bw || canvas.height !== bh) {
       canvas.width = bw;
       canvas.height = bh;
@@ -498,15 +520,25 @@ export function PdfStage() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     // Draw in CSS px so every tool's geometry + hit-test tolerances are unchanged;
-    // the DPR transform renders that into the higher-res backing.
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Map logical pixels onto the bounded backing store, including fractional
+    // resolution on a deeply zoomed page. Pointer coordinates stay unchanged.
+    ctx.setTransform(bw / width, 0, 0, bh / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
     // Always-on base layer: the pending destructive marks (redaction / erase),
     // so they stay visible no matter which tool is active — they aren't burned
     // into the page until export. The active tool's overlay paints on top.
-    paintDestructiveMarks(ctx, width, height, selectedPage, doc?.objects ?? [], pageBitmap);
+    paintDestructiveMarks(
+      ctx,
+      width,
+      height,
+      selectedPage,
+      doc?.objects ?? [],
+      pageBitmap,
+      stageProps.redactionPreview,
+    );
     stageProps.paintOverlay?.(ctx, width, height, selectedPage, pageBitmap);
-  }, [stageProps, selectedPage, doc?.objects, pageBitmap, view.zoom]);
+    refresh();
+  }, [stageProps, selectedPage, doc?.objects, pageBitmap, view.zoom, refresh]);
 
   // Always call the freshest repaint without re-subscribing the observer.
   const repaintRef = useRef(repaint);
@@ -602,6 +634,7 @@ export function PdfStage() {
       // Second finger down → enter pinch: zoom + two-finger pan the view,
       // overriding any tool draw or single-finger pan already in progress.
       if (pointersRef.current.size >= 2) {
+        hide();
         panStart.current = null;
         setIsPanning(false);
         // Tell the active tool to drop the draft the first finger started, so a
@@ -638,6 +671,7 @@ export function PdfStage() {
       if (hasToolPointer && pageHit && !isMiddleButton) {
         toolPointerIdRef.current = e.pointerId;
         stageProps.onPointerDown?.(toPoint(e), e);
+        if (isTouch && stageProps.touchMagnifier) show(e.clientX, e.clientY);
         return;
       }
       // Empty canvas always pans. With a tool active, a middle-button drag also
@@ -651,7 +685,16 @@ export function PdfStage() {
       setIsPanning(true);
       transientActiveRef.current = true;
     },
-    [beginPinch, editorOpen, finishWheelInteraction, hasToolPointer, stageProps, toPoint],
+    [
+      beginPinch,
+      editorOpen,
+      finishWheelInteraction,
+      hasToolPointer,
+      stageProps,
+      toPoint,
+      hide,
+      show,
+    ],
   );
 
   const onPointerMove = useCallback(
@@ -677,6 +720,7 @@ export function PdfStage() {
 
       if (toolPointerIdRef.current === e.pointerId) {
         stageProps.onPointerMove?.(toPoint(e), e);
+        if (e.pointerType === "touch" && stageProps.touchMagnifier) show(e.clientX, e.clientY);
         return;
       }
       const p = panStart.current;
@@ -697,7 +741,7 @@ export function PdfStage() {
         stageProps.onPointerMove?.(toPoint(e), e);
       }
     },
-    [hasToolPointer, setTransientView, stageProps, toPoint],
+    [hasToolPointer, setTransientView, stageProps, toPoint, show],
   );
 
   const onPointerUp = useCallback(
@@ -719,6 +763,7 @@ export function PdfStage() {
       }
       if (toolPointerIdRef.current === e.pointerId) {
         toolPointerIdRef.current = null;
+        hide();
         stageProps.onPointerUp?.(toPoint(e), e);
         return;
       }
@@ -728,13 +773,14 @@ export function PdfStage() {
         commitTransientView();
       }
     },
-    [beginPinch, commitTransientView, stageProps, toPoint],
+    [beginPinch, commitTransientView, stageProps, toPoint, hide],
   );
 
   // Pointer cancellation is an interruption, never a successful release. Drop
   // all local gesture state and tell the active tool to discard its draft
   // without committing a partial mark.
   const onPointerCancel = useCallback(() => {
+    hide();
     const toolWasActive = toolPointerIdRef.current != null;
     pointersRef.current.clear();
     pinchRef.current = null;
@@ -746,7 +792,7 @@ export function PdfStage() {
     // must be discarded.
     commitTransientView();
     if (toolWasActive) stageProps.onPointerCancel?.();
-  }, [commitTransientView, stageProps]);
+  }, [commitTransientView, stageProps, hide]);
 
   // The page surface is keyboard-focusable. Give the active tool first refusal
   // so a content key (e.g. Arrow to nudge a selected annotation) cannot also
@@ -891,6 +937,9 @@ export function PdfStage() {
       onPointerMove={page.thumbUrl ? onPointerMove : undefined}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
+      onLostPointerCapture={(e) => {
+        if (e.target === e.currentTarget && pointersRef.current.has(e.pointerId)) onPointerCancel();
+      }}
     >
       <div ref={availRef} className="relative flex h-full w-full items-center justify-center">
         <m.div
@@ -925,6 +974,7 @@ export function PdfStage() {
           {thumbUrl && (
             <img
               key={thumbUrl}
+              ref={imageRef}
               src={thumbUrl}
               alt={`Page ${selectedPage + 1}`}
               className="editor-paper-image"
@@ -954,6 +1004,7 @@ export function PdfStage() {
           )}
         </m.div>
       </div>
+      <canvas ref={lensRef} hidden aria-hidden="true" className="editor-touch-magnifier" />
       {!page.thumbUrl && (
         <div
           className="editor-canvas-unavailable"

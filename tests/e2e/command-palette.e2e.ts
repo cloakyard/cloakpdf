@@ -314,6 +314,18 @@ async function main() {
       "  ✓ rail Search opens palette · Escape closes (screenshot → /tmp/command-palette.png)",
     );
 
+    for (const [query, action, panel] of [
+      ["copy a table", "Capture a table", '[aria-label="Table capture"]'],
+      ["link to detail", "Link to a detail", ".pdf-detail-link"],
+    ]) {
+      await page.click('button[aria-label="Search tools"]');
+      await page.type(search, query);
+      assert.equal(await selectedLabel(), action);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(panel);
+      await page.waitForSelector(PALETTE, { hidden: true });
+    }
+
     // 2. ⌘K opens; ⌘K again toggles closed.
     await pressMeta(page, "k");
     await page.waitForSelector(PALETTE, { timeout: 5_000 });

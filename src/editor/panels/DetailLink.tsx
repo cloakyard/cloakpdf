@@ -1,15 +1,122 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { LinkAnnotation } from "../../utils/pdf/annotate.ts";
 import type { LinkRegion } from "../../utils/pdf/links.ts";
 import type { FracRect } from "../../utils/text-select.ts";
-import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
+import { useEditorActions, useEditorRead, useEditorView, useToolSlice } from "../EditorContext.tsx";
 import { isLinkObject } from "../link-regions.ts";
-import type { PdfStageProps } from "../stage.tsx";
+import { useStageProps, type PdfStageProps } from "../stage.tsx";
+import type { ViewState } from "../types.ts";
+import { canvasAccent } from "../../config/theme.ts";
 import { RegionStage } from "../RegionStage.tsx";
 import { usePageText } from "../usePageText.ts";
 
 const TOOL = "annotate-pdf";
 type Placement = { bytes: Uint8Array } & ({ source: LinkRegion } | { editingId: string });
+
+interface LinkPreview {
+  bytes: Uint8Array;
+  link: LinkAnnotation;
+  view: ViewState;
+}
+
+export function useDetailLinkPreview() {
+  const { doc, selectedPage } = useEditorRead();
+  const slice = useToolSlice(TOOL);
+  const stored = slice.linkPreview as LinkPreview | undefined;
+  const valid =
+    stored &&
+    doc?.bytes === stored.bytes &&
+    slice.mode === "select" &&
+    selectedPage === stored.link.target.pageIndex &&
+    doc.objects.some((object) => object.id === slice.selectedId && object.payload === stored.link);
+  return valid ? stored : undefined;
+}
+
+export function LinkDestinationControls({
+  link,
+  preview,
+  onEdit,
+  editRef,
+}: {
+  link: LinkAnnotation;
+  preview?: LinkPreview;
+  onEdit: () => void;
+  editRef: (node: HTMLButtonElement | null) => void;
+}) {
+  const { doc, busyLabel } = useEditorRead();
+  const { setSelectedPage, setView, patchToolState } = useEditorActions();
+  const view = useEditorView();
+  return (
+    <section className="pdf-property-field" role="group" aria-label="Link destination">
+      <p className="air-label" role="status">
+        {preview ? "Viewing detail" : "Link to detail"} on page {link.target.pageIndex + 1}
+      </p>
+      <button
+        className="air-button"
+        type="button"
+        disabled={!!busyLabel || (!preview && !doc?.pages[link.target.pageIndex]?.thumbUrl)}
+        onClick={() => {
+          if (!doc) return;
+          if (preview) {
+            patchToolState(TOOL, { linkPreview: undefined });
+            setSelectedPage(link.pageIndex);
+            setView(preview.view);
+          } else {
+            patchToolState(TOOL, {
+              linkPreview: { bytes: doc.bytes, link, view } satisfies LinkPreview,
+            });
+            setSelectedPage(link.target.pageIndex);
+          }
+        }}
+      >
+        {preview ? "Back to reference" : "Test link"}
+      </button>
+      {!preview && (
+        <button
+          className="air-button"
+          type="button"
+          disabled={!!busyLabel}
+          ref={editRef}
+          onClick={onEdit}
+        >
+          Change destination
+        </button>
+      )}
+    </section>
+  );
+}
+
+export function LinkPreviewStage({
+  link,
+  paintMarks,
+}: {
+  link: LinkAnnotation;
+  paintMarks: NonNullable<PdfStageProps["paintOverlay"]>;
+}) {
+  const target = useMemo(
+    () => ({ ...link.target.rect, pageIndex: link.target.pageIndex, fitRegion: true }),
+    [link.target],
+  );
+  const [outline, setOutline] = useState(true);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setOutline(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const paintOverlay = useCallback<NonNullable<PdfStageProps["paintOverlay"]>>(
+    (ctx, w, h, index, bitmap) => {
+      paintMarks(ctx, w, h, index, bitmap);
+      if (!outline || target.pageIndex !== index) return;
+      ctx.save();
+      ctx.strokeStyle = canvasAccent(ctx);
+      ctx.lineWidth = 3;
+      ctx.strokeRect(target.xPct * w, target.yPct * h, target.wPct * w, target.hPct * h);
+      ctx.restore();
+    },
+    [paintMarks, outline, target],
+  );
+  useStageProps({ focusTarget: target, paintOverlay });
+  return null;
+}
 
 function usePlacement() {
   const { doc, selectedPage, busyLabel } = useEditorRead();

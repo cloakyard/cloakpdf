@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-02",
+  "airVersion": "1.8.7",
+  "scope": "Audit of the four canvas additions and the mobile resting toolbar. Cross-product comparison covers shared editor controls in CloakPDF, CloakIMG and CloakResume.",
+  "evidence": "layouts.json.gz",
+  "findings": [
+    {
+      "surface": "Final PDF preview",
+      "observed": "On a 568×320 phone the field and footer filled the initial view and no part of the document was visible. Showing Go during page entry also reflowed the toolbar.",
+      "change": "Put the page ahead of file details, reduce fixed header and footer space, and keep the action beside the page number in one slot. Keep the same page painted while zooming and allow the body to scroll over a fitted preview.",
+      "verified": "The complete fitted fixture page and Download were visible at 568×320 and at 320×568 with doubled text. Chromium and WebKit kept the page field stationary during entry. Direct download, exact bytes, error recovery, redaction and page navigation were exercised.",
+      "test": "tests/e2e/export-dialog.e2e.ts"
+    },
+    {
+      "surface": "Page destinations",
+      "observed": "On a 390px phone filtering 20 bookmarks to a single result moved the search input 560 CSS pixels. Showing more results could scroll it outside the viewport.",
+      "change": "Keep the input and current page visible while the choices scroll. Users can browse printed labels even when the PDF has no bookmarks.",
+      "verified": "Both engines passed 48 combinations per engine. Filtering from many rows to one or none preserved the field position. Numeric navigation, duplicate labels, invalid outline entries and return focus were exercised.",
+      "test": "tests/e2e/page-destinations.e2e.ts"
+    },
+    {
+      "surface": "OCR review",
+      "observed": "A rescan cleared corrected words before success. The Make searchable action opened below the drawer viewport on the tested phone.",
+      "change": "Keep the previous review and its edits through a failed or cancelled scan. Put rescan options under Scan settings and return focus to Make searchable after the last word.",
+      "verified": "22 guided layouts plus 34 preview states in Chromium, actual recognition and export in desktop Chromium and iPhone WebKit emulation. The correction was independently extracted from the final four-page PDF.",
+      "test": "tests/e2e/ocr-layout.e2e.ts"
+    },
+    {
+      "surface": "Touch precision",
+      "observed": "Crop and redaction handles at the page edge lost part of their effective hit area. A tap next to a table divider could change its position.",
+      "change": "Keep the touch target inside the canvas and retain the original grab offset when dragging a divider. Selected redactions also offer a collapsed numeric position editor.",
+      "verified": "Verified pointer cancellation, tapping, zoomed edge grabs, single-step Undo, empty and invalid inputs, and keyboard nudging of dividers. Lens and redaction-field tests covered 88 Chromium layout cases plus supplemental WebKit checks.",
+      "test": "tests/e2e/precision-touch.e2e.ts"
+    },
+    {
+      "surface": "Mobile shortcuts",
+      "verified": "Annotate, Sign, Fill form and All tools remained directly accessible at 320–844px in portrait and landscape. The home mark measured 36×36px and the quiet download action had a 44×44px target. Validated 20 cases in each engine, including return focus."
+    }
+  ],
+  "familyComparison": {
+    "engines": ["Chromium", "WebKit"],
+    "viewports": [
+      [320, 568],
+      [375, 812],
+      [390, 844],
+      [430, 932],
+      [844, 390],
+      [768, 1024],
+      [1024, 768],
+      [1280, 720],
+      [1366, 768],
+      [1440, 900],
+      [1920, 1080]
+    ],
+    "themes": ["light", "dark"],
+    "controls": "PDF Metadata, image Watermark and résumé profile fields, editor headers, focus treatment, compact Export and dialog actions were compared with canonical Air controls. All 132 observations passed.",
+    "runner": "cloakyard/scripts/test-air-editors.mjs"
+  },
+  "screenshots": [
+    "phone-ocr.png",
+    "phone-destinations.png",
+    "phone-shortcuts.png",
+    "landscape-preview.png"
+  ],
+  "limits": "Browser viewport and touch emulation. Physical handsets and spoken screen reader output were outside this run."
+}

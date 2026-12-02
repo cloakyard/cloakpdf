@@ -85,6 +85,15 @@ export function clampScaleForCanvas(
   return scale * (MAX_CANVAS_DIM / longest);
 }
 
+/** The page preview and its overlay share an eight-megapixel backing-store
+ * budget. Canvas tools still measure and paint in their full logical viewport. */
+export function previewCanvasScale(width: number, height: number, requested: number): number {
+  return Math.min(
+    clampScaleForCanvas(width * requested, height * requested, requested),
+    Math.sqrt(8_000_000 / (width * height)),
+  );
+}
+
 /** Encode a canvas to image bytes via `toBlob` (async, memory-friendly). */
 export function canvasToImageBytes(
   canvas: HTMLCanvasElement,

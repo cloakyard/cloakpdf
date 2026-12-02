@@ -22,6 +22,7 @@ import { PreviewRecovery } from "./PreviewRecovery.tsx";
 import { PdfStage } from "./PdfStage.tsx";
 import { PropertiesPanel } from "./PropertiesPanel.tsx";
 import { ToolRail } from "./ToolRail.tsx";
+import { RedactionSearch } from "./panels/RedactTool.tsx";
 import { OCR_ID, OcrPreview, ocrHasPreview } from "./panels/OcrTool.tsx";
 
 /** True when the keystroke landed in a text field — let native text undo/redo
@@ -320,6 +321,7 @@ export function EditorShell() {
         </div>
       )}
 
+      {doc && activeTool === "redact-pdf" && <RedactionSearch />}
       {doc && <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />}
 
       {/* Busy overlay is portaled to <body> at the system-overlay layer so a

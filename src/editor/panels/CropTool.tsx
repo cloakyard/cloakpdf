@@ -7,6 +7,7 @@ import { renderPagePreviews, revokeThumbnails } from "../../utils/pdf-renderer.t
 // pending marks from the same fractional rect, including mixed sizes and saved
 // rotation. Hidden content stays in the file.
 
+import { PageMarginFields } from "./controls.tsx";
 import { cropDoc, cropMarginsFromRect, parseCropMargins, type CropMargins } from "../crop.ts";
 import { AlertTriangle, Scan, Wand2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -14,7 +15,9 @@ import { canvas as canvasTheme, canvasAccent } from "../../config/theme.ts";
 import { detectContentBox, deskewPdf } from "../../utils/pdf-operations.ts";
 import { docToFile } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
-import { type StagePoint, useStageProps } from "../stage.tsx";
+import { useStageProps } from "../stage.tsx";
+import { selectionBox, useBoxDrag } from "../use-box-drag.ts";
+import { drawSelectionChrome } from "../resize-handles.ts";
 import type { FractionRect } from "../types.ts";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { PrimaryAction } from "./PrimaryAction.tsx";
@@ -30,37 +33,22 @@ export function Stage() {
     slice.sourceBytes === doc?.bytes ? ((slice.margins as CropMargins) ?? EMPTY) : EMPTY;
   const { keep } = parseCropMargins(margins);
 
-  const startRef = useRef<{ x: number; y: number } | null>(null);
-  const [draft, setDraft] = useState<FractionRect | null>(null);
-
-  // rAF-coalesce the in-progress keep rect (see RedactTool for rationale).
-  const pendingRef = useRef<FractionRect | null>(null);
-  const frameRef = useRef<number | null>(null);
-  const scheduleDraft = useCallback((r: FractionRect) => {
-    pendingRef.current = r;
-    if (frameRef.current != null) return;
-    frameRef.current = requestAnimationFrame(() => {
-      frameRef.current = null;
-      if (pendingRef.current) setDraft(pendingRef.current);
-    });
-  }, []);
-  const cancelFrame = useCallback(() => {
-    if (frameRef.current != null) {
-      cancelAnimationFrame(frameRef.current);
-      frameRef.current = null;
-    }
-    pendingRef.current = null;
-  }, []);
-  useEffect(() => {
-    startRef.current = null;
-    setDraft(null);
-    cancelFrame();
-    return cancelFrame;
-  }, [cancelFrame, doc?.bytes, selectedPage]);
-
+  const commit = useCallback(
+    (rect: FractionRect) => {
+      patchToolState(TOOL_ID, { sourceBytes: doc?.bytes, margins: cropMarginsFromRect(rect) });
+    },
+    [doc?.bytes, patchToolState],
+  );
+  const { draft, handlers } = useBoxDrag({
+    selected: keep,
+    revision: doc?.bytes,
+    page: selectedPage,
+    minimum: 0.02,
+    commit,
+  });
   const paintOverlay = useCallback(
     (ctx: CanvasRenderingContext2D, w: number, h: number) => {
-      const r = draft ?? keep;
+      const r = draft?.rect ?? keep;
       if (!r) return;
       const x = r.xPct * w;
       const y = r.yPct * h;
@@ -73,63 +61,17 @@ export function Stage() {
       ctx.fillRect(0, y + bh, w, h - (y + bh)); // bottom
       ctx.fillRect(0, y, x, bh); // left
       ctx.fillRect(x + bw, y, w - (x + bw), bh); // right
-      ctx.strokeStyle = canvasAccent(ctx);
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x, y, bw, bh);
+      if (draft) {
+        ctx.strokeStyle = canvasAccent(ctx);
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, y, bw, bh);
+      } else drawSelectionChrome(ctx, selectionBox(r), w, h);
       ctx.restore();
     },
     [draft, keep],
   );
 
-  const onPointerDown = useCallback((p: StagePoint) => {
-    startRef.current = { x: p.xPct, y: p.yPct };
-    setDraft({ xPct: p.xPct, yPct: p.yPct, wPct: 0, hPct: 0 });
-  }, []);
-  const onPointerMove = useCallback(
-    (p: StagePoint) => {
-      const s = startRef.current;
-      if (!s) return;
-      scheduleDraft({
-        xPct: Math.min(s.x, p.xPct),
-        yPct: Math.min(s.y, p.yPct),
-        wPct: Math.abs(p.xPct - s.x),
-        hPct: Math.abs(p.yPct - s.y),
-      });
-    },
-    [scheduleDraft],
-  );
-  const onPointerUp = useCallback(
-    (p: StagePoint) => {
-      const s = startRef.current;
-      startRef.current = null;
-      cancelFrame();
-      setDraft(null);
-      if (!s) return;
-      const rect: FractionRect = {
-        xPct: Math.min(s.x, p.xPct),
-        yPct: Math.min(s.y, p.yPct),
-        wPct: Math.abs(p.xPct - s.x),
-        hPct: Math.abs(p.yPct - s.y),
-      };
-      if (rect.wPct > 0.02 && rect.hPct > 0.02)
-        patchToolState(TOOL_ID, { sourceBytes: doc?.bytes, margins: cropMarginsFromRect(rect) });
-    },
-    [cancelFrame, patchToolState, doc?.bytes],
-  );
-  const onPointerCancel = useCallback(() => {
-    startRef.current = null;
-    cancelFrame();
-    setDraft(null);
-  }, [cancelFrame]);
-
-  useStageProps({
-    cursor: "crosshair",
-    paintOverlay,
-    onPointerDown,
-    onPointerMove,
-    onPointerUp,
-    onPointerCancel,
-  });
+  useStageProps({ touchMagnifier: "crop", cursor: "crosshair", paintOverlay, ...handlers });
 
   return null;
 }
@@ -344,7 +286,7 @@ export function Panel() {
   return (
     <div className="pdf-mark-panel pdf-crop-panel">
       <section aria-label="Crop area">
-        <p>Drag on the page to set the area to keep, or enter the margins to trim.</p>
+        <p>Draw the area to keep. Drag its handles or enter margins to adjust it.</p>
         <div className="pdf-property-field">
           <span className="air-label">Apply to</span>
           <SegmentedControl
@@ -362,27 +304,14 @@ export function Panel() {
             disabled={busy}
           />
         </div>
-        <div className="pdf-crop-margins">
-          {(["top", "right", "bottom", "left"] as const).map((edge) => (
-            <div className="pdf-property-field" key={edge}>
-              <label className="air-label" htmlFor={`crop-${edge}`}>
-                {edge[0].toUpperCase() + edge.slice(1)} (%)
-              </label>
-              <input
-                id={`crop-${edge}`}
-                data-busy-focus-fallback={edge === "top" || undefined}
-                className="air-field"
-                type="text"
-                inputMode="decimal"
-                value={margins[edge]}
-                aria-invalid={!!error}
-                aria-describedby={error ? "crop-error" : "crop-help"}
-                disabled={busy}
-                onChange={(e) => setMargins({ ...margins, [edge]: e.target.value })}
-              />
-            </div>
-          ))}
-        </div>
+        <PageMarginFields
+          prefix="crop"
+          margins={margins}
+          onChange={setMargins}
+          disabled={busy}
+          error={error}
+          busyFocusFallback
+        />
         {error && (
           <p id="crop-error" className="air-help air-help--error" role="alert">
             {error}

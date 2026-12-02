@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { canvasAccent } from "../config/theme.ts";
+import { TOUCH_HANDLE_RADIUS } from "./resize-handles.ts";
 import type { FracRect } from "../utils/text-select.ts";
 import {
   useStageProps,
@@ -28,12 +29,14 @@ export function RegionStage({
   busy,
   revision,
   paintUnderlay,
+  touchMagnifier,
 }: {
   area?: FracRect;
+  touchMagnifier?: PdfStageProps["touchMagnifier"];
   paintUnderlay?: PdfStageProps["paintOverlay"];
   onBox: (area: FracRect) => void;
   onTap?: (point: Point) => boolean;
-  guides?: FracRect[];
+  guides?: (FracRect & { min: number; max: number })[];
   onGuideMove?: (index: number, point: Point) => void;
   busy: boolean;
   revision: Uint8Array | undefined;
@@ -74,29 +77,47 @@ export function RegionStage({
     (p: StagePoint, e: React.PointerEvent<HTMLElement>) => {
       keyboard.current = false;
       if (guides && onGuideMove && !anchor) {
-        let closest = e.pointerType === "touch" ? 16 : 7;
+        let closest = e.pointerType === "touch" ? TOUCH_HANDLE_RADIUS : 7;
         guides.forEach((g, i) => {
           const x = Math.max(g.xPct, Math.min(g.xPct + g.wPct, p.xPct));
           const y = Math.max(g.yPct, Math.min(g.yPct + g.hPct, p.yPct));
           const distance = Math.hypot((x - p.xPct) * size.current.w, (y - p.yPct) * size.current.h);
-          if (distance < closest) {
+          if (distance <= closest) {
             closest = distance;
             guide.current = i;
           }
         });
       }
       down.current = p;
-      setCursor(p);
+      setCursor(guide.current === null ? p : null);
     },
     [anchor, guides, onGuideMove],
   );
-  const onPointerMove = useCallback((p: StagePoint) => {
-    if (down.current) setCursor(p);
-  }, []);
+  // A tap or a slide along a divider must leave the columns alone. Preserve
+  // the original grab offset and preview the same bounded cut used on release.
+  const guidePoint = useCallback(
+    (p: Point) => {
+      const line = guide.current === null ? undefined : guides?.[guide.current];
+      if (!line || !down.current) return p;
+      const vertical = line.wPct === 0;
+      const axis = vertical ? "xPct" : "yPct";
+      const delta = p[axis] - down.current[axis];
+      if (Math.abs(delta) * (vertical ? size.current.w : size.current.h) < 4) return null;
+      return { ...p, [axis]: Math.max(line.min, Math.min(line.max, line[axis] + delta)) };
+    },
+    [guides],
+  );
+  const onPointerMove = useCallback(
+    (p: StagePoint) => {
+      if (down.current) setCursor(guidePoint(p));
+    },
+    [guidePoint],
+  );
   const onPointerUp = useCallback(
     (p: StagePoint) => {
       if (guide.current !== null && onGuideMove) {
-        onGuideMove(guide.current, p);
+        const next = guidePoint(p);
+        if (next) onGuideMove(guide.current, next);
         reset();
         return;
       }
@@ -107,7 +128,7 @@ export function RegionStage({
         Math.max(Math.abs(p.xPct - first.xPct), Math.abs(p.yPct - first.yPct)) > 0.012;
       place(p, anchor ?? (dragged ? first : null));
     },
-    [anchor, place, onGuideMove, reset],
+    [anchor, place, onGuideMove, guidePoint, reset],
   );
   const onKeyDown = useCallback(
     (e: StageKeyboardEvent) => {
@@ -176,6 +197,7 @@ export function RegionStage({
     [area, anchor, cursor, guides, paintUnderlay],
   );
   useStageProps({
+    touchMagnifier: busy ? undefined : touchMagnifier,
     paintOverlay,
     cursor: busy ? "default" : "crosshair",
     onPointerDown: busy ? undefined : onPointerDown,

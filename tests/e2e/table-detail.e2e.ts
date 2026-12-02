@@ -187,12 +187,49 @@ try {
   await page.locator('[aria-label="Remove divider 3"]').click();
   await page.focus("#table-cut-0");
   await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("End");
+  assert.ok(
+    await page.$eval("#table-cut-0", (e) => {
+      const input = e as HTMLInputElement;
+      return Math.abs(input.valueAsNumber - Number(input.max)) < 1e-7;
+    }),
+    "The keyboard endpoint should be reachable",
+  );
   await drag(0.07, 0.17, 0.9, 0.39);
   assert.deepEqual(await cells(), rows);
   // Move a real on-paper divider far enough to merge two cells into the first column.
   const firstCut = await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber);
-  await drag(firstCut, 0.27, 0.56, 0.27);
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  const dividerStart = await point(firstCut, 0.27);
+  const nearDivider = { x: dividerStart.x + 10, y: dividerStart.y };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [nearDivider] });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await settle();
+  assert.equal(
+    await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber),
+    firstCut,
+    "An ordinary tap beside a divider must preserve the columns",
+  );
+  const dividerEnd = await point(0.56, 0.27);
+  // A finger can land near the edge of the 44px hit area. The guide should
+  // follow the displacement instead of jumping to the initial contact point.
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ ...dividerStart, x: dividerStart.x + 20 }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ ...dividerEnd, x: dividerEnd.x + 20 }],
+  });
+  await page.waitForSelector(".editor-touch-magnifier:not([hidden])");
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForSelector(".editor-touch-magnifier[hidden]");
   assert.equal((await cells())[0][0], "Item Area");
+  assert.ok(
+    Math.abs(
+      (await page.$eval("#table-cut-0", (e) => (e as HTMLInputElement).valueAsNumber)) - 0.56,
+    ) < 0.002,
+  );
   await drag(0.07, 0.17, 0.9, 0.39);
   await page.setViewport({ width: 390, height: 844 });
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -248,6 +285,92 @@ try {
   const destination = '[aria-label="Link destination"]';
   await page.waitForSelector(destination);
   assert.match(await page.$eval(destination, (e) => e.textContent!), /page 2/);
+  // The placement handoff returns to the reference before its viewport is captured.
+  await page.waitForSelector('.editor-paper[aria-label^="Page 1 "]');
+  const transform = () => page.$eval(paper, (el) => getComputedStyle(el).transform);
+  const requirePreview = (n: number) =>
+    page.waitForFunction(
+      (number) =>
+        document.querySelector('[aria-label="Link destination"] [role=status]')?.textContent ===
+        "Viewing detail on page " + number,
+      {},
+      n,
+    );
+  // Start from a deliberately panned and zoomed source. Returning restores
+  // these exact coordinates even when the target is rotated or on the same page.
+  await page.focus(paper);
+  await page.keyboard.press("+");
+  const origin = await point(0.5, 0.5);
+  await page.mouse.move(origin.x, origin.y);
+  await page.mouse.wheel({ deltaX: 15, deltaY: 25 });
+  await delay(180);
+  const referenceView = await transform();
+  const testButton = await page.waitForSelector('::-p-aria(Test link[role="button"])');
+  await testButton!.focus();
+  await page.keyboard.press("Enter");
+  await requirePreview(2);
+  await settle();
+  assert.notEqual(await transform(), referenceView);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Back to reference");
+  await matrix("link-test", destination);
+  await page.setViewport({ width: 390, height: 844 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "32px";
+  });
+  await settle();
+  await clickText("Back to reference");
+  await page.waitForSelector('.editor-paper[aria-label^="Page 1 "]');
+  await settle();
+  assert.equal(await transform(), referenceView);
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent), "Test link");
+  await page.focus(paper);
+  await page.keyboard.press("0");
+  await settle();
+  await clickText("Change destination");
+  await page.waitForSelector('.editor-paper[aria-label^="Page 2 "]');
+  await page.locator('button[aria-label="Previous page"]').click();
+  await settle();
+  await page.setViewport({ width: 390, height: 844, deviceScaleFactor: 3 });
+  await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
+  await settle();
+  await tap(0.47, 0.28);
+  await tap(0.53, 0.32);
+  await page.waitForSelector(destination);
+  const samePageView = await transform();
+  await clickText("Test link");
+  await requirePreview(1);
+  await settle();
+  const offset = await page.$eval(paper, (el) => {
+    const page = el.getBoundingClientRect(),
+      viewport = el.parentElement!.getBoundingClientRect();
+    return Math.abs(page.y + 0.3 * page.height - (viewport.y + viewport.height / 2));
+  });
+  assert.ok(offset < 4, "The viewport centres the off-centre detail");
+  const overlay = await page.$eval(".editor-paper canvas", (node) => {
+    const canvas = node as HTMLCanvasElement;
+    const logical = canvas.getBoundingClientRect();
+    return {
+      width: canvas.width,
+      height: canvas.height,
+      requested: logical.width * logical.height * devicePixelRatio ** 2,
+    };
+  });
+  assert.ok(
+    overlay.requested > 8_000_000,
+    "The small destination exercises the high-DPR memory guard",
+  );
+  assert.ok(
+    overlay.width * overlay.height <= 8_000_000 && Math.max(overlay.width, overlay.height) <= 4096,
+  );
+  await clickText("Back to reference");
+  await settle();
+  assert.equal(await transform(), samePageView);
+  await clickText("Change destination");
+  await page.locator('button[aria-label="Next page"]').click();
+  await settle();
+  await tap(0.25, 0.25);
+  await tap(0.75, 0.75);
+  await page.waitForSelector(destination);
   // Reopen the destination, cancel once, then change it without duplicating the annotation.
   await clickText("Change destination");
   await page.waitForSelector('.editor-paper[aria-label^="Page 2 "]');
@@ -291,6 +414,56 @@ try {
   await drag(0.2, 0.25, 0.8, 0.75);
   await page.waitForSelector(destination);
   await matrix("link", destination);
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "16px";
+  });
+  await settle();
+  await clickText("Test link");
+  await requirePreview(2);
+  // Leaving preview through a different task must clear its transient state.
+  await page.locator('button[aria-label="Crop"]').click();
+  await page.locator('button[aria-label="Annotate"]').click();
+  await page.waitForSelector(".pdf-annotate-panel");
+  assert.equal(await page.$('::-p-aria(Back to reference[role="button"])'), null);
+  await page.locator('button[aria-label="Previous page"]').click();
+  await page.focus(paper);
+  await page.keyboard.press("0");
+  await page.locator("#annotation-selection").click();
+  await page.locator("[role=option]::-p-text(Link)").click();
+  await clickText("Test link");
+  await requirePreview(2);
+  // Even if the document changes during the test, the preview never traps
+  // the user or creates a history step of its own.
+  await page.locator('button[aria-label="Undo"]').click();
+  await page.waitForFunction(
+    () =>
+      !Array.from(document.querySelectorAll("button")).some(
+        (b) => b.textContent === "Back to reference",
+      ),
+  );
+  await page.locator('button[aria-label="Redo"]').click();
+  await settle();
+  // An explicit "add link" command must never inherit an abandoned change
+  // destination session and silently retarget an existing reference.
+  await page.locator('button[aria-label="Previous page"]').click();
+  await page.locator("#annotation-selection").click();
+  await page.locator("[role=option]::-p-text(Link)").click();
+  await clickText("Change destination");
+  await page.locator('button[aria-label="Crop"]').click();
+  await page.keyboard.down("Control");
+  await page.keyboard.press("k");
+  await page.keyboard.up("Control");
+  await page.waitForSelector("#command-palette-query");
+  await page.type("#command-palette-query", "add link");
+  await page.keyboard.press("Enter");
+  await page.waitForFunction(
+    () =>
+      document.querySelector(".pdf-detail-link [role=status]")?.textContent?.trim() ===
+      "Choose the reference",
+  );
+  await clickText("Back to annotations");
+
   await page.setViewport({ width: 390, height: 844 });
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "16px";

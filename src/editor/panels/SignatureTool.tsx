@@ -28,6 +28,7 @@ import {
   type HandleId,
   HANDLE_CURSOR,
   hitHandle,
+  TOUCH_HANDLE_RADIUS,
   resizeBBoxAspect,
 } from "../resize-handles.ts";
 import { TRANSPARENCY_CHECKER } from "./controls.tsx";
@@ -273,7 +274,7 @@ export function Stage() {
           w,
           h,
           CORNER_IDS,
-          e.pointerType === "touch" ? 22 : undefined,
+          e.pointerType === "touch" ? TOUCH_HANDLE_RADIUS : undefined,
         );
         if (handle) {
           resizeRef.current = {

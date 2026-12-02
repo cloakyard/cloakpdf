@@ -1,5 +1,5 @@
 import { Copy, Plus, X } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { readingRect, type FracRect } from "../../utils/text-select.ts";
 import {
   spreadsheetText,
@@ -12,89 +12,211 @@ import { RegionStage } from "../RegionStage.tsx";
 import type { TextPage } from "../usePageText.ts";
 
 const TOOL = "select-text";
-interface Capture {
+interface TableRegion {
   page: TextPage;
   area: FracRect;
-  cuts: number[];
 }
+interface Capture {
+  regions: TableRegion[];
+  /** Relative to the region's reading width, shared across the captured pages. */
+  dividers: number[];
+  pendingPage?: number;
+  omitHeaders: boolean;
+}
+
+function regionBounds({ page, area }: TableRegion) {
+  return readingRect(area, page.rotation ?? 0);
+}
+
+function regionCuts(region: TableRegion, dividers: number[]) {
+  const bounds = regionBounds(region);
+  return dividers.map((value) => bounds.xPct + value * bounds.wPct);
+}
+
+/** The slider and the on-paper guide share the same reachable endpoints. */
+function dividerLimits(bounds: FracRect, cuts: number[], i: number) {
+  const left = cuts[i - 1] ?? bounds.xPct;
+  const right = cuts[i + 1] ?? bounds.xPct + bounds.wPct;
+  const gap = (right - left) * 0.01;
+  return { min: Math.min(cuts[i], left + gap), max: Math.max(cuts[i], right - gap) };
+}
+
 function useCapture(page: TextPage) {
   const { patchToolState } = useEditorActions();
   const saved = useToolSlice(TOOL).capture as Capture | undefined;
-  const capture = saved?.page === page ? saved : undefined;
-  const rotation = page.rotation ?? 0;
+  const capture = saved?.regions?.[0]?.page.bytes === page.bytes ? saved : undefined;
+  const region = capture?.regions.find((part) => part.page.pageIndex === page.pageIndex);
   const save = useCallback(
-    (next: Capture) => patchToolState(TOOL, { capture: next }),
+    (next: Capture | undefined) => patchToolState(TOOL, { capture: next }),
     [patchToolState],
   );
-  return { capture, rotation, save };
+  return { capture, region, save };
+}
+
+/** Page navigation unmounts the capture controls. Keep keyboard focus in the
+ * persistent tool panel while the next page's text loads. */
+function focusPanel(button: HTMLButtonElement) {
+  button.closest<HTMLElement>(".pdf-selecttext-panel")?.focus({ preventScroll: true });
+}
+
+export function CancelTableContinuation({ page }: { page: TextPage }) {
+  const { capture, save } = useCapture(page);
+  const { setSelectedPage } = useEditorActions();
+  const last = capture?.regions.at(-1);
+  if (!capture || !last || capture.pendingPage !== page.pageIndex) return null;
+  return (
+    <button
+      type="button"
+      className="air-button"
+      onClick={(e) => {
+        focusPanel(e.currentTarget);
+        save({ ...capture, pendingPage: undefined });
+        setSelectedPage(last.page.pageIndex);
+      }}
+    >
+      Back to captured table
+    </button>
+  );
 }
 
 export function TableStage({ page }: { page: TextPage }) {
-  const { capture, rotation, save } = useCapture(page);
+  const { capture, region, save } = useCapture(page);
+  const rotation = page.rotation ?? 0;
   const { busyLabel } = useEditorRead();
   const guides = useMemo(() => {
-    if (!capture) return;
-    const bounds = readingRect(capture.area, rotation);
-    return capture.cuts.map((xPct) => readingRect({ ...bounds, xPct, wPct: 0 }, -rotation));
-  }, [capture, rotation]);
+    if (!capture || !region) return;
+    const bounds = regionBounds(region);
+    const cuts = regionCuts(region, capture.dividers);
+    const lineAt = (xPct: number) => readingRect({ ...bounds, xPct, wPct: 0 }, -rotation);
+    return cuts.map((cut, i) => {
+      const { min, max } = dividerLimits(bounds, cuts, i);
+      const line = lineAt(cut);
+      const axis = line.wPct === 0 ? "xPct" : "yPct";
+      const a = lineAt(min)[axis],
+        b = lineAt(max)[axis];
+      return { ...line, min: Math.min(a, b), max: Math.max(a, b) };
+    });
+  }, [capture, region, rotation]);
   const onBox = useCallback(
     (area: FracRect) => {
-      const rows = tableLines(page.touchWords ?? page.words, area, rotation);
-      save({ page, area, cuts: suggestDividers(rows, readingRect(area, rotation)) });
+      const next = { page, area };
+      if (capture && region && capture.regions.length > 1) {
+        save({
+          ...capture,
+          regions: capture.regions.map((part) => (part === region ? next : part)),
+        });
+        return;
+      }
+      const bounds = regionBounds(next);
+      const lines = tableLines(page.touchWords ?? page.words, area, rotation);
+      const dividers = suggestDividers(lines, bounds).map(
+        (cut) => (cut - bounds.xPct) / bounds.wPct,
+      );
+      save({ regions: [next], dividers, omitHeaders: false });
     },
-    [page, rotation, save],
+    [page, capture, region, rotation, save],
   );
   const moveDivider = useCallback(
     (i: number, point: Pick<FracRect, "xPct" | "yPct">) => {
-      if (!capture) return;
-      const bounds = readingRect(capture.area, rotation);
-      const x = readingRect({ ...point, wPct: 0, hPct: 0 }, rotation).xPct;
-      const left = capture.cuts[i - 1] ?? bounds.xPct,
-        right = capture.cuts[i + 1] ?? bounds.xPct + bounds.wPct;
-      const margin = (right - left) * 0.01;
-      const cut = Math.max(left + margin, Math.min(right - margin, x));
-      save({ ...capture, cuts: capture.cuts.map((v, j) => (j === i ? cut : v)) });
+      if (!capture || !region) return;
+      const bounds = regionBounds(region);
+      const cut = readingRect({ ...point, wPct: 0, hPct: 0 }, rotation).xPct;
+      save({
+        ...capture,
+        dividers: capture.dividers.map((v, j) => (j === i ? (cut - bounds.xPct) / bounds.wPct : v)),
+      });
     },
-    [capture, rotation, save],
+    [capture, region, rotation, save],
   );
   return (
     <RegionStage
+      touchMagnifier="table"
       revision={page.bytes}
-      area={capture?.area}
+      area={region?.area}
       guides={guides}
       onGuideMove={moveDivider}
       onBox={onBox}
-      busy={!!busyLabel}
+      busy={!!busyLabel || (!!capture && capture.regions.length > 1 && !region)}
     />
   );
 }
 
 export function TablePanel({ page }: { page: TextPage }) {
-  const { capture, rotation, save } = useCapture(page);
-  const { busyLabel } = useEditorRead();
+  const { capture, region, save } = useCapture(page);
+  const { busyLabel, doc } = useEditorRead();
+  const { setSelectedPage } = useEditorActions();
   const [copyResult, setCopyResult] = useState<{ capture: Capture; ok: boolean }>();
-  const lines = useMemo(
-    () => (capture ? tableLines(page.touchWords ?? page.words, capture.area, rotation) : []),
-    [page, capture?.area, rotation],
+  const last = capture?.regions.at(-1);
+  useEffect(() => {
+    if (!capture || !last || capture.pendingPage !== page.pageIndex) return;
+    const area = readingRect(regionBounds(last), -(page.rotation ?? 0));
+    save({ ...capture, pendingPage: undefined, regions: [...capture.regions, { page, area }] });
+  }, [capture, last, page, save]);
+  const pieces = useMemo(
+    () =>
+      capture?.regions.map((part) =>
+        tableCells(
+          tableLines(part.page.touchWords ?? part.page.words, part.area, part.page.rotation ?? 0),
+          regionCuts(part, capture.dividers),
+        ),
+      ) ?? [],
+    [capture],
   );
-  const cells = useMemo(() => (capture ? tableCells(lines, capture.cuts) : []), [lines, capture]);
+  const first = pieces[0]?.[0];
+  const repeatsHeader = (row: string[] | undefined) =>
+    !!first && !!row && first.every((cell, i) => cell === row[i]);
+  const repeated = pieces.slice(1).some((rows) => repeatsHeader(rows[0]));
+  const cells = pieces.flatMap((rows, i) =>
+    i && capture?.omitHeaders && repeatsHeader(rows[0]) ? rows.slice(1) : rows,
+  );
   const result = capture && copyResult?.capture === capture ? copyResult : undefined;
-  if (!capture || !cells.length)
+  if (!capture || !region || !last || (!cells.length && capture.regions.length === 1))
     return (
       <section aria-label="Table capture">
         <p className="air-help" role="status">
-          {capture
+          {region
             ? "No text in this area. Draw around the table again."
-            : "Draw around the table, or tap two opposite corners."}
+            : capture && capture.regions.length > 1
+              ? "This page is outside the captured table."
+              : "Draw around the table, or tap two opposite corners."}
         </p>
-        <p className="air-help">
-          With a keyboard, focus the page, move with the arrow keys and press Enter at each corner.
-        </p>
+        {last && !region && (
+          <button
+            type="button"
+            className="air-button"
+            onClick={(e) => {
+              focusPanel(e.currentTarget);
+              setSelectedPage(last.page.pageIndex);
+            }}
+          >
+            Return to captured table
+          </button>
+        )}
+        {capture && capture.regions.length > 1 && !region ? (
+          <button
+            type="button"
+            className="air-button air-button--quiet"
+            onClick={(e) => {
+              focusPanel(e.currentTarget);
+              save(undefined);
+            }}
+          >
+            Start a new table here
+          </button>
+        ) : (
+          <p className="air-help">
+            With a keyboard, focus the page, move with the arrow keys and press Enter at each
+            corner.
+          </p>
+        )}
       </section>
     );
-  const bounds = readingRect(capture.area, rotation);
-  const edges = [bounds.xPct, ...capture.cuts, bounds.xPct + bounds.wPct];
-  const changeCuts = (cuts: number[]) => save({ ...capture, cuts });
+  const multi = capture.regions.length > 1;
+  const bounds = regionBounds(region);
+  const cuts = regionCuts(region, capture.dividers);
+  const edges = [bounds.xPct, ...cuts, bounds.xPct + bounds.wPct];
+  const changeCuts = (next: number[]) =>
+    save({ ...capture, dividers: next.map((cut) => (cut - bounds.xPct) / bounds.wPct) });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(spreadsheetText(cells));
@@ -108,6 +230,7 @@ export function TablePanel({ page }: { page: TextPage }) {
       <p className="air-label" id="capture-size" role="status">
         {cells.length} {cells.length === 1 ? "row" : "rows"} × {edges.length - 1}{" "}
         {edges.length === 2 ? "column" : "columns"}
+        {multi && ` · Pages ${capture.regions[0].page.pageIndex + 1}–${last.page.pageIndex + 1}`}
       </p>
       <div
         className="pdf-table-preview air-scroll"
@@ -118,7 +241,7 @@ export function TablePanel({ page }: { page: TextPage }) {
         <table aria-label="Captured table">
           <thead>
             <tr>
-              {cells[0].map((_, i) => (
+              {edges.slice(1).map((_, i) => (
                 <th scope="col" key={i} aria-label={"Column " + (i + 1)}>
                   {i + 1}
                 </th>
@@ -136,10 +259,28 @@ export function TablePanel({ page }: { page: TextPage }) {
           </tbody>
         </table>
       </div>
+      {multi && !pieces[capture.regions.indexOf(region)]?.length && (
+        <p className="air-help" role="status">
+          No rows found in the selected area on page {page.pageIndex + 1}. Draw around the table on
+          this page.
+        </p>
+      )}
+      {repeated && (
+        <label className="air-check-label">
+          <input
+            type="checkbox"
+            className="air-check"
+            disabled={!!busyLabel}
+            checked={capture.omitHeaders}
+            onChange={(e) => save({ ...capture, omitHeaders: e.target.checked })}
+          />{" "}
+          Omit repeated header rows
+        </label>
+      )}
       <button
         type="button"
         className="air-button air-button--primary"
-        disabled={!!busyLabel}
+        disabled={!!busyLabel || !cells.length}
         onClick={() => void copy()}
       >
         <Copy size={16} aria-hidden="true" />
@@ -161,11 +302,45 @@ export function TablePanel({ page }: { page: TextPage }) {
           onFocus={(e) => e.currentTarget.select()}
         />
       )}
+      {doc && last.page.pageIndex + 1 < doc.pageCount && (
+        <button
+          type="button"
+          className="air-button"
+          disabled={!!busyLabel}
+          onClick={(e) => {
+            focusPanel(e.currentTarget);
+            const next = last.page.pageIndex + 1;
+            save({ ...capture, pendingPage: next });
+            setSelectedPage(next);
+          }}
+        >
+          Add next page
+        </button>
+      )}
+      {multi && (
+        <button
+          type="button"
+          className="air-button air-button--quiet"
+          disabled={!!busyLabel}
+          onClick={(e) => {
+            focusPanel(e.currentTarget);
+            const remaining = capture.regions.slice(0, -1);
+            save({ ...capture, regions: remaining, pendingPage: undefined });
+            if (page.pageIndex === last.page.pageIndex)
+              setSelectedPage(remaining[remaining.length - 1].page.pageIndex);
+          }}
+        >
+          Remove page {last.page.pageIndex + 1} from table
+        </button>
+      )}
       <details className="pdf-selection-help">
         <summary>Adjust columns</summary>
         <div className="pdf-column-controls">
-          <p className="air-help">Drag a divider on the page or move its slider.</p>
-          {capture.cuts.map((cut, i) => (
+          <p className="air-help">
+            Drag a divider on the page or move its slider.{" "}
+            {multi && "Divider changes apply to each captured page."}
+          </p>
+          {cuts.map((cut, i) => (
             <div className="pdf-column-control" key={i}>
               <label htmlFor={"table-cut-" + i} className="air-label">
                 Divider {i + 1}
@@ -173,8 +348,7 @@ export function TablePanel({ page }: { page: TextPage }) {
               <input
                 id={"table-cut-" + i}
                 type="range"
-                min={edges[i]}
-                max={edges[i + 2]}
+                {...dividerLimits(bounds, cuts, i)}
                 step="any"
                 aria-valuetext={
                   Math.round(((cut - bounds.xPct) / bounds.wPct) * 100) + "% across the table"
@@ -183,8 +357,7 @@ export function TablePanel({ page }: { page: TextPage }) {
                 disabled={!!busyLabel}
                 onChange={(e) => {
                   const x = e.currentTarget.valueAsNumber;
-                  if (x > edges[i] && x < edges[i + 2])
-                    changeCuts(capture.cuts.map((old, j) => (j === i ? x : old)));
+                  changeCuts(cuts.map((old, j) => (j === i ? x : old)));
                 }}
               />
               <button
@@ -192,7 +365,7 @@ export function TablePanel({ page }: { page: TextPage }) {
                 className="air-button air-icon-button air-button--quiet"
                 aria-label={"Remove divider " + (i + 1)}
                 disabled={!!busyLabel}
-                onClick={() => changeCuts(capture.cuts.filter((_, j) => j !== i))}
+                onClick={() => changeCuts(cuts.filter((_, j) => j !== i))}
               >
                 <X size={16} aria-hidden="true" />
               </button>
@@ -207,9 +380,9 @@ export function TablePanel({ page }: { page: TextPage }) {
               for (let i = 1; i < edges.length - 1; i++)
                 if (edges[i + 1] - edges[i] > edges[widest + 1] - edges[widest]) widest = i;
               changeCuts([
-                ...capture.cuts.slice(0, widest),
+                ...cuts.slice(0, widest),
                 (edges[widest] + edges[widest + 1]) / 2,
-                ...capture.cuts.slice(widest),
+                ...cuts.slice(widest),
               ]);
             }}
           >
@@ -218,7 +391,21 @@ export function TablePanel({ page }: { page: TextPage }) {
           </button>
         </div>
       </details>
-      <p className="air-help">Draw a new box to capture another table.</p>
+      {multi ? (
+        <button
+          type="button"
+          className="air-button air-button--quiet"
+          disabled={!!busyLabel}
+          onClick={(e) => {
+            focusPanel(e.currentTarget);
+            save(undefined);
+          }}
+        >
+          Start a new table
+        </button>
+      ) : (
+        <p className="air-help">Draw a new box to capture another table.</p>
+      )}
     </section>
   );
 }

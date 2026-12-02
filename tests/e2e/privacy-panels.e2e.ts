@@ -140,11 +140,11 @@ try {
   }, bytes);
   await page.waitForSelector(".editor-paper img");
   await tool("redact-pdf");
-  await page.type("#redaction-search", "Private");
+  await page.locator("#redaction-search").fill("Private");
   await page.evaluate(() => {
     (window as any).failRead = true;
   });
-  await page.click('[aria-label="Find and redact"]');
+  await page.click('[aria-label="Find text matches"]');
   await page.waitForSelector('#redaction-query-status[role="alert"]');
   assert.equal(
     await page.$eval("#redaction-search", (n) => (n as HTMLInputElement).value),
@@ -158,10 +158,10 @@ try {
   await page.evaluate(() => {
     (window as any).holdRead = true;
   });
-  await page.click('[aria-label="Find and redact"]');
+  await page.click('[aria-label="Find text matches"]');
   await page.waitForFunction(() => !!(window as any).releaseRead);
   await page.evaluate(() => {
-    const b = document.querySelector<HTMLButtonElement>('[aria-label="Find and redact"]')!;
+    const b = document.querySelector<HTMLButtonElement>('[aria-label="Find text matches"]')!;
     b.click();
     b.click(); // Same task, before React can disable the initiator.
   });
@@ -173,7 +173,61 @@ try {
     document.querySelector("#redaction-query-status")?.textContent?.includes("Cancelled"),
   );
   assert.equal(await count(), 0);
-  await page.click('[aria-label="Find and redact"]');
+  await page.evaluate(() => {
+    (window as any).holdRead = true;
+    (window as any).releaseRead = null;
+  });
+  await page.click('[aria-label="Find text matches"]');
+  await page.waitForFunction(() => !!(window as any).releaseRead);
+  await page.setViewport({ width: 390, height: 844 });
+  await page.waitForSelector(
+    '[data-testid="mobile-tool-sheet"] [aria-label="Find text matches"][aria-busy="true"]',
+  );
+  await page.setViewport({ width: 1440, height: 900 });
+  await page.waitForSelector(
+    '.editor-properties [aria-label="Find text matches"][aria-busy="true"]',
+  );
+  await page.evaluate(() => (window as any).releaseRead());
+  const reviewChecks = 'fieldset:has(#redaction-add-matches) input[type="checkbox"]';
+  await page.waitForSelector(reviewChecks);
+  assert.equal(await count(), 0, "Searching alone must never stage a box");
+  assert.equal(await page.$$eval(reviewChecks, (nodes) => nodes.length), 2);
+  assert.ok(
+    await page.$eval(reviewChecks, (node) =>
+      node.closest("label")?.textContent?.includes("Private reference 7429"),
+    ),
+  );
+  await (await page.$$(reviewChecks))[1].focus();
+  await page.keyboard.press("Space");
+  await (await page.$$(reviewChecks))[0].click();
+  assert.ok(await page.$("#redaction-add-matches:disabled"));
+  await (await page.$$(reviewChecks))[0].click();
+  await page.click("#redaction-add-matches");
+  await page.waitForFunction(() => (window as any).airRead.doc.objects.length === 1);
+  const excludedPagePreserved = await page.evaluate(async () => {
+    const load = (path: string) => import(path);
+    const { flattenDestructiveObjects } = await load("/src/editor/doc.ts");
+    const { getPdfJs } = await load("/src/utils/pdf/raster.ts");
+    const pdfjs = await getPdfJs();
+    const bytes = await flattenDestructiveObjects((window as any).airRead.doc);
+    const task = pdfjs.getDocument({ data: bytes });
+    try {
+      const doc = await task.promise;
+      const first = await (await doc.getPage(1)).getTextContent();
+      const second = await (await doc.getPage(2)).getTextContent();
+      return (
+        first.items.length === 0 &&
+        second.items.some((i: { str?: string }) => i.str?.includes("Private reference"))
+      );
+    } finally {
+      await task.destroy();
+    }
+  });
+  assert.ok(excludedPagePreserved, "Only the included page is burned in the PDF");
+  await page.evaluate(() => (window as any).airActions.undo());
+  await page.locator("#redaction-search").fill("Private");
+  await page.click('[aria-label="Find text matches"]');
+  await page.locator("#redaction-add-matches").click();
   await page.waitForFunction(() => (window as any).airRead.doc.objects.length === 2);
   // Actual native-text matching and source bytes remain available until burn.
   await clickText("Detect sensitive data");
@@ -199,12 +253,12 @@ try {
   for (const change of ["bytes", "tool"]) {
     await tool("smart-erase");
     await tool("redact-pdf");
-    await page.type("#redaction-search", "Private");
+    await page.locator("#redaction-search").fill("Private");
     await page.evaluate(() => {
       (window as any).holdRead = true;
       (window as any).releaseRead = null;
     });
-    await page.click('[aria-label="Find and redact"]');
+    await page.click('[aria-label="Find text matches"]');
     await page.waitForFunction(() => !!(window as any).releaseRead);
     if (change === "bytes")
       await page.evaluate(async () => {
@@ -229,7 +283,14 @@ try {
   // Restore native text and add a pending mark for visual collection inspection.
   await page.evaluate(() => {
     const w = window as any;
+    w.beforeUndoBytes = w.airRead.doc.bytes;
     w.airActions.undo();
+  });
+  await page.waitForFunction(
+    () => (window as any).airRead.doc.bytes !== (window as any).beforeUndoBytes,
+  );
+  await page.evaluate(() => {
+    const w = window as any;
     w.airActions.addObject({
       kind: "erase",
       pageIndex: 0,
@@ -276,6 +337,9 @@ try {
       document.activeElement?.getAttribute("aria-label")?.startsWith("Custom color"),
     ),
   );
+  await page.locator("#redaction-search").fill("Private");
+  await page.click('[aria-label="Find text matches"]');
+  await page.waitForSelector("#redaction-add-matches");
   const layouts: unknown[] = [];
   const sizes = [
     [320, 568],
@@ -298,6 +362,7 @@ try {
       for (const id of ["redact-pdf", "smart-erase"]) {
         await tool(id);
         if (id === "smart-erase") await clickText("Pixelate");
+        else await page.waitForSelector("#redaction-add-matches");
         await page.evaluate(async () => {
           for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
         });

@@ -54,6 +54,14 @@ export function hasPendingPageChanges(slice: Record<string, unknown>): boolean {
 // a faint header/footer isn't swept up. (Absorbed from the old Remove-blank.)
 const BLANK_THRESHOLD = 0.995;
 
+interface GroupMove {
+  before: number[];
+  after: number[];
+  count: number;
+  target: number;
+  previous?: GroupMove;
+}
+
 interface OrganizeState {
   /** Original page indices, in display (output) order. */
   order: number[];
@@ -106,15 +114,17 @@ export function Board() {
         rotations: {},
         deleted: [],
         basePages: doc.pages,
-        extractRange: "",
+        selectionRange: "",
+        destination: "",
+        lastMove: undefined,
       });
     }
   }, [doc, slice.basePages, patchToolState]);
 
   if (!doc) return null;
 
-  const extractionSelection = new Set(
-    parsePageSelection((slice.extractRange as string | undefined) ?? "", doc.pageCount) ?? [],
+  const pageSelection = new Set(
+    parsePageSelection((slice.selectionRange as string | undefined) ?? "", doc.pageCount) ?? [],
   );
   const rotate = (origIdx: number) => {
     const next = { ...state.rotations, [origIdx]: ((state.rotations[origIdx] ?? 0) + 90) % 360 };
@@ -189,15 +199,15 @@ export function Board() {
                 <input
                   className="air-check"
                   type="checkbox"
-                  aria-label={`Select page ${origIdx + 1} for extraction`}
+                  aria-label={`Select page ${origIdx + 1}`}
                   disabled={del}
-                  checked={extractionSelection.has(origIdx) && !del}
+                  checked={pageSelection.has(origIdx) && !del}
                   onChange={(e) => {
-                    const picked = new Set(extractionSelection);
+                    const picked = new Set(pageSelection);
                     if (e.target.checked) picked.add(origIdx);
                     else picked.delete(origIdx);
                     patchToolState(ORGANIZE_ID, {
-                      extractRange: [...picked]
+                      selectionRange: [...picked]
                         .sort((a, b) => a - b)
                         .map((i) => i + 1)
                         .join(", "),
@@ -293,7 +303,7 @@ export function Panel() {
   const background = signature.bgEnabled ? ((signature.bgHex as string) ?? "#ffffff") : undefined;
   const [extracting, setExtracting] = useState(false);
   const [extractError, setExtractError] = useState("");
-  const range = (slice.extractRange as string | undefined) ?? "";
+  const range = (slice.selectionRange as string | undefined) ?? "";
   const selected = parsePageSelection(range, pageCount);
   const rotatingMarks =
     doc?.objects.filter(
@@ -350,7 +360,47 @@ export function Panel() {
     };
   }, [doc?.bytes]);
 
-  const kept = state.order.filter((i) => !state.deleted.includes(i));
+  const removedPages = new Set(state.deleted);
+  const kept = state.order.filter((i) => !removedPages.has(i));
+  const selectionSet = new Set(selected);
+  const moving = kept.filter((i) => selectionSet.has(i));
+  const destination = (slice.destination as string) ?? "";
+  const beforePage = /^\d+$/.test(destination.trim()) ? Number(destination) - 1 : -1;
+  const target = doc?.pages[beforePage];
+  const targetError = !destination
+    ? ""
+    : !target
+      ? `Enter a page from 1 to ${pageCount}.`
+      : removedPages.has(beforePage)
+        ? "Choose a page marked to keep."
+        : selectionSet.has(beforePage)
+          ? "Choose a destination outside the selection."
+          : "";
+  const movable = new Set(moving);
+  const remaining = state.order.filter((i) => !movable.has(i));
+  const location = remaining.indexOf(beforePage);
+  const nextOrder =
+    target && !targetError && moving.length
+      ? [...remaining.slice(0, location), ...moving, ...remaining.slice(location)]
+      : null;
+  const changesOrder = nextOrder
+    ?.filter((i) => !removedPages.has(i))
+    .some((i, pos) => kept[pos] !== i);
+  const lastMove = slice.lastMove as GroupMove | undefined;
+  const canUndoMove = lastMove && lastMove.after === state.order;
+  const moveSelected = () => {
+    if (!changesOrder || !nextOrder) return;
+    patchToolState(ORGANIZE_ID, {
+      order: nextOrder,
+      lastMove: {
+        before: state.order,
+        after: nextOrder,
+        count: moving.length,
+        target: beforePage,
+        previous: canUndoMove ? lastMove : undefined,
+      } satisfies GroupMove,
+    });
+  };
   const rotatedCount = Object.values(state.rotations).filter((d) => d % 360 !== 0).length;
   const reordered = state.order.some((v, i) => v !== i);
   const dirty = state.deleted.length > 0 || rotatedCount > 0 || reordered;
@@ -391,6 +441,7 @@ export function Panel() {
       rotations: {},
       deleted: [],
       basePages: doc?.pages,
+      lastMove: undefined,
     });
   }, [patchToolState, pageCount, doc?.pages]);
 
@@ -443,8 +494,7 @@ export function Panel() {
   return (
     <div className="editor-organize-panel">
       <p>
-        Drag pages or use their arrow buttons to reorder. Your changes stay pending until you apply
-        them.
+        Select pages to move a group, or drag a page or use its arrows. Apply to save the new order.
       </p>
 
       <dl className="editor-organize-summary" aria-live="polite">
@@ -472,6 +522,104 @@ export function Panel() {
           Restore at least one page to apply your changes.
         </p>
       )}
+
+      <section aria-label="Page selection" className="flex flex-col gap-2">
+        <label className="pdf-property-field">
+          Selected pages
+          <input
+            id="organize-selected-pages"
+            className="air-field"
+            placeholder="2–5, 8"
+            value={range}
+            onChange={(e) => patchToolState(ORGANIZE_ID, { selectionRange: e.target.value })}
+            aria-invalid={!!range && !selected}
+            aria-describedby={range && !selected ? "organize-selection-error" : undefined}
+          />
+        </label>
+        {range && !selected && (
+          <p id="organize-selection-error" className="air-help air-help--error">
+            Enter pages from 1 to {pageCount}, separated by commas or ranges.
+          </p>
+        )}
+        {moving.length > 0 && moving.length < kept.length && (
+          <div className="pdf-property-field">
+            <label className="air-label" htmlFor="organize-before-page">
+              Move before page
+            </label>
+            <input
+              id="organize-before-page"
+              className="air-field"
+              type="text"
+              inputMode="numeric"
+              placeholder={`1–${pageCount}`}
+              value={destination}
+              aria-invalid={!!targetError}
+              aria-describedby={targetError ? "organize-destination-error" : undefined}
+              onChange={(e) => patchToolState(ORGANIZE_ID, { destination: e.target.value })}
+            />
+            {targetError && (
+              <p className="air-help air-help--error" id="organize-destination-error">
+                {targetError}
+              </p>
+            )}
+            {target && !targetError && (
+              <figure className="flex flex-wrap items-center gap-3">
+                <div className="flex size-16 max-w-full items-center justify-center">
+                  <PageThumb page={target} alt="" fit rotation={state.rotations[beforePage] ?? 0} />
+                </div>
+                <figcaption className="air-help">Before page {beforePage + 1}</figcaption>
+              </figure>
+            )}
+            <button
+              type="button"
+              className="air-button"
+              aria-disabled={!changesOrder}
+              onClick={moveSelected}
+            >
+              Move {moving.length} {moving.length === 1 ? "page" : "pages"}
+            </button>
+            {target && !targetError && !changesOrder && !canUndoMove && (
+              <p className="air-help">The selection is already in that position.</p>
+            )}
+          </div>
+        )}
+        {moving.length > 0 && moving.length === kept.length && (
+          <p className="air-help">Leave a page unselected to use as a move destination.</p>
+        )}
+        {canUndoMove && (
+          <div className="pdf-property-field">
+            <p role="status" className="air-help">
+              Moved {lastMove.count} {lastMove.count === 1 ? "page" : "pages"} before page{" "}
+              {lastMove.target + 1}.
+            </p>
+            <button
+              type="button"
+              className="air-button air-button--quiet"
+              onClick={() => {
+                patchToolState(ORGANIZE_ID, {
+                  order: lastMove.before,
+                  lastMove: lastMove.previous,
+                });
+                (
+                  document.getElementById("organize-before-page") ??
+                  document.getElementById("organize-selected-pages")
+                )?.focus();
+              }}
+            >
+              Undo move
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          className="air-button"
+          disabled={!selected?.length || extracting}
+          onClick={() => void extract()}
+        >
+          {extracting ? "Preparing PDF…" : "Extract selected as PDF"}
+        </button>
+        {extractError && <p role="alert">{extractError}</p>}
+      </section>
 
       <div className="flex flex-col gap-2">
         <h3>Quick actions</h3>
@@ -506,30 +654,6 @@ export function Panel() {
             Could not scan these pages. Try again; your pending changes are safe.
           </p>
         )}
-        <label className="pdf-property-field">
-          Pages to extract
-          <input
-            className="air-field"
-            placeholder="2–5, 8"
-            value={range}
-            onChange={(e) => patchToolState(ORGANIZE_ID, { extractRange: e.target.value })}
-            aria-invalid={!!range && !selected}
-          />
-        </label>
-        {range && !selected && (
-          <p className="air-help">
-            Enter pages from 1 to {pageCount}, separated by commas or ranges.
-          </p>
-        )}
-        <button
-          type="button"
-          className="air-button"
-          disabled={!selected?.length || extracting}
-          onClick={() => void extract()}
-        >
-          {extracting ? "Preparing PDF…" : "Extract selected as PDF"}
-        </button>
-        {extractError && <p role="alert">{extractError}</p>}
         {rotatingMarks > 0 && (
           <p className="air-notice">
             Applying this rotation also embeds {rotatingMarks} placed{" "}

@@ -50,6 +50,13 @@ describe("hitHandle", () => {
     expect(hitHandle(box, c.ne.x, c.ne.y, W, H, CORNER_IDS)).toBe("ne");
   });
 
+  it("keeps the full touch target on paper at the edge without exposing cropped-away marks", () => {
+    const full = { x: 0, y: 0, w: 1, h: 1 };
+    expect(hitHandle(full, 43, 43, W, H, CORNER_IDS, 22)).toBe("nw");
+    expect(hitHandle(full, 45, 45, W, H, CORNER_IDS, 22)).toBeNull();
+    expect(hitHandle({ ...full, x: -2 }, 1, 1, W, H, CORNER_IDS, 22)).toBeNull();
+  });
+
   it("chooses the nearest handle when touch targets overlap on a small mark", () => {
     const tiny = { x: 0.2, y: 0.3, w: 0.02, h: 0.02 };
     const c = handleCenters(tiny, W, H);
