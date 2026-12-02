@@ -11,6 +11,7 @@
  * Requirements: Chrome at CHROME_PATH and the dev server at localhost:5173.
  * Run:  node --experimental-strip-types tests/e2e/stamp-preview.e2e.ts
  */
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Page } from "puppeteer-core";
@@ -103,7 +104,7 @@ async function main() {
     console.error(`✗ Stamp preview smoke failed: ${e instanceof Error ? e.message : String(e)}`);
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 void main();

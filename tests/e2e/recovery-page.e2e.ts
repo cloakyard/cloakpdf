@@ -82,6 +82,10 @@ try {
               mainCount: document.querySelectorAll("main").length,
               headingCount: document.querySelectorAll("h1").length,
               fonts: [...document.querySelectorAll('link[as="font"]')].length,
+              reportArrow: document
+                .querySelector(".air-page-actions svg")
+                ?.getBoundingClientRect()
+                .toJSON(),
               mark: document.querySelector(".air-page-mark")?.getBoundingClientRect().width,
             };
           }, root);
@@ -100,6 +104,8 @@ try {
           assert.equal(result.mainCount, 1);
           assert.equal(result.headingCount, 1);
           assert.equal(result.mark, 36);
+          assert.equal(result.reportArrow?.width, 18);
+          assert.equal(result.reportArrow?.height, 18);
           assert.equal(result.fonts, 0);
           assert.equal(result.pathHidden, !javascript);
           if (javascript) assert.equal(result.path, missing.pathname + missing.search);

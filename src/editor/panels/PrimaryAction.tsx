@@ -68,7 +68,7 @@ export function PrimaryAction({
       aria-busy={busy}
       className={`air-button ${danger ? "air-button--danger" : "air-button--primary"} ${className}`}
     >
-      {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+      {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
       {busy ? "Working…" : label}
     </button>
   );

@@ -10,6 +10,7 @@
  * Run: node --experimental-strip-types tests/e2e/editor-interactions.e2e.ts
  */
 
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 import { existsSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -849,7 +850,7 @@ async function main(): Promise<void> {
     );
     throw error;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 

@@ -27,6 +27,7 @@
  * Run:  node --experimental-strip-types tests/e2e/editor-smoke-mobile.e2e.ts
  */
 
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -492,7 +493,7 @@ async function main() {
     }
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 

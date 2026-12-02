@@ -123,7 +123,7 @@ const sections: PrivacySection[] = [
     ),
   },
 ];
-export function PrivacyPolicy() {
+export default function PrivacyPolicy() {
   return (
     <PrivacyPage
       product="CloakPDF"

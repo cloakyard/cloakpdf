@@ -16,6 +16,7 @@
  *
  * Run:  node --experimental-strip-types tests/e2e/rotate.e2e.ts
  */
+import { closeTestBrowser } from "./helpers/close-browser.ts";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -200,7 +201,7 @@ async function main() {
     }
     process.exitCode = 1;
   } finally {
-    await browser.close();
+    await closeTestBrowser(browser);
   }
 }
 void main();

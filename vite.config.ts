@@ -85,6 +85,8 @@ export default defineConfig({
   },
   server: {
     allowedHosts: true,
+    // Chrome writes extension pages and model caches here during browser tests.
+    watch: { ignored: ["**/tests/.puppeteer-profile*/**"] },
   },
   plugins: [
     pdfjsWasmAssets(),

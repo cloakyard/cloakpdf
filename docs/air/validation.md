@@ -2549,3 +2549,33 @@ captures remain intact. Scoped card/metadata evidence and passing check results:
 [receipt](evidence/social-previews-2026-11-16/receipt.json).
 Phone/tablet/laptop/desktop preview surroundings cover light/dark; the share image
 itself stays light. This does not establish new whole-editor/device acceptance.
+
+## December 2, 2026 family audit
+
+CloakPDF’s recovery action now uses an 18px arrow. On a 390px viewport the
+previous 68px arrow wrapped its label over three lines and made the action 86px
+tall. The corrected action measures 44px tall. The recovery test measures both
+arrow dimensions at 11 viewport sizes, in light and dark, with JavaScript on and
+off and with enlarged text.
+
+Working indicators in the editor rotate only when standard motion is enabled.
+The Apply button retains its “Working…” label and busy state in both modes. A
+real metadata edit confirmed the spinner’s computed animation in Chromium and
+WebKit. Landing artwork, dialogs, command and tool panels, notices and touch
+layouts also passed their motion and interaction probes.
+
+The interface audit exercised the landing page, privacy policy, HTTP 404,
+22 loaded editor panels and seven standalone tools. Chromium and WebKit each
+recorded 1,012 observations across 11 viewports and two appearances. Separate
+canvas tests covered 1,320 layouts. Feature tests exercised all six non-AI
+standalone outputs, editor export, content redaction, signature verification,
+form controls, retry and cancellation, installed/offline navigation and worker
+updates. Real on-device chat ran against both the résumé and long-document
+fixtures and switched between Compact and Quality.
+
+The landing JavaScript entry fell from 79,308 to 77,162 gzip bytes with the
+privacy document loaded on demand. Knip reported no issues. A source check
+accounted for all local stylesheet class names and public assets. The locked
+dependency graph passed a frozen install and reported zero npm advisories.
+Physical mobile devices, assistive speech and browser-owned installation
+dialogs were outside the measured coverage.

@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.4
+version: 1.8.5
 status: approved
-date: 2026-12-01
+date: 2026-12-02
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 51f6a3ac469a242a49e43485893786440892a2e52511efba77e619f660eb7c5e
+family-contract-sha256: c50e7cf82b147bf39b3ef68305496706598f52c3a80e240a31945849dafa2f7b
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.4 — family and product marks** · Direction: **Air** · Updated: **2026-12-01**
+Version: **1.8.5 — local light renderer update** · Direction: **Air** · Updated: **2026-12-02**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -1385,8 +1385,8 @@ performance approval.
   pending initialization. Reduced motion, Save-Data, unavailable WebGPU, and
   reported memory/core counts of 4 or fewer use the static artwork. These browser
   hints supplement, rather than replace, real-device performance validation.
-- Bundle Shaders locally, pinned to 4.0.7 for this candidate, with no telemetry,
-  hosted presets or remote assets. The lazy study bundle is approximately 369 kB
+- Bundle Shaders locally, pinned to 5.0.0 for this candidate, with no telemetry,
+  hosted presets or remote assets. The lazy study bundle is approximately 371 kB
   gzip, with a 400 kB build ceiling. This is a measured study budget, not an
   approved production payload. Preserve dependency licenses and asset hashes.
 - Measure impact on startup, scrolling, input, memory, and battery-sensitive

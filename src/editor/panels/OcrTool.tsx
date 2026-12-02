@@ -324,10 +324,7 @@ export function Panel() {
           aria-busy={extracting}
         >
           {extracting ? (
-            <Loader2
-              className="size-4 animate-spin motion-reduce:animate-none"
-              aria-hidden="true"
-            />
+            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
           ) : (
             <ScanText className="size-4" aria-hidden="true" />
           )}
