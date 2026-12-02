@@ -1,8 +1,9 @@
 /** Page collections: responsive geometry, keyboard ownership and real staged PDF edits. */
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 import assert from "node:assert/strict";
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { PDFDocument, StandardFonts, rgb } from "@pdfme/pdf-lib";
 import { launch } from "puppeteer-core";
 
@@ -44,6 +45,21 @@ const order = () =>
     nodes.map((n) => n.getAttribute("aria-label")?.split(",")[0]),
   );
 const settle = () => page.waitForFunction(() => !document.querySelector('main[aria-busy="true"]'));
+async function exportPdf(evidenceName: string) {
+  await page.click('[aria-label="Export"]');
+  await page.locator("[data-export-download]").click();
+  await page.waitForSelector('[data-testid="export-dialog"]', { hidden: true });
+  for (let attempt = 0; attempt < 120; attempt++) {
+    const saved = (await readdir(downloads)).find((name) => name.endsWith(".pdf"));
+    if (saved) {
+      const evidence = join(output, evidenceName);
+      await rename(join(downloads, saved), evidence);
+      return readFile(evidence);
+    }
+    await delay(100);
+  }
+  throw new Error("Timed out waiting for the finished PDF download");
+}
 try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(process.env.E2E_URL ?? "http://localhost:5173", { waitUntil: "networkidle2" });
@@ -73,6 +89,82 @@ try {
     await page.$eval('.sr-only[role="status"]', (n) => n.textContent!),
     /position 2 of 6/,
   );
+  // A group follows the board order even if the range lists it backwards.
+  await page.locator("#organize-selected-pages").fill("5, 3");
+  await page.locator("#organize-before-page").fill("3");
+  assert.equal(
+    await page.$eval("#organize-before-page", (n) => n.getAttribute("aria-invalid")),
+    "true",
+  );
+  await page.click('[aria-label="Delete page 6"]');
+  await page.locator("#organize-before-page").fill("6");
+  assert.equal(
+    await page.$eval("#organize-before-page", (n) => n.getAttribute("aria-invalid")),
+    "true",
+  );
+  await page.locator("#organize-before-page").fill("2");
+  assert.ok(await page.$("figure:has(figcaption) img"));
+  await clickText("Move 2 pages");
+  assert.deepEqual(await order(), ["Page 1", "Page 3", "Page 5", "Page 2", "Page 4", "Page 6"]);
+  await page.locator("#organize-before-page").fill("1");
+  await clickText("Move 2 pages");
+  assert.deepEqual(await order(), ["Page 3", "Page 5", "Page 1", "Page 2", "Page 4", "Page 6"]);
+  await clickText("Undo move");
+  assert.deepEqual(await order(), ["Page 1", "Page 3", "Page 5", "Page 2", "Page 4", "Page 6"]);
+  await clickText("Undo move");
+  await page.locator("#organize-before-page").fill("2");
+  assert.deepEqual(await order(), ["Page 1", "Page 2", "Page 3", "Page 4", "Page 5", "Page 6"]);
+  assert.ok(await page.$('[aria-label="Restore page 6"]'), "Undo preserves other staged edits");
+  await page.click('[aria-label="Restore page 6"]');
+  await clickText("Move 2 pages");
+  await clickText("Apply changes");
+  await page.waitForFunction(
+    () =>
+      (
+        document.querySelector(
+          ".editor-organize-panel button.air-button--primary",
+        ) as HTMLButtonElement
+      )?.disabled && !document.querySelector('main[aria-busy="true"]'),
+  );
+  // The original portrait and landscape alternation identifies the native PDF page order.
+  const ratios = () =>
+    page.$$eval(".editor-page-organize .editor-page-thumb", (nodes) =>
+      nodes.map((n) => parseFloat((n as HTMLElement).style.aspectRatio) > 1),
+    );
+  assert.deepEqual(await ratios(), [false, false, false, true, true, true]);
+  const pageLabels = await page.evaluate(
+    async (bytes) => {
+      const load = (path: string) => import(path);
+      const { getPdfJs } = await load("/src/utils/pdf/raster.ts");
+      const pdfjs = await getPdfJs();
+      const task = pdfjs.getDocument({ data: new Uint8Array(bytes) });
+      try {
+        const outputPdf = await task.promise;
+        const labels: number[] = [];
+        for (let i = 1; i <= outputPdf.numPages; i++) {
+          const text = await (await outputPdf.getPage(i)).getTextContent();
+          const line = text.items.find((item: { str?: string }) =>
+            item.str?.startsWith("A little room to think."),
+          );
+          labels.push(line ? Number(line.str.split(" ").at(-1)) : 6);
+        }
+        return labels;
+      } finally {
+        await task.destroy();
+      }
+    },
+    Array.from(await exportPdf("group-move.pdf")),
+  );
+  assert.deepEqual(pageLabels, [1, 3, 5, 2, 4, 6]);
+  await page.click('[aria-label="Undo"]');
+  await page.waitForFunction(
+    () =>
+      parseFloat(
+        document.querySelector<HTMLElement>(".editor-page-organize:nth-child(2) .editor-page-thumb")
+          ?.style.aspectRatio ?? "",
+      ) > 1,
+  );
+  assert.deepEqual(await ratios(), [false, true, false, true, false, true]);
   // Portrait AND landscape rotations must show the complete bitmap, not clip its ends.
   for (const id of [1, 2]) {
     for (let turn = 1; turn <= 4; turn++) {
@@ -116,8 +208,8 @@ try {
   await clickText("Reset pending changes");
   // Real pointer drag uses the same staged ordering as named keyboard actions.
   await page.setDragInterception(true);
-  const first = (await page.$(".editor-page-organize"))!;
-  const second = (await page.$$(".editor-page-organize"))[1];
+  const [first, second] = await page.$$(".editor-page-organize .editor-page-thumb");
+  await first.evaluate((node) => node.scrollIntoView({ block: "start", behavior: "instant" }));
   const a = (await first.boundingBox())!,
     b = (await second.boundingBox())!;
   await page.mouse.dragAndDrop({ x: a.x + 20, y: a.y + 20 }, { x: b.x + 30, y: b.y + 30 });
@@ -152,6 +244,11 @@ try {
           document.documentElement.style.fontSize = `${size}px`;
         }, root);
         for (const state of ["organize", "overview"]) {
+          if (state === "organize") {
+            await page.locator("#organize-selected-pages").fill("3, 5");
+            await page.locator("#organize-before-page").fill("2");
+            await page.waitForSelector(".editor-organize-panel figure img");
+          }
           if (state === "overview") {
             if (await page.$(".air-update .air-dismiss")) {
               await page.locator(".air-update .air-dismiss").click();
@@ -262,14 +359,7 @@ try {
     await page.$eval("button::-p-text(Apply changes)", (n) => (n as HTMLButtonElement).disabled),
     true,
   );
-  await page.click('[aria-label="Export"]');
-  await page.waitForSelector("[data-export-download]");
-  await page.click("[data-export-download]");
-  await page.waitForSelector('[data-testid="export-dialog"]', { hidden: true });
-  const files = await readdir(downloads);
-  const saved = files.find((name) => name.endsWith(".pdf"))!;
-  assert.ok(saved, "Real PDF downloaded");
-  const result = await PDFDocument.load(await readFile(join(downloads, saved)));
+  const result = await PDFDocument.load(await exportPdf("organized.pdf"));
   assert.equal(result.getPageCount(), 5);
   assert.deepEqual(
     result.getPages().map((p) => p.getRotation().angle),

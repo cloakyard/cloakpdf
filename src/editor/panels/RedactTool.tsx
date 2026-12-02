@@ -1,6 +1,6 @@
 // RedactTool.tsx — Redaction-marking tool. The Stage lets the user drag
 // redaction boxes on the focused page; the Panel auto-detects PII or finds a
-// term and boxes every match. Boxes are stored as persistent `redaction` overlay
+// term for review before adding boxes. Boxes are stored as persistent `redaction` overlay
 // objects in fraction space — NON-destructive while you work, so you can keep
 // searching and redacting the same pages. They're rasterised into the pixels
 // (text physically destroyed) only at export, or just before the next byte
@@ -15,12 +15,14 @@ import {
   extractTextGeometry,
   findTextRects,
   type LayoutPage,
+  type TextMatchRect,
 } from "../../utils/layout-extract.ts";
 import { PII_LABELS, PII_TYPES, type PiiType } from "../../utils/pii.ts";
 import {
   DEFAULT_REDACTION_BORDER,
   DEFAULT_REDACTION_FILL,
   docToFile,
+  type CanvasDoc,
   type RedactionPayload,
 } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
@@ -149,136 +151,201 @@ export function Stage() {
   return null;
 }
 
+type Review<T> = {
+  bytes: Uint8Array;
+  hits: T[];
+  excluded: Set<number>;
+};
+
+function toggleHit<T>(review: Review<T>, index: number) {
+  const excluded = new Set(review.excluded);
+  if (excluded.has(index)) excluded.delete(index);
+  else excluded.add(index);
+  return { ...review, excluded };
+}
+
+type Operation = "scan" | "query";
+type SearchMessage = { bytes: Uint8Array; tone: "muted" | "error"; text: string };
+type SearchOptions =
+  | { operation: "scan"; types: PiiType[] }
+  | {
+      operation: "query";
+      term: string;
+      caseSensitive: boolean;
+      wholeWord: boolean;
+      excluded: Set<number>;
+    };
+
+type SearchJob = SearchOptions & { source: CanvasDoc; controller: AbortController };
+const defaultPiiTypes = new Set<PiiType>(PII_TYPES.filter((type) => type !== "date"));
+
+// The inspector remounts between mobile and desktop and the canvas can switch to
+// overview. Keep recognition with the active Redact tool across both transitions.
+export function RedactionSearch() {
+  const { doc, busyLabel } = useEditorRead();
+  const { patchToolState } = useEditorActions();
+  const job = useToolSlice(TOOL_ID).searchJob as SearchJob | undefined;
+  const latest = useRef({ job, doc, busyLabel });
+  latest.current = { job, doc, busyLabel };
+  const geometry = useRef<{ key: Uint8Array; pages: LayoutPage[] } | null>(null);
+  const bytes = doc?.bytes;
+  const id = doc?.id;
+  useEffect(() => {
+    if (!job) return;
+    const { signal } = job.controller;
+    if (busyLabel || id !== job.source.id || bytes !== job.source.bytes || signal.aborted) {
+      job.controller.abort();
+      patchToolState(TOOL_ID, { searchJob: undefined });
+      return;
+    }
+    let completed = false;
+    const owns = () =>
+      !signal.aborted &&
+      latest.current.job === job &&
+      latest.current.doc?.bytes === bytes &&
+      latest.current.doc.id === id &&
+      !latest.current.busyLabel;
+    const progress = (text: string) => {
+      if (owns()) patchToolState(TOOL_ID, { progress: text });
+    };
+    const finish = (
+      text: string,
+      result: Record<string, unknown>,
+      tone: SearchMessage["tone"] = "muted",
+    ) => {
+      if (!owns()) return;
+      completed = true;
+      patchToolState(TOOL_ID, {
+        ...result,
+        searchJob: undefined,
+        [job.operation + "Message"]: { bytes, tone, text } satisfies SearchMessage,
+      });
+    };
+    void (async () => {
+      try {
+        let pages = geometry.current?.key === bytes ? geometry.current.pages : undefined;
+        if (!pages) {
+          pages = await extractTextGeometry(docToFile(job.source), {
+            ocr: true,
+            signal,
+            onProgress: (done, total) => progress(`Reading pages… (${done}/${total})`),
+            onOcrPage: (done, total) => progress(`Reading scanned pages… (${done}/${total})`),
+          });
+          if (!owns()) return;
+          geometry.current = { key: bytes, pages };
+        }
+        if (job.operation === "scan") {
+          const hits = detectPiiRects(pages, job.types);
+          finish(
+            hits.length
+              ? `Review ${hits.length} candidates before adding boxes.`
+              : "No matching sensitive data found.",
+            { review: { bytes, hits, excluded: new Set() } },
+          );
+        } else {
+          const hits = findTextRects(pages, [job.term], job);
+          finish(
+            hits.length
+              ? `Review ${hits.length} match${hits.length === 1 ? "" : "es"} for “${job.term}”.`
+              : `No matches for “${job.term}”. Check the spelling or draw a box over the text.`,
+            { searchReview: { bytes, hits, excluded: job.excluded } },
+          );
+        }
+      } catch {
+        finish(
+          `Couldn't ${job.operation === "scan" ? "scan for sensitive data" : "find that text"}. Your marks are safe. Try again.`,
+          {},
+          "error",
+        );
+      }
+    })();
+    return () => {
+      job.controller.abort();
+      if (!completed && latest.current.job === job)
+        patchToolState(TOOL_ID, { searchJob: undefined });
+    };
+  }, [job, bytes, id, busyLabel, patchToolState]);
+  return null;
+}
+
 export function Panel() {
   const { doc, busyLabel } = useEditorRead();
   const { addObjects, patchToolState, setSelectedPage } = useEditorActions();
   const slice = useToolSlice(TOOL_ID);
   const { fillColor, borderColor } = readStyle(slice);
-  const [piiTypes, setPiiTypes] = useState<Set<PiiType>>(
-    () => new Set(PII_TYPES.filter((t) => t !== "date")),
-  );
-  type CandidateReview = {
-    bytes: Uint8Array;
-    hits: ReturnType<typeof detectPiiRects>;
-    excluded: Set<number>;
-  };
+  const piiTypes = (slice.piiTypes as Set<PiiType> | undefined) ?? defaultPiiTypes;
+  type CandidateReview = Review<ReturnType<typeof detectPiiRects>[number]>;
   const review = slice.review as CandidateReview | undefined;
   const setReview = (review: CandidateReview | undefined) => patchToolState(TOOL_ID, { review });
   const candidates = doc && review?.bytes === doc.bytes ? review : undefined;
-  type Operation = "scan" | "query";
-  type Message = { tone: "muted" | "error"; text: string };
-  const [summary, setSummary] = useState<Partial<Record<Operation, Message>>>({});
-  const [pending, setPending] = useState<Operation | null>(null);
-  const [progress, setProgress] = useState("");
-  const [term, setTerm] = useState("");
-  const [caseSensitive, setCaseSensitive] = useState(false);
-  const [wholeWord, setWholeWord] = useState(false);
-  const request = useRef<AbortController | null>(null);
-  const geometry = useRef<{ key: Uint8Array; pages: LayoutPage[] } | null>(null);
-  const current = useRef(doc);
-  current.current = doc;
+  const searchReview = slice.searchReview as Review<TextMatchRect> | undefined;
+  const matches = doc && searchReview?.bytes === doc.bytes ? searchReview : undefined;
+  const committedReviews = useRef(new WeakSet<Review<FractionRect>>());
+  const job = slice.searchJob as SearchJob | undefined;
+  const pending = job?.operation;
   const blocked = !!pending || !!busyLabel;
-
-  // Byte transforms preserve the document ID. Own the actual byte revision,
-  // not only its ID; undo, replacement and tool exit invalidate in-flight OCR.
-  useEffect(() => {
-    setPending(null);
-    setProgress("");
-    setSummary({});
-    return () => {
-      request.current?.abort();
-      request.current = null;
-    };
-  }, [doc?.id, doc?.bytes, busyLabel]);
-
-  const run = async (operation: Operation) => {
+  const term = (slice.term as string) ?? "";
+  const caseSensitive = slice.caseSensitive === true;
+  const wholeWord = slice.wholeWord === true;
+  const changeQuery = (patch: { term?: string; caseSensitive?: boolean; wholeWord?: boolean }) => {
+    patchToolState(TOOL_ID, { ...patch, searchReview: undefined, queryMessage: undefined });
+  };
+  const run = (operation: Operation) => {
     const q = term.trim();
-    if (!doc || busyLabel || request.current || (operation === "scan" ? !piiTypes.size : !q))
-      return;
-    const controller = new AbortController();
-    const { signal } = controller;
-    request.current = controller;
-    setPending(operation);
-    setSummary((s) => ({ ...s, [operation]: undefined }));
-    setProgress("Reading document…");
-    const ownsRequest = () =>
-      !signal.aborted &&
-      request.current === controller &&
-      current.current?.id === doc.id &&
-      current.current?.bytes === doc.bytes;
-    try {
-      let pages = geometry.current?.key === doc.bytes ? geometry.current.pages : null;
-      if (!pages) {
-        pages = await extractTextGeometry(docToFile(doc), {
-          ocr: true,
-          signal,
-          onProgress: (done, total) => {
-            if (ownsRequest()) setProgress(`Reading pages… (${done}/${total})`);
-          },
-          onOcrPage: (done, total) => {
-            if (ownsRequest()) setProgress(`Reading scanned pages… (${done}/${total})`);
-          },
-        });
-        if (!ownsRequest()) return;
-        geometry.current = { key: doc.bytes, pages };
-      }
-      if (!ownsRequest()) return;
-      if (operation === "scan") {
-        const hits = detectPiiRects(pages, [...piiTypes]);
-        setReview({ bytes: doc.bytes, hits, excluded: new Set() });
-        setSummary((s) => ({
-          ...s,
-          scan: {
-            tone: "muted",
-            text: hits.length
-              ? `Review ${hits.length} candidates before adding boxes.`
-              : "No matching sensitive data found.",
-          },
-        }));
-        return;
-      }
-      const found = findTextRects(pages, [q], { caseSensitive, wholeWord });
-      if (found.length) {
-        addObjects(
-          found.map((r) => ({
-            kind: "redaction" as const,
-            pageIndex: r.pageIndex,
-            rect: { xPct: r.xPct, yPct: r.yPct, wPct: r.wPct, hPct: r.hPct },
-            payload: { fill: fillColor, border: borderColor } satisfies RedactionPayload,
-          })),
-          `Find “${q}”`,
-        );
-        setTerm("");
-      }
-      setSummary((s) => ({
-        ...s,
-        [operation]: {
-          tone: "muted",
-          text: found.length
-            ? `Added ${found.length} box${found.length === 1 ? "" : "es"} for “${q}”. Review every box before exporting.`
-            : `No matches for “${q}”. Check the spelling or draw a box over the text.`,
-        },
-      }));
-    } catch {
-      if (ownsRequest())
-        setSummary((s) => ({
-          ...s,
-          [operation]: {
-            tone: "error",
-            text: `Couldn't ${operation === "scan" ? "scan for sensitive data" : "find that text"}. Your marks are safe. Try again.`,
-          },
-        }));
-    } finally {
-      if (request.current === controller) {
-        request.current = null;
-        setPending(null);
-        setProgress("");
-      }
+    if (!doc || blocked || (operation === "scan" ? !piiTypes.size : !q)) return;
+    const args: SearchOptions =
+      operation === "scan"
+        ? { operation, types: [...piiTypes] }
+        : {
+            operation,
+            term: q,
+            caseSensitive,
+            wholeWord,
+            excluded: matches?.excluded ?? new Set<number>(),
+          };
+    patchToolState(TOOL_ID, {
+      searchJob: { ...args, source: doc, controller: new AbortController() } satisfies SearchJob,
+      progress: "Reading document…",
+      [operation + "Message"]: undefined,
+    });
+  };
+
+  const addReviewed = (
+    operation: Operation,
+    result: Review<FractionRect & { pageIndex: number }>,
+  ) => {
+    if (blocked || result.bytes !== doc?.bytes || committedReviews.current.has(result)) return;
+    const selected = result.hits.filter((_, i) => !result.excluded.has(i));
+    if (!selected.length) return;
+    committedReviews.current.add(result);
+    addObjects(
+      selected.map(({ pageIndex, xPct, yPct, wPct, hPct }) => ({
+        kind: "redaction",
+        pageIndex,
+        rect: { xPct, yPct, wPct, hPct },
+        payload: { fill: fillColor, border: borderColor },
+      })),
+      operation === "query" ? "Redact reviewed text" : "Redact reviewed data",
+    );
+    if (operation === "query") {
+      patchToolState(TOOL_ID, { searchReview: undefined, term: "" });
+      document.getElementById("redaction-search")?.focus();
+    } else {
+      setReview(undefined);
+      document.getElementById("redaction-detect")?.focus();
     }
+    patchToolState(TOOL_ID, {
+      [operation + "Message"]: {
+        bytes: result.bytes,
+        tone: "muted",
+        text: `Added ${selected.length} box${selected.length === 1 ? "" : "es"}.`,
+      } satisfies SearchMessage,
+    });
   };
 
   const feedback = (operation: Operation) => {
-    const message = summary[operation];
+    const stored = slice[operation + "Message"] as SearchMessage | undefined;
+    const message = stored?.bytes === doc?.bytes ? stored : undefined;
     return (
       <p
         id={`redaction-${operation}-status`}
@@ -286,7 +353,7 @@ export function Panel() {
         className={message?.tone === "error" ? "air-notice air-notice--error" : "air-help"}
       >
         {message?.tone === "error" && <AlertTriangle size={16} aria-hidden="true" />}
-        <span>{pending === operation ? progress : message?.text}</span>
+        <span>{pending === operation ? (slice.progress as string) : message?.text}</span>
       </p>
     );
   };
@@ -309,14 +376,12 @@ export function Panel() {
                   className="air-check"
                   type="checkbox"
                   checked={piiTypes.has(type)}
-                  onChange={() =>
-                    setPiiTypes((prev) => {
-                      const next = new Set(prev);
-                      if (next.has(type)) next.delete(type);
-                      else next.add(type);
-                      return next;
-                    })
-                  }
+                  onChange={() => {
+                    const next = new Set(piiTypes);
+                    if (next.has(type)) next.delete(type);
+                    else next.add(type);
+                    patchToolState(TOOL_ID, { piiTypes: next });
+                  }}
                 />
                 <span>{PII_LABELS[type]}</span>
               </label>
@@ -328,8 +393,9 @@ export function Panel() {
           className="air-button air-button--primary"
           aria-disabled={blocked || !piiTypes.size}
           aria-busy={pending === "scan"}
+          id="redaction-detect"
           aria-describedby="redaction-scan-status"
-          onClick={() => void run("scan")}
+          onClick={() => run("scan")}
         >
           <ScanSearch size={16} aria-hidden="true" />
           <span className="air-action-labels">
@@ -375,12 +441,7 @@ export function Panel() {
                               type="checkbox"
                               checked={!candidates.excluded.has(index)}
                               disabled={blocked}
-                              onChange={(e) => {
-                                const excluded = new Set(candidates.excluded);
-                                if (e.target.checked) excluded.delete(index);
-                                else excluded.add(index);
-                                setReview({ ...candidates, excluded });
-                              }}
+                              onChange={() => setReview(toggleHit(candidates, index))}
                             />
                             {hit.value}
                           </label>
@@ -393,23 +454,7 @@ export function Panel() {
             <button
               className="air-button"
               disabled={blocked || candidates.hits.length === candidates.excluded.size}
-              onClick={() => {
-                const selected = candidates.hits.filter((_, i) => !candidates.excluded.has(i));
-                addObjects(
-                  selected.map(({ pageIndex, xPct, yPct, wPct, hPct }) => ({
-                    kind: "redaction",
-                    pageIndex,
-                    rect: { xPct, yPct, wPct, hPct },
-                    payload: { fill: fillColor, border: borderColor },
-                  })),
-                  "Redact reviewed data",
-                );
-                setReview(undefined);
-                setSummary((s) => ({
-                  ...s,
-                  scan: { tone: "muted", text: `Added ${selected.length} boxes.` },
-                }));
-              }}
+              onClick={() => addReviewed("scan", candidates)}
             >
               Add {candidates.hits.length - candidates.excluded.size} selected boxes
             </button>
@@ -431,21 +476,21 @@ export function Panel() {
             placeholder="Search text…"
             readOnly={blocked}
             aria-describedby="redaction-query-status redaction-search-help"
-            onChange={(e) => setTerm(e.target.value)}
+            onChange={(e) => changeQuery({ term: e.target.value })}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) {
                 e.preventDefault();
-                void run("query");
+                run("query");
               }
             }}
           />
           <button
             type="button"
             className="air-button"
-            aria-label="Find and redact"
+            aria-label="Find text matches"
             aria-disabled={blocked || !term.trim()}
             aria-busy={pending === "query"}
-            onClick={() => void run("query")}
+            onClick={() => run("query")}
           >
             <Search size={16} aria-hidden="true" />
             <span className="air-action-labels">
@@ -465,7 +510,7 @@ export function Panel() {
           </button>
         </div>
         <p className="air-help" id="redaction-search-help">
-          Every match becomes an editable box. Names need a text search or a hand-drawn box.
+          Review each match in context and choose which ones to cover.
         </p>
         <div className="pdf-mark-choices">
           <label className="air-check-label">
@@ -473,7 +518,7 @@ export function Panel() {
               type="checkbox"
               className="air-check"
               checked={caseSensitive}
-              onChange={(e) => setCaseSensitive(e.target.checked)}
+              onChange={(e) => changeQuery({ caseSensitive: e.target.checked })}
               disabled={blocked}
             />
             Match case
@@ -483,27 +528,65 @@ export function Panel() {
               type="checkbox"
               className="air-check"
               checked={wholeWord}
-              onChange={(e) => setWholeWord(e.target.checked)}
+              onChange={(e) => changeQuery({ wholeWord: e.target.checked })}
               disabled={blocked}
             />
             Whole word
           </label>
         </div>
         {feedback("query")}
+        {matches && matches.hits.length > 0 && (
+          <fieldset className="air-choice-group" disabled={blocked}>
+            <legend>Review text matches</legend>
+            {matches.hits.map((hit, index) => (
+              <label className="air-check-label" key={index}>
+                <input
+                  className="air-check"
+                  type="checkbox"
+                  checked={!matches.excluded.has(index)}
+                  onChange={() =>
+                    patchToolState(TOOL_ID, { searchReview: toggleHit(matches, index) })
+                  }
+                />
+                <span className="min-w-0 [overflow-wrap:anywhere]">
+                  <span className="air-help block">
+                    Page {hit.pageNumber} · Match {index + 1}
+                  </span>
+                  {hit.line.slice(0, hit.matchStart)}
+                  <mark className="pdf-command-match">
+                    {hit.line.slice(hit.matchStart, hit.matchEnd)}
+                  </mark>
+                  {hit.line.slice(hit.matchEnd)}
+                </span>
+              </label>
+            ))}
+            <button
+              type="button"
+              id="redaction-add-matches"
+              className="air-button"
+              disabled={matches.hits.length === matches.excluded.size}
+              onClick={() => addReviewed("query", matches)}
+            >
+              Add {matches.hits.length - matches.excluded.size} selected{" "}
+              {matches.hits.length - matches.excluded.size === 1 ? "box" : "boxes"}
+            </button>
+          </fieldset>
+        )}
       </section>
-      {pending && (
+      {job && (
         <button
           type="button"
           className="air-button"
           onClick={() => {
-            request.current?.abort();
-            request.current = null;
-            setSummary((s) => ({
-              ...s,
-              [pending]: { tone: "muted", text: "Cancelled. Your marks are unchanged." },
-            }));
-            setPending(null);
-            setProgress("");
+            job.controller.abort();
+            patchToolState(TOOL_ID, {
+              searchJob: undefined,
+              [pending + "Message"]: {
+                bytes: job.source.bytes,
+                tone: "muted",
+                text: "Cancelled. Your marks are unchanged.",
+              } satisfies SearchMessage,
+            });
             document.getElementById("redaction-search")?.focus();
           }}
         >

@@ -1,3 +1,4 @@
+import { previewCanvasScale } from "./pdf/raster.ts";
 import type { BookmarkEntry } from "./pdf/bookmarks.ts";
 /**
  * PDF page rendering utilities powered by PDF.js.
@@ -81,13 +82,7 @@ async function renderPage(
   const page = await pdf.getPage(pageNum);
   const natural = page.getViewport({ scale: 1 });
   // Preview memory is bounded independently of document geometry/export DPI.
-  const boundedScale = preview
-    ? Math.min(
-        scale,
-        4096 / Math.max(natural.width, natural.height),
-        Math.sqrt(8_000_000 / (natural.width * natural.height)),
-      )
-    : scale;
+  const boundedScale = preview ? previewCanvasScale(natural.width, natural.height, scale) : scale;
   const viewport = page.getViewport({ scale: boundedScale });
   const canvas = document.createElement("canvas");
   try {

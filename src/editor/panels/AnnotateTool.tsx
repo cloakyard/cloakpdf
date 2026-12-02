@@ -70,7 +70,13 @@ import { extractPageTextGeometry, type LayoutPage } from "../../utils/layout-ext
 import { bakePlacedMarks } from "../placed-marks.ts";
 import { docToFile } from "../doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "../EditorContext.tsx";
-import { DetailLinkPanel, DetailLinkStage } from "./DetailLink.tsx";
+import {
+  DetailLinkPanel,
+  DetailLinkStage,
+  LinkDestinationControls,
+  LinkPreviewStage,
+  useDetailLinkPreview,
+} from "./DetailLink.tsx";
 import { PrimaryAction } from "./PrimaryAction.tsx";
 import {
   type StageKeyboardEvent,
@@ -613,11 +619,25 @@ export function Stage() {
     },
     [doc?.objects],
   );
-  return useToolSlice(TOOL_ID).mode === "link" ? (
-    <DetailLinkStage paintMarks={paintMarks} />
-  ) : (
-    <MarkStage />
+  const slice = useToolSlice(TOOL_ID);
+  const { patchToolState } = useEditorActions();
+  const preview = useDetailLinkPreview();
+  const stored = slice.linkPreview;
+  const previewRef = useRef(stored);
+  previewRef.current = stored;
+  // A manual page change, Undo or leaving Annotate ends a test. Reopening
+  // the tool must never resurrect a previous document's temporary viewport.
+  useEffect(() => {
+    if (stored && !preview) patchToolState(TOOL_ID, { linkPreview: undefined });
+  }, [stored, preview, patchToolState]);
+  useEffect(
+    () => () => {
+      if (previewRef.current) patchToolState(TOOL_ID, { linkPreview: undefined });
+    },
+    [patchToolState],
   );
+  if (preview) return <LinkPreviewStage link={preview.link} paintMarks={paintMarks} />;
+  return slice.mode === "link" ? <DetailLinkStage paintMarks={paintMarks} /> : <MarkStage />;
 }
 function MarkStage() {
   const { doc, selectedPage } = useEditorRead();
@@ -1551,6 +1571,7 @@ function MarkPanel({
 }: {
   restoreFocus: (control: "link" | "destination", node: HTMLButtonElement | null) => void;
 }) {
+  const preview = useDetailLinkPreview();
   const pageHost = usePageHost();
   const focusPage = () =>
     pageHost?.closest<HTMLElement>(".editor-paper")?.focus({ preventScroll: true });
@@ -1569,6 +1590,7 @@ function MarkPanel({
   const objects = (doc?.objects ?? []).filter((o) => o.kind === "annotation");
   const selected = objects.find((o) => o.id === selectedId && o.pageIndex === selectedPage);
   const ann = selected?.payload as Annotation | undefined;
+  const link = preview?.link ?? (ann?.kind === "link" ? ann : undefined);
   const text = ann?.kind === "text" ? ann : undefined;
   const shape = ann?.kind === "rect" || ann?.kind === "ellipse" ? ann : undefined;
   const font = text
@@ -1766,34 +1788,31 @@ function MarkPanel({
   };
   return (
     <div className="pdf-mark-panel pdf-annotate-panel">
-      <section aria-label="Annotation settings" tabIndex={-1} data-busy-focus-fallback>
+      {link && (
+        <LinkDestinationControls
+          link={link}
+          preview={preview}
+          editRef={(node) => restoreFocus("destination", node)}
+          onEdit={() => {
+            if (!doc || !selected || ann?.kind !== "link") return;
+            focusPage();
+            setSelectedPage(ann.target.pageIndex);
+            patchToolState(TOOL_ID, {
+              mode: "link",
+              linkPlacement: { bytes: doc.bytes, editingId: selected.id },
+            });
+          }}
+        />
+      )}
+      <section
+        aria-label="Annotation settings"
+        tabIndex={-1}
+        data-busy-focus-fallback
+        hidden={!!preview}
+      >
         <fieldset className="pdf-overlay-settings" disabled={busy}>
           <legend className="sr-only">Annotation settings</legend>
-          {ann?.kind === "link" && selected && doc && (
-            <div className="pdf-property-field" role="group" aria-label="Link destination">
-              <p className="air-label" role="status">
-                Link to detail on page {ann.target.pageIndex + 1}
-              </p>
-              <button
-                className="air-button"
-                type="button"
-                ref={(node) => restoreFocus("destination", node)}
-                onClick={() => {
-                  focusPage();
-                  setSelectedPage(ann.target.pageIndex);
-                  patchToolState(TOOL_ID, {
-                    mode: "link",
-                    linkPlacement: {
-                      bytes: doc.bytes,
-                      editingId: selected.id,
-                    },
-                  });
-                }}
-              >
-                Change destination
-              </button>
-            </div>
-          )}
+
           <div className="pdf-property-field">
             <span className="air-label">Tool</span>
             <div className="pdf-annotate-tools" role="group" aria-label="Annotation tool">

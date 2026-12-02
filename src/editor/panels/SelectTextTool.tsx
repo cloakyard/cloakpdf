@@ -3,8 +3,13 @@ import { createPortal } from "react-dom";
 import { usePageHost } from "../stage.tsx";
 import { AlertTriangle, Highlighter, Copy, EyeOff, Square } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePageText, useVisibleTextPage, type TextPage } from "../usePageText.ts";
-import { TableStage, TablePanel } from "./TableCapture.tsx";
+import {
+  usePageText,
+  useVisibleTextPage,
+  recognizeTextPage,
+  type TextPage,
+} from "../usePageText.ts";
+import { TableStage, TablePanel, CancelTableContinuation } from "./TableCapture.tsx";
 import { type Annotation, annotatePdf } from "../../utils/pdf-operations.ts";
 import {
   nearestWordIndex,
@@ -23,6 +28,11 @@ import { useEditorActions, useToolSlice } from "../EditorContext.tsx";
 import { type StagePoint, type StageKeyboardEvent, useStageProps } from "../stage.tsx";
 
 const TOOL = "select-text";
+interface Recognition {
+  page: TextPage;
+  controller: AbortController;
+  status: "reading" | "empty" | "error";
+}
 interface Selection {
   page: TextPage;
   anchor: number;
@@ -50,6 +60,11 @@ function range(selection: Selection) {
 export function Stage() {
   const page = usePageText();
   const slice = useToolSlice(TOOL);
+  // The inspector remounts at responsive breakpoints. The persistent stage
+  // cancels a scan only when the user leaves its page or tool.
+  const recognition = slice.recognition as Recognition | undefined;
+  const controller = recognition?.page === page ? recognition?.controller : undefined;
+  useEffect(() => () => controller?.abort(), [controller]);
   return slice.captureTable && page?.words.length ? (
     <TableStage page={page} key={page.pageIndex} />
   ) : (
@@ -186,6 +201,93 @@ function TextStage() {
       : undefined,
   });
   return null;
+}
+
+function RecognizePage({ page }: { page: TextPage }) {
+  const { doc, busy, recognized, slice } = useVisibleTextPage();
+  const { patchToolState, setActiveTool } = useEditorActions();
+  const language = useToolSlice("ocr").language as string | undefined;
+  const stored = slice.recognition as Recognition | undefined;
+  const request = stored?.page === page && !stored.controller.signal.aborted ? stored : undefined;
+  const status = request?.status;
+  const recognizeButton = useRef<HTMLButtonElement>(null);
+  const recognize = async () => {
+    if (!doc || busy || status === "reading") return;
+    const controller = new AbortController();
+    const attempt: Recognition = { page, controller, status: "reading" };
+    patchToolState(TOOL, { recognition: attempt });
+    try {
+      const result = await recognizeTextPage(
+        doc,
+        page.pageIndex,
+        language ?? "eng",
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      if (!result.words.length) {
+        patchToolState(TOOL, { recognition: { ...attempt, status: "empty" } });
+        return;
+      }
+      const pages = new Map(recognized?.bytes === doc.bytes ? recognized.pages : []);
+      pages.set(result.pageIndex, result);
+      const section = document.activeElement?.closest('section[aria-label="No selectable text"]');
+      section?.closest<HTMLElement>(".pdf-selecttext-panel")?.focus({ preventScroll: true });
+      patchToolState(TOOL, { recognized: { bytes: doc.bytes, pages }, recognition: undefined });
+    } catch {
+      if (!controller.signal.aborted)
+        patchToolState(TOOL, { recognition: { ...attempt, status: "error" } });
+    }
+  };
+  return (
+    <section aria-label="No selectable text">
+      <p className="air-help">
+        This page has no selectable text. Recognize its words to select text or capture a table. The
+        first scan downloads language data.
+      </p>
+      <button
+        type="button"
+        className="air-button air-button--primary"
+        disabled={busy}
+        ref={recognizeButton}
+        aria-disabled={busy || status === "reading"}
+        aria-busy={status === "reading"}
+        onClick={() => void recognize()}
+      >
+        {status === "reading" ? "Recognizing this page…" : "Recognize this page"}
+      </button>
+      {status === "reading" && (
+        <button
+          type="button"
+          className="air-button"
+          onClick={() => {
+            request?.controller.abort();
+            patchToolState(TOOL, { recognition: undefined });
+            recognizeButton.current?.focus();
+          }}
+        >
+          Cancel recognition
+        </button>
+      )}
+      {status === "empty" && (
+        <p className="air-help" role="status">
+          No words found on this page. Check the language in OCR or try another page.
+        </p>
+      )}
+      {status === "error" && (
+        <p className="air-notice air-notice--error" role="alert">
+          Couldn't recognize this page. Check the connection for language data and try again.
+        </p>
+      )}
+      <CancelTableContinuation page={page} />
+      <details className="pdf-selection-help">
+        <summary>OCR options</summary>
+        <p className="air-help">Choose a language or add a searchable text layer to the PDF.</p>
+        <button className="air-button" type="button" onClick={() => setActiveTool("ocr")}>
+          Open OCR
+        </button>
+      </details>
+    </section>
+  );
 }
 
 export function Panel() {
@@ -376,15 +478,7 @@ export function Panel() {
           </button>
         </section>
       ) : !page.words.length ? (
-        <section aria-label="No selectable text">
-          <p className="air-notice">
-            This page has no selectable text. For a scanned page, run OCR to add a text layer, then
-            return here.
-          </p>
-          <button className="air-button" type="button" onClick={() => setActiveTool("ocr")}>
-            Open OCR
-          </button>
-        </section>
+        <RecognizePage key={page.pageIndex} page={page} />
       ) : (
         <>
           <button

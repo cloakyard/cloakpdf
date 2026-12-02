@@ -355,6 +355,25 @@ try {
   );
   await page.click('[aria-label="Next page"]');
   await page.click('[aria-label="All tools"]');
+  for (const [query, action, panel] of [
+    ["copy a table", "Capture a table", '[aria-label="Table capture"]'],
+    ["link to detail", "Link to a detail", ".pdf-detail-link"],
+  ]) {
+    await page.type("#mobile-editor-tool-search", query);
+    assert.equal(
+      await page.$eval(".editor-mobile-tool-list button", (row) => row.ariaLabel),
+      action,
+    );
+    await page.keyboard.press("Enter");
+    await page.waitForSelector(panel);
+    await page.click('[aria-label="Back to tools"]');
+    await page.waitForFunction(
+      (name) => document.activeElement?.getAttribute("aria-label") === name,
+      {},
+      action,
+    );
+    await page.click('[aria-label="Clear editor tool search"]');
+  }
   await page.type("#mobile-editor-tool-search", "qzx no such tool");
   assert.equal(await page.$eval(".editor-mobile-empty > p", (n) => n.textContent), "No tool found");
   await page.click('[aria-label="Clear editor tool search"]');

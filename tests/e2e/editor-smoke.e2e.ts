@@ -241,7 +241,8 @@ async function main() {
     await waitForText(page, /Detect sensitive data/i, 5_000);
     // 2a. Find & box a recurring word (pristine doc → no OCR needed).
     await page.type('input[placeholder^="Search text"]', "Introduction");
-    await page.click('button[aria-label="Find and redact"]');
+    await page.click('button[aria-label="Find text matches"]');
+    await page.locator("#redaction-add-matches").click();
     await waitForText(page, /Added \d+ box/i, 60_000);
     // 2b. A hand-drawn box — no in-tool Apply now; marks just accumulate.
     await drawOnPage(page, { x: 0.25, y: 0.3 }, { x: 0.6, y: 0.45 });
@@ -250,7 +251,8 @@ async function main() {
     // 2c. Find the word AGAIN — the count must grow, which is only possible if
     //     the text layer is still intact (the bug this change fixes).
     await page.type('input[placeholder^="Search text"]', "Introduction");
-    await page.click('button[aria-label="Find and redact"]');
+    await page.click('button[aria-label="Find text matches"]');
+    await page.locator("#redaction-add-matches").click();
     await page.waitForFunction(
       (prev: number) => {
         const m = document.body.innerText.match(/(\d+)\s+redactions?/i);

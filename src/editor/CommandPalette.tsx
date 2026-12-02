@@ -3,6 +3,13 @@ import { Redo2, RotateCcw, Search, Undo2, X } from "lucide-react";
 import { type ComponentType, useEffect, useMemo, useRef, useState } from "react";
 import { ModalCloseButton, ModalShell } from "../components/ModalShell.tsx";
 import { useEditorActions, useEditorRead } from "./EditorContext.tsx";
+import {
+  TOOL_ACTIONS,
+  ToolSearchMatch,
+  searchScore,
+  searchTokens,
+  useOpenToolEntry,
+} from "./tool-search.tsx";
 import { EDITOR_GROUP_LABELS, EDITOR_TOOLS } from "./tools.ts";
 
 interface PaletteCommand {
@@ -13,48 +20,7 @@ interface PaletteCommand {
   description?: string;
   Icon: ComponentType<{ className?: string }>;
   run: () => void;
-  /** Lower-cased haystack (label + hint + description) for substring matching. */
-  search: string;
-}
-
-/** Relevance of a command to a query, name-first: a match in the tool NAME
- *  always outranks one only in the description, so typing "attach" surfaces the
- *  Attach tool above Scrub (whose blurb merely mentions "attachments"). An exact
- *  / prefix name hit ranks highest; per-token, name beats hint beats
- *  description. Returns 0 for non-matches (filtered out by the caller). */
-function scoreCommand(cmd: PaletteCommand, q: string, tokens: string[]): number {
-  const label = cmd.label.toLowerCase();
-  const hint = cmd.hint.toLowerCase();
-  const desc = (cmd.description ?? "").toLowerCase();
-  let score = 0;
-  if (label === q) score += 1000;
-  else if (label.startsWith(q)) score += 500;
-  else if (label.includes(q)) score += 250;
-  for (const t of tokens) {
-    if (label.includes(t)) score += 100;
-    else if (hint.includes(t)) score += 20;
-    else if (desc.includes(t)) score += 10;
-  }
-  return score;
-}
-
-function CommandMatch({ text, query }: { text: string; query: string }) {
-  const tokens = [...new Set(query.trim().split(/\s+/).filter(Boolean))].sort(
-    (a, b) => b.length - a.length,
-  );
-  if (tokens.length === 0) return text;
-  const escaped = tokens.map((token) => token.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
-  const parts = text.split(new RegExp(`(${escaped.join("|")})`, "gi"));
-  const needles = new Set(tokens.map((token) => token.toLocaleLowerCase()));
-  return parts.map((part, index) =>
-    needles.has(part.toLocaleLowerCase()) ? (
-      <mark key={`${part}-${index}`} className="pdf-command-match">
-        {part}
-      </mark>
-    ) : (
-      part
-    ),
-  );
+  aliases?: string[];
 }
 
 export function CommandPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -101,7 +67,8 @@ function CommandPaletteContent({
   onChoose: (command: PaletteCommand) => void;
 }) {
   const { canUndo, canRedo, canReset } = useEditorRead();
-  const { setActiveTool, setViewMode, undo, redo, reset } = useEditorActions();
+  const { undo, redo, reset } = useEditorActions();
+  const openEntry = useOpenToolEntry();
 
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -128,7 +95,6 @@ function CommandPaletteContent({
       description,
       Icon,
       run,
-      search: `${label} ${hint} ${description ?? ""}`.toLowerCase(),
     });
 
     const actions: PaletteCommand[] = [];
@@ -142,28 +108,40 @@ function CommandPaletteContent({
         t.name,
         EDITOR_GROUP_LABELS[t.group],
         t.icon,
-        () => {
-          setActiveTool(t.id);
-          if (t.mode === "focus") setViewMode("focus");
-          else if (t.mode === "overview") setViewMode("overview");
-        },
+        () => openEntry(t),
         t.description,
       ),
     );
 
-    return [...actions, ...tools];
-  }, [canUndo, canRedo, canReset, undo, redo, reset, setActiveTool, setViewMode]);
+    const nested = TOOL_ACTIONS.map((entry) => ({
+      ...make(`tool-action-${entry.id}`, entry.name, entry.description, entry.icon, () =>
+        openEntry(entry),
+      ),
+      aliases: entry.aliases,
+    }));
+    return [...actions, ...tools, ...nested];
+  }, [canUndo, canRedo, canReset, undo, redo, reset, openEntry]);
 
   const results = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return commands;
+    if (!q) return commands.filter((cmd) => !cmd.aliases);
     // Each whitespace-separated token must appear somewhere in the haystack, so
     // "page num" matches "Page numbers" without caring about token order.
-    const tokens = q.split(/\s+/);
+    const tokens = searchTokens(q);
     return (
       commands
-        .map((c, i) => ({ c, i, score: scoreCommand(c, q, tokens) }))
-        .filter((r) => tokens.every((tok) => r.c.search.includes(tok)))
+        .map((c, i) => ({
+          c,
+          i,
+          score: searchScore(
+            c.label,
+            c.aliases ? "" : `${c.hint} ${c.description ?? ""}`,
+            q,
+            tokens,
+            c.aliases,
+          ),
+        }))
+        .filter((r) => r.score > 0)
         // Rank by relevance (name matches first); keep the roster order on ties.
         .sort((a, b) => b.score - a.score || a.i - b.i)
         .map((r) => r.c)
@@ -306,12 +284,12 @@ function CommandPaletteContent({
                 <Icon className="pdf-command-option__icon" aria-hidden="true" />
                 <span className="pdf-command-option__text">
                   <span id={`command-palette-label-${i}`} className="pdf-command-option__label">
-                    <CommandMatch text={cmd.label} query={search} />
+                    <ToolSearchMatch text={cmd.label} query={search} />
                   </span>
                   <span id={`command-palette-detail-${i}`} className="pdf-command-option__detail">
                     {cmd.description && (
                       <span>
-                        <CommandMatch text={cmd.description} query={search} />
+                        <ToolSearchMatch text={cmd.description} query={search} />
                       </span>
                     )}
                     <span className="pdf-command-option__group">{cmd.hint}</span>

@@ -45,7 +45,14 @@ export interface PdfStageProps {
     pageIndex: number,
     pageBitmap: HTMLCanvasElement | null,
   ) => void;
-  focusTarget?: { pageIndex: number; xPct: number; yPct: number; wPct: number; hPct: number };
+  focusTarget?: {
+    pageIndex: number;
+    xPct: number;
+    yPct: number;
+    wPct: number;
+    hPct: number;
+    fitRegion?: boolean;
+  };
   onPointerDown?: (p: StagePoint, e: ReactPointerEvent<HTMLElement>) => void;
   onPointerMove?: (p: StagePoint, e: ReactPointerEvent<HTMLElement>) => void;
   onPointerUp?: (p: StagePoint, e: ReactPointerEvent<HTMLElement>) => void;

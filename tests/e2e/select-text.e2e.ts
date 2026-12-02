@@ -368,6 +368,7 @@ try {
     await page.$eval(".pdf-selecttext-panel", (e) => e.textContent!),
     /no selectable text/,
   );
+  await page.click(".pdf-selecttext-panel .pdf-selection-help summary");
   await button("Open OCR").click();
   assert.equal(await page.evaluate(() => (window as any).airTool), "ocr");
   await reset();

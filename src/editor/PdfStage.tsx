@@ -11,9 +11,11 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
+import { previewCanvasScale } from "../utils/pdf/raster.ts";
 import { FileImage } from "lucide-react";
 import { m, useMotionValue } from "../components/motion.tsx";
 import { useEditorActions, useEditorRead, useEditorView } from "./EditorContext.tsx";
@@ -308,17 +310,35 @@ export function PdfStage() {
   const pointersRef = useRef(new Map<number, ViewportPoint>());
   const pinchRef = useRef<PinchSnapshot | null>(null);
   const pinchActiveRef = useRef(false);
-  const [fit, setFit] = useState<{ w: number; h: number } | null>(null);
+  const page = doc?.pages[selectedPage] ?? null;
+  const [available, setAvailable] = useState({ width: 0, height: 0 });
+  const fit = useMemo(() => {
+    if (!page || !available.width || !available.height) return null;
+    const scale = Math.min(available.width / page.widthPt, available.height / page.heightPt);
+    return { w: Math.round(page.widthPt * scale), h: Math.round(page.heightPt * scale) };
+  }, [available, page]);
   const [isPanning, setIsPanning] = useState(false);
   const target = stageProps.focusTarget;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!fit || !target || target.pageIndex !== selectedPage) return;
-    setView((v) => ({
-      ...v,
-      panX: (0.5 - target.xPct - target.wPct / 2) * fit.w * v.zoom,
-      panY: (0.5 - target.yPct - target.hPct / 2) * fit.h * v.zoom,
-    }));
-  }, [fit, target, selectedPage, setView]);
+    setView((v) => {
+      // A tested link fits its destination as a PDF FitR link would. Search
+      // results keep the existing zoom and only centre the highlighted match.
+      const zoom = target.fitRegion
+        ? Math.min(
+            MAX_VIEW_ZOOM,
+            (available.width * 0.9) / (fit.w * target.wPct),
+            (available.height * 0.9) / (fit.h * target.hPct),
+          )
+        : v.zoom;
+      return {
+        ...v,
+        zoom,
+        panX: (0.5 - target.xPct - target.wPct / 2) * fit.w * zoom,
+        panY: (0.5 - target.yPct - target.hPct / 2) * fit.h * zoom,
+      };
+    });
+  }, [available, fit, target, selectedPage, setView]);
 
   // Gesture values are transient: Motion writes the full compositor transform
   // without re-rendering React for every 120Hz pointer/wheel event. The final
@@ -444,7 +464,6 @@ export function PdfStage() {
     [],
   );
 
-  const page = doc?.pages[selectedPage] ?? null;
   // Decoded raster of the focused page — fed to the overlay painters so erase
   // marks render as a true fill / mosaic preview rather than a flat placeholder.
   const thumbUrl = page?.thumbUrl;
@@ -457,18 +476,12 @@ export function PdfStage() {
   useLayoutEffect(() => {
     const avail = availRef.current;
     if (!avail || !page) return;
-    const aspect = page.widthPt / page.heightPt;
     const measure = () => {
-      const aw = avail.clientWidth;
-      const ah = avail.clientHeight;
-      if (!aw || !ah) return;
-      let w = aw;
-      let h = aw / aspect;
-      if (h > ah) {
-        h = ah;
-        w = ah * aspect;
-      }
-      setFit({ w: Math.round(w), h: Math.round(h) });
+      const width = avail.clientWidth;
+      const height = avail.clientHeight;
+      setAvailable((prior) =>
+        prior.width === width && prior.height === height ? prior : { width, height },
+      );
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -488,9 +501,9 @@ export function PdfStage() {
     // CSS-resolution canvas made annotation text look soft next to it.
     const { width, height } = wrap.getBoundingClientRect();
     if (!width || !height) return;
-    const dpr = window.devicePixelRatio || 1;
-    const bw = Math.round(width * dpr);
-    const bh = Math.round(height * dpr);
+    const scale = previewCanvasScale(width, height, window.devicePixelRatio || 1);
+    const bw = Math.max(1, Math.floor(width * scale));
+    const bh = Math.max(1, Math.floor(height * scale));
     if (canvas.width !== bw || canvas.height !== bh) {
       canvas.width = bw;
       canvas.height = bh;
@@ -498,8 +511,9 @@ export function PdfStage() {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     // Draw in CSS px so every tool's geometry + hit-test tolerances are unchanged;
-    // the DPR transform renders that into the higher-res backing.
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Map logical pixels onto the bounded backing store, including fractional
+    // resolution on a deeply zoomed page. Pointer coordinates stay unchanged.
+    ctx.setTransform(bw / width, 0, 0, bh / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
     // Always-on base layer: the pending destructive marks (redaction / erase),
     // so they stay visible no matter which tool is active — they aren't burned

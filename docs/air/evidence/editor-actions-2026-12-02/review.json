@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-02",
+  "surfaces": "Canvas action search, inline page recognition, multi-page tables, redaction review, link testing and bulk page moves.",
+  "viewports": [
+    [320, 568],
+    [375, 812],
+    [390, 844],
+    [430, 932],
+    [535, 320],
+    [568, 320],
+    [844, 390],
+    [768, 1024],
+    [1024, 768],
+    [1280, 720],
+    [1366, 768],
+    [1440, 900],
+    [1920, 1080]
+  ],
+  "productionLayout": {
+    "engines": ["Chromium", "WebKit"],
+    "states": [
+      "Action search and activation",
+      "Individual redaction exclusion",
+      "Bulk move with destination thumbnail"
+    ],
+    "themes": ["light", "dark"],
+    "rootFontPx": [16, 32],
+    "casesPerEngine": 156,
+    "checks": [
+      "Page and inspector fit the viewport",
+      "Focused action is reachable by pointer hit-testing",
+      "Mobile and desktop action search both enter table capture",
+      "Excluding one match and undoing a grouped page move work after reflow"
+    ],
+    "reports": ["chromium-layouts.json.gz", "webkit-layouts.json.gz"]
+  },
+  "nativeBrowserZoom": [
+    {
+      "native": 1440,
+      "effective": 720,
+      "zoom": 2
+    },
+    {
+      "native": 1920,
+      "effective": 960,
+      "zoom": 2
+    }
+  ],
+  "regressions": {
+    "search": ["tests/e2e/command-palette.e2e.ts", "tests/e2e/editor-navigation.e2e.ts"],
+    "tableAndRecognition": ["tests/e2e/table-continuation.e2e.ts", "tests/e2e/select-text.e2e.ts"],
+    "linkAndViewport": ["tests/e2e/table-detail.e2e.ts", "tests/e2e/editor-canvas.e2e.ts"],
+    "redactionAndMove": ["tests/e2e/privacy-panels.e2e.ts", "tests/e2e/editor-collections.e2e.ts"]
+  },
+  "taskChecks": [
+    "On a fresh 390px phone, searching for “copy a table” opened inline page recognition. Touch capture produced the expected spreadsheet cells. The Chromium continuation suite included 120 layout states and WebKit exercised 14 layout cases and real OCR.",
+    "Two native pages and a scanned continuation produced one table. Cancel, retry, blank pages, previous regions and header omission were exercised.",
+    "The Chromium table/detail suite exercised 240 layout states. Link tests covered a rotated destination, same-page links, a small target at 3× pixel density, restored source pan/zoom and a PDF FitR destination. WebKit exercised 40 link round trips.",
+    "Redaction review staged only included occurrences and the exported PDF retained the excluded text.",
+    "Group moves retained relative order and a separate staged deletion; a history undo restored the document after Apply."
+  ],
+  "visualExamples": ["mobile-search.png", "mobile-table.png", "mobile-link-preview.png"],
+  "coverage": "Browser tests used synthetic local PDFs, viewport and pointer emulation, and a local production build. Physical devices and spoken screen readers were outside this run."
+}
