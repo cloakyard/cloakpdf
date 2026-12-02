@@ -139,7 +139,9 @@ function NoticeBody({
       ? "The core app is cached. Some features may still need a connection."
       : busy
         ? "Applying the new version. This page will reload when it is ready."
-        : "A new version is ready. Update and reload to use it.");
+        : state === "error"
+          ? "The update could not be applied. Your work is still here. Try again."
+          : "A new version is ready. Update and reload to use it.");
   const label = busy ? "Updating…" : state === "error" ? "Try again" : "Update and reload";
 
   useLayoutEffect(() => {

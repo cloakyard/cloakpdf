@@ -112,6 +112,7 @@ export default defineConfig({
         // Individual workflows can still show their own narrow-screen guidance,
         // but the installed app must not globally lock landing/privacy/editor.
         orientation: "any",
+        id: appBasePath,
         scope: appBasePath,
         start_url: appBasePath,
         icons: [
@@ -183,7 +184,7 @@ export default defineConfig({
         // The pdfjs WASM decoders + JS fallbacks are large and only needed for
         // scanned CCITT/JBIG2/JPEG2000 images; cache them on demand via
         // runtimeCaching below rather than bloating every install's precache.
-        globIgnores: ["**/pdfjs-wasm/**"],
+        globIgnores: ["**/pdfjs-wasm/**", "screenshots/**", "icons/og-image.png"],
         skipWaiting: false,
         cleanupOutdatedCaches: true,
         navigationPreload: true,

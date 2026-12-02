@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.5
+version: 1.8.6
 status: approved
 date: 2026-12-02
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: c50e7cf82b147bf39b3ef68305496706598f52c3a80e240a31945849dafa2f7b
+family-contract-sha256: dc4c1fafdbac0b3bdeee1165efccac053ea7197090af6ccd50398a36cd3ff108
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.5 — local light renderer update** · Direction: **Air** · Updated: **2026-12-02**
+Version: **1.8.6 — installed web app updates** · Direction: **Air** · Updated: **2026-12-02**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -1188,8 +1188,9 @@ Public shell content follows the same recipe across the family:
 ### PWA update and offline notices
 
 - Use the pinned `update-notice.tsx` presentation and `air-update` shell. Products
-  own service-worker registration, work protection and activation; do not duplicate
-  the visual markup, labels or notice CSS. Sites without a service worker (Yard, Drop website and Roll website) do not show fabricated update/offline notices.
+  own registration, work protection and reload consent. Use the portable
+  `pwa-updates.ts` helpers for discovery and activation. Do not duplicate
+  the visual markup, labels or notice CSS. The family directory and the Drop, Roll and Tools websites have no service worker. Update and cache notices belong to the installed web products.
 - Use a compact, fixed bottom-right popup at the toast level, below dialogs. It
   must not consume editor/canvas height. Width is 384px capped at viewport minus
   32px; bottom/right clearance is at least 16px plus applicable safe areas. On
@@ -1213,6 +1214,21 @@ Public shell content follows the same recipe across the family:
   Keep focused busy actions reachable and restore prior connected focus on dismiss.
   Pause offline auto-dismiss while hovered/focused. Pending updates do not expire.
   Preserve each app's draft/save/task deferral and same-tab update consent.
+- A return to the foreground checks for updates with a shared one-minute cooldown.
+  Keep the ten-minute periodic check. Offline, overlapping checks and ongoing
+  installations can wait. A timer alone never authorizes a reload. Observe the
+  requested worker reaching activation and recheck the current tab’s work before
+  reloading it. Delayed or failed activation must leave work accessible and offer
+  a retry. Another tab accepting an update does not grant local reload consent.
+- Publish an explicit manifest identity matching the existing installed identity.
+  Use the product’s launch scope, standalone display, unrestricted orientation,
+  Air launch colors and square launcher icons with dedicated maskable artwork.
+  Advertise only intake actions the product handles. Keep the worker, manifest
+  and launch HTML revalidatable at their stable URLs.
+- Install previews show the real current build in light and dark on phone and
+  desktop. Supply labeled narrow and wide captures with intrinsic sizes and a
+  consistent aspect ratio per form factor. Exclude install screenshots and
+  social previews from the offline app shell.
 - Compare actual update/offline panels across PWA products, including text, geometry,
   buttons, themes, enlarged text and narrow/short layouts. Exercise real worker
   activation, cross-tab updates and work preservation separately from visual checks.
