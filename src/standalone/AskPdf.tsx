@@ -95,27 +95,29 @@ export default function AskPdf() {
     setIndexing(null);
     setIndexError("");
     if (!pdf.file || rag.status !== "ready") return;
-    let current = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     const file = pdf.file;
     void (async () => {
       try {
         const { chat, embed, rerank } = await rag.ensureReady();
-        if (!current) return;
+        if (signal.aborted) return;
         const session = await createRagSession({
           chatPipe: chat,
           chatInfo: rag.chat.info,
           embedPipe: embed,
           rerankPipe: rerank,
           file,
+          signal,
           onIndexProgress: (progress) => {
-            if (current) setIndexing(progress);
+            if (!signal.aborted) setIndexing(progress);
           },
         });
-        if (!current) return;
+        if (signal.aborted) return;
         sessionRef.current = session;
         setDocumentState("ready");
       } catch (error) {
-        if (!current) return;
+        if (signal.aborted) return;
         setIndexError(errorMessage(error, "Couldn't prepare this PDF. Please try again."));
         setDocumentState(
           error instanceof Error && /no usable text/i.test(error.message) ? "empty" : "error",
@@ -123,7 +125,7 @@ export default function AskPdf() {
       }
     })();
     return () => {
-      current = false;
+      controller.abort();
       clearSession();
     };
   }, [

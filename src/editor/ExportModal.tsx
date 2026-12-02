@@ -27,7 +27,7 @@ import {
 } from "../utils/pdf-operations.ts";
 import { readChapterOutline, renderPagesToBlobs } from "../utils/pdf-renderer.ts";
 import { FinalPdfPreview } from "./FinalPdfPreview.tsx";
-import { placedMarkTools, flattenDestructiveObjects } from "./doc.ts";
+import { docToFile, placedMarkTools, flattenDestructiveObjects } from "./doc.ts";
 import { useEditorActions, useEditorRead, useToolSlice } from "./EditorContext.tsx";
 import { hasPendingPageChanges, ORGANIZE_ID } from "./panels/OrganizeTool.tsx";
 
@@ -182,16 +182,15 @@ export function ExportButton() {
 
   // The document with every destructive mark burned in, wrapped as a File for
   // the writers. The single source of bytes for every export format.
-  const flattenedFile = useCallback(async (): Promise<File> => {
-    if (!doc) throw new Error("No document");
-    const bytes = await flattenDestructiveObjects(doc);
-    // slice(0): hand the writer a private copy so its PDF.js worker can detach
-    // the buffer without corrupting the doc's canonical bytes (flatten returns
-    // doc.bytes verbatim when there's nothing to burn).
-    return new File([bytes.slice(0) as Uint8Array<ArrayBuffer>], doc.fileName, {
-      type: "application/pdf",
-    });
-  }, [doc]);
+  const flattenedFile = useCallback(
+    async (signal: AbortSignal): Promise<File> => {
+      if (!doc) throw new Error("No document");
+      const bytes = await flattenDestructiveObjects(doc, signal);
+      signal.throwIfAborted();
+      return docToFile({ bytes, fileName: doc.fileName });
+    },
+    [doc],
+  );
 
   // Build the final PDF by applying the enabled modifiers in a fixed order:
   // flatten (bake vectors) → grayscale → compress (rasterise) → repair (clean up).
@@ -200,22 +199,22 @@ export function ExportButton() {
     async (signal: AbortSignal): Promise<File> => {
       if (!doc) throw new Error("No document");
       const tags: string[] = [];
-      let file = await flattenedFile();
+      let file = await flattenedFile(signal);
       signal.throwIfAborted();
       const next = (b: Uint8Array) => {
         signal.throwIfAborted();
-        file = new File([b as Uint8Array<ArrayBuffer>], doc.fileName, { type: "application/pdf" });
+        file = docToFile({ bytes: b, fileName: doc.fileName });
       };
       if (flatten) {
         next(await flattenPdf(file));
         tags.push("flattened");
       }
       if (grayscale) {
-        next(await grayscalePdf(file));
+        next(await grayscalePdf(file, undefined, signal));
         tags.push("grayscale");
       }
       if (compress) {
-        next(await compressPdf(file, quality));
+        next(await compressPdf(file, quality, undefined, signal));
         tags.push("compressed");
       }
       if (repair) {
@@ -262,6 +261,7 @@ export function ExportButton() {
   const prepare = async (action: Intent) => {
     if (!doc || running.current || busyLabel !== null) return;
     const request = { intent: action, controller: new AbortController() };
+    const { signal } = request.controller;
     running.current = request;
     setIntent(action);
     setError(null);
@@ -271,11 +271,15 @@ export function ExportButton() {
         setPhase("Rendering PNG pages…");
         const indices = Array.from({ length: doc.pageCount }, (_, i) => i);
         const rendered = await renderPagesToBlobs(
-          await flattenedFile(),
+          await flattenedFile(signal),
           indices,
           IMAGE_DPI,
           "image/png",
+          undefined,
+          undefined,
+          signal,
         );
+        signal.throwIfAborted();
         if (rendered.length === 1) {
           downloadBlob(rendered[0].blob, `${baseName}.png`);
         } else {
@@ -285,15 +289,16 @@ export function ExportButton() {
               name: `${baseName}_p${String(pageIndex + 1).padStart(3, "0")}.png`,
               data: blob,
             })),
+            signal,
           );
+          signal.throwIfAborted();
           downloadBlob(zip, `${baseName}_images.zip`);
         }
       } else if (format === "contact") {
         setPhase("Building contact sheet…");
-        downloadPdf(
-          await nupPages(await flattenedFile(), "3x3"),
-          pdfFilename(doc.fileName, "_contact-sheet"),
-        );
+        const sheet = await nupPages(await flattenedFile(signal), "3x3");
+        signal.throwIfAborted();
+        downloadPdf(sheet, pdfFilename(doc.fileName, "_contact-sheet"));
       } else if (format === "split") {
         setPhase(chapters ? "Splitting chapters…" : "Splitting pages…");
         const entries =
@@ -306,24 +311,27 @@ export function ExportButton() {
         const parts = entries.map(({ first, last }) =>
           Array.from({ length: last - first + 1 }, (_, i) => first - 1 + i),
         );
-        const pdfs = await splitPdfIntoParts(await flattenedFile(), parts);
+        const pdfs = await splitPdfIntoParts(await flattenedFile(signal), parts, signal);
         const { makeZip } = await import("../utils/zip.ts");
         const zip = await makeZip(
           pdfs.map((bytes, i) => ({
             name: entries[i].fileName,
             data: bytes,
           })),
+          signal,
         );
+        signal.throwIfAborted();
         downloadBlob(zip, `${baseName}_${chapters ? "chapters" : "pages"}.zip`);
       } else if (format === "text" || format === "markdown") {
         const isMd = format === "markdown";
         setPhase(isMd ? "Building Markdown…" : "Extracting text…");
         const onOcrPage = (done: number, total: number) =>
           setPhase(`Recognising page ${done} / ${total}…`);
-        const file = await flattenedFile();
+        const file = await flattenedFile(signal);
         const content = isMd
-          ? await extractMarkdown(file, { onOcrPage })
-          : layoutToPlainText(await extractLayout(file, { onOcrPage }));
+          ? await extractMarkdown(file, { onOcrPage, signal })
+          : layoutToPlainText(await extractLayout(file, { onOcrPage, signal }));
+        signal.throwIfAborted();
         downloadBlob(
           new Blob([content], {
             type: isMd ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8",

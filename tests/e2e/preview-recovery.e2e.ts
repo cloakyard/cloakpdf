@@ -38,7 +38,7 @@ try {
   const renderer = await page.evaluate(
     async ({ input, posterBytes }) => {
       const load = async (path: string) => import(path);
-      const { renderPagePreviews, renderPagesToBlobs, pageWhitenessScores, revokeThumbnails } =
+      const { renderPagePreviews, renderPagesToBlobs, findBlankPages, revokeThumbnails } =
         await load("/src/utils/pdf-renderer.ts");
       const { createDocFromFile } = await load("/src/editor/doc.ts");
       const file = new File([new Uint8Array(input)], "recovery.pdf");
@@ -144,8 +144,8 @@ try {
       };
       try {
         check(
-          (await pageWhitenessScores(file)).every((s: number) => s > 0 && s < 0.995),
-          "blank scan reads pixels only",
+          (await findBlankPages(file)).length === 0,
+          "blank scan preserves text without encoding thumbnails",
         );
       } finally {
         HTMLCanvasElement.prototype.toBlob = original;

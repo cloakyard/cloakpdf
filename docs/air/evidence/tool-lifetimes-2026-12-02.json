@@ -1,0 +1,57 @@
+{
+  "baseline": "edf887c",
+  "measurements": {
+    "malformedFiles": {
+      "operations": [
+        "document text geometry",
+        "selected-page OCR",
+        "Ask PDF text extraction",
+        "grayscale",
+        "compression"
+      ],
+      "attemptsPerOperation": 3,
+      "workersAliveBefore": 15,
+      "workersCreatedAfter": 12,
+      "workersAliveAfter": 0
+    },
+    "canvasFailuresAndCancellations": {
+      "trackedCanvases": 8,
+      "remainingNonzeroBackingStores": 0
+    },
+    "mergeQueue": {
+      "filesRemoved": 4,
+      "filesReachableBefore": 4,
+      "filesReachableAfter": 1,
+      "retainedFor": "Undo removal",
+      "method": "Chrome, weak references after a forced garbage collection"
+    },
+    "scanForBlankPages": {
+      "method": "Local Chrome on macOS. Three warm runs per build on a 48-page synthetic PDF with 44 text pages and four blank pages.",
+      "beforeMs": [883, 884, 883],
+      "afterMs": [166, 166, 168],
+      "pixelReadsBefore": 48,
+      "pixelReadsAfter": 4,
+      "blankPagesFound": 4
+    },
+    "previewHistory": {
+      "method": "Local synthetic benchmark of updating existing preview metadata for 10,000 pages, excluding PDF parsing and rasterization.",
+      "medianMsBefore": 185.5,
+      "medianMsAfter": 1.2
+    }
+  },
+  "verified": [
+    "Sparse text, fillable fields, links and pending marks survive automatic blank-page removal. Leaving Organize during the file read starts no scan worker.",
+    "Closing a grayscale preview during the first encode starts no subsequent page encodes. All six export formats burn pending redactions.",
+    "Reset to original and tool Cancel work after the 40-entry Undo window fills. Draft recovery, failed replacement, quick exit and thumbnail ownership have browser regressions.",
+    "Leaving multi-file conversion stops additional reads. Removing all queued files lets the browser collect every file except the one available through Undo removal.",
+    "Real language initialization errors and cancelled OCR stop workers. Retrying a failed text export downloads the expected content. Ask PDF stops obsolete indexing."
+  ],
+  "browserTests": [
+    "tests/e2e/editor-job-lifetime.e2e.ts",
+    "tests/e2e/raster-lifetimes.e2e.ts",
+    "tests/e2e/editor-recovery.e2e.ts",
+    "tests/e2e/export-dialog.e2e.ts",
+    "tests/e2e/standalone-tools.e2e.ts",
+    "tests/e2e/ask-pdf-chat.e2e.ts"
+  ]
+}

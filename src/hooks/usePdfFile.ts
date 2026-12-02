@@ -20,7 +20,7 @@
  *
  */
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LOAD_ERROR_MESSAGE, errorMessage } from "../utils/file-helpers.ts";
 import { isPdfEncrypted } from "../utils/pdf-security.ts";
 
@@ -34,7 +34,7 @@ export interface UsePdfFileOptions<T> {
    * that hand the `File` directly to a pdf-lib operation without any
    * preview work (Compress, Flatten, Repair, Merge).
    */
-  load?: (file: File) => Promise<T>;
+  load?: (file: File, signal: AbortSignal) => Promise<T>;
   /**
    * Cleanup callback invoked with the previously-loaded `data` whenever
    * the file is replaced or cleared — including the implicit replace
@@ -137,15 +137,13 @@ export function usePdfFile<T = void>(options: UsePdfFileOptions<T> = {}): UsePdf
   const dataRef = useRef<T | null>(null);
   dataRef.current = data;
 
-  // A monotonic ID prevents stale loader resolutions from overwriting
-  // state that belongs to a newer file. Every call to `onFiles` or
-  // `reset` bumps this, and each async branch checks the ID before
-  // mutating state.
-  const requestIdRef = useRef(0);
+  // The encryption check and loader belong to the same selection.
+  const active = useRef<AbortController | null>(null);
+  useEffect(() => () => active.current?.abort(), []);
 
   const reset = useCallback(() => {
     const previous = dataRef.current;
-    requestIdRef.current++;
+    active.current?.abort();
     setFile(null);
     setData(null);
     setLoading(false);
@@ -159,7 +157,10 @@ export function usePdfFile<T = void>(options: UsePdfFileOptions<T> = {}): UsePdf
     if (!pdf) return;
 
     const previous = dataRef.current;
-    const requestId = ++requestIdRef.current;
+    active.current?.abort();
+    const controller = new AbortController();
+    active.current = controller;
+    const { signal } = controller;
 
     // Clear any stale state before the async work begins. We deliberately
     // do NOT set `file` synchronously: setting it before the encryption
@@ -184,29 +185,30 @@ export function usePdfFile<T = void>(options: UsePdfFileOptions<T> = {}): UsePdf
         // means the tool never sees the file (no loader run, no
         // half-broken state) and the UI can render the encrypted notice
         // in place of the dropzone.
-        if (!allowEncryptedRef.current && (await isPdfEncrypted(pdf))) {
-          if (requestIdRef.current !== requestId) return;
+        if (!allowEncryptedRef.current && (await isPdfEncrypted(pdf, signal))) {
+          if (signal.aborted) return;
           setEncryptedFile(pdf);
           return;
         }
-        if (requestIdRef.current !== requestId) return;
+        if (signal.aborted) return;
         // Encryption gate passed — now expose the file to consumers
         // and kick off the optional loader.
         setFile(pdf);
 
         const loader = loadRef.current;
         if (!loader) return;
-        const result = await loader(pdf);
-        if (requestIdRef.current !== requestId) return;
+        const result = await loader(pdf, signal);
+        if (signal.aborted) return;
         setData(result);
       } catch (e) {
-        if (requestIdRef.current !== requestId) return;
+        if (signal.aborted) return;
         // Roll the file back so the drop zone reappears — the user
         // can't do anything useful with a file whose load failed.
         setLoadError(errorMessage(e, fallbackMessageRef.current));
         setFile(null);
       } finally {
-        if (requestIdRef.current === requestId) setLoading(false);
+        if (!signal.aborted) setLoading(false);
+        if (active.current === controller) active.current = null;
       }
     })();
   }, []);

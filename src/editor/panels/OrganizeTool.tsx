@@ -20,7 +20,7 @@ import { writePlacedMarks, bakePlacedMarks } from "../placed-marks.ts";
 import { downloadPdf, pdfFilename } from "../../utils/file-helpers.ts";
 import { parsePageSelection } from "../../utils/page-selection.ts";
 import { assemblePdf, type AssembleOp } from "../../utils/pdf-operations.ts";
-import { pageWhitenessScores } from "../../utils/pdf-renderer.ts";
+import { findBlankPages } from "../../utils/pdf-renderer.ts";
 import {
   type CanvasDoc,
   type CanvasObject,
@@ -49,10 +49,6 @@ export function hasPendingPageChanges(slice: Record<string, unknown>): boolean {
   const rotated = Object.values(rotations).some((d) => d % 360 !== 0);
   return reordered || rotated || deleted.length > 0;
 }
-
-// Fraction of near-white pixels above which a page is treated as blank. High so
-// a faint header/footer isn't swept up. (Absorbed from the old Remove-blank.)
-const BLANK_THRESHOLD = 0.995;
 
 interface GroupMove {
   before: number[];
@@ -342,7 +338,8 @@ export function Panel() {
       setExtracting(false);
     }
   }
-  const [blanks, setBlanks] = useState<number[] | null>(null);
+  const [blankCandidates, setBlankCandidates] = useState<number[] | null>(null);
+  const scan = useRef<AbortController | null>(null);
   const [scanning, setScanning] = useState(false);
   const [scanError, setScanError] = useState(false);
 
@@ -352,15 +349,23 @@ export function Panel() {
   liveBytes.current = doc?.bytes;
   useEffect(() => {
     liveBytes.current = doc?.bytes;
-    setBlanks(null);
+    setBlankCandidates(null);
     setScanning(false);
     setScanError(false);
     return () => {
       liveBytes.current = undefined;
+      scan.current?.abort();
+      scan.current = null;
     };
   }, [doc?.bytes]);
 
   const removedPages = new Set(state.deleted);
+  const protectedPages = new Set(removedPages);
+  for (const object of doc?.objects ?? []) {
+    protectedPages.add(object.pageIndex);
+    if (isLinkObject(object)) protectedPages.add(object.payload.target.pageIndex);
+  }
+  const blanks = blankCandidates?.filter((i) => !protectedPages.has(i)) ?? null;
   const kept = state.order.filter((i) => !removedPages.has(i));
   const selectionSet = new Set(selected);
   const moving = kept.filter((i) => selectionSet.has(i));
@@ -411,23 +416,23 @@ export function Panel() {
   const deleteAll = () => patchToolState(ORGANIZE_ID, { deleted: [...state.order] });
   const restoreAll = () => patchToolState(ORGANIZE_ID, { deleted: [] });
 
-  const findBlanks = () => {
-    if (!doc) return;
-    const scanBytes = doc.bytes;
+  const findBlanks = async () => {
+    if (!doc || scan.current) return;
+    const controller = new AbortController();
+    scan.current = controller;
     setScanning(true);
     setScanError(false);
-    void pageWhitenessScores(docToFile(doc)).then(
-      (scores) => {
-        if (liveBytes.current !== scanBytes) return;
+    try {
+      const result = await findBlankPages(docToFile(doc), controller.signal);
+      if (!controller.signal.aborted) setBlankCandidates(result);
+    } catch {
+      if (!controller.signal.aborted) setScanError(true);
+    } finally {
+      if (scan.current === controller) {
+        scan.current = null;
         setScanning(false);
-        setBlanks(scores.map((s, i) => (s >= BLANK_THRESHOLD ? i : -1)).filter((i) => i >= 0));
-      },
-      () => {
-        if (liveBytes.current !== scanBytes) return;
-        setScanning(false);
-        setScanError(true);
-      },
-    );
+      }
+    }
   };
 
   const markBlanks = () => {

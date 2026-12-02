@@ -111,15 +111,13 @@ export function Panel() {
     url: string | null;
   }>();
   useEffect(() => {
-    if (!prepared || !doc) return;
+    if (!prepared) {
+      setAfterPreview(undefined);
+      return;
+    }
     const controller = new AbortController();
     let owned: (string | null)[] = [];
-    void renderPagePreviews(
-      new File([prepared.bytes.slice()], doc.fileName),
-      [previewPage],
-      undefined,
-      controller.signal,
-    )
+    void renderPagePreviews(prepared.bytes, [previewPage], undefined, controller.signal)
       .then((urls) => {
         if (controller.signal.aborted) {
           revokeThumbnails(urls.filter((url): url is string => !!url));
@@ -136,7 +134,7 @@ export function Panel() {
       controller.abort();
       revokeThumbnails(owned.filter((url): url is string => !!url));
     };
-  }, [doc, prepared, previewPage]);
+  }, [prepared, previewPage]);
   const after =
     afterPreview?.bytes === prepared?.bytes && afterPreview?.page === previewPage
       ? afterPreview

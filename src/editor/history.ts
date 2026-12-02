@@ -21,6 +21,12 @@ export interface HistoryEntry {
 export class EditorHistory {
   private stack: HistoryEntry[] = [];
   private cursor = -1;
+  private offset = 0;
+  // Undo keeps a contiguous window. Reset and tool Cancel must still be able
+  // to reach their targets after those entries age out of that window.
+  private base: HistoryEntry | null = null;
+  private checkpoint: HistoryEntry | null = null;
+  private checkpointIndex = -1;
   private readonly cap: number;
   private onEvict: ((entries: HistoryEntry[]) => void) | null = null;
 
@@ -41,11 +47,20 @@ export class EditorHistory {
     if (entries.length > 0) this.onEvict?.(entries);
   }
 
+  private retainedEntries(): Set<HistoryEntry> {
+    const entries = new Set(this.stack);
+    if (this.base) entries.add(this.base);
+    if (this.checkpoint) entries.add(this.checkpoint);
+    return entries;
+  }
+
   /** Distinct, non-null page thumbnail URLs referenced by entries currently on
    *  the stack — the live set the evict sink keeps; everything else is freeable. */
   thumbUrls(): string[] {
     const urls = new Set<string>();
-    for (const e of this.stack) for (const p of e.pages) if (p.thumbUrl) urls.add(p.thumbUrl);
+    const pageSets = new Set(Array.from(this.retainedEntries(), (entry) => entry.pages));
+    for (const pages of pageSets)
+      for (const page of pages) if (page.thumbUrl) urls.add(page.thumbUrl);
     return [...urls];
   }
 
@@ -58,14 +73,17 @@ export class EditorHistory {
   ): string[] {
     const pageSets = new Set([
       livePages,
-      ...this.stack.filter((entry) => entry.bytes === bytes).map((entry) => entry.pages),
+      ...Array.from(this.retainedEntries())
+        .filter((entry) => entry.bytes === bytes)
+        .map((entry) => entry.pages),
     ]);
     const old = new Set<string>();
     for (const pages of pageSets)
-      for (const page of pages) {
-        if (!replacements.has(page.index)) continue;
+      for (const [index, url] of replacements) {
+        const page = pages[index];
+        if (!page) continue;
         if (page.thumbUrl) old.add(page.thumbUrl);
-        page.thumbUrl = replacements.get(page.index) ?? null;
+        page.thumbUrl = url;
       }
     if (!old.size) return [];
     const retained = new Set([
@@ -76,7 +94,11 @@ export class EditorHistory {
   }
 
   clear(): void {
-    const dropped = this.stack;
+    const dropped = [...this.retainedEntries()];
+    this.base = null;
+    this.checkpoint = null;
+    this.checkpointIndex = -1;
+    this.offset = 0;
     this.stack = [];
     this.cursor = -1;
     this.emitEvict(dropped);
@@ -86,6 +108,9 @@ export class EditorHistory {
    *  the oldest entries past the cap (cursor follows the trim). Dropped entries
    *  are handed to the evict sink so their thumbnails can be revoked. */
   push(entry: HistoryEntry): void {
+    this.base ??= entry;
+    // A new edit after undoing past tool entry starts a new branch there.
+    if (this.index() < this.checkpointIndex) this.markToolCheckpoint();
     const redoTail = this.stack.slice(this.cursor + 1);
     this.stack = this.stack.slice(0, this.cursor + 1);
     this.stack.push(entry);
@@ -94,6 +119,7 @@ export class EditorHistory {
       const overflow = this.stack.length - this.cap;
       trimmed = this.stack.slice(0, overflow);
       this.stack = this.stack.slice(overflow);
+      this.offset += overflow;
     }
     this.cursor = this.stack.length - 1;
     this.emitEvict([...redoTail, ...trimmed]);
@@ -104,7 +130,33 @@ export class EditorHistory {
   }
 
   index(): number {
-    return this.cursor;
+    return this.offset + this.cursor;
+  }
+
+  markToolCheckpoint(): void {
+    const previous = this.checkpoint;
+    this.checkpoint = this.current();
+    this.checkpointIndex = this.index();
+    if (previous && previous !== this.base && !this.stack.includes(previous))
+      this.emitEvict([previous]);
+  }
+
+  hasToolEdits(): boolean {
+    return this.checkpoint !== null && this.index() > this.checkpointIndex;
+  }
+
+  cancelToolEdits(): void {
+    if (!this.hasToolEdits() || !this.checkpoint) return;
+    if (this.checkpointIndex >= this.offset) {
+      this.cursor = this.checkpointIndex - this.offset;
+      return;
+    }
+    // Intermediate edits have already expired. Keep Undo/Redo contiguous.
+    const dropped = this.stack;
+    this.stack = [this.checkpoint];
+    this.offset = this.checkpointIndex;
+    this.cursor = 0;
+    this.emitEvict(dropped);
   }
 
   canUndo(): boolean {
@@ -127,17 +179,18 @@ export class EditorHistory {
     return this.current();
   }
 
-  /** Hard reset: discard every entry except the base (index 0) and park the
-   *  cursor there, so there's no undo/redo back to the discarded edits. Only the
-   *  dropped entries are evicted, so the base's thumbnails survive (they'd be
-   *  wrongly revoked if we `clear()`-then-re-pushed the base). */
+  /** Restore the opened document even if its ordinary undo entry has expired. */
   resetToBase(): HistoryEntry | null {
-    if (this.stack.length === 0) return null;
-    const base = this.stack[0];
-    const dropped = this.stack.slice(1);
+    const base = this.base;
+    if (!base) return null;
+    const dropped = this.retainedEntries();
+    dropped.delete(base);
     this.stack = [base];
+    this.offset = 0;
     this.cursor = 0;
-    this.emitEvict(dropped);
+    this.checkpoint = base;
+    this.checkpointIndex = 0;
+    this.emitEvict([...dropped]);
     return base;
   }
 }

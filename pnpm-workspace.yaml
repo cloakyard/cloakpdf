@@ -41,6 +41,7 @@ catalog:
   vite-plus: 1.8.0
 patchedDependencies:
   "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch
+  tesseract.js@7.0.0: patches/tesseract.js@7.0.0.patch
 minimumReleaseAgeExclude:
   - "@langchain/langgraph@1.7.6"
   - "knip@6.50.0"

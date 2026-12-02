@@ -59,64 +59,45 @@ export interface UseAsyncProcessReturn {
    * @param fallbackMessage - Message displayed when `fn` throws a
    *   non-`Error` value. Defaults to a generic "operation failed" string.
    */
-  run: (fn: () => Promise<void>, fallbackMessage?: string) => Promise<boolean>;
+  run: (fn: (signal: AbortSignal) => Promise<void>, fallbackMessage?: string) => Promise<boolean>;
 }
 
 /**
  * Track `processing` + `error` state for a repeatable async operation.
  *
- * The returned object is referentially stable across renders — its
- * `run` and `setError` methods are safe to include in dependency
- * arrays without causing effect churn.
+ * Runs receive a signal that aborts when their tool unmounts.
  */
 export function useAsyncProcess(): UseAsyncProcessReturn {
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Guard against double-clicks: if a run is already active we skip
-  // the new one rather than starting two concurrent operations that
-  // would race on the same state.
-  const inFlightRef = useRef(false);
-
-  // Guard state writes against a setState-after-unmount: these tools run heavy,
-  // multi-second PDF work, and a user can navigate home / to another tool
-  // mid-operation (a core flow). The work still runs to completion (no abort
-  // wired here — that's a larger change), but its result must not poke a
-  // component that's gone.
-  //
-  // The setup MUST re-arm the flag to `true`, not just clear it on cleanup.
-  // Under StrictMode the effect fires setup → cleanup → setup; a cleanup-only
-  // body would leave `mountedRef` latched `false` for the component's whole
-  // life, so the `finally` below would skip `setProcessing(false)` and the
-  // action button would hang in its busy state forever after the first run.
-  const mountedRef = useRef(true);
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
+  const active = useRef<AbortController | null>(null);
+  useEffect(
+    () => () => {
+      active.current?.abort();
+    },
+    [],
+  );
 
   const run = useCallback(
     async (
-      fn: () => Promise<void>,
+      fn: (signal: AbortSignal) => Promise<void>,
       fallbackMessage = "The operation failed. Please try again.",
     ): Promise<boolean> => {
-      if (inFlightRef.current) return false;
-      inFlightRef.current = true;
+      if (active.current) return false;
+      const controller = new AbortController();
+      active.current = controller;
       setProcessing(true);
       setError(null);
       try {
-        await fn();
-        return true;
+        await fn(controller.signal);
+        return !controller.signal.aborted;
       } catch (e) {
-        if (mountedRef.current) setError(errorMessage(e, fallbackMessage));
+        if (!controller.signal.aborted) setError(errorMessage(e, fallbackMessage));
         return false;
       } finally {
-        // inFlightRef is a ref, not state — always reset it so a remount can run
-        // again; only the setProcessing state write is unmount-guarded.
-        inFlightRef.current = false;
-        if (mountedRef.current) setProcessing(false);
+        active.current = null;
+        if (!controller.signal.aborted) setProcessing(false);
       }
     },
     [],

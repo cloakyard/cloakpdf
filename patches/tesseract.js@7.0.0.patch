@@ -1,0 +1,102 @@
+diff --git a/src/createWorker.js b/src/createWorker.js
+index 89b53b89b27f6579155ed2a0ef372fa8c2a8b8e6..4c9dafbd4cbd2650503732e74a714656b08628a6 100644
+--- a/src/createWorker.js
++++ b/src/createWorker.js
+@@ -21,6 +21,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+   const {
+     logger,
+     errorHandler,
++    signal,
+     ...options
+   } = resolvePaths({
+     ...defaultOptions,
+@@ -41,15 +42,31 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     workerResResolve = resolve;
+     workerResReject = reject;
+   });
+-  const workerError = (event) => { workerResReject(event.message); };
+-
++  signal?.throwIfAborted();
+   let worker = spawnWorker(options);
+-  worker.onerror = workerError;
++  const stop = (reason) => {
++    signal?.removeEventListener('abort', abort);
++    if (!worker) return;
++    terminateWorker(worker);
++    worker = null;
++    workerResReject(reason);
++    for (const [job, pending] of Object.entries(promises)) {
++      pending.reject(reason);
++      delete promises[job];
++    }
++  };
++  const abort = () => stop(signal.reason);
++  signal?.addEventListener('abort', abort, { once: true });
++  worker.onerror = (event) => stop(new Error(event.message));
+ 
+   workerCounter += 1;
+ 
+   const startJob = ({ id: jobId, action, payload }) => (
+     new Promise((resolve, reject) => {
++      if (!worker) {
++        reject(signal?.reason || new Error('Worker terminated'));
++        return;
++      }
+       log(`[${id}]: Start ${jobId}, action=${action}`);
+       // Using both `action` and `jobId` in case user provides non-unique `jobId`.
+       const promiseId = `${action}-${jobId}`;
+@@ -186,16 +203,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+   };
+ 
+   const terminate = async () => {
+-    if (worker !== null) {
+-      /*
+-      await startJob(createJob({
+-        id: jobId,
+-        action: 'terminate',
+-      }));
+-      */
+-      terminateWorker(worker);
+-      worker = null;
+-    }
++    stop(new Error('Worker terminated'));
+     return Promise.resolve();
+   };
+ 
+@@ -203,6 +211,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     workerId, jobId, status, action, data,
+   }) => {
+     const promiseId = `${action}-${jobId}`;
++    if (!worker) return;
+     if (status === 'resolve') {
+       log(`[${workerId}]: Complete ${jobId}`);
+       promises[promiseId].resolve({ jobId, data });
+@@ -210,7 +219,6 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     } else if (status === 'reject') {
+       promises[promiseId].reject(data);
+       delete promises[promiseId];
+-      if (action === 'load') workerResReject(data);
+       if (errorHandler) {
+         errorHandler(data);
+       } else {
+@@ -240,7 +248,7 @@ module.exports = async (langs = 'eng', oem = OEM.LSTM_ONLY, _options = {}, confi
+     .then(() => loadLanguageInternal(langs))
+     .then(() => initializeInternal(langs, oem, config))
+     .then(() => workerResResolve(resolveObj))
+-    .catch(() => {});
++    .catch(stop);
+ 
+   return workerRes;
+ };
+diff --git a/src/index.d.ts b/src/index.d.ts
+index 2c9689db387906b7ce272ae15005f8b9aa56a269..98c9ee83217b29685ee5eec93c66ff920dda6a4a 100644
+--- a/src/index.d.ts
++++ b/src/index.d.ts
+@@ -51,6 +51,7 @@ declare namespace Tesseract {
+   }
+ 
+   interface WorkerOptions {
++    signal?: AbortSignal
+     corePath: string
+     langPath: string
+     cachePath: string

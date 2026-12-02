@@ -54,8 +54,21 @@ function openDb(): Promise<IDBDatabase | null> {
       const store = db.createObjectStore(STORE_NAME, { keyPath: "key" });
       store.createIndex("savedAt", "savedAt");
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve(null);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onversionchange = () => {
+        db.close();
+        _dbPromise = null;
+      };
+      db.onclose = () => {
+        _dbPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      _dbPromise = null;
+      resolve(null);
+    };
   });
   return _dbPromise;
 }
@@ -68,12 +81,20 @@ export async function saveDraft(draft: EditorDraft): Promise<void> {
   return new Promise((resolve) => {
     try {
       const tx = db.transaction(STORE_NAME, "readwrite");
-      tx.objectStore(STORE_NAME).put(draft);
-      tx.oncomplete = () => {
-        void evictOld();
-        resolve();
+      const store = tx.objectStore(STORE_NAME);
+      store.put(draft);
+      const count = store.count();
+      count.onsuccess = () => {
+        const excess = count.result - MAX_DRAFTS;
+        if (excess <= 0) return;
+        // Read primary keys only. Reading draft values would clone entire PDFs
+        // into memory just to remove the oldest of them.
+        const oldest = store.index("savedAt").getAllKeys(undefined, excess);
+        oldest.onsuccess = () => {
+          for (const key of oldest.result) store.delete(key);
+        };
       };
-      tx.onerror = () => resolve();
+      tx.oncomplete = tx.onabort = tx.onerror = () => resolve();
     } catch {
       resolve();
     }
@@ -104,55 +125,20 @@ export async function deleteDraft(key: string): Promise<void> {
     try {
       const tx = db.transaction(STORE_NAME, "readwrite");
       tx.objectStore(STORE_NAME).delete(key);
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = tx.onabort = tx.onerror = () => resolve();
     } catch {
       resolve();
     }
   });
 }
 
-async function evictOld(): Promise<void> {
-  const db = await openDb();
-  if (!db) return;
-  return new Promise((resolve) => {
-    try {
-      const tx = db.transaction(STORE_NAME, "readwrite");
-      const os = tx.objectStore(STORE_NAME);
-      const countReq = os.count();
-      countReq.onsuccess = () => {
-        const excess = countReq.result - MAX_DRAFTS;
-        if (excess <= 0) {
-          resolve();
-          return;
-        }
-        // Oldest-first cursor on savedAt; delete until back under the cap.
-        const cursorReq = os.index("savedAt").openCursor();
-        let removed = 0;
-        cursorReq.onsuccess = () => {
-          const cursor = cursorReq.result;
-          if (!cursor || removed >= excess) {
-            resolve();
-            return;
-          }
-          cursor.delete();
-          removed += 1;
-          cursor.continue();
-        };
-        cursorReq.onerror = () => resolve();
-      };
-      countReq.onerror = () => resolve();
-    } catch {
-      resolve();
-    }
-  });
-}
-
-/** Hex SHA-256 of the bytes — the draft key. Copies into a tight ArrayBuffer so
- *  a typed-array view (non-zero byteOffset) never reaches SubtleCrypto. */
+/** The original PDF's digest. SubtleCrypto accepts a view and hashes only its range. */
 export async function hashDocBytes(bytes: Uint8Array): Promise<string> {
-  const buf = bytes.slice().buffer;
-  const hash = await crypto.subtle.digest("SHA-256", buf);
+  const input =
+    bytes.buffer instanceof ArrayBuffer
+      ? new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+      : bytes.slice();
+  const hash = await crypto.subtle.digest("SHA-256", input);
   const view = new Uint8Array(hash);
   let hex = "";
   for (let i = 0; i < view.length; i++) hex += view[i].toString(16).padStart(2, "0");

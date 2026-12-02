@@ -12,10 +12,14 @@ export function useFileQueue() {
   const [items, setItems] = useState<QueuedFile[]>([]);
   const [sortMode, setSortMode] = useState<SortMode>("off");
   const [removed, setRemoved] = useState<{ item: QueuedFile; index: number } | null>(null);
-  const displayed = useMemo(() => {
-    if (sortMode === "off") return items;
-    const sorted = [...items].sort((a, b) => naturalCompare(a.file.name, b.file.name));
-    return sortMode === "desc" ? sorted.reverse() : sorted;
+  const { displayed, revision } = useMemo(() => {
+    let displayed = items;
+    if (sortMode !== "off") {
+      displayed = [...items].sort((a, b) => naturalCompare(a.file.name, b.file.name));
+      if (sortMode === "desc") displayed.reverse();
+    }
+    // Completion notices can identify this order without retaining its files.
+    return { displayed, revision: Symbol() };
   }, [items, sortMode]);
   const append = useCallback((files: File[]) => {
     setItems((previous) => [
@@ -48,5 +52,16 @@ export function useFileQueue() {
       return next;
     });
   }, []);
-  return { items, displayed, sortMode, setSortMode, removed, append, remove, restore, move };
+  return {
+    items,
+    displayed,
+    revision,
+    sortMode,
+    setSortMode,
+    removed,
+    append,
+    remove,
+    restore,
+    move,
+  };
 }

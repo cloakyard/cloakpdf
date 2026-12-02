@@ -100,6 +100,22 @@ describe("makeZip", () => {
     expect(read[1].name).toBe("café.png");
   });
 
+  it("stops reading the payload when cancelled during a checksum block", async () => {
+    const controller = new AbortController();
+    const data = new Blob([new Uint8Array(2 * 1024 * 1024)]);
+    const slice = data.slice.bind(data);
+    let reads = 0;
+    data.slice = (...args) => {
+      reads++;
+      controller.abort();
+      return slice(...args);
+    };
+    await expect(makeZip([{ name: "images.png", data }], controller.signal)).rejects.toMatchObject({
+      name: "AbortError",
+    });
+    expect(reads).toBe(1);
+  });
+
   it("accepts Uint8Array, ArrayBuffer, and Blob payloads", async () => {
     const raw = new Uint8Array([10, 20, 30]);
     const zip = await toBytes([

@@ -27,6 +27,7 @@ import {
   annotatePdf,
   assemblePdf,
   flattenPdf,
+  imagesToPdf,
   listPdfAttachments,
   mergePdfs,
   nupPages,
@@ -775,5 +776,31 @@ describe("merge scan stacks", () => {
       expect(merged.getPages().map((page) => page.getWidth() - 100)).toEqual(ids);
     }
     await expect(mergePdfs([sources[0]], { reverseBacks: false })).rejects.toThrow("two PDFs");
+  });
+});
+
+describe("abandoned file queues", () => {
+  it("stops a merge or conversion before decoding an abandoned read or starting the next file", async () => {
+    for (const convert of [false, true]) {
+      const controller = new AbortController();
+      const first = new File(["unused"], "first.png", { type: "image/png" });
+      const second = new File([], "second.png", { type: "image/png" });
+      let reads = 0;
+      first.arrayBuffer = async () => {
+        reads++;
+        controller.abort();
+        return new ArrayBuffer(0);
+      };
+      second.arrayBuffer = async () => {
+        reads++;
+        return new ArrayBuffer(0);
+      };
+      const sources = [first, second];
+      const result = convert
+        ? imagesToPdf(sources, "fit", undefined, controller.signal)
+        : mergePdfs(sources, undefined, controller.signal);
+      await expect(result).rejects.toMatchObject({ name: "AbortError" });
+      expect(reads).toBe(1);
+    }
   });
 });

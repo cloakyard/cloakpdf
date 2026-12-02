@@ -33,6 +33,8 @@ import { launch } from "puppeteer-core";
 
 declare global {
   interface Window {
+    __mergeInputs?: WeakRef<File>[];
+    __extractIntake?: { reads: number; release?: () => void };
     __compareProbe?: {
       created: string[];
       revoked: string[];
@@ -316,6 +318,17 @@ async function main(): Promise<void> {
 
   try {
     await withTool(browser, downloadRoot, "Merge PDFs", "merge", async (page, directory) => {
+      const input = await page.waitForSelector('input[type="file"]');
+      await input!.evaluate((node) => {
+        node.addEventListener(
+          "change",
+          () => {
+            const files = (node as HTMLInputElement).files!;
+            window.__mergeInputs = Array.from(files, (file) => new WeakRef(file));
+          },
+          { once: true },
+        );
+      });
       await uploadFiles(
         page,
         'input[type="file"][aria-label="Drop PDF files here"]',
@@ -358,6 +371,24 @@ async function main(): Promise<void> {
         `Merged PDF did not contain all ${expectedPages} fixture pages.`,
       );
       console.log(`  ✓ uploaded 4 PDFs; merged.pdf has ${expectedPages} pages`);
+      await page.waitForSelector(".pdf-result");
+      for (const file of Object.values(FIXTURES)) {
+        await page.locator(`button[aria-label="Remove ${basename(file)}"]`).click();
+      }
+      await uploadFiles(page, 'input[type="file"]', FIXTURES.sample);
+      await page.waitForFunction(() => document.querySelectorAll(".pdf-queue-row").length === 1);
+      const heap = await page.createCDPSession();
+      await heap.send("HeapProfiler.collectGarbage");
+      await heap.detach();
+      assert(
+        await page.evaluate(() =>
+          window.__mergeInputs!.every(
+            (ref, index, all) => !!ref.deref() === (index === all.length - 1),
+          ),
+        ),
+        "A finished merge retained removed PDFs beyond the single Undo removal.",
+      );
+      console.log("  ✓ only the file offered for Undo remains reachable after clearing the queue");
     });
 
     await withTool(
@@ -593,6 +624,33 @@ async function main(): Promise<void> {
         console.log(
           "  ✓ ZIP failure/retry retains selection; cancelling a measured scan releases the worker/canvas and cannot replace newer results",
         );
+        await clickButton(page, "Change file");
+        await page.evaluate(() => {
+          window.__extractIntake = { reads: 0 };
+          const read = Reflect.get(
+            File.prototype,
+            "arrayBuffer",
+          ) as typeof File.prototype.arrayBuffer;
+          File.prototype.arrayBuffer = async function () {
+            const probe = window.__extractIntake!;
+            probe.reads++;
+            const bytes = await read.call(this);
+            if (probe.reads === 1) await new Promise<void>((resolve) => (probe.release = resolve));
+            return bytes;
+          };
+        });
+        await uploadFiles(page, 'input[type="file"]', emptyPath);
+        await page.waitForFunction(() => typeof window.__extractIntake?.release === "function");
+        await page.click('button[aria-label="CloakPDF home"]');
+        await page.waitForSelector("h3");
+        const reads = await page.evaluate(async () => {
+          window.__extractIntake!.release!();
+          await new Promise(requestAnimationFrame);
+          await new Promise(requestAnimationFrame);
+          return window.__extractIntake!.reads;
+        });
+        assert(reads === 1, "Leaving during the encryption check started an abandoned image scan.");
+        console.log("  ✓ leaving Extract images during intake prevents a background scan");
       },
     );
 

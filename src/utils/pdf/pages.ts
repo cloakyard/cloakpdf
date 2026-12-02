@@ -21,16 +21,23 @@ export function alternateScanPages(fronts: number, backs: number, reverseBacks: 
 export async function mergePdfs(
   files: File[],
   alternate?: { reverseBacks: boolean },
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   if (files.length === 0) throw new Error("At least one PDF file is required to merge.");
   if (alternate && files.length !== 2) throw new Error("Choose two PDFs to alternate pages.");
   const merged = await PDFDocument.create();
   const stacks: PDFPage[][] = [];
 
   for (const file of files) {
-    const pdf = await PDFDocument.load(await file.arrayBuffer());
+    signal?.throwIfAborted();
+    const bytes = await file.arrayBuffer();
+    signal?.throwIfAborted();
+    const pdf = await PDFDocument.load(bytes);
+    signal?.throwIfAborted();
     const restoreLinks = prepareDetailLinkCopy(pdf);
     const pages = await merged.copyPages(pdf, pdf.getPageIndices());
+    signal?.throwIfAborted();
     restoreLinks(pages.map((page, index) => ({ page, index })));
     if (alternate) stacks.push(pages);
     else for (const page of pages) merged.addPage(page);
@@ -56,13 +63,19 @@ export async function mergePdfs(
  * @param parts - One array of 0-based page indices per output part, in order.
  * @returns One PDF (as bytes) per part, in the same order as `parts`.
  */
-export async function splitPdfIntoParts(file: File, parts: number[][]): Promise<Uint8Array[]> {
+export async function splitPdfIntoParts(
+  file: File,
+  parts: number[][],
+  signal?: AbortSignal,
+): Promise<Uint8Array[]> {
+  signal?.throwIfAborted();
   const arrayBuffer = await file.arrayBuffer();
   const source = await PDFDocument.load(arrayBuffer);
   const pageCount = source.getPageCount();
   const restoreLinks = prepareDetailLinkCopy(source);
   const out: Uint8Array[] = [];
   for (const indices of parts) {
+    signal?.throwIfAborted();
     const valid = indices.filter((i) => i >= 0 && i < pageCount);
     if (valid.length === 0) throw new Error("No valid pages selected.");
     const result = await PDFDocument.create();

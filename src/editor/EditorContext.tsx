@@ -218,7 +218,33 @@ export function EditorProvider({
   const [pendingDraft, setPendingDraft] = useState<EditorDraft | null>(null);
   // SHA-256 of the ORIGINAL loaded bytes — the draft key, stable across byte
   // transforms; null suspends autosave (no file, or hashing in flight).
-  const draftKeyRef = useRef<string | null>(null);
+  const [draftKey, setDraftKey] = useState<string | null>(null);
+  const draftSource = useRef<string | null>(null);
+  const pendingSave = useRef<EditorDraft | null>(null);
+  const savedKey = useRef<string | null>(null);
+  const flushDraft = useCallback(() => {
+    const draft = pendingSave.current;
+    if (!draft) return;
+    pendingSave.current = null;
+    // A newer edit may already have rendered while its autosave effect is
+    // still waiting to run. Never flush a superseded or masked document.
+    const current = docRef.current;
+    if (current?.bytes !== draft.bytes || current.objects !== draft.objects) return;
+    savedKey.current = draft.key;
+    void saveDraft(draft);
+  }, []);
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === "hidden") flushDraft();
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", flushDraft);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", flushDraft);
+      flushDraft();
+    };
+  }, [flushDraft]);
   const pendingDraftRef = useRef<EditorDraft | null>(null);
   pendingDraftRef.current = pendingDraft;
 
@@ -357,7 +383,6 @@ export function EditorProvider({
   const pendingApplyRef = useRef<PendingApply | null>(null);
   const flushingApply = useRef<Promise<void> | null>(null);
   const [pendingApplyVersion, setPendingApplyVersion] = useState(0);
-  const toolCheckpointRef = useRef(0);
 
   // Revoke every thumbnail the editor still holds — across ALL history entries
   // (redo branches included) plus the live doc, not just the currently-visible
@@ -379,17 +404,20 @@ export function EditorProvider({
     const history = historyRef.current;
     history.setOnEvict((evicted) => {
       const survivors = new Set(history.thumbUrls());
-      const dead: string[] = [];
-      for (const e of evicted)
-        for (const p of e.pages)
-          if (p.thumbUrl && !survivors.has(p.thumbUrl)) dead.push(p.thumbUrl);
-      if (dead.length > 0) revokeThumbnails(dead);
+      const dead = new Set<string>();
+      for (const pages of new Set(evicted.map((entry) => entry.pages)))
+        for (const page of pages)
+          if (page.thumbUrl && !survivors.has(page.thumbUrl)) dead.add(page.thumbUrl);
+      revokeThumbnails([...dead]);
     });
   }, []);
 
   // Revoke everything on unmount so previews never leak across sessions.
   useEffect(() => {
-    return () => revokeAllThumbs();
+    return () => {
+      draftSource.current = null;
+      revokeAllThumbs();
+    };
   }, [revokeAllThumbs]);
 
   const runBusy = useCallback(
@@ -465,19 +493,20 @@ export function EditorProvider({
       pages: next.pages,
       objects: next.objects,
     });
-    toolCheckpointRef.current = historyRef.current.index();
+    historyRef.current.markToolCheckpoint();
     setHistoryVersion((v) => v + 1);
   }, []);
 
   // After installing a freshly-loaded file, key the autosave to its original
   // bytes and offer back any saved edits for that same file.
-  const detectDraft = useCallback(async (next: CanvasDoc, request: number) => {
+  const detectDraft = useCallback(async (next: CanvasDoc) => {
     try {
       const key = await hashDocBytes(next.bytes);
-      if (request !== loadRequest.current) return;
-      draftKeyRef.current = key;
+      if (draftSource.current !== next.id) return;
       const existing = await loadDraft(key);
-      if (request === loadRequest.current && existing) setPendingDraft(existing);
+      if (draftSource.current !== next.id) return;
+      setPendingDraft(existing);
+      setDraftKey(key);
     } catch {
       // IndexedDB / SubtleCrypto unavailable — autosave silently disabled.
     }
@@ -493,8 +522,6 @@ export function EditorProvider({
       setOpening({ fileName: file.name, rendered: 0, total: 0 });
       setError(null);
       setEncryptedFile(null);
-      setPendingDraft(null);
-      draftKeyRef.current = null; // suspend autosave until re-keyed for this file
       try {
         const next = await createDocFromFile(
           file,
@@ -508,8 +535,13 @@ export function EditorProvider({
           revokeThumbnails(next.pages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])));
           return;
         }
+        flushDraft();
+        savedKey.current = null;
+        setPendingDraft(null);
+        setDraftKey(null);
+        draftSource.current = next.id;
         installDoc(next);
-        void detectDraft(next, request);
+        void detectDraft(next);
       } catch (e) {
         // pdf-lib throws an "is encrypted" error for password-protected PDFs.
         // Re-check and route the user to the PDF Password tool instead of
@@ -527,7 +559,7 @@ export function EditorProvider({
         if (request === loadRequest.current) setOpening(null);
       }
     },
-    [installDoc, detectDraft],
+    [installDoc, detectDraft, flushDraft],
   );
 
   // A replaced file or departed editor cannot install late reads/previews/drafts.
@@ -552,7 +584,7 @@ export function EditorProvider({
       pages: next.pages,
       objects: next.objects,
     });
-    toolCheckpointRef.current = historyRef.current.index();
+    historyRef.current.markToolCheckpoint();
     setHistoryVersion((v) => v + 1);
   }, []);
 
@@ -596,14 +628,14 @@ export function EditorProvider({
       objects: base.objects,
     });
     setSelectedPageState((p) => Math.min(p, Math.max(0, base.pages.length - 1)));
-    toolCheckpointRef.current = historyRef.current.index();
+    historyRef.current.markToolCheckpoint();
     setHistoryVersion((v) => v + 1);
   }, []);
 
   const setActiveTool = useCallback((id: string | null) => {
     if (id !== null && !findEditorTool(id)) return;
     setActiveToolState(id);
-    toolCheckpointRef.current = historyRef.current.index();
+    historyRef.current.markToolCheckpoint();
   }, []);
 
   const patchToolState = useCallback((toolId: string, partial: Record<string, unknown>) => {
@@ -821,12 +853,7 @@ export function EditorProvider({
   const cancelCurrentTool = useCallback(async () => {
     pendingApplyRef.current = null;
     setPendingApplyVersion((v) => v + 1);
-    const checkpoint = toolCheckpointRef.current;
-    while (historyRef.current.index() > checkpoint) {
-      const before = historyRef.current.index();
-      historyRef.current.undo();
-      if (historyRef.current.index() === before) break;
-    }
+    historyRef.current.cancelToolEdits();
     restoreEntry();
     // Leaving a tool preserves its draft; explicit Cancel discards that draft.
     if (activeTool)
@@ -860,14 +887,18 @@ export function EditorProvider({
         revokeThumbnails(restored.pages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])));
         return;
       }
-      restored.objects = draft.objects;
-      draftKeyRef.current = draft.key; // keep the same original-bytes key
-      installDoc(restored);
+      // A prior session's sequential object IDs can collide with this one's.
+      restored.objects = draft.objects.map((object) => ({ ...object, id: nextId(object.kind) }));
+      setViewState(DEFAULT_VIEW);
+      setSelectedPageState(0);
+      setToolState({});
+      savedKey.current = draft.key;
+      commitDoc(restored, "Restore saved edits");
       // Failed reads keep the original and the recovery action available.
       pendingDraftRef.current = null;
       setPendingDraft(null);
     });
-  }, [runBusy, installDoc]);
+  }, [runBusy, commitDoc]);
 
   const dismissDraft = useCallback(() => {
     const draft = pendingDraftRef.current;
@@ -879,25 +910,29 @@ export function EditorProvider({
   // Persist the live document, debounced, whenever it carries real edits — so
   // an accidental unmount / tab-close doesn't destroy unsaved overlay work.
   useEffect(() => {
-    const key = draftKeyRef.current;
-    if (!key || !doc) return;
-    if (historyRef.current.index() <= 0) return; // pristine — nothing to save yet
-    // Privacy guard: while redaction / erase marks are pending, the original
-    // text is still present in `bytes` (the burn is deferred to export). Do NOT
-    // persist that to IndexedDB — a draft that looks redacted but isn't would
-    // leak. Autosave resumes once the marks are flattened (export / next edit).
+    pendingSave.current = null;
+    if (!draftKey || !doc || pendingDraft) return;
+    if (historyRef.current.index() <= 0) {
+      // Undo / Reset to the opened PDF must also retire this session's saved
+      // edits. Opening an untouched file alone never deletes a recovery offer.
+      if (savedKey.current === draftKey) {
+        savedKey.current = null;
+        void deleteDraft(draftKey);
+      }
+      return;
+    }
+    // Destructive overlays still carry unredacted bytes until flattening.
     if (hasPendingDestructive(doc)) return;
-    const id = setTimeout(() => {
-      void saveDraft({
-        key,
-        fileName: doc.fileName,
-        bytes: doc.bytes,
-        objects: doc.objects,
-        savedAt: Date.now(),
-      });
-    }, 800);
-    return () => clearTimeout(id);
-  }, [doc, historyVersion]);
+    pendingSave.current = {
+      key: draftKey,
+      fileName: doc.fileName,
+      bytes: doc.bytes,
+      objects: doc.objects,
+      savedAt: Date.now(),
+    };
+    const timer = setTimeout(flushDraft, 800);
+    return () => clearTimeout(timer);
+  }, [doc, draftKey, pendingDraft, historyVersion, flushDraft]);
 
   const actions = useMemo<ActionsValue>(
     () => ({
@@ -975,8 +1010,7 @@ export function EditorProvider({
       canCancelCurrentTool:
         activeTool !== null &&
         pendingApplyVersion >= 0 &&
-        (pendingApplyRef.current !== null ||
-          historyRef.current.index() > toolCheckpointRef.current),
+        (pendingApplyRef.current !== null || historyRef.current.hasToolEdits()),
       // Read fresh on every pendingApplyVersion bump (registration/readiness change).
       pendingApply: pendingApplyVersion >= 0 ? pendingApplyRef.current : null,
       historyVersion,
