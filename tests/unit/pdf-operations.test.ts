@@ -28,6 +28,7 @@ import {
   assemblePdf,
   flattenPdf,
   listPdfAttachments,
+  mergePdfs,
   nupPages,
   scrubPdf,
   stripMetadata,
@@ -751,5 +752,28 @@ describe("addPdfBookmarks", () => {
     expect((sub.lookup(PDFName.of("Title")) as PDFHexString).decodeText()).toBe("Sub");
     // Sub's parent is the outline root, not the Contents node.
     expect(sub.get(PDFName.of("Parent"))).toBe(doc.catalog.get(PDFName.of("Outlines")));
+  });
+});
+
+describe("merge scan stacks", () => {
+  it("keeps surplus backs in their selected scan direction and leaves ordinary merge in file order", async () => {
+    const sources: File[] = [];
+    for (const ids of [
+      [1, 3],
+      [2, 4, 6, 8],
+    ]) {
+      const doc = await PDFDocument.create();
+      for (const id of ids) doc.addPage([100 + id, 200]);
+      sources.push(new File([(await doc.save()).slice()], "scan.pdf"));
+    }
+    for (const [mode, ids] of [
+      [undefined, [1, 3, 2, 4, 6, 8]],
+      [{ reverseBacks: false }, [1, 2, 3, 4, 6, 8]],
+      [{ reverseBacks: true }, [1, 8, 3, 6, 4, 2]],
+    ] as const) {
+      const merged = await PDFDocument.load(await mergePdfs(sources, mode));
+      expect(merged.getPages().map((page) => page.getWidth() - 100)).toEqual(ids);
+    }
+    await expect(mergePdfs([sources[0]], { reverseBacks: false })).rejects.toThrow("two PDFs");
   });
 });

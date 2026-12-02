@@ -112,7 +112,7 @@ export const EDITOR_TOOLS = [
     id: "select-text",
     name: "Select text",
     railLabel: "Select",
-    description: "Highlight, box, redact or copy text. Capture a table for a spreadsheet.",
+    description: "Highlight, box, redact or copy text. Capture a table or copy a figure.",
     icon: TextCursor,
     group: "annotate",
     mode: "focus",

@@ -9,6 +9,8 @@ import {
   recognizeTextPage,
   type TextPage,
 } from "../usePageText.ts";
+import { SegmentedControl } from "../../components/SegmentedControl.tsx";
+import { FigureStage, FigurePanel } from "./FigureCapture.tsx";
 import { TableStage, TablePanel, CancelTableContinuation } from "./TableCapture.tsx";
 import { type Annotation, annotatePdf } from "../../utils/pdf-operations.ts";
 import {
@@ -28,6 +30,11 @@ import { useEditorActions, useToolSlice } from "../EditorContext.tsx";
 import { type StagePoint, type StageKeyboardEvent, useStageProps } from "../stage.tsx";
 
 const TOOL = "select-text";
+const SELECTION_MODES = [
+  { value: "text", label: "Text" },
+  { value: "table", label: "Table" },
+  { value: "figure", label: "Figure" },
+] as const;
 interface Recognition {
   page: TextPage;
   controller: AbortController;
@@ -58,14 +65,17 @@ function range(selection: Selection) {
 }
 
 export function Stage() {
-  const page = usePageText();
   const slice = useToolSlice(TOOL);
+  const figureMode = slice.captureMode === "figure";
+  const page = usePageText(!figureMode);
   // The inspector remounts at responsive breakpoints. The persistent stage
   // cancels a scan only when the user leaves its page or tool.
   const recognition = slice.recognition as Recognition | undefined;
-  const controller = recognition?.page === page ? recognition?.controller : undefined;
+  const controller =
+    !figureMode && recognition?.page === page ? recognition?.controller : undefined;
   useEffect(() => () => controller?.abort(), [controller]);
-  return slice.captureTable && page?.words.length ? (
+  if (figureMode) return <FigureStage />;
+  return slice.captureMode === "table" && page?.words.length ? (
     <TableStage page={page} key={page.pageIndex} />
   ) : (
     <TextStage />
@@ -293,6 +303,8 @@ function RecognizePage({ page }: { page: TextPage }) {
 export function Panel() {
   const host = usePageHost();
   const { doc, page, selection, blocked, busy, slice } = useSelection();
+  const mode =
+    slice.captureMode === "figure" || slice.captureMode === "table" ? slice.captureMode : "text";
   const { addObjects, applyTransform, patchToolState, setActiveTool } = useEditorActions();
   const [copying, setCopying] = useState(false);
   const applying = useRef(false);
@@ -447,16 +459,28 @@ export function Panel() {
   );
   return (
     <div className="pdf-mark-panel pdf-selecttext-panel" tabIndex={-1} data-busy-focus-fallback>
+      {!blocked && doc && (
+        <SegmentedControl
+          ariaLabel="Selection mode"
+          fullWidth
+          options={SELECTION_MODES}
+          value={mode}
+          disabled={busy || copying}
+          onChange={(mode) => patchToolState(TOOL, { captureMode: mode })}
+        />
+      )}
       {blocked ? (
         <section aria-label="Pending privacy marks">
           <p className="air-notice">
             Redaction or erase marks are waiting. Export applies them permanently; Undo removes the
-            last edit. Text selection is paused so covered text cannot be copied.
+            last edit. Selection is paused so covered text cannot be copied.
           </p>
           <button className="air-button" type="button" onClick={() => setActiveTool("redact-pdf")}>
             Review redactions
           </button>
         </section>
+      ) : mode === "figure" && doc ? (
+        <FigurePanel />
       ) : !page ? (
         <p className="air-help" role="status">
           Reading page text…
@@ -479,111 +503,98 @@ export function Panel() {
         </section>
       ) : !page.words.length ? (
         <RecognizePage key={page.pageIndex} page={page} />
+      ) : mode === "table" ? (
+        <TablePanel key={page.pageIndex} page={page} />
       ) : (
         <>
-          <button
-            type="button"
-            className="air-button"
-            aria-pressed={!!slice.captureTable}
-            disabled={busy || copying}
-            onClick={() => patchToolState(TOOL, { captureTable: !slice.captureTable })}
-          >
-            Capture a table
-          </button>
-          {slice.captureTable ? (
-            <TablePanel key={page.pageIndex} page={page} />
-          ) : (
-            <>
-              <section aria-label="Text selection">
-                {selection ? (
-                  <>
-                    <div className="pdf-form-heading">
-                      <label className="air-label" htmlFor="selected-page-text">
-                        Selected text
-                      </label>
-                      <span className="air-help">Page {page.pageIndex + 1}</span>
-                    </div>
-                    <textarea
-                      id="selected-page-text"
-                      className="air-field pdf-selection-preview"
-                      readOnly
-                      value={text}
-                      rows={4}
-                    />
-                    <p className="sr-only" role="status">
-                      {text.length} characters selected.
-                    </p>
-                  </>
-                ) : (
-                  <p className="air-help">
-                    Drag across text, or tap the first and last word on a touchscreen.
-                  </p>
-                )}
-                {selection?.awaitingEnd && (
-                  <p className="air-help" role="status">
-                    Tap the last word, or tap the same word again.
-                  </p>
-                )}
-                {selection?.touch && !selection.awaitingEnd && host ? (
-                  createPortal(
-                    <div
-                      className="pdf-touch-selection"
-                      style={{
-                        top: `${Math.min(78, Math.max(1, (wordsFor(selection)[selection.focus].rect.yPct + wordsFor(selection)[selection.focus].rect.hPct) * 100 + 1))}%`,
-                      }}
-                    >
-                      {actions}
-                    </div>,
-                    host,
-                  )
-                ) : (
-                  <div className="pdf-selection-actions">{actions}</div>
-                )}
-                <p className="air-help" id="selection-redaction-help">
-                  Redact adds removable marks. Exporting or applying another edit makes them
-                  permanent in that output.
-                </p>
-                <div className="pdf-selection-actions">
-                  <button
-                    className="air-button air-button--quiet"
-                    type="button"
-                    disabled={busy || copying}
-                    onClick={() => {
-                      setNote(undefined);
-                      patchToolState(TOOL, {
-                        selection: {
-                          page,
-                          anchor: 0,
-                          focus: page.words.length - 1,
-                        } satisfies Selection,
-                      });
-                    }}
-                  >
-                    Select page text
-                  </button>
-                  <button
-                    className="air-button air-button--quiet"
-                    type="button"
-                    disabled={disabled}
-                    onClick={clear}
-                  >
-                    Clear selection
-                  </button>
+          <section aria-label="Text selection">
+            {selection ? (
+              <>
+                <div className="pdf-form-heading">
+                  <label className="air-label" htmlFor="selected-page-text">
+                    Selected text
+                  </label>
+                  <span className="air-help">Page {page.pageIndex + 1}</span>
                 </div>
-              </section>
-              <details className="pdf-selection-help">
-                <summary>Keyboard selection</summary>
-                <p className="air-help">
-                  Focus the page, then use Left or Right to move through text. Hold Shift to extend
-                  the selection. Home and End reach the first and last text; Escape clears it. Up
-                  and Down pan the page.
+                <textarea
+                  id="selected-page-text"
+                  className="air-field pdf-selection-preview"
+                  readOnly
+                  value={text}
+                  rows={4}
+                />
+                <p className="sr-only" role="status">
+                  {text.length} characters selected.
                 </p>
-              </details>
-            </>
-          )}
+              </>
+            ) : (
+              <p className="air-help">
+                Drag across text, or tap the first and last word on a touchscreen.
+              </p>
+            )}
+            {selection?.awaitingEnd && (
+              <p className="air-help" role="status">
+                Tap the last word, or tap the same word again.
+              </p>
+            )}
+            {selection?.touch && !selection.awaitingEnd && host ? (
+              createPortal(
+                <div
+                  className="pdf-touch-selection"
+                  style={{
+                    top: `${Math.min(78, Math.max(1, (wordsFor(selection)[selection.focus].rect.yPct + wordsFor(selection)[selection.focus].rect.hPct) * 100 + 1))}%`,
+                  }}
+                >
+                  {actions}
+                </div>,
+                host,
+              )
+            ) : (
+              <div className="pdf-selection-actions">{actions}</div>
+            )}
+            <p className="air-help" id="selection-redaction-help">
+              Redact adds removable marks. Exporting or applying another edit makes them permanent
+              in that output.
+            </p>
+            <div className="pdf-selection-actions">
+              <button
+                className="air-button air-button--quiet"
+                type="button"
+                disabled={busy || copying}
+                onClick={() => {
+                  setNote(undefined);
+                  patchToolState(TOOL, {
+                    selection: {
+                      page,
+                      anchor: 0,
+                      focus: page.words.length - 1,
+                    } satisfies Selection,
+                  });
+                }}
+              >
+                Select page text
+              </button>
+              <button
+                className="air-button air-button--quiet"
+                type="button"
+                disabled={disabled}
+                onClick={clear}
+              >
+                Clear selection
+              </button>
+            </div>
+          </section>
+          <details className="pdf-selection-help">
+            <summary>Keyboard selection</summary>
+            <p className="air-help">
+              Focus the page, then use Left or Right to move through text. Hold Shift to extend the
+              selection. Home and End reach the first and last text; Escape clears it. Up and Down
+              pan the page.
+            </p>
+          </details>
         </>
       )}
-      {!slice.captureTable && (
+      {mode === "text" && (
         <p
           className={feedback?.failed ? "air-notice air-notice--error" : "air-help"}
           role={feedback?.failed ? "alert" : "status"}

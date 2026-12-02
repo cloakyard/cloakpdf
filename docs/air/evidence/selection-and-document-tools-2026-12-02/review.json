@@ -1,0 +1,86 @@
+{
+  "date": "2026-12-02",
+  "standard": "Cloakyard Air 1.8.7",
+  "coverage": "Local synthetic PDFs. Chromium used viewport, coarse-pointer, theme and text-size emulation. WebKit and Firefox exercised actual feature flows. Physical phones, mobile OS share targets and assistive technology were outside this check.",
+  "viewports": [
+    "320×568",
+    "375×812",
+    "390×844",
+    "430×932",
+    "844×390",
+    "768×1024",
+    "1024×768",
+    "1280×720",
+    "1366×768",
+    "1440×900",
+    "1920×1080"
+  ],
+  "features": [
+    {
+      "tool": "Select text / Table",
+      "evidence": "table-cell.png",
+      "checks": [
+        "Correct a captured native or scanned cell while viewing its original row, including a rotated source",
+        "Keep a typed value across phone-to-tablet reflow",
+        "Restore or cancel an edit",
+        "Verify corrected values in copied text and downloaded CSV",
+        "60 correction layouts at 15 viewport sizes, in light and dark with normal and enlarged text"
+      ],
+      "tests": ["tests/e2e/table-continuation.e2e.ts", "tests/unit/table-detail.test.ts"]
+    },
+    {
+      "tool": "Select text / Figure",
+      "evidence": "figure.png",
+      "checks": [
+        "Draw, tap two corners, and use keyboard selection",
+        "Verify chart and caption pixels and exclusion of the neighbouring figure",
+        "Exercise clipboard refusal, unavailable image clipboard, Save PNG and pending redaction",
+        "44 viewport, theme and text-size combinations"
+      ],
+      "tests": ["tests/e2e/figure-capture.e2e.ts"]
+    },
+    {
+      "tool": "Compare PDFs",
+      "evidence": "compare.png",
+      "checks": [
+        "Pair pages after an inserted cover, changed paragraph and removed appendix",
+        "Next change skips unchanged pages and reports source page numbers",
+        "Side-by-side and difference overlays",
+        "22 viewport and theme combinations and enlarged mobile text"
+      ],
+      "tests": ["tests/e2e/standalone-tools.e2e.ts", "tests/unit/pdf-compare.test.ts"]
+    },
+    {
+      "tool": "Export / Split by chapter",
+      "evidence": "chapters.png",
+      "checks": [
+        "Preview named files and inclusive page ranges",
+        "Preserve front matter and ignore nested chapter breaks",
+        "Extract ZIP entries and inspect actual page identities",
+        "Keep chapter filenames unique and safe across filesystems",
+        "44 viewport, theme and text-size combinations"
+      ],
+      "tests": ["tests/e2e/scan-chapters.e2e.ts", "tests/unit/chapter-split.test.ts"]
+    },
+    {
+      "tool": "Merge PDFs / Alternate pages",
+      "evidence": "scan-pairs.png",
+      "checks": [
+        "Preview the first two front/back pairs",
+        "Reverse a back stack, retain all unmatched pages, and verify PDF page identities",
+        "Open the merged PDF in the editor",
+        "44 viewport, theme and text-size combinations"
+      ],
+      "tests": ["tests/e2e/scan-chapters.e2e.ts", "tests/unit/pdf-operations.test.ts"]
+    }
+  ],
+  "regressionChecks": [
+    "vp check",
+    "pnpm check:dead",
+    "node scripts/check-air-design.mjs",
+    "pnpm test",
+    "pnpm run build",
+    "All 24 smoke browser scripts, including the two new suites",
+    "All 7 extended browser scripts"
+  ]
+}

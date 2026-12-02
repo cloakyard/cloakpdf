@@ -900,7 +900,8 @@
         "forced-colors",
         "Direct page navigation, numeric entry, validation, cancel and focus return",
         "Search physical pages, printed labels and bookmark titles with ambiguous results and retry",
-        "Keep the page search field stationary when destinations are filtered or expanded"
+        "Keep the page search field stationary when destinations are filtered or expanded",
+        "Aligned comparison result with separate source page numbers"
       ],
       "viewports": [
         "320x568",
@@ -917,14 +918,16 @@
         "535x320",
         "536x320",
         "537x320",
-        "568x320"
+        "568x320",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/compare-2026-10-14.json",
         "docs/air/evidence/mobile-navigation-2026-11-21.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Air comparison inputs, persistent file context, results and shared page navigation. 484 geometry observations, representative visual review, native Safari/Firefox 200%, source/pixel/geometry checks and lifecycle cancellation/cleanup pass. Mobile editor pager also verified. Physical touch and assistive acceptance remain open."
     },
@@ -1603,7 +1606,8 @@
         "Review unapplied annotations, signatures and codes before download",
         "Quiet compact Export icon, 44×44 target at 100% and 200% text",
         "Prepare, inspect and download the same final PDF with exact byte size",
-        "Prioritise the inspected page and keep Download reachable on short screens"
+        "Prioritise the inspected page and keep Download reachable on short screens",
+        "Chapter selection, bookmark read recovery, and named file preview"
       ],
       "viewports": [
         "320x568",
@@ -1621,7 +1625,8 @@
         "1920x1080",
         "639x800",
         "640x800",
-        "641x800"
+        "641x800",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/evidence/export-2026-10-14.json",
@@ -1631,7 +1636,8 @@
         "docs/air/evidence/mobile-export-320-dark.png",
         "docs/air/evidence/canvas-release-2026-11-21.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Air interior implemented. 320 theme/viewport/text cases; real outputs for every format/modifier; source/history unchanged; redaction verified across all formats; Safari/Firefox keyboard and 200% zoom pass. Physical/assistive acceptance remains open. No cancellable processing API; preparation is explicitly protected until settlement."
     },
@@ -2420,6 +2426,19 @@
       "notes": ""
     },
     {
+      "path": "src/editor/panels/FigureCapture.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": ["Ready, blocked, copying, clipboard denied, retry, and PNG download"],
+      "viewports": [
+        "Selection and document tools review across 11 standard widths and both themes"
+      ],
+      "evidence": ["docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"],
+      "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
+    },
+    {
       "path": "src/editor/panels/FillFormTool.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -2675,7 +2694,8 @@
       "validated": false,
       "states": [
         "Inspect original scan pixels, keep or correct a word, move across pages and retry a crop",
-        "Preserve exact transcription, support IME composition and focus the next task on completion"
+        "Preserve exact transcription, support IME composition and focus the next task on completion",
+        "Source word review after sharing the crop renderer with table correction"
       ],
       "viewports": [
         "320x568",
@@ -2688,13 +2708,15 @@
         "1280x720",
         "1366x768",
         "1440x900",
-        "1920x1080"
+        "1920x1080",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
-      "notes": ""
+      "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
     },
     {
       "path": "src/editor/panels/OrganizeTool.tsx",
@@ -2768,6 +2790,19 @@
         "docs/air/evidence/canvas-tools-2026-11-21.json"
       ],
       "notes": "Air implementation and browser acceptance complete for this bounded slice. Physical touch/software keyboard, real OS IME and assistive speech remain open. PrecisionField is shared with Stamp; its focused regression suite also passes."
+    },
+    {
+      "path": "src/editor/panels/PdfSourceCrop.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": ["Source word or row, rotated input, horizontal scrolling, and preview retry"],
+      "viewports": [
+        "Selection and document tools review across 11 standard widths and both themes"
+      ],
+      "evidence": ["docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"],
+      "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
     },
     {
       "path": "src/editor/panels/PendingMarkList.tsx",
@@ -3011,21 +3046,24 @@
         "empty region",
         "column adjustment",
         "clipboard and manual fallback",
-        "Recognize one scanned page and continue the current text or table task"
+        "Recognize one scanned page and continue the current text or table task",
+        "Text, table and figure selection modes"
       ],
       "viewports": [
         "13 sizes (11 required plus 767/769 breakpoint neighbors) × light/dark × selection/action regions",
         "320/768/1440 at 200% root text, both themes",
         "coarse targets >=44px, forced colours/reduced motion",
         "Safari native application/Undo; Firefox actual 200% zoom",
-        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
+        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox.",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/select-text-2026-10-19.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
-        "docs/air/evidence/editor-actions-2026-12-02/review.json"
+        "docs/air/evidence/editor-actions-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Air implementation and automated/native desktop review complete. Physical touch/software keyboard, actual OS IME and spoken assistive acceptance remain open. Yellow/red marks are document ink, not UI palette. Reading order remains a spatial text-run heuristic; arbitrary complex multi-column logical order is not guaranteed."
     },
@@ -3162,18 +3200,34 @@
         "Clipboard denial announcement and manual text selection",
         "Continue across pages, inspect combined rows, omit repeated headers and copy once",
         "Inspect a region edge or divider under the finger",
-        "Touch and keyboard control of table dividers"
+        "Touch and keyboard control of table dividers",
+        "Tap or navigate to a cell, restore its value, copy and download CSV"
       ],
       "viewports": [
-        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
+        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox.",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
-      "notes": ""
+      "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
+    },
+    {
+      "path": "src/editor/panels/TableCellEditor.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": ["Original row, editable value, retained draft, save, restore and cancel"],
+      "viewports": [
+        "Selection and document tools review across 11 standard widths and both themes"
+      ],
+      "evidence": ["docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"],
+      "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
     },
     {
       "path": "src/editor/panels/TextTokens.tsx",
@@ -3295,18 +3349,21 @@
         "provider/view/tool registration; overview/focus; undo/redo/reset boundaries; busy guard",
         "tool/layout preservation; source and consumer audit",
         "Region-fit focus target and retained source geometry",
-        "Register the active precision tool and its live redaction bounds"
+        "Register the active precision tool and its live redaction bounds",
+        "Figure corner selection with touch magnification"
       ],
       "viewports": [
         "176 navigation states across 18 sizes, light/dark and 100/200% root text",
-        "70 N-up layouts; coarse targets, forced colours and reduced motion"
+        "70 N-up layouts; coarse targets, forced colours and reduced motion",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/evidence/editor-wrappers-2026-10-19.json",
         "docs/air/validation.md",
         "docs/air/evidence/registry-lifecycle-2026-10-19.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Reviewed live stage registration, slot ownership and cleanup across active-tool changes. Retained the shared dispatcher; no duplicate UI skin. Feature and layout regression covers the consumers. Physical/assistive acceptance remains open. Registry/lifecycle checkpoint: verified layout-phase stage cleanup and all live registrations; no stale pointer handler or overlay after leaving Crop. Inline editor ownership, observers, wheel timers and document/event cleanup remain live and are retained."
     },
@@ -3316,11 +3373,18 @@
       "sourceReviewed": true,
       "airImplemented": true,
       "validated": false,
-      "states": ["Tool name and task alias ranking, search highlighting and subtool activation"],
-      "viewports": [
-        "320×568 through 1920×1080, including phone landscape, light/dark and 200% text."
+      "states": [
+        "Tool name and task alias ranking, search highlighting and subtool activation",
+        "Copy a figure search action"
       ],
-      "evidence": ["docs/air/evidence/editor-actions-2026-12-02/review.json"],
+      "viewports": [
+        "320×568 through 1920×1080, including phone landscape, light/dark and 200% text.",
+        "Selection and document tools review across 11 standard widths and both themes"
+      ],
+      "evidence": [
+        "docs/air/evidence/editor-actions-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
+      ],
       "notes": "Search actions use the existing mobile picker rows and command palette options."
     },
     {
@@ -3612,7 +3676,8 @@
         "difference-overlay",
         "missing-page",
         "reduced-motion",
-        "forced-colors"
+        "forced-colors",
+        "Aligned revisions, inserted or removed pages, and Next change"
       ],
       "viewports": [
         "320x568",
@@ -3625,9 +3690,14 @@
         "1280x720",
         "1366x768",
         "1440x900",
-        "1920x1080"
+        "1920x1080",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
-      "evidence": ["docs/air/validation.md", "docs/air/evidence/compare-2026-10-14.json"],
+      "evidence": [
+        "docs/air/validation.md",
+        "docs/air/evidence/compare-2026-10-14.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
+      ],
       "notes": "Air comparison inputs, persistent file context, results and shared page navigation. 484 geometry observations, representative visual review, native Safari/Firefox 200%, source/pixel/geometry checks and lifecycle cancellation/cleanup pass. Mobile editor pager also verified. Physical touch and assistive acceptance remain open."
     },
     {
@@ -3781,7 +3851,8 @@
         "error",
         "undo",
         "reduced-motion",
-        "forced-colors"
+        "forced-colors",
+        "Alternate pages, reverse backs, unpaired pages, and scan order preview"
       ],
       "viewports": [
         "320x568",
@@ -3797,12 +3868,14 @@
         "1920x1080",
         "639x800",
         "640x800",
-        "641x800"
+        "641x800",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/constructors-2026-10-13.json",
-        "docs/air/refinement-2026-11-09.md"
+        "docs/air/refinement-2026-11-09.md",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open. 2026-11-09: bounded cleanup/copy refinement and fresh responsive/browser/output verification pass; physical acceptance remains separate."
     },
@@ -3880,7 +3953,8 @@
         "responsive annotation picker",
         "Four mobile shortcuts at 320px and 200% text, and a responsive tool picker",
         "Air controls and responsive reflow for PDF proofing, page destinations, touch magnification and OCR corrections",
-        "Reflow preview, OCR actions, page destinations and redaction fields while keeping canvas space"
+        "Reflow preview, OCR actions, page destinations and redaction fields while keeping canvas space",
+        "Table cell source, figure actions, compared pages, chapter list and scan order preview"
       ],
       "viewports": [
         "320x568",
@@ -3900,7 +3974,8 @@
         "536x320",
         "537x320",
         "568x320",
-        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
+        "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox.",
+        "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
         "docs/air/evidence/entry-2026-10-13.json",
@@ -3932,7 +4007,8 @@
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
         "docs/air/evidence/mobile-quick-toolbar-2026-11-23.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },

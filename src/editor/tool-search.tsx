@@ -1,4 +1,4 @@
-import { Link2, Table2 } from "lucide-react";
+import { Image, Link2, Table2 } from "lucide-react";
 import { useCallback } from "react";
 import { useActiveTool, useEditorActions } from "./EditorContext.tsx";
 import { type EditorTool, type EditorToolId, findEditorTool } from "./tools.ts";
@@ -17,7 +17,16 @@ export const TOOL_ACTIONS: ToolAction[] = [
     icon: Table2,
     toolId: "select-text",
     aliases: ["copy table", "copy a table", "extract table", "table to spreadsheet"],
-    settings: { captureTable: true },
+    settings: { captureMode: "table" },
+  },
+  {
+    id: "copy-figure",
+    name: "Copy a figure",
+    description: "Select text",
+    icon: Image,
+    toolId: "select-text",
+    aliases: ["copy image", "capture chart", "capture figure", "save png", "copy diagram"],
+    settings: { captureMode: "figure" },
   },
   {
     id: "link-to-detail",

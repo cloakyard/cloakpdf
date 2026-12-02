@@ -1,4 +1,6 @@
+import { chapterSplitPlan } from "./chapter-split.ts";
 import { previewCanvasScale } from "./pdf/raster.ts";
+import type { FracRect } from "./text-select.ts";
 import type { BookmarkEntry } from "./pdf/bookmarks.ts";
 /**
  * PDF page rendering utilities powered by PDF.js.
@@ -177,6 +179,7 @@ export async function renderPagePreviews(
   pageIndices: number[],
   onProgress?: (rendered: number, total: number) => void,
   signal?: AbortSignal,
+  maxEdge?: number,
 ): Promise<(string | null)[]> {
   signal?.throwIfAborted();
   const data = await file.arrayBuffer();
@@ -189,7 +192,13 @@ export async function renderPagePreviews(
       signal?.throwIfAborted();
       let canvas: HTMLCanvasElement | undefined;
       try {
-        ({ canvas } = await renderPage(pdf, index + 1, PREVIEW_SCALE, true));
+        let scale = PREVIEW_SCALE;
+        if (maxEdge) {
+          const page = await pdf.getPage(index + 1);
+          const viewport = page.getViewport({ scale: 1 });
+          scale = Math.min(scale, maxEdge / Math.max(viewport.width, viewport.height));
+        }
+        ({ canvas } = await renderPage(pdf, index + 1, scale, true, signal));
         previews.push(await canvasToBlobUrl(canvas));
       } catch {
         previews.push(null);
@@ -238,8 +247,8 @@ export async function pageWhitenessScores(file: File): Promise<number[]> {
   }
 }
 
-/** Read catalog navigation without retaining a PDF.js worker or transferring editor bytes. */
-async function readNavigationData<T>(
+/** Open a private copy for a cancellable read and release the worker on every exit. */
+async function withPdfDocument<T>(
   bytes: Uint8Array,
   signal: AbortSignal,
   read: (pdf: PDFDocumentProxy) => Promise<T>,
@@ -256,11 +265,64 @@ async function readNavigationData<T>(
   }
 }
 
+/** Render the selected visible-page rectangle directly, independent of display zoom.
+ * PDF.js applies CropBox, UserUnit and rotation before the device-pixel translation. */
+export function renderFigure(
+  bytes: Uint8Array,
+  pageIndex: number,
+  area: FracRect,
+  signal: AbortSignal,
+) {
+  return withPdfDocument(bytes, signal, async (pdf) => {
+    const page = await pdf.getPage(pageIndex + 1);
+    signal.throwIfAborted();
+    const natural = page.getViewport({ scale: 1 });
+    const scale = previewCanvasScale(
+      natural.width * area.wPct,
+      natural.height * area.hPct,
+      150 / 72,
+    );
+    const viewport = page.getViewport({ scale });
+    const canvas = document.createElement("canvas");
+    try {
+      const width = Math.max(1, Math.round(viewport.width * area.wPct));
+      const height = Math.max(1, Math.round(viewport.height * area.hPct));
+      canvas.width = width;
+      canvas.height = height;
+      const render = page.render({
+        canvas,
+        viewport,
+        transform: [1, 0, 0, 1, -viewport.width * area.xPct, -viewport.height * area.yPct],
+      });
+      const cancel = () => render.cancel();
+      signal.addEventListener("abort", cancel, { once: true });
+      try {
+        await render.promise;
+      } finally {
+        signal.removeEventListener("abort", cancel);
+      }
+      signal.throwIfAborted();
+      const blob = await new Promise<Blob>((resolve, reject) =>
+        canvas.toBlob(
+          (image) => (image ? resolve(image) : reject(new Error("PNG encoding failed"))),
+          "image/png",
+        ),
+      );
+      signal.throwIfAborted();
+      return { blob, width, height };
+    } finally {
+      canvas.width = canvas.height = 0;
+      page.cleanup();
+    }
+  });
+}
+
 /** Resolve named and explicit outline destinations against the current page tree. */
 async function resolvePageBookmarks(
   pdf: PDFDocumentProxy,
   signal: AbortSignal,
   onInvalid?: () => void,
+  topLevelOnly = false,
 ) {
   const roots = (await pdf.getOutline()) ?? [];
   type Row = Pick<BookmarkEntry, "destination" | "appearance" | "originalTarget"> & {
@@ -316,7 +378,7 @@ async function resolvePageBookmarks(
         if (!onInvalid) throw error;
         onInvalid();
       }
-      await visit(node.items, path);
+      if (!topLevelOnly) await visit(node.items, path);
     }
   }
   await visit(roots, []);
@@ -324,11 +386,31 @@ async function resolvePageBookmarks(
 }
 
 export function readPageBookmarks(bytes: Uint8Array, signal: AbortSignal) {
-  return readNavigationData(bytes, signal, (pdf) => resolvePageBookmarks(pdf, signal));
+  return withPdfDocument(bytes, signal, (pdf) => resolvePageBookmarks(pdf, signal));
+}
+
+/** The chapter preview needs only direct, top-level destinations in the current PDF. */
+export function readChapterOutline(bytes: Uint8Array, signal: AbortSignal) {
+  return withPdfDocument(bytes, signal, async (pdf) => {
+    let partial = false;
+    const roots = await resolvePageBookmarks(
+      pdf,
+      signal,
+      () => {
+        partial = true;
+      },
+      true,
+    );
+    const plan = chapterSplitPlan(
+      roots.filter((row) => !row.originalTarget),
+      pdf.numPages,
+    );
+    return { plan, partial };
+  });
 }
 
 export function readPageNavigation(bytes: Uint8Array, signal: AbortSignal) {
-  return readNavigationData(bytes, signal, async (pdf) => {
+  return withPdfDocument(bytes, signal, async (pdf) => {
     let invalidBookmark = false;
     const [labels, outline] = await Promise.allSettled([
       pdf.getPageLabels(),

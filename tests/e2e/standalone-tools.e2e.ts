@@ -26,6 +26,7 @@ import { basename, join, resolve } from "node:path";
 import { PDFDocument, PDFDict, PDFName, PDFNumber, PDFRawStream, rgb } from "@pdfme/pdf-lib";
 import forge from "node-forge";
 import { buildSelfSignedCert } from "../../src/utils/self-signed-cert.ts";
+import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 import { protectPdf, unlockPdf } from "../../src/utils/pdf-security.ts";
 import type { Browser, Page } from "puppeteer-core";
 import { launch } from "puppeteer-core";
@@ -798,7 +799,7 @@ async function main(): Promise<void> {
           await page.waitForFunction(
             (count) =>
               document.querySelector("#comparison-heading")?.textContent ===
-              `${count} ${count === 1 ? "page" : "pages"} compared`,
+              `${count} page ${count === 1 ? "comparison" : "comparisons"}`,
             { timeout: 120_000 },
             pages,
           );
@@ -876,6 +877,122 @@ async function main(): Promise<void> {
           "Reset leaked result URLs.",
         );
 
+        // A new cover, a text revision, and a removed section in the same document.
+        const makeRevision = async (filename: string, titles: string[]) => {
+          const pdf = await PDFDocument.create();
+          for (const title of titles) {
+            const sheet = pdf.addPage([300, 200]);
+            sheet.drawText(title, { x: 12, y: 120, size: 10 });
+          }
+          const path = join(directory, filename);
+          await writeFile(path, await pdf.save());
+          return path;
+        };
+        const body = "Delivery schedule for this contract starts in May";
+        await uploadFiles(
+          page,
+          originalInput,
+          await makeRevision("before.pdf", [
+            "Introduction",
+            body,
+            "Retired appendix",
+            "End of document",
+          ]),
+        );
+        await uploadFiles(
+          page,
+          modifiedInput,
+          await makeRevision("after.pdf", [
+            "New cover",
+            "Introduction",
+            body.replace("May", "June"),
+            "End of document",
+          ]),
+        );
+        await startComparison(5);
+        assert(
+          (await page.$eval(".air-collection-heading .air-help", (node) => node.textContent)) ===
+            "2 identical · 1 edited · 1 added · 1 removed",
+          "Shifted pages were counted as edits.",
+        );
+        const selectedPair = () =>
+          page.$eval('.pdf-compare-pages [aria-pressed="true"]', (node) =>
+            node.getAttribute("aria-label"),
+          );
+        assert(
+          (await selectedPair()) === "Modified page 1: Added",
+          "Inserted cover lost its page identity.",
+        );
+        await clickButton(page, "Next change");
+        assert(
+          (await selectedPair())?.startsWith("Original 2 · Modified 3:"),
+          "Next change did not skip the identical page.",
+        );
+        const evidence = createEvidenceDirectory("cloakpdf-compare-revisions");
+        const cdp = await page.createCDPSession();
+        for (const theme of ["light", "dark"]) {
+          await page.emulateMediaFeatures([
+            { name: "prefers-color-scheme", value: theme },
+            { name: "prefers-reduced-motion", value: "reduce" },
+          ]);
+          for (const [width, height] of [
+            [320, 568],
+            [375, 812],
+            [390, 844],
+            [430, 932],
+            [844, 390],
+            [768, 1024],
+            [1024, 768],
+            [1280, 720],
+            [1366, 768],
+            [1440, 900],
+            [1920, 1080],
+          ]) {
+            await page.setViewport({ width, height });
+            await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: width <= 1024 });
+            const fits = await page.evaluate(async () => {
+              await new Promise(requestAnimationFrame);
+              const result = document.querySelector<HTMLElement>(".pdf-compare-results")!;
+              const control = result.querySelector<HTMLButtonElement>(
+                ".pdf-compare-page-status button",
+              )!;
+              const box = control.getBoundingClientRect();
+              return (
+                document.documentElement.scrollWidth <= innerWidth + 1 &&
+                result.scrollWidth <= result.clientWidth + 1 &&
+                box.left >= 0 &&
+                box.right <= innerWidth &&
+                box.height >= (matchMedia("(pointer: coarse)").matches ? 44 : 40) - 0.5
+              );
+            });
+            assert(
+              fits,
+              `Comparison controls overflow or lose their touch target at ${width}×${height} (${theme}).`,
+            );
+            if (width === 390 || width === 1280) {
+              await page.$eval(".pdf-compare-results", (result) =>
+                result.scrollIntoView({ block: "start" }),
+              );
+              await page.screenshot({ path: `${evidence}/compare-${width}-${theme}.png` });
+            }
+          }
+        }
+        await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: false });
+        await cdp.detach();
+        await page.setViewport({ width: 1280, height: 900 });
+        await page.emulateMediaFeatures([]);
+        await clickButton(page, "Next change");
+        assert(
+          (await selectedPair()) === "Original page 3: Removed",
+          "Removed page was paired with a surviving page.",
+        );
+        await clickButton(page, "First change");
+        assert(
+          (await selectedPair()) === "Modified page 1: Added",
+          "Change navigation did not return to the first change.",
+        );
+        await clickButton(page, "New comparison");
+
         // One real content edit, one missing page and different page geometry.
         const sourceBytes = readFileSync(compareFixture);
         const modified = await PDFDocument.load(sourceBytes);
@@ -912,16 +1029,14 @@ async function main(): Promise<void> {
             ) < 0.005,
           "Different page sizes were stretched in the overlay.",
         );
-        await page.locator('button[aria-label="Next page"]').click();
+        await page.locator('button[aria-label="Next result"]').click();
         assert(
-          (await page.$eval(".pdf-compare-page-status", (el) => el.textContent))?.includes(
-            "Only in modified PDF",
-          ),
+          (await page.$eval(".pdf-compare-page-status", (el) => el.textContent))?.includes("Added"),
           "Missing original page status is absent.",
         );
         assert(
           await page.$eval(
-            'button[aria-label="Next page"]',
+            'button[aria-label="Next result"]',
             (el) => (el as HTMLButtonElement).disabled,
           ),
           "Next should be disabled at the last page.",
@@ -943,7 +1058,9 @@ async function main(): Promise<void> {
         await page.setViewport({ width: 1280, height: 900 });
         await clickButton(page, "Side by side");
         assert(
-          (await page.$eval(".pdf-compare-missing", (el) => el.textContent))?.includes("No page 2"),
+          (await page.$eval(".pdf-compare-missing", (el) => el.textContent))?.includes(
+            "Added in the modified PDF",
+          ),
           "Missing-page preview disappeared.",
         );
         await page.focus('.pdf-compare-pages button[aria-label^="Page 1:"]');
@@ -1034,7 +1151,7 @@ async function main(): Promise<void> {
         );
         await page.evaluate(() => window.__compareProbe!.restore());
         console.log(
-          "  ✓ identical pixels/overlay; changed content and page geometry; missing page; keyboard navigation; source preservation; reset/replacement/unmount URL cleanup; encrypted/corrupt input; cancel and retry",
+          "  ✓ aligned inserted, edited and removed pages; change navigation; 11 Air sizes in both themes; identical pixels/overlay; changed page geometry; keyboard navigation; source preservation; reset/replacement/unmount URL cleanup; encrypted/corrupt input; cancel and retry",
         );
       },
     );

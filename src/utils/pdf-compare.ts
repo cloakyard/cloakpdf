@@ -1,11 +1,16 @@
 /** Local PDF comparison. Own every loading task, canvas and temporary URL. */
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { pdfjsLib } from "./pdf-renderer.ts";
 import { PDFJS_WASM_URL } from "./pdfjs-config.ts";
 import { canvas as canvasColors } from "../config/theme.ts";
 
-export interface PageComparison {
-  page: number;
+import {
+  alignComparisonPages,
+  pageFingerprint,
+  type ComparedPages,
+} from "./compare-page-alignment.ts";
+
+export interface PageComparison extends ComparedPages {
   thumbA: string | null;
   thumbB: string | null;
   diffThumb: string | null;
@@ -75,14 +80,15 @@ function withAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-async function renderPage(pdf: PDFDocumentProxy, number: number, signal: AbortSignal) {
-  const page = await withAbort(pdf.getPage(number), signal);
+async function renderPage(page: PDFPageProxy, signal: AbortSignal, thumbnail = false) {
   const canvas = document.createElement("canvas");
   let rendered = false;
   try {
-    const viewport = page.getViewport({ scale: 1.5 });
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
+    const natural = page.getViewport({ scale: 1 });
+    const scale = thumbnail ? 144 / Math.max(natural.width, natural.height, 1) : 1.5;
+    const viewport = page.getViewport({ scale });
+    canvas.width = Math.max(1, Math.floor(viewport.width));
+    canvas.height = Math.max(1, Math.floor(viewport.height));
     signal.throwIfAborted();
     const context = canvas.getContext("2d");
     if (!context) throw new Error("Page canvas unavailable.");
@@ -125,10 +131,39 @@ async function canvasUrl(canvas: HTMLCanvasElement, signal: AbortSignal, urls: S
   return url;
 }
 
+async function fingerprintPage(pdf: PDFDocumentProxy, index: number, signal: AbortSignal) {
+  const page = await withAbort(pdf.getPage(index), signal);
+  // Text gives lightly edited pages a second way to match. Scans and unusual
+  // text encodings still have a visual fingerprint.
+  let text = "";
+  try {
+    const content = await withAbort(page.getTextContent(), signal);
+    text = content.items.map((item) => ("str" in item ? item.str : "")).join(" ");
+  } catch {
+    signal.throwIfAborted();
+  }
+  const canvas = await renderPage(page, signal, true);
+  try {
+    const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+    // This key only proposes a pairing. The displayed difference always uses
+    // the full-size pixels. Keep local comparison available on plain HTTP too.
+    let hash = 0x811c9dc5;
+    let check = 5381;
+    for (const pixel of new Uint32Array(data.buffer, data.byteOffset, data.length / 4)) {
+      hash = Math.imul(hash ^ pixel, 0x01000193);
+      check = Math.imul(check, 33) ^ pixel;
+    }
+    return pageFingerprint(`${canvas.width}x${canvas.height}-${hash}-${check}`, text);
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
 export async function comparePdfFiles(
   files: [File, File],
   signal: AbortSignal,
-  onProgress: (done: number, total: number) => void,
+  onProgress: (done: number, total: number, phase?: "matching") => void,
 ): Promise<PageComparison[]> {
   signal.throwIfAborted();
   const tasks: ReturnType<typeof pdfjsLib.getDocument>[] = [];
@@ -149,24 +184,43 @@ export async function comparePdfFiles(
     signal.throwIfAborted();
     for (const data of bytes) tasks.push(pdfjsLib.getDocument({ data, wasmUrl: PDFJS_WASM_URL }));
     const [a, b] = await withAbort(Promise.all(tasks.map((task) => task.promise)), signal);
-    const total = Math.max(a.numPages, b.numPages);
+    let pairs: ComparedPages[];
+    if (a.numPages === 1 && b.numPages === 1) {
+      pairs = [{ original: 1, modified: 1 }];
+    } else {
+      let done = 0;
+      const totalPages = a.numPages + b.numPages;
+      onProgress(0, totalPages, "matching");
+      const fingerprints = async (doc: PDFDocumentProxy) => {
+        const pages = [];
+        for (let i = 1; i <= doc.numPages; i++) {
+          signal.throwIfAborted();
+          pages.push(await fingerprintPage(doc, i, signal));
+          onProgress(++done, totalPages, "matching");
+        }
+        return pages;
+      };
+      const left = await fingerprints(a);
+      pairs = alignComparisonPages(left, await fingerprints(b));
+    }
+    const total = pairs.length;
     const results: PageComparison[] = [];
     onProgress(0, total);
-    for (let page = 1; page <= total; page++) {
+    for (const [index, pair] of pairs.entries()) {
       signal.throwIfAborted();
       const canvases: HTMLCanvasElement[] = [];
       try {
-        const render = async (pdf: PDFDocumentProxy) => {
-          if (page > pdf.numPages) return null;
-          const canvas = await renderPage(pdf, page, signal);
+        const render = async (pdf: PDFDocumentProxy, number: number | null) => {
+          if (number === null) return null;
+          const canvas = await renderPage(await withAbort(pdf.getPage(number), signal), signal);
           canvases.push(canvas);
           return canvas;
         };
-        const ca = await render(a);
-        const cb = await render(b);
+        const ca = await render(a, pair.original);
+        const cb = await render(b, pair.modified);
         signal.throwIfAborted();
         const result: PageComparison = {
-          page,
+          ...pair,
           thumbA: null,
           thumbB: null,
           diffThumb: null,
@@ -196,7 +250,7 @@ export async function comparePdfFiles(
           result.diffPercent = diff.diffPercent;
         }
         results.push(result);
-        onProgress(page, total);
+        onProgress(index + 1, total);
       } finally {
         for (const canvas of canvases) {
           canvas.width = 0;

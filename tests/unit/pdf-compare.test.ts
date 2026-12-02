@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { comparePdfFiles, comparePixels, releaseComparisons } from "../../src/utils/pdf-compare.ts";
+import { alignComparisonPages, pageFingerprint } from "../../src/utils/compare-page-alignment.ts";
 import { pdfjsLib } from "../../src/utils/pdf-renderer.ts";
 vi.mock("../../src/utils/pdf-renderer.ts", () => ({ pdfjsLib: { getDocument: vi.fn() } }));
 
@@ -52,6 +53,7 @@ const createdUrl = vi.fn(() => `blob:page-${++sequence}`);
 const revokedUrl = vi.fn();
 function task(numPages = 1) {
   const page = {
+    getTextContent: vi.fn(async () => ({ items: [] })),
     getViewport: vi.fn(() => ({ width: 2, height: 2 })),
     cleanup: vi.fn(),
     render: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
@@ -115,14 +117,18 @@ describe("comparison resource ownership", () => {
     expect(result[0].diffPercent).toBe(0);
     expect(result[1]).toMatchObject({ thumbA: null, diffThumb: null, diffPercent: 100 });
     expect(progress.mock.calls).toEqual([
+      [0, 3, "matching"],
+      [1, 3, "matching"],
+      [2, 3, "matching"],
+      [3, 3, "matching"],
       [0, 2],
       [1, 2],
       [2, 2],
     ]);
     expect(a.destroy).toHaveBeenCalledTimes(1);
     expect(b.destroy).toHaveBeenCalledTimes(1);
-    expect(a.page.cleanup).toHaveBeenCalledTimes(1);
-    expect(b.page.cleanup).toHaveBeenCalledTimes(2);
+    expect(a.page.cleanup).toHaveBeenCalledTimes(2);
+    expect(b.page.cleanup).toHaveBeenCalledTimes(4);
     expect(canvasList.every((c) => !c.width && !c.height)).toBe(true);
     expect(revokedUrl).not.toHaveBeenCalled();
     releaseComparisons(result);
@@ -217,5 +223,56 @@ describe("comparison resource ownership", () => {
     expect(canvasList.every((c) => !c.width && !c.height)).toBe(true);
     expect(a.destroy).toHaveBeenCalledTimes(1);
     expect(b.destroy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("matching revision pages", () => {
+  const align = (original: string[], modified: string[]) =>
+    alignComparisonPages(
+      original.map((s) => pageFingerprint(s, s)),
+      modified.map((s) => pageFingerprint(s, s)),
+    ).map(({ original, modified }) => [original, modified]);
+
+  it("finds an insertion and a removal even when page counts stay equal", () => {
+    expect(align(["A", "B", "C", "D"], ["Cover", "A", "B", "D"])).toEqual([
+      [null, 1],
+      [1, 2],
+      [2, 3],
+      [3, null],
+      [4, 4],
+    ]);
+  });
+  it("places an inserted page before a lightly edited page using its text", () => {
+    const body = "delivery schedule for the first contract milestone due in May";
+    expect(align(["A", body, "C"], ["A", "Contents", body.replace("May", "June"), "C"])).toEqual([
+      [1, 1],
+      [null, 2],
+      [2, 3],
+      [3, 4],
+    ]);
+  });
+  it("locates an insertion between long runs of identical scanned pages", () => {
+    const blank = Array<string>(900).fill("blank");
+    const edited = [...blank.slice(0, 500), "insert", ...blank.slice(500)];
+    const result = align(blank, edited);
+    expect(result).toHaveLength(901);
+    expect(result.slice(499, 502)).toEqual([
+      [500, 500],
+      [null, 501],
+      [501, 502],
+    ]);
+  });
+  it("retains duplicate pages in source order and handles unrelated replacements", () => {
+    expect(align(["A", "blank", "blank", "B"], ["A", "blank", "B"])).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, null],
+      [4, 3],
+    ]);
+    expect(align(["A", "B", "C"], ["X", "Y"])).toEqual([
+      [1, 1],
+      [2, 2],
+      [3, null],
+    ]);
   });
 });

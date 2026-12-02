@@ -139,7 +139,7 @@ try {
   await page.goto(process.env.E2E_URL ?? "http://127.0.0.1:5173");
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(fixture);
   await page.locator('button[aria-label="Select text"]').click();
-  await clickText("Capture a table");
+  await page.locator('[aria-label="Selection mode"] button::-p-text(Table)').click();
   await page.waitForSelector('section[aria-label="Table capture"]');
   await drag(0.07, 0.17, 0.9, 0.39);
   await page.waitForSelector(".pdf-table-preview tbody td");

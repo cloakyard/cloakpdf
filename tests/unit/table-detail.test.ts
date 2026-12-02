@@ -4,7 +4,7 @@ import { readingRect, type FracRect } from "../../src/utils/text-select.ts";
 import {
   spreadsheetText,
   suggestDividers,
-  tableCells,
+  tableRows,
   tableLines,
 } from "../../src/utils/table-capture.ts";
 import { cropDoc } from "../../src/editor/crop.ts";
@@ -20,6 +20,9 @@ const box = (xPct: number, yPct: number, wPct: number, hPct: number) => ({
   wPct,
   hPct,
 });
+const tableCells = (lines: Parameters<typeof tableRows>[0], cuts: number[]) =>
+  tableRows(lines, cuts, visible).map((row) => row.cells.map((cell) => cell.original));
+
 const words = [
   ["Room", 0.1, 0.1],
   ["Area", 0.42, 0.1],
@@ -55,6 +58,33 @@ describe("table capture", () => {
     expect(spreadsheetText([['"West"', 'Room "B"', "two\tcolumns", "two\nlines"]])).toBe(
       '"""West"""\t"Room ""B"""\t"two\tcolumns"\t"two\nlines"',
     );
+  });
+  it("keeps corrections tied to the original words when dividers change", () => {
+    const lines = [
+      [
+        { text: "West", rect: box(0.1, 0.2, 0.06, 0.03) },
+        { text: "12", rect: box(0.6, 0.2, 0.03, 0.03) },
+      ],
+    ];
+    const original = tableRows(lines, [0.4], visible)[0];
+    const adjusted = tableRows(lines, [0.22, 0.4], visible)[0];
+    expect(adjusted.cells[2].key).toBe(original.cells[1].key);
+    expect(adjusted.cells[1].key).not.toBe(original.cells[1].key);
+    expect(tableRows(lines, [], visible)[0].cells[0].key).not.toBe(original.cells[0].key);
+    expect(original.source.yPct).toBeLessThan(0.2);
+    expect(original.source.yPct + original.source.hPct).toBeGreaterThan(0.23);
+  });
+
+  it("escapes corrected CSV text and spreadsheet expressions", () => {
+    expect(
+      spreadsheetText(
+        [
+          ["12,500", 'a "quote"', " =1+1"],
+          ["-2", "", "two\nlines"],
+        ],
+        "csv",
+      ),
+    ).toBe(`"12,500","a ""quote""",' =1+1\r\n-2,,"two\nlines"`);
   });
   it("supports empty areas, a single cell and literal spreadsheet expressions", () => {
     expect(suggestDividers([], visible)).toEqual([]);
