@@ -42,17 +42,12 @@ export async function writePlacedMarks(d: CanvasDoc, marks: CanvasObject[], back
       }
       url = prepared;
     }
-    bytes = await addSignature(
-      new File([bytes.slice(0)], d.fileName, { type: "application/pdf" }),
-      url,
-      [o.pageIndex],
-      {
-        x: r.xPct * page.widthPt,
-        y: (1 - r.yPct - r.hPct) * page.heightPt,
-        width: r.wPct * page.widthPt,
-        height: r.hPct * page.heightPt,
-      },
-    );
+    bytes = await addSignature(docToFile({ bytes, fileName: d.fileName }), url, [o.pageIndex], {
+      x: r.xPct * page.widthPt,
+      y: (1 - r.yPct - r.hPct) * page.heightPt,
+      width: r.wPct * page.widthPt,
+      height: r.hPct * page.heightPt,
+    });
   }
 
   const stamps = marks.filter((o) => o.kind === "stamp");
@@ -82,7 +77,7 @@ export async function writePlacedMarks(d: CanvasDoc, marks: CanvasObject[], back
   }
 
   for (const { payload, placements } of groups.values()) {
-    const file = new File([bytes.slice(0)], d.fileName, { type: "application/pdf" });
+    const file = docToFile({ bytes, fileName: d.fileName });
     bytes = await addCodeStampAt(
       file,
       {

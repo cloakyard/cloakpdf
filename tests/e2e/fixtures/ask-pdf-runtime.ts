@@ -21,6 +21,7 @@ You can check the original pages below.`;
 
 type IndexJob = {
   file: string;
+  signal: AbortSignal;
   progress: (progress: IndexingProgress) => void;
   finish: () => void;
   fail: (message: string) => void;
@@ -65,9 +66,11 @@ export function useRagModels() {
 }
 export async function createRagSession({
   file,
+  signal,
   onIndexProgress,
 }: {
   file: File;
+  signal: AbortSignal;
   onIndexProgress: (progress: IndexingProgress) => void;
 }): Promise<RagSession> {
   const demo = new URLSearchParams(location.search).has("air-chat-demo");
@@ -75,6 +78,7 @@ export async function createRagSession({
     await new Promise<void>((resolve, reject) =>
       window.airChatTest.indexes.push({
         file: file.name,
+        signal,
         progress: onIndexProgress,
         finish: resolve,
         fail: (message) => reject(new Error(message)),

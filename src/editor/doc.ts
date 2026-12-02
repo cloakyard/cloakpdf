@@ -186,11 +186,12 @@ async function buildDoc(
 
 /** Wrap the doc's current bytes as a File so the existing `pdf-operations`
  *  writers (which take a File) can run against the live document. */
-export function docToFile(doc: CanvasDoc): File {
-  // Copy into a fresh buffer so callers that detach it (PDF.js) can't corrupt
-  // the doc's canonical bytes.
-  const copy = doc.bytes.slice(0);
-  return new File([copy], doc.fileName, { type: "application/pdf" });
+export function docToFile({ bytes, fileName }: Pick<CanvasDoc, "bytes" | "fileName">): File {
+  // File snapshots the view. A worker can transfer file.arrayBuffer() without
+  // detaching the editor's bytes, including when the view spans part of a buffer.
+  const part =
+    bytes.buffer instanceof ArrayBuffer ? (bytes as Uint8Array<ArrayBuffer>) : bytes.slice();
+  return new File([part], fileName, { type: "application/pdf" });
 }
 
 // ── Deferred destructive flattening ───────────────────────────────────────
@@ -240,9 +241,13 @@ export function withoutDestructive(objects: CanvasObject[]): CanvasObject[] {
  * which would tint the patch dark), and redaction's hard black boxes are laid
  * down last so they always win on any overlap.
  */
-export async function flattenDestructiveObjects(doc: CanvasDoc): Promise<Uint8Array> {
+export async function flattenDestructiveObjects(
+  doc: CanvasDoc,
+  signal?: AbortSignal,
+): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   let bytes = doc.bytes;
-  const asFile = () => new File([bytes.slice(0)], doc.fileName, { type: "application/pdf" });
+  const asFile = () => docToFile({ bytes, fileName: doc.fileName });
 
   const erases = doc.objects
     .filter((o) => o.kind === "erase" && o.rect)
@@ -259,7 +264,7 @@ export async function flattenDestructiveObjects(doc: CanvasDoc): Promise<Uint8Ar
         blockFrac: p.blockFrac,
       };
     });
-  if (erases.length > 0) bytes = await erasePdf(asFile(), erases);
+  if (erases.length > 0) bytes = await erasePdf(asFile(), erases, undefined, signal);
 
   const redactions = doc.objects
     .filter((o) => o.kind === "redaction" && o.rect)
@@ -277,7 +282,7 @@ export async function flattenDestructiveObjects(doc: CanvasDoc): Promise<Uint8Ar
         borderColor: p.border ? rgbCss(p.border) : undefined,
       };
     });
-  if (redactions.length > 0) bytes = await redactPdf(asFile(), redactions);
+  if (redactions.length > 0) bytes = await redactPdf(asFile(), redactions, undefined, signal);
 
   return bytes;
 }

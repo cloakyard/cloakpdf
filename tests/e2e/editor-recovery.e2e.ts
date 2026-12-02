@@ -173,16 +173,23 @@ try {
           savedAt: Date.now(),
         });
       await w.seed();
-      // Faults delay/fail actual browser file reads and PNG encoding, not provider state.
+      // Restore reads the saved bytes directly. Exercise the real parser's malformed-PDF
+      // error once; delaying PNG encoding below also keeps the restore cancellable.
+      const docSource = await (await fetch("/src/editor/doc.ts")).text();
+      const pdfLib = await load(
+        docSource.match(/import \{ PDFDocument \} from ["']([^"']+)["']/)![1],
+      );
+      const parse = pdfLib.PDFDocument.load.bind(pdfLib.PDFDocument);
+      pdfLib.PDFDocument.load = (bytes: Uint8Array, options: unknown) => {
+        if (w.failRestore) {
+          w.failRestore = false;
+          return parse(new Uint8Array([1, 2, 3]), options);
+        }
+        return parse(bytes, options);
+      };
       // eslint-disable-next-line @typescript-eslint/unbound-method
       const read = File.prototype.arrayBuffer;
       File.prototype.arrayBuffer = async function () {
-        if (w.failRead) {
-          w.failRead = false;
-          throw new Error(
-            "The saved PDF could not be read. Your original is still open. Retry restoring your edits.",
-          );
-        }
         if (w.holdName === this.name) {
           w.holdName = null;
           await new Promise<void>((resolve) => {
@@ -326,7 +333,7 @@ try {
   assert.equal(await page.evaluate(() => (window as any).airActiveTool), null);
   // Failed restore retains source bytes, draft/action and keyboard focus, without an unhandled rejection.
   await page.evaluate(() => {
-    (window as any).failRead = true;
+    (window as any).failRestore = true;
   });
   await page.locator("button::-p-text(Restore edits)").click();
   await page.waitForSelector(".editor-notice [role=alert]");
@@ -368,11 +375,12 @@ try {
   await cdp.send("Emulation.setEmulatedMedia", { features: [] });
   // Retry is awaited, deduplicated and blocks editor actions; status remains outside busy/inert content.
   await page.evaluate(() => {
-    (window as any).holdName = "Air recovery.pdf";
+    (window as any).releasePreview = null;
+    (window as any).holdPreview = true;
   });
   await page.locator("button::-p-text(Restore edits)").click();
   await page.waitForSelector(".editor-busy");
-  await page.waitForFunction(() => !!(window as any).releaseRead);
+  await page.waitForFunction(() => !!(window as any).releasePreview);
   assert.equal(
     await page.$eval('main[aria-label="PDF editor"]', (e) => e.hasAttribute("inert")),
     true,
@@ -385,7 +393,7 @@ try {
     await (window as any).airActions.restoreDraft();
   });
   await matrix("busy");
-  await page.evaluate(() => (window as any).releaseRead());
+  await page.evaluate(() => (window as any).releasePreview());
   await ready();
   await settle();
   assert.deepEqual(await docBytes(), saved);
@@ -394,6 +402,25 @@ try {
     await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
     "Export",
   );
+  await page.evaluate(() => (window as any).airActions.reset());
+  await settle();
+  assert.deepEqual(await docBytes(), original, "Reset after restore returns the original PDF");
+  await page.waitForFunction(async () => {
+    const w = window as any;
+    return (await w.store.loadDraft(w.key)) === null;
+  });
+  // A just-placed mark must survive leaving before the debounced write.
+  await page.evaluate(() =>
+    (window as any).airActions.addObject({ kind: "text", pageIndex: 0, payload: "Draft" }),
+  );
+  await settle();
+  await page.evaluate(() => (window as any).root.unmount());
+  await page.waitForFunction(async () => {
+    const w = window as any;
+    return (await w.store.loadDraft(w.key))?.objects[0]?.payload === "Draft";
+  });
+  await page.evaluate(() => (window as any).mount());
+  await page.waitForSelector('main[aria-label="PDF editor"] input[type=file]');
   // Discard only the offered draft; preserve the source and an unrelated local record.
   await page.evaluate(async () => {
     const w = window as any;
@@ -425,6 +452,73 @@ try {
     await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
     "Export",
   );
+  // A first edit made before the file's draft key is available still gets saved.
+  await page.evaluate(async () => {
+    const w = window as any;
+    const digest = crypto.subtle.digest.bind(crypto.subtle);
+    crypto.subtle.digest = async (...args) => {
+      crypto.subtle.digest = digest;
+      await new Promise<void>((resolve) => {
+        w.releaseHash = resolve;
+      });
+      return digest(...args);
+    };
+    await w.open();
+  });
+  await ready();
+  await page.evaluate(() =>
+    (window as any).airActions.addObject({
+      kind: "text",
+      pageIndex: 0,
+      payload: "Early edit",
+    }),
+  );
+  await settle();
+  // An unreadable replacement leaves the original live, including its ongoing
+  // hash lookup and its queued save.
+  await page.evaluate(async () => {
+    const w = window as any;
+    await w.open([1, 2, 3], "Invalid replacement.pdf");
+    w.releaseHash();
+  });
+  await page.waitForFunction(async () => {
+    const w = window as any;
+    return (await w.store.loadDraft(w.key))?.objects[0]?.payload === "Early edit";
+  });
+  await page.evaluate(() => (window as any).airActions.undo());
+  await page.waitForFunction(async () => {
+    const w = window as any;
+    return (await w.store.loadDraft(w.key)) === null;
+  });
+  // A superseded safe edit cannot be persisted on departure with a pending mask.
+  await page.evaluate(() =>
+    (window as any).airActions.addObject({
+      kind: "text",
+      pageIndex: 0,
+      payload: "Superseded edit",
+    }),
+  );
+  await settle();
+  await page.evaluate(() =>
+    (window as any).airActions.addObject({
+      kind: "redaction",
+      pageIndex: 0,
+      rect: { xPct: 0.1, yPct: 0.1, wPct: 0.4, hPct: 0.2 },
+    }),
+  );
+  await page.waitForFunction(() =>
+    (window as any).airRead.doc.objects.some((o: { kind: string }) => o.kind === "redaction"),
+  );
+  await page.evaluate(() => (window as any).root.unmount());
+  assert.equal(
+    await page.evaluate(async () => {
+      const w = window as any;
+      return await w.store.loadDraft(w.key);
+    }),
+    null,
+  );
+  await page.evaluate(() => (window as any).mount());
+  await page.waitForSelector('main[aria-label="PDF editor"] input[type=file]');
   // A delayed earlier file cannot replace a newer one or leak the previews it creates.
   await page.evaluate(() => {
     const w = window as any;
@@ -472,15 +566,15 @@ try {
   await page.waitForSelector(".editor-notice__actions");
   await page.evaluate(() => {
     const w = window as any;
-    w.releaseRead = null;
-    w.holdName = "Air recovery.pdf";
+    w.releasePreview = null;
+    w.holdPreview = true;
     w.restoring = w.airActions.restoreDraft();
   });
-  await page.waitForFunction(() => typeof (window as any).releaseRead === "function");
+  await page.waitForFunction(() => typeof (window as any).releasePreview === "function");
   await page.evaluate(async () => {
     const w = window as any;
     w.root.unmount();
-    w.releaseRead();
+    w.releasePreview();
     await w.restoring;
   });
   // StrictMode effect replay still reaches a ready document; leaving during an actual read releases late previews.
@@ -584,6 +678,44 @@ try {
     return w.urls.made.filter((url: string) => !w.urls.retired.includes(url));
   });
   assert.deepEqual(leaked, [], "all document and late-result preview URLs released");
+  // Overlapping saves enforce the LRU cap by transaction completion. Clearing
+  // local storage must also be able to close and re-open the live connection.
+  await page.evaluate(async () => {
+    const w = window as any;
+    const savedAt = Date.now() + 100;
+    await Promise.all(
+      Array.from({ length: 7 }, (_, i) =>
+        w.store.saveDraft({
+          key: "cap-" + i,
+          fileName: "fixture.pdf",
+          bytes: new Uint8Array(w.saved),
+          objects: [],
+          savedAt: savedAt + i,
+        }),
+      ),
+    );
+  });
+  assert.deepEqual(
+    await page.evaluate(async () => {
+      const w = window as any;
+      return Promise.all(
+        Array.from({ length: 7 }, async (_, i) => !!(await w.store.loadDraft("cap-" + i))),
+      );
+    }),
+    [false, false, true, true, true, true, true],
+  );
+  await page.evaluate(async () => {
+    await new Promise<void>((resolve, reject) => {
+      const req = indexedDB.deleteDatabase("cloakpdf-editor");
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+      req.onblocked = () => reject(new Error("Draft store kept a stale database connection"));
+    });
+    await (window as any).seed();
+  });
+  assert.ok(
+    await page.evaluate(async () => !!(await (window as any).store.loadDraft((window as any).key))),
+  );
   assert.deepEqual(errors, []);
   await writeFile(
     join(output, "shell-results.json"),

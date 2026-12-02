@@ -56,6 +56,7 @@ export interface CreateSessionOptions {
   rerankPipe?: AiPipeline;
   /** The PDF the session indexes and answers questions about. */
   file: File;
+  signal?: AbortSignal;
   /**
    * Reports progress through extraction → chunking → embedding so the
    * UI can render a determinate progress bar.
@@ -162,16 +163,20 @@ const CANDIDATE_K = 20;
  * and persists.
  */
 export async function createRagSession(options: CreateSessionOptions): Promise<RagSession> {
-  const { chatPipe, chatInfo, embedPipe, file, onIndexProgress } = options;
+  const { chatPipe, chatInfo, embedPipe, file, onIndexProgress, signal } = options;
+  signal?.throwIfAborted();
 
   const bytes = await file.arrayBuffer();
+  signal?.throwIfAborted();
   const documentId = await sha256Hex(bytes);
+  signal?.throwIfAborted();
 
   const embeddings = new TransformersJsEmbeddings({ pipeline: embedPipe });
   const chatModel = new TransformersJsChatModel({ pipeline: chatPipe, info: chatInfo });
 
   // ── Build (or load) the index ────────────────────────────────────
   const cached = await getCachedIndex(documentId);
+  signal?.throwIfAborted();
 
   let chunks: Document<ChunkMetadata>[];
   let vectorStore: PackedVectorStore;
@@ -185,6 +190,7 @@ export async function createRagSession(options: CreateSessionOptions): Promise<R
   } else {
     onIndexProgress?.({ kind: "extract", phase: "text-layer", current: 0, total: 1 });
     const pages = await loadPdf(file, {
+      signal,
       onProgress: (info) => onIndexProgress?.({ kind: "extract", ...info }),
     });
     if (pages.length === 0) {
@@ -192,6 +198,7 @@ export async function createRagSession(options: CreateSessionOptions): Promise<R
     }
 
     chunks = await chunkDocuments(pages, { chunkSize: 700, chunkOverlap: 100 });
+    signal?.throwIfAborted();
     if (chunks.length === 0) {
       // Same error shape as the "no pages" branch above so the
       // AskPdf catch (which matches /no usable text/i) routes both
@@ -220,8 +227,10 @@ export async function createRagSession(options: CreateSessionOptions): Promise<R
     const BATCH = 4;
     const vectors: number[][] = [];
     for (let i = 0; i < chunks.length; i += BATCH) {
+      signal?.throwIfAborted();
       const slice = chunks.slice(i, i + BATCH);
       const batch = await embeddings.embedDocuments(slice.map((c) => c.pageContent));
+      signal?.throwIfAborted();
       vectors.push(...batch);
       onIndexProgress?.({
         kind: "embed",
@@ -236,8 +245,10 @@ export async function createRagSession(options: CreateSessionOptions): Promise<R
       await new Promise<void>((r) => setTimeout(r, 0));
     }
 
+    signal?.throwIfAborted();
     vectorStore = new PackedVectorStore(embeddings);
     await vectorStore.addVectors(vectors, chunks);
+    signal?.throwIfAborted();
 
     // Snapshot for IndexedDB. Float32 round-trips natively.
     const snapshot = vectorStore.toSnapshot();

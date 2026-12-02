@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ActionButton } from "../components/ActionButton.tsx";
 import { AlertBox } from "../components/AlertBox.tsx";
 import { FileDropZone } from "../components/FileDropZone.tsx";
@@ -18,16 +18,9 @@ export default function ImagesToPdf() {
   const [pageSize, setPageSize] = useState<"a4" | "letter" | "fit">("a4");
   const [progress, setProgress] = useState({ done: 0, total: 0 });
   const [completed, setCompleted] = useState<{
-    input: typeof queue.displayed;
+    revision: symbol;
     pageSize: string;
   } | null>(null);
-  const alive = useRef(true);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
   const handleFiles = (files: File[]) => {
     if (task.processing) return;
     if (
@@ -48,20 +41,21 @@ export default function ImagesToPdf() {
     setCompleted(null);
     const input = queue.displayed;
     setProgress({ done: 0, total: input.length });
-    await task.run(async () => {
+    await task.run(async (signal) => {
       const bytes = await imagesToPdf(
         input.map((item) => item.file),
         pageSize,
         (done, total) => {
-          if (alive.current) setProgress({ done, total });
+          setProgress({ done, total });
         },
+        signal,
       );
-      if (!alive.current) return;
+      signal.throwIfAborted();
       if (edit)
         openEditorWithFile(new File([bytes.slice()], "images.pdf", { type: "application/pdf" }));
       else {
         downloadPdf(bytes, "images.pdf");
-        setCompleted({ input, pageSize });
+        setCompleted({ revision: queue.revision, pageSize });
       }
     }, "Failed to create PDF from images. Please try again.");
   };
@@ -110,7 +104,7 @@ export default function ImagesToPdf() {
           processingLabel="Creating PDF…"
         />
       )}
-      {completed?.input === queue.displayed && completed.pageSize === pageSize && (
+      {completed?.revision === queue.revision && completed.pageSize === pageSize && (
         <div className="air-notice air-notice--success pdf-result" role="status">
           <Check size={18} strokeWidth={1.6} aria-hidden="true" />
           <p>

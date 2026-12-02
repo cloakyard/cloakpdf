@@ -24,8 +24,7 @@
 
 import { prepareDetailLinkCopy } from "./links.ts";
 import { PDFDocument } from "@pdfme/pdf-lib";
-import { PDFJS_WASM_URL } from "../pdfjs-config.ts";
-import { canvasToImageBytes, clampScaleForCanvas, getPdfJs } from "./raster.ts";
+import { canvasToImageBytes, withPdfFile, withRasterPage } from "./raster.ts";
 
 export type EraseMode = "fill" | "pixelate" | "inpaint";
 
@@ -404,7 +403,9 @@ export async function erasePdf(
   file: File,
   regions: EraseRegion[],
   onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   const arrayBuffer = await file.arrayBuffer();
   const src = await PDFDocument.load(arrayBuffer);
   const pageCount = src.getPageCount();
@@ -419,87 +420,70 @@ export async function erasePdf(
   }
   if (byPage.size === 0) return src.save();
 
-  const pdfjsLib = await getPdfJs();
-  // PDF.js may detach the backing buffer — hand it its own copy so `src` (used
-  // for copying untouched pages) stays valid.
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), wasmUrl: PDFJS_WASM_URL });
-  const pdfjsDoc = await loadingTask.promise;
-  const ERASE_DPI = 150;
-  const scale = ERASE_DPI / 72;
-
   const total = byPage.size;
   let done = 0;
 
   const restoreLinks = prepareDetailLinkCopy(src);
   const out = await PDFDocument.create();
-  try {
-    for (let i = 0; i < pageCount; i++) {
-      const regs = byPage.get(i);
-      if (!regs) {
-        const [copied] = await out.copyPages(src, [i]);
-        out.addPage(copied);
-        continue;
-      }
-
-      const page = await pdfjsDoc.getPage(i + 1);
-      try {
-        // Clamp to the platform canvas ceiling (mobile ~4096 px/side) so a large-
-        // format page at 150 DPI doesn't render blank and erase onto nothing; the
-        // output page keeps its true point size (ptW/ptH divide by safeScale).
-        const base = page.getViewport({ scale });
-        const safeScale = clampScaleForCanvas(base.width, base.height, scale);
-        const viewport = page.getViewport({ scale: safeScale });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        // willReadFrequently: fillRegion / pixelateRegion read this canvas back
-        // with getImageData, so opt into the CPU-readback-optimised path.
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) throw new Error("Failed to acquire 2D canvas context");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-        for (const r of regs) {
-          const x = Math.max(0, Math.round(r.xPct * canvas.width));
-          const y = Math.max(0, Math.round(r.yPct * canvas.height));
-          // Clamp the extent to the canvas: independent rounding of x and w can
-          // push x+w one pixel past the edge, and getImageData would then fold
-          // out-of-bounds transparent-black pixels into the edge mosaic block.
-          const w = Math.min(canvas.width - x, Math.round(r.wPct * canvas.width));
-          const h = Math.min(canvas.height - y, Math.round(r.hPct * canvas.height));
-          if (w <= 0 || h <= 0) continue;
-          if (r.mode === "pixelate") {
-            pixelateRegion(ctx, x, y, w, h, r.blockFrac ?? 0.12);
-          } else if (r.mode === "inpaint") {
-            // Fall back to a flat fill if the box is too small/edge-bound to solve.
-            if (!inpaintRegion(ctx, canvas.width, canvas.height, x, y, w, h)) {
-              fillRegion(ctx, canvas.width, canvas.height, x, y, w, h);
-            }
-          } else {
-            fillRegion(ctx, canvas.width, canvas.height, x, y, w, h);
-          }
+  return withPdfFile(
+    arrayBuffer.slice(0),
+    async (pdfjsDoc) => {
+      for (let i = 0; i < pageCount; i++) {
+        signal?.throwIfAborted();
+        const regs = byPage.get(i);
+        if (!regs) {
+          const [copied] = await out.copyPages(src, [i]);
+          out.addPage(copied);
+          continue;
         }
 
-        const jpeg = await canvasToImageBytes(canvas, "image/jpeg", 0.92);
-        const img = await out.embedJpg(jpeg);
-        const ptW = viewport.width / safeScale;
-        const ptH = viewport.height / safeScale;
-        const outPage = out.addPage([ptW, ptH]);
-        outPage.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
+        const scale = 150 / 72;
+        const raster = await withRasterPage(
+          pdfjsDoc,
+          i + 1,
+          scale,
+          async ({ canvas, ctx, width, height }) => {
+            for (const r of regs) {
+              const x = Math.max(0, Math.round(r.xPct * canvas.width));
+              const y = Math.max(0, Math.round(r.yPct * canvas.height));
+              // Clamp the extent to the canvas: independent rounding of x and w can
+              // push x+w one pixel past the edge, and getImageData would then fold
+              // out-of-bounds transparent-black pixels into the edge mosaic block.
+              const w = Math.min(canvas.width - x, Math.round(r.wPct * canvas.width));
+              const h = Math.min(canvas.height - y, Math.round(r.hPct * canvas.height));
+              if (w <= 0 || h <= 0) continue;
+              if (r.mode === "pixelate") {
+                pixelateRegion(ctx, x, y, w, h, r.blockFrac ?? 0.12);
+              } else if (r.mode === "inpaint") {
+                // Fall back to a flat fill if the box is too small/edge-bound to solve.
+                if (!inpaintRegion(ctx, canvas.width, canvas.height, x, y, w, h)) {
+                  fillRegion(ctx, canvas.width, canvas.height, x, y, w, h);
+                }
+              } else {
+                fillRegion(ctx, canvas.width, canvas.height, x, y, w, h);
+              }
+            }
 
-        canvas.width = 0;
-        canvas.height = 0;
-      } finally {
-        page.cleanup();
+            return {
+              bytes: await canvasToImageBytes(canvas, "image/jpeg", 0.92, signal),
+              width,
+              height,
+            };
+          },
+          { readPixels: true, signal },
+        );
+        signal?.throwIfAborted();
+        const img = await out.embedJpg(raster.bytes);
+        const { width, height } = raster;
+        out.addPage([width, height]).drawImage(img, { x: 0, y: 0, width, height });
+        onProgress?.(++done, total);
       }
-      onProgress?.(++done, total);
-    }
-    restoreLinks(
-      out.getPages().map((page, index) => ({ page, index, rasterized: byPage.has(index) })),
-    );
-    return out.save();
-  } finally {
-    void loadingTask.destroy();
-  }
+      signal?.throwIfAborted();
+      restoreLinks(
+        out.getPages().map((page, index) => ({ page, index, rasterized: byPage.has(index) })),
+      );
+      return out.save();
+    },
+    signal,
+  );
 }

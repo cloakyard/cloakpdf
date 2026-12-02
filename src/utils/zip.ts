@@ -48,7 +48,8 @@ const UTF8_FLAG = 0x0800; // general-purpose bit 11: file names are UTF-8
  * `application/zip` Blob. Throws if the archive would exceed 4 GB (needs ZIP64)
  * or hold more than 65 535 entries.
  */
-export async function makeZip(entries: ZipEntry[]): Promise<Blob> {
+export async function makeZip(entries: ZipEntry[], signal?: AbortSignal): Promise<Blob> {
+  signal?.throwIfAborted();
   if (entries.length > 0xffff) throw new Error("ZIP holds too many entries (max 65535).");
 
   const encoder = new TextEncoder();
@@ -81,11 +82,13 @@ export async function makeZip(entries: ZipEntry[]): Promise<Blob> {
     let crc = 0xffffffff;
     const raw = data instanceof ArrayBuffer ? new Uint8Array(data) : data;
     for (let start = 0; start < size; start += blockSize) {
+      signal?.throwIfAborted();
       const end = Math.min(size, start + blockSize);
       const bytes =
         raw instanceof Blob
           ? new Uint8Array(await raw.slice(start, end, raw.type).arrayBuffer())
           : raw.subarray(start, end);
+      signal?.throwIfAborted();
       const snapshot =
         bytes.buffer instanceof ArrayBuffer ? (bytes as Uint8Array<ArrayBuffer>) : bytes.slice();
       crc = updateCrc(crc, snapshot);
@@ -137,5 +140,6 @@ export async function makeZip(entries: ZipEntry[]): Promise<Blob> {
   view.setUint16(off + 20, 0, true); // comment length
 
   parts.push(directory);
+  signal?.throwIfAborted();
   return new Blob(parts, { type: "application/zip" });
 }

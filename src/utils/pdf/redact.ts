@@ -4,8 +4,7 @@
 
 import { prepareDetailLinkCopy } from "./links.ts";
 import { PDFDocument } from "@pdfme/pdf-lib";
-import { PDFJS_WASM_URL } from "../pdfjs-config.ts";
-import { canvasToImageBytes, clampScaleForCanvas, getPdfJs } from "./raster.ts";
+import { canvasToImageBytes, withPdfFile, withRasterPage } from "./raster.ts";
 
 /** One redaction box, in page fractions, with an optional burned-in appearance.
  *  `fillColor` / `borderColor` are any CSS colour string; defaults keep the
@@ -51,7 +50,9 @@ export async function redactPdf(
   file: File,
   redactions: RedactionRegion[],
   onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   const arrayBuffer = await file.arrayBuffer();
   const src = await PDFDocument.load(arrayBuffer);
   const pageCount = src.getPageCount();
@@ -66,90 +67,71 @@ export async function redactPdf(
   }
   if (byPage.size === 0) return src.save();
 
-  const pdfjsLib = await getPdfJs();
-  // PDF.js may detach the backing buffer — hand it its own copy so `src`
-  // (used for copying untouched pages) stays valid.
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer.slice(0), wasmUrl: PDFJS_WASM_URL });
-  const pdfjsDoc = await loadingTask.promise;
-  const REDACT_DPI = 150;
-  const scale = REDACT_DPI / 72;
-
-  // Only the box-carrying pages do real (slow) rasterisation work — report
-  // progress over those, since the copy-through pages are near-instant.
   const total = byPage.size;
   let done = 0;
 
   const restoreLinks = prepareDetailLinkCopy(src);
   const out = await PDFDocument.create();
-  try {
-    for (let i = 0; i < pageCount; i++) {
-      const rects = byPage.get(i);
-      if (!rects) {
-        const [copied] = await out.copyPages(src, [i]);
-        out.addPage(copied);
-        continue;
-      }
-
-      const page = await pdfjsDoc.getPage(i + 1);
-      try {
-        // Clamp to the platform canvas ceiling (mobile ~4096 px/side): a large-
-        // format page at 150 DPI can exceed it and render BLANK, which for a
-        // redaction would silently burn boxes onto an empty page — destroying the
-        // content while producing a wrong result. The output page keeps its true
-        // point size because ptW/ptH divide by this same safeScale.
-        const base = page.getViewport({ scale });
-        const safeScale = clampScaleForCanvas(base.width, base.height, scale);
-        const viewport = page.getViewport({ scale: safeScale });
-        const canvas = document.createElement("canvas");
-        canvas.width = viewport.width;
-        canvas.height = viewport.height;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) throw new Error("Failed to acquire 2D canvas context");
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-        // Burn the redaction boxes into the pixels, each with its own colours.
-        // Snap to whole pixels and round OUTWARD: a fractional fillRect edge gets
-        // antialiased, blending the fill with the original pixel beneath and
-        // leaving a faint sliver of the redacted content along the border. Over-
-        // covering by <1px on each side keeps the redaction opaque to the edge.
-        for (const r of rects) {
-          const x = Math.max(0, Math.floor(r.xPct * canvas.width));
-          const y = Math.max(0, Math.floor(r.yPct * canvas.height));
-          const x2 = Math.min(canvas.width, Math.ceil((r.xPct + r.wPct) * canvas.width));
-          const y2 = Math.min(canvas.height, Math.ceil((r.yPct + r.hPct) * canvas.height));
-          const w = x2 - x;
-          const h = y2 - y;
-          if (w <= 0 || h <= 0) continue;
-          ctx.fillStyle = r.fillColor ?? "#000000";
-          ctx.fillRect(x, y, w, h);
-          if (r.borderColor) {
-            ctx.strokeStyle = r.borderColor;
-            ctx.lineWidth = Math.max(1, Math.round(scale)); // ~1 pt at REDACT_DPI
-            ctx.strokeRect(x, y, w, h);
-          }
+  return withPdfFile(
+    arrayBuffer.slice(0),
+    async (pdfjsDoc) => {
+      for (let i = 0; i < pageCount; i++) {
+        signal?.throwIfAborted();
+        const rects = byPage.get(i);
+        if (!rects) {
+          const [copied] = await out.copyPages(src, [i]);
+          out.addPage(copied);
+          continue;
         }
 
-        const jpeg = await canvasToImageBytes(canvas, "image/jpeg", 0.92);
-        const img = await out.embedJpg(jpeg);
-        const ptW = viewport.width / safeScale;
-        const ptH = viewport.height / safeScale;
-        const outPage = out.addPage([ptW, ptH]);
-        outPage.drawImage(img, { x: 0, y: 0, width: ptW, height: ptH });
+        const scale = 150 / 72;
+        const raster = await withRasterPage(
+          pdfjsDoc,
+          i + 1,
+          scale,
+          async ({ canvas, ctx, width, height }) => {
+            // Burn the redaction boxes into the pixels, each with its own colours.
+            // Snap to whole pixels and round OUTWARD: a fractional fillRect edge gets
+            // antialiased, blending the fill with the original pixel beneath and
+            // leaving a faint sliver of the redacted content along the border. Over-
+            // covering by <1px on each side keeps the redaction opaque to the edge.
+            for (const r of rects) {
+              const x = Math.max(0, Math.floor(r.xPct * canvas.width));
+              const y = Math.max(0, Math.floor(r.yPct * canvas.height));
+              const x2 = Math.min(canvas.width, Math.ceil((r.xPct + r.wPct) * canvas.width));
+              const y2 = Math.min(canvas.height, Math.ceil((r.yPct + r.hPct) * canvas.height));
+              const w = x2 - x;
+              const h = y2 - y;
+              if (w <= 0 || h <= 0) continue;
+              ctx.fillStyle = r.fillColor ?? "#000000";
+              ctx.fillRect(x, y, w, h);
+              if (r.borderColor) {
+                ctx.strokeStyle = r.borderColor;
+                ctx.lineWidth = Math.max(1, Math.round(scale)); // ~1 pt at REDACT_DPI
+                ctx.strokeRect(x, y, w, h);
+              }
+            }
 
-        canvas.width = 0;
-        canvas.height = 0;
-      } finally {
-        page.cleanup();
+            return {
+              bytes: await canvasToImageBytes(canvas, "image/jpeg", 0.92, signal),
+              width,
+              height,
+            };
+          },
+          { signal },
+        );
+        signal?.throwIfAborted();
+        const img = await out.embedJpg(raster.bytes);
+        const { width, height } = raster;
+        out.addPage([width, height]).drawImage(img, { x: 0, y: 0, width, height });
+        onProgress?.(++done, total);
       }
-      onProgress?.(++done, total);
-    }
-    restoreLinks(
-      out.getPages().map((page, index) => ({ page, index, rasterized: byPage.has(index) })),
-    );
-    return out.save();
-  } finally {
-    void loadingTask.destroy();
-  }
+      signal?.throwIfAborted();
+      restoreLinks(
+        out.getPages().map((page, index) => ({ page, index, rasterized: byPage.has(index) })),
+      );
+      return out.save();
+    },
+    signal,
+  );
 }

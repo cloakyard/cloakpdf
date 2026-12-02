@@ -789,13 +789,19 @@ function verifyPasswordLegacy(
  * @param file - The PDF file to inspect.
  * @returns `true` if the file is encrypted, `false` otherwise.
  */
-export async function isPdfEncrypted(file: File): Promise<boolean> {
-  return (await readUnlockedPdf(file)) === null;
+export async function isPdfEncrypted(file: File, signal?: AbortSignal): Promise<boolean> {
+  return (await readUnlockedPdf(file, signal)) === null;
 }
 
 /** Inspect a selected file once when a tool also needs its page count. */
-export async function readUnlockedPdf(file: File): Promise<PDFDocument | null> {
-  const pdf = await PDFDocument.load(await file.arrayBuffer(), {
+export async function readUnlockedPdf(
+  file: File,
+  signal?: AbortSignal,
+): Promise<PDFDocument | null> {
+  signal?.throwIfAborted();
+  const data = await file.arrayBuffer();
+  signal?.throwIfAborted();
+  const pdf = await PDFDocument.load(data, {
     ignoreEncryption: true,
     updateMetadata: false,
   });

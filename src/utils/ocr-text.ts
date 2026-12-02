@@ -14,18 +14,8 @@
  * The progress callback reports the union of both passes so the UI
  * can show one bar that smoothly tracks the whole extraction.
  */
-import type { PDFDocumentProxy } from "pdfjs-dist";
-import { PDFJS_WASM_URL } from "./pdfjs-config.ts";
-
-let _pdfjsLib: typeof import("pdfjs-dist") | null = null;
-async function getPdfJs(): Promise<typeof import("pdfjs-dist")> {
-  if (!_pdfjsLib) {
-    const { default: workerSrc } = await import("pdfjs-dist/build/pdf.worker.min.mjs?worker&url");
-    _pdfjsLib = await import("pdfjs-dist");
-    _pdfjsLib.GlobalWorkerOptions.workerSrc = workerSrc;
-  }
-  return _pdfjsLib;
-}
+import { createOcrWorker } from "./ocr-worker.ts";
+import { canvasToImageBlob, withPdfFile, withRasterPage } from "./pdf/raster.ts";
 
 export interface ExtractedPage {
   /** 1-based page index in the source PDF. */
@@ -53,6 +43,7 @@ export interface ExtractOptions {
   minTextChars?: number;
   /** Tesseract language code(s). Defaults to `"eng"`. */
   language?: string;
+  signal?: AbortSignal;
 }
 
 /**
@@ -66,92 +57,79 @@ export async function extractPdfText(
 ): Promise<ExtractedPage[]> {
   const minTextChars = options.minTextChars ?? 16;
   const language = options.language ?? "eng";
+  const { signal } = options;
 
-  const pdfjsLib = await getPdfJs();
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  const pdf: PDFDocumentProxy = await loadingTask.promise;
-  const totalPages = pdf.numPages;
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      const totalPages = pdf.numPages;
+      const results: ExtractedPage[] = [];
+      const ocrQueue: number[] = [];
 
-  const results: ExtractedPage[] = [];
-  const ocrQueue: number[] = [];
-
-  try {
-    // ── Phase 1: text layer ────────────────────────────────────
-    for (let i = 1; i <= totalPages; i++) {
-      const page = await pdf.getPage(i);
-      try {
-        const content = await page.getTextContent();
-        // pdf.js returns a union of `TextItem | TextMarkedContent`; the
-        // marked-content variants don't carry a `str`, but our
-        // reconstructor handles missing fields safely. Cast at the
-        // boundary so the helper's signature stays narrow.
-        const text = reconstructPageText(
-          content.items as Array<{ str?: string; transform?: number[]; hasEOL?: boolean }>,
-        ).trim();
-        if (text.replace(/\s+/g, "").length >= minTextChars) {
-          results.push({ pageNumber: i, text, ocrUsed: false });
-        } else {
-          // Mark for OCR; push a placeholder so the order is stable
-          // when we patch the OCR results back in.
-          results.push({ pageNumber: i, text: "", ocrUsed: false });
-          ocrQueue.push(i);
-        }
-      } finally {
-        page.cleanup();
-      }
-      options.onProgress?.({ phase: "text-layer", current: i, total: totalPages });
-      // Yield to a macrotask so React can flush the progress update
-      // before the next page's microtask-resolving await chain. Without
-      // this, pdf.js text-layer extraction (which often resolves in
-      // microtasks) and React's auto-batching collapse every page's
-      // progress event into a single render at the end — the bar
-      // appears to jump 0 → 100 % instead of advancing per page.
-      await new Promise<void>((r) => setTimeout(r, 0));
-    }
-
-    // ── Phase 2: OCR fallback ──────────────────────────────────
-    if (ocrQueue.length > 0) {
-      const { createWorker } = await import("tesseract.js");
-      const worker = await createWorker(language);
-      try {
-        for (let i = 0; i < ocrQueue.length; i++) {
-          const pageNumber = ocrQueue[i];
-          const page = await pdf.getPage(pageNumber);
-          try {
-            const canvas = await renderPageToCanvas(page, 3);
-            const { data } = await worker.recognize(canvas);
-            const idx = results.findIndex((r) => r.pageNumber === pageNumber);
-            if (idx !== -1) {
-              results[idx] = {
-                pageNumber,
-                text: (data.text ?? "").trim(),
-                ocrUsed: true,
-              };
-            }
-            // Release canvas memory immediately — these are large
-            // (a 3× rendered A4 page is ~1700×2400 RGBA = ~16 MB).
-            canvas.width = 0;
-            canvas.height = 0;
-          } finally {
-            page.cleanup();
+      // ── Phase 1: text layer ────────────────────────────────────
+      for (let i = 1; i <= totalPages; i++) {
+        signal?.throwIfAborted();
+        const page = await pdf.getPage(i);
+        try {
+          const content = await page.getTextContent();
+          // pdf.js returns a union of `TextItem | TextMarkedContent`; the
+          // marked-content variants don't carry a `str`, but our
+          // reconstructor handles missing fields safely. Cast at the
+          // boundary so the helper's signature stays narrow.
+          const text = reconstructPageText(
+            content.items as Array<{ str?: string; transform?: number[]; hasEOL?: boolean }>,
+          ).trim();
+          if (text.replace(/\s+/g, "").length >= minTextChars) {
+            results.push({ pageNumber: i, text, ocrUsed: false });
+          } else {
+            // Mark for OCR; push a placeholder so the order is stable
+            // when we patch the OCR results back in.
+            results.push({ pageNumber: i, text: "", ocrUsed: false });
+            ocrQueue.push(i);
           }
-          options.onProgress?.({ phase: "ocr", current: i + 1, total: ocrQueue.length });
-          // Same React-batching reason as the text-layer loop above;
-          // tesseract.recognize already yields plenty, but the
-          // post-callback setTimeout costs nothing and keeps the
-          // pattern uniform.
-          await new Promise<void>((r) => setTimeout(r, 0));
+        } finally {
+          page.cleanup();
         }
-      } finally {
-        await worker.terminate();
+        options.onProgress?.({ phase: "text-layer", current: i, total: totalPages });
+        // Yield to a macrotask so React can flush the progress update
+        // before the next page's microtask-resolving await chain. Without
+        // this, pdf.js text-layer extraction (which often resolves in
+        // microtasks) and React's auto-batching collapse every page's
+        // progress event into a single render at the end — the bar
+        // appears to jump 0 → 100 % instead of advancing per page.
+        await new Promise<void>((r) => setTimeout(r, 0));
       }
-    }
-  } finally {
-    void loadingTask.destroy();
-  }
 
-  return results;
+      // ── Phase 2: OCR fallback ──────────────────────────────────
+      if (ocrQueue.length > 0) {
+        const worker = await createOcrWorker(language, signal);
+        try {
+          for (let i = 0; i < ocrQueue.length; i++) {
+            const pageNumber = ocrQueue[i];
+            const { data } = await withRasterPage(
+              pdf,
+              pageNumber,
+              3,
+              async ({ canvas }) =>
+                worker.recognize(await canvasToImageBlob(canvas, "image/png", undefined, signal)),
+              { signal },
+            );
+            results[pageNumber - 1] = { pageNumber, text: (data.text ?? "").trim(), ocrUsed: true };
+            options.onProgress?.({ phase: "ocr", current: i + 1, total: ocrQueue.length });
+            // Same React-batching reason as the text-layer loop above;
+            // tesseract.recognize already yields plenty, but the
+            // post-callback setTimeout costs nothing and keeps the
+            // pattern uniform.
+            await new Promise<void>((r) => setTimeout(r, 0));
+          }
+        } finally {
+          await worker.terminate();
+        }
+      }
+      return results;
+    },
+    signal,
+  );
 }
 
 // ── Internal helpers ──────────────────────────────────────────────
@@ -208,24 +186,4 @@ function collapseKerningRuns(text: string): string {
   // don't fuse acronyms that happen to sit next to one short token.
   const RUN = /(?<![A-Za-z])([A-Z]{1,3}(?: [A-Z]{1,3}){2,})(?![A-Za-z])/g;
   return text.replace(RUN, (run) => run.replace(/ /g, ""));
-}
-
-/**
- * Render a single PDF page to an off-screen canvas. Used to feed
- * Tesseract a high-res image for OCR.
- */
-async function renderPageToCanvas(
-  page: import("pdfjs-dist").PDFPageProxy,
-  scale: number,
-): Promise<HTMLCanvasElement> {
-  const viewport = page.getViewport({ scale });
-  const canvas = document.createElement("canvas");
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
-  const ctx = canvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) throw new Error("Failed to acquire 2D canvas context");
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-  return canvas;
 }

@@ -33,9 +33,9 @@
  * {@link layoutToReadingOrderText}, {@link detectPiiRects}) so they unit-test
  * without a browser.
  */
-import type { PDFDocumentLoadingTask, PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
-import { clampScaleForCanvas, getPdfJs } from "./pdf/raster.ts";
-import { PDFJS_WASM_URL } from "./pdfjs-config.ts";
+import { createOcrWorker } from "./ocr-worker.ts";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import { canvasToImageBlob, withPdfFile, withRasterPage } from "./pdf/raster.ts";
 import { detectPii, type PiiType } from "./pii.ts";
 import { textSelectionBounds } from "./text-select.ts";
 
@@ -500,7 +500,7 @@ export function layoutToMarkdown(pages: LayoutPage[], options: MarkdownOptions =
   const headingLevel = new Map<string, number>();
   if (useHeadings) {
     for (const h of detectHeadings(pages, { rowTolerance })) {
-      headingLevel.set(`${h.pageNumber} ${h.text.toLowerCase()}`, h.level);
+      headingLevel.set(`${h.pageNumber}\0${h.text.toLowerCase()}`, h.level);
     }
   }
 
@@ -514,7 +514,7 @@ export function layoutToMarkdown(pages: LayoutPage[], options: MarkdownOptions =
       if (!text) continue;
       const level =
         useHeadings && HEADING_WORD.test(text)
-          ? headingLevel.get(`${page.pageNumber} ${text.toLowerCase()}`)
+          ? headingLevel.get(`${page.pageNumber}\0${text.toLowerCase()}`)
           : undefined;
       if (level) {
         pushBlank();
@@ -1035,7 +1035,10 @@ async function getLiteParse(): Promise<typeof import("@llamaindex/liteparse-wasm
         await import("@llamaindex/liteparse-wasm/liteparse_wasm_bg.wasm?url");
       await mod.default({ module_or_path: wasmUrl });
       return mod;
-    })();
+    })().catch((error) => {
+      _initPromise = null;
+      throw error;
+    });
   }
   return _initPromise;
 }
@@ -1082,7 +1085,9 @@ async function parseWithLiteParse(
   options: ExtractLayoutOptions,
 ): Promise<{ result: { text?: string; pages?: RawLiteParsePage[] } | null; pages: LayoutPage[] }> {
   const mod = await getLiteParse();
+  options.signal?.throwIfAborted();
   const bytes = new Uint8Array(await file.arrayBuffer());
+  options.signal?.throwIfAborted();
 
   const fullConfig: Record<string, unknown> = {
     ocrEnabled: false, // liteparse in-browser OCR is broken; we OCR ourselves
@@ -1098,6 +1103,7 @@ async function parseWithLiteParse(
       PARSE_TIMEOUT_MS,
       "liteparse parse",
     )) as { text?: string; pages?: RawLiteParsePage[] } | null;
+    options.signal?.throwIfAborted();
     return { result, pages: normalizeParseResult(result) };
   } finally {
     (parser as { free?: () => void }).free?.();
@@ -1112,118 +1118,76 @@ async function parseWithLiteParse(
  * a scanned page ends up with the same geometry shape as a digital one.
  */
 async function ocrScannedPages(
-  file: File,
+  pdf: PDFDocumentProxy,
   pages: LayoutPage[],
   pageNumbers: number[],
   language: string,
   dpi: number,
-  onOcrPage: ((done: number, total: number) => void) | undefined,
-  existingPdf?: PDFDocumentProxy,
+  onOcrPage?: (done: number, total: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
-  const { createWorker } = await import("tesseract.js");
-  // Reuse the caller's already-open PDF.js document when given one (saves a
-  // second full decode + parse of the same file); otherwise open our own and
-  // destroy it when done.
-  let pdf: PDFDocumentProxy;
-  // When we open our own document (no caller-provided one) we must tear it down
-  // via its loading task — pdf.js v6 removed PDFDocumentProxy.destroy().
-  let ownLoadingTask: PDFDocumentLoadingTask | null = null;
-  if (existingPdf) {
-    pdf = existingPdf;
-  } else {
-    const pdfjsLib = await getPdfJs();
-    const arrayBuffer = await file.arrayBuffer();
-    ownLoadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-    pdf = await ownLoadingTask.promise;
-  }
-  const scale = dpi / 72;
-  const total = pageNumbers.length;
-  let done = 0;
+  signal?.throwIfAborted();
+  const worker = await createOcrWorker(language, signal);
   try {
-    // Create the worker *inside* the try so a createWorker rejection still
-    // hits the outer finally that destroys our PDF.js document — and only
-    // terminate a worker that was actually created.
-    signal?.throwIfAborted();
-    const worker = await createWorker(language);
-    try {
-      for (const pageNumber of pageNumbers) {
-        signal?.throwIfAborted();
-        const target = pages.find((p) => p.pageNumber === pageNumber);
-        if (!target || pageNumber < 1 || pageNumber > pdf.numPages) continue;
-        const page = await pdf.getPage(pageNumber);
-        try {
-          // Cap oversized pages to the canvas limit (mobile browsers reject
-          // huge canvases — a poster-sized scan would render blank). Use the
-          // clamped scale for both the render and the bbox→point conversion.
-          const baseViewport = page.getViewport({ scale });
-          const pageScale = clampScaleForCanvas(baseViewport.width, baseViewport.height, scale);
-          const viewport =
-            pageScale === scale ? baseViewport : page.getViewport({ scale: pageScale });
-          const canvas = document.createElement("canvas");
-          try {
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-            const ctx = canvas.getContext("2d", { willReadFrequently: true });
-            if (!ctx)
-              throw new Error("Could not render this page for recognition. Please try again.");
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-            const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
-            signal?.throwIfAborted();
+    const targets = new Map(pages.map((page) => [page.pageNumber, page]));
+    let done = 0;
+    for (const pageNumber of pageNumbers) {
+      signal?.throwIfAborted();
+      const target = targets.get(pageNumber);
+      if (!target || pageNumber < 1 || pageNumber > pdf.numPages) continue;
+      await withRasterPage(
+        pdf,
+        pageNumber,
+        dpi / 72,
+        async ({ canvas, width, height, scale: pageScale }) => {
+          const { data } = await worker.recognize(
+            await canvasToImageBlob(canvas, "image/png", undefined, signal),
+            {},
+            { text: true, blocks: true },
+          );
+          signal?.throwIfAborted();
 
-            // OCR boxes belong to the rendered, cropped and rotated physical page,
-            // even when the native parser supplied different raw dimensions.
-            const base = page.getViewport({ scale: 1 });
-            target.width = base.width;
-            target.height = base.height;
-            target.source = "ocr";
+          // OCR boxes belong to the rendered, cropped and rotated physical page,
+          // even when the native parser supplied different raw dimensions.
+          target.width = width;
+          target.height = height;
+          target.source = "ocr";
 
-            const items: LayoutItem[] = [];
-            for (const block of data.blocks ?? []) {
-              for (const paragraph of block.paragraphs) {
-                for (const line of paragraph.lines) {
-                  for (const word of line.words) {
-                    const text = word.text?.trim();
-                    if (!text) continue;
-                    const { x0, y0, x1, y1 } = word.bbox;
-                    items.push({
-                      text,
-                      ...(Number.isFinite(word.confidence) &&
-                      word.confidence >= 0 &&
-                      word.confidence <= 100
-                        ? { confidence: word.confidence }
-                        : {}),
-                      x: x0 / pageScale,
-                      y: y0 / pageScale,
-                      width: (x1 - x0) / pageScale,
-                      height: (y1 - y0) / pageScale,
-                      fontSize: (y1 - y0) / pageScale,
-                    });
-                  }
+          const items: LayoutItem[] = [];
+          for (const block of data.blocks ?? []) {
+            for (const paragraph of block.paragraphs) {
+              for (const line of paragraph.lines) {
+                for (const word of line.words) {
+                  const text = word.text?.trim();
+                  if (!text) continue;
+                  const { x0, y0, x1, y1 } = word.bbox;
+                  items.push({
+                    text,
+                    ...(Number.isFinite(word.confidence) &&
+                    word.confidence >= 0 &&
+                    word.confidence <= 100
+                      ? { confidence: word.confidence }
+                      : {}),
+                    x: x0 / pageScale,
+                    y: y0 / pageScale,
+                    width: (x1 - x0) / pageScale,
+                    height: (y1 - y0) / pageScale,
+                    fontSize: (y1 - y0) / pageScale,
+                  });
                 }
               }
             }
-            target.items = items;
-            target.text = items.length
-              ? layoutToReadingOrderText(target)
-              : (data.text ?? "").trim();
-          } finally {
-            canvas.width = 0;
-            canvas.height = 0;
           }
-        } finally {
-          page.cleanup();
-        }
-        onOcrPage?.(++done, total);
-        await new Promise<void>((r) => setTimeout(r, 0));
-      }
-    } finally {
-      await worker.terminate();
+          target.items = items;
+          target.text = items.length ? layoutToReadingOrderText(target) : (data.text ?? "").trim();
+        },
+        { signal },
+      );
+      onOcrPage?.(++done, pageNumbers.length);
+      await new Promise<void>((r) => setTimeout(r, 0));
     }
   } finally {
-    if (ownLoadingTask) void ownLoadingTask.destroy();
+    await worker.terminate();
   }
 }
 
@@ -1247,14 +1211,10 @@ export async function extractLayout(
   if (options.ocr !== false) {
     const sparse = sparsePageNumbers(pages, options);
     if (sparse.length > 0) {
-      await ocrScannedPages(
+      await withPdfFile(
         file,
-        pages,
-        sparse,
-        language,
-        dpi,
-        options.onOcrPage,
-        undefined,
+        (pdf) =>
+          ocrScannedPages(pdf, pages, sparse, language, dpi, options.onOcrPage, options.signal),
         options.signal,
       );
     }
@@ -1321,14 +1281,9 @@ export async function extractMarkdown(
   // renderer emits one document-wide markdown blob that can't be positionally
   // merged with our separately-OCR'd pages, so native structure only survives
   // for 100 %-digital PDFs. A single scanned page degrades the whole export.
-  await ocrScannedPages(
+  await withPdfFile(
     file,
-    pages,
-    sparse,
-    language,
-    dpi,
-    options.onOcrPage,
-    undefined,
+    (pdf) => ocrScannedPages(pdf, pages, sparse, language, dpi, options.onOcrPage, options.signal),
     options.signal,
   );
   return layoutToMarkdown(pages);
@@ -1454,47 +1409,43 @@ export async function extractTextGeometry(
   const language = options.language ?? "eng";
   const ocrEnabled = options.ocr !== false;
   const dpi = options.dpi ?? 200;
-  const pdfjsLib = await getPdfJs();
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  const pdf = await loadingTask.promise;
-
-  const pages: LayoutPage[] = [];
-  try {
-    const total = pdf.numPages;
-    for (let i = 1; i <= total; i++) {
-      options.signal?.throwIfAborted();
-      const page = await pdf.getPage(i);
-      try {
-        pages.push(await pageLayoutFromTextLayer(page, i));
-      } finally {
-        page.cleanup();
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      const pages: LayoutPage[] = [];
+      const total = pdf.numPages;
+      for (let i = 1; i <= total; i++) {
+        options.signal?.throwIfAborted();
+        const page = await pdf.getPage(i);
+        try {
+          pages.push(await pageLayoutFromTextLayer(page, i));
+        } finally {
+          page.cleanup();
+        }
+        options.onProgress?.(i, total);
       }
-      options.onProgress?.(i, total);
-    }
 
-    if (ocrEnabled) {
-      const sparse = sparsePageNumbers(pages, options);
-      if (sparse.length > 0) {
-        // Hand our already-open document to the OCR pass so it doesn't decode +
-        // parse the same file a second time.
-        await ocrScannedPages(
-          file,
-          pages,
-          sparse,
-          language,
-          dpi,
-          options.onOcrPage,
-          pdf,
-          options.signal,
-        );
+      if (ocrEnabled) {
+        const sparse = sparsePageNumbers(pages, options);
+        if (sparse.length > 0) {
+          // Hand our already-open document to the OCR pass so it doesn't decode +
+          // parse the same file a second time.
+          await ocrScannedPages(
+            pdf,
+            pages,
+            sparse,
+            language,
+            dpi,
+            options.onOcrPage,
+            options.signal,
+          );
+        }
       }
-    }
-  } finally {
-    void loadingTask.destroy();
-  }
-  for (const p of pages) if (!p.text) p.text = layoutToReadingOrderText(p);
-  return pages;
+      for (const p of pages) if (!p.text) p.text = layoutToReadingOrderText(p);
+      return pages;
+    },
+    options.signal,
+  );
 }
 
 /** Recognize only the requested page for on-canvas selection, without editing the PDF. */
@@ -1506,7 +1457,11 @@ export async function recognizePageTextGeometry(
 ): Promise<LayoutPage> {
   signal.throwIfAborted();
   const page: LayoutPage = { pageNumber, width: 0, height: 0, items: [], text: "" };
-  await ocrScannedPages(file, [page], [pageNumber], language, 200, undefined, undefined, signal);
+  await withPdfFile(
+    file,
+    (pdf) => ocrScannedPages(pdf, [page], [pageNumber], language, 200, undefined, signal),
+    signal,
+  );
   signal.throwIfAborted();
   return page;
 }
@@ -1529,30 +1484,17 @@ export async function extractPageTextGeometry(
   options: { selectionBounds?: boolean; signal?: AbortSignal } = {},
 ): Promise<LayoutPage | null> {
   const { signal } = options;
-  signal?.throwIfAborted();
-  const pdfjsLib = await getPdfJs();
-  const arrayBuffer = await file.arrayBuffer();
-  signal?.throwIfAborted();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  let teardown: Promise<void> | undefined;
-  const cancel = () => {
-    teardown = loadingTask.destroy();
-    // The abort event cannot await cleanup. The caller observes it in finally.
-    void teardown.catch(() => {});
-  };
-  signal?.addEventListener("abort", cancel, { once: true });
-  try {
-    const pdf = await loadingTask.promise;
-    signal?.throwIfAborted();
-    if (pageNumber < 1 || pageNumber > pdf.numPages) return null;
-    const page = await pdf.getPage(pageNumber);
-    try {
-      return await pageLayoutFromTextLayer(page, pageNumber, options.selectionBounds);
-    } finally {
-      page.cleanup();
-    }
-  } finally {
-    signal?.removeEventListener("abort", cancel);
-    await (teardown ?? loadingTask.destroy());
-  }
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      if (pageNumber < 1 || pageNumber > pdf.numPages) return null;
+      const page = await pdf.getPage(pageNumber);
+      try {
+        return await pageLayoutFromTextLayer(page, pageNumber, options.selectionBounds);
+      } finally {
+        page.cleanup();
+      }
+    },
+    signal,
+  );
 }

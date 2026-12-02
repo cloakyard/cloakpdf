@@ -1,5 +1,5 @@
 import { chapterSplitPlan } from "./chapter-split.ts";
-import { previewCanvasScale } from "./pdf/raster.ts";
+import { previewCanvasScale, withPdfFile } from "./pdf/raster.ts";
 import type { FracRect } from "./text-select.ts";
 import type { BookmarkEntry } from "./pdf/bookmarks.ts";
 /**
@@ -125,6 +125,7 @@ export async function renderPage(
  * @param format - MIME type for the output image ("image/png" or "image/jpeg").
  * @param quality - JPEG quality in 0–1 range (ignored for PNG).
  * @param onProgress - Optional callback invoked after each page: (rendered, total).
+ * @param signal - Stops reading and rendering when the caller leaves.
  * @returns Array of `{ pageIndex, blob }` in the same order as `pageIndices`.
  */
 export async function renderPagesToBlobs(
@@ -134,41 +135,43 @@ export async function renderPagesToBlobs(
   format: "image/png" | "image/jpeg",
   quality = 0.92,
   onProgress?: (rendered: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<{ pageIndex: number; blob: Blob }[]> {
-  const arrayBuffer = await file.arrayBuffer();
   const scale = dpi / 72;
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  try {
-    const pdf = await loadingTask.promise;
-    const results: { pageIndex: number; blob: Blob }[] = [];
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      const results: { pageIndex: number; blob: Blob }[] = [];
 
-    for (let i = 0; i < pageIndices.length; i++) {
-      const pageIndex = pageIndices[i];
-      const { canvas } = await renderPage(pdf, pageIndex + 1, scale);
+      for (let i = 0; i < pageIndices.length; i++) {
+        const pageIndex = pageIndices[i];
+        signal?.throwIfAborted();
+        const { canvas } = await renderPage(pdf, pageIndex + 1, scale, false, signal);
 
-      try {
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          canvas.toBlob(
-            (b) => {
-              if (b) resolve(b);
-              else reject(new Error(`Failed to render page ${pageIndex + 1} to image`));
-            },
-            format,
-            quality,
-          );
-        });
+        try {
+          const blob = await new Promise<Blob>((resolve, reject) => {
+            canvas.toBlob(
+              (b) => {
+                if (b) resolve(b);
+                else reject(new Error(`Failed to render page ${pageIndex + 1} to image`));
+              },
+              format,
+              quality,
+            );
+          });
 
-        results.push({ pageIndex, blob });
-      } finally {
-        canvas.width = canvas.height = 0;
+          signal?.throwIfAborted();
+          results.push({ pageIndex, blob });
+        } finally {
+          canvas.width = canvas.height = 0;
+        }
+        onProgress?.(i + 1, pageIndices.length);
       }
-      onProgress?.(i + 1, pageIndices.length);
-    }
 
-    return results;
-  } finally {
-    void loadingTask.destroy();
-  }
+      return results;
+    },
+    signal,
+  );
 }
 
 /** Stop a PDF.js worker on cancellation and await the same teardown on exit. */
@@ -250,50 +253,45 @@ export async function renderPagePreviews(
   }
 }
 
-/** Fraction of near-white pixels per page. A failed render is never classified
- * as blank. This scan needs no encoded thumbnails or object URLs. */
-export async function pageWhitenessScores(file: File): Promise<number[]> {
-  const data = await file.arrayBuffer();
-  const task = pdfjsLib.getDocument({ data, wasmUrl: PDFJS_WASM_URL });
-  try {
-    const pdf = await task.promise;
-    const scores: number[] = [];
-    for (let i = 1; i <= pdf.numPages; i++) {
-      let canvas: HTMLCanvasElement | undefined;
-      try {
-        const rendered = await renderPage(pdf, i, 0.3, true);
-        canvas = rendered.canvas;
-        const { data: pixels } = rendered.ctx.getImageData(0, 0, canvas.width, canvas.height);
-        let nearWhite = 0;
-        for (let p = 0; p < pixels.length; p += 4)
-          if (pixels[p] >= 240 && pixels[p + 1] >= 240 && pixels[p + 2] >= 240) nearWhite++;
-        scores.push(nearWhite / (canvas.width * canvas.height));
-      } catch {
-        scores.push(0);
-      } finally {
-        if (canvas) canvas.width = canvas.height = 0;
+/** Blank scans keep pages with text or interactive annotations, even when they
+ * render as white. A page we cannot inspect is never offered for deletion. */
+export function findBlankPages(file: File, signal?: AbortSignal): Promise<number[]> {
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      const blanks: number[] = [];
+      for (let number = 1; number <= pdf.numPages; number++) {
+        signal?.throwIfAborted();
+        let page: Awaited<ReturnType<typeof pdf.getPage>> | undefined;
+        let canvas: HTMLCanvasElement | undefined;
+        try {
+          page = await pdf.getPage(number);
+          const text = await page.getTextContent();
+          signal?.throwIfAborted();
+          if (text.items.some((item) => "str" in item && item.str.trim())) continue;
+          if ((await page.getAnnotations()).length) continue;
+          signal?.throwIfAborted();
+          const rendered = await renderPage(pdf, number, 0.3, true, signal);
+          canvas = rendered.canvas;
+          const { data } = rendered.ctx.getImageData(0, 0, canvas.width, canvas.height);
+          // Allow scan speckles. Once enough ink is found, the rest cannot change the result.
+          const maxInk = canvas.width * canvas.height * 0.005;
+          let ink = 0;
+          for (let p = 0; p < data.length && ink <= maxInk; p += 4) {
+            if (data[p] < 240 || data[p + 1] < 240 || data[p + 2] < 240) ink++;
+          }
+          if (ink <= maxInk) blanks.push(number - 1);
+        } catch {
+          signal?.throwIfAborted();
+        } finally {
+          if (canvas) canvas.width = canvas.height = 0;
+          page?.cleanup();
+        }
       }
-    }
-    return scores;
-  } finally {
-    void task.destroy();
-  }
-}
-
-/** Open a private copy for a cancellable read and release the worker on every exit. */
-async function withPdfDocument<T>(
-  bytes: Uint8Array,
-  signal: AbortSignal,
-  read: (pdf: PDFDocumentProxy) => Promise<T>,
-): Promise<T> {
-  signal.throwIfAborted();
-  const task = pdfjsLib.getDocument({ data: bytes.slice(), wasmUrl: PDFJS_WASM_URL });
-  const release = releaseOnAbort(task, signal);
-  try {
-    return await read(await task.promise);
-  } finally {
-    await release();
-  }
+      return blanks;
+    },
+    signal,
+  );
 }
 
 /** Render the selected visible-page rectangle directly, independent of display zoom.
@@ -304,48 +302,52 @@ export function renderFigure(
   area: FracRect,
   signal: AbortSignal,
 ) {
-  return withPdfDocument(bytes, signal, async (pdf) => {
-    const page = await pdf.getPage(pageIndex + 1);
-    signal.throwIfAborted();
-    const natural = page.getViewport({ scale: 1 });
-    const scale = previewCanvasScale(
-      natural.width * area.wPct,
-      natural.height * area.hPct,
-      150 / 72,
-    );
-    const viewport = page.getViewport({ scale });
-    const canvas = document.createElement("canvas");
-    try {
-      const width = Math.max(1, Math.round(viewport.width * area.wPct));
-      const height = Math.max(1, Math.round(viewport.height * area.hPct));
-      canvas.width = width;
-      canvas.height = height;
-      const render = page.render({
-        canvas,
-        viewport,
-        transform: [1, 0, 0, 1, -viewport.width * area.xPct, -viewport.height * area.yPct],
-      });
-      const cancel = () => render.cancel();
-      signal.addEventListener("abort", cancel, { once: true });
-      try {
-        await render.promise;
-      } finally {
-        signal.removeEventListener("abort", cancel);
-      }
+  return withPdfFile(
+    bytes,
+    async (pdf) => {
+      const page = await pdf.getPage(pageIndex + 1);
       signal.throwIfAborted();
-      const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob(
-          (image) => (image ? resolve(image) : reject(new Error("PNG encoding failed"))),
-          "image/png",
-        ),
+      const natural = page.getViewport({ scale: 1 });
+      const scale = previewCanvasScale(
+        natural.width * area.wPct,
+        natural.height * area.hPct,
+        150 / 72,
       );
-      signal.throwIfAborted();
-      return { blob, width, height };
-    } finally {
-      canvas.width = canvas.height = 0;
-      page.cleanup();
-    }
-  });
+      const viewport = page.getViewport({ scale });
+      const canvas = document.createElement("canvas");
+      try {
+        const width = Math.max(1, Math.round(viewport.width * area.wPct));
+        const height = Math.max(1, Math.round(viewport.height * area.hPct));
+        canvas.width = width;
+        canvas.height = height;
+        const render = page.render({
+          canvas,
+          viewport,
+          transform: [1, 0, 0, 1, -viewport.width * area.xPct, -viewport.height * area.yPct],
+        });
+        const cancel = () => render.cancel();
+        signal.addEventListener("abort", cancel, { once: true });
+        try {
+          await render.promise;
+        } finally {
+          signal.removeEventListener("abort", cancel);
+        }
+        signal.throwIfAborted();
+        const blob = await new Promise<Blob>((resolve, reject) =>
+          canvas.toBlob(
+            (image) => (image ? resolve(image) : reject(new Error("PNG encoding failed"))),
+            "image/png",
+          ),
+        );
+        signal.throwIfAborted();
+        return { blob, width, height };
+      } finally {
+        canvas.width = canvas.height = 0;
+        page.cleanup();
+      }
+    },
+    signal,
+  );
 }
 
 /** Resolve named and explicit outline destinations against the current page tree. */
@@ -417,48 +419,56 @@ async function resolvePageBookmarks(
 }
 
 export function readPageBookmarks(bytes: Uint8Array, signal: AbortSignal) {
-  return withPdfDocument(bytes, signal, (pdf) => resolvePageBookmarks(pdf, signal));
+  return withPdfFile(bytes, (pdf) => resolvePageBookmarks(pdf, signal), signal);
 }
 
 /** The chapter preview needs only direct, top-level destinations in the current PDF. */
 export function readChapterOutline(bytes: Uint8Array, signal: AbortSignal) {
-  return withPdfDocument(bytes, signal, async (pdf) => {
-    let partial = false;
-    const roots = await resolvePageBookmarks(
-      pdf,
-      signal,
-      () => {
-        partial = true;
-      },
-      true,
-    );
-    const plan = chapterSplitPlan(
-      roots.filter((row) => !row.originalTarget),
-      pdf.numPages,
-    );
-    return { plan, partial };
-  });
+  return withPdfFile(
+    bytes,
+    async (pdf) => {
+      let partial = false;
+      const roots = await resolvePageBookmarks(
+        pdf,
+        signal,
+        () => {
+          partial = true;
+        },
+        true,
+      );
+      const plan = chapterSplitPlan(
+        roots.filter((row) => !row.originalTarget),
+        pdf.numPages,
+      );
+      return { plan, partial };
+    },
+    signal,
+  );
 }
 
 export function readPageNavigation(bytes: Uint8Array, signal: AbortSignal) {
-  return withPdfDocument(bytes, signal, async (pdf) => {
-    let invalidBookmark = false;
-    const [labels, outline] = await Promise.allSettled([
-      pdf.getPageLabels(),
-      resolvePageBookmarks(pdf, signal, () => {
-        invalidBookmark = true;
-      }),
-    ]);
-    signal.throwIfAborted();
-    return {
-      labels: labels.status === "fulfilled" ? (labels.value ?? []) : [],
-      bookmarks:
-        outline.status === "fulfilled"
-          ? outline.value
-              .filter((row) => !row.originalTarget && row.title.trim())
-              .map(({ title, page }) => ({ title, page }))
-          : [],
-      partial: invalidBookmark || labels.status === "rejected" || outline.status === "rejected",
-    };
-  });
+  return withPdfFile(
+    bytes,
+    async (pdf) => {
+      let invalidBookmark = false;
+      const [labels, outline] = await Promise.allSettled([
+        pdf.getPageLabels(),
+        resolvePageBookmarks(pdf, signal, () => {
+          invalidBookmark = true;
+        }),
+      ]);
+      signal.throwIfAborted();
+      return {
+        labels: labels.status === "fulfilled" ? (labels.value ?? []) : [],
+        bookmarks:
+          outline.status === "fulfilled"
+            ? outline.value
+                .filter((row) => !row.originalTarget && row.title.trim())
+                .map(({ title, page }) => ({ title, page }))
+            : [],
+        partial: invalidBookmark || labels.status === "rejected" || outline.status === "rejected",
+      };
+    },
+    signal,
+  );
 }

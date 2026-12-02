@@ -95,49 +95,43 @@ export default function MergePdf() {
   const task = useAsyncProcess();
   const [encryptedFile, setEncryptedFile] = useState<File | null>(null);
   const [checking, setChecking] = useState(false);
-  const [completed, setCompleted] = useState<typeof queue.displayed | null>(null);
-  const alive = useRef(true);
-  const accepting = useRef(false);
+  const [completed, setCompleted] = useState<symbol | null>(null);
+  const accepting = useRef<AbortController | null>(null);
   const [pageCounts] = useState(() => new WeakMap<File, number>());
   const [scan, setScan] = useState<{ pair: string; reverseBacks: boolean } | null>(null);
   const pair = queue.displayed.length === 2 ? queue.displayed.map(({ id }) => id).join(":") : null;
   const alternate = scan?.pair === pair ? scan : null;
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-    };
-  }, []);
+  useEffect(() => () => accepting.current?.abort(), []);
   const handleFiles = async (files: File[]) => {
     if (task.processing || accepting.current) return;
     if (files.some((file) => file.type !== "application/pdf" && !/\.pdf$/i.test(file.name))) {
       task.setError("Choose PDF files only. Your existing file order has been kept.");
       return;
     }
-    accepting.current = true;
+    const controller = new AbortController();
+    accepting.current = controller;
     setChecking(true);
     task.setError(null);
     try {
       for (const file of files) {
-        const pdf = await readUnlockedPdf(file);
+        const pdf = await readUnlockedPdf(file, controller.signal);
+        controller.signal.throwIfAborted();
         if (!pdf) {
-          if (alive.current) setEncryptedFile(file);
+          setEncryptedFile(file);
           return;
         }
         pageCounts.set(file, pdf.getPageCount());
       }
-      if (alive.current) {
-        setEncryptedFile(null);
-        queue.append(files);
-      }
+      setEncryptedFile(null);
+      queue.append(files);
     } catch {
-      if (alive.current)
+      if (!controller.signal.aborted)
         task.setError(
           "Couldn’t read these PDFs. Choose valid PDF files and try again; your file order has been kept.",
         );
     } finally {
-      accepting.current = false;
-      if (alive.current) setChecking(false);
+      accepting.current = null;
+      if (!controller.signal.aborted) setChecking(false);
     }
   };
   const clearEncrypted = useCallback(() => setEncryptedFile(null), []);
@@ -145,17 +139,18 @@ export default function MergePdf() {
     if (queue.displayed.length < 2 || accepting.current) return;
     setCompleted(null);
     const input = queue.displayed;
-    await task.run(async () => {
+    await task.run(async (signal) => {
       const bytes = await mergePdfs(
         input.map((item) => item.file),
         alternate ?? undefined,
+        signal,
       );
-      if (!alive.current) return;
+      signal.throwIfAborted();
       if (edit)
         openEditorWithFile(new File([bytes.slice()], "merged.pdf", { type: "application/pdf" }));
       else {
         downloadPdf(bytes, "merged.pdf");
-        setCompleted(input);
+        setCompleted(queue.revision);
       }
     }, "Failed to merge PDFs. Please check your files and try again.");
   };
@@ -231,7 +226,7 @@ export default function MergePdf() {
       {queue.displayed.length === 1 && (
         <p className="air-help">Add one more PDF to merge these files.</p>
       )}
-      {completed === queue.displayed && (
+      {completed === queue.revision && (
         <div className="air-notice air-notice--success pdf-result" role="status">
           <Check size={18} strokeWidth={1.6} aria-hidden="true" />
           <p>

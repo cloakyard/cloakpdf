@@ -22,6 +22,7 @@ export interface PdfLoadOptions {
   onProgress?: (info: { phase: "text-layer" | "ocr"; current: number; total: number }) => void;
   /** Tesseract language code(s) for OCR fallback. Defaults to `"eng"`. */
   language?: string;
+  signal?: AbortSignal;
 }
 
 /**
@@ -40,10 +41,7 @@ export interface PdfDocumentMetadata extends Record<string, unknown> {
  * embedding whitespace).
  */
 export async function loadPdf(file: File, options: PdfLoadOptions = {}): Promise<Document[]> {
-  const pages = await extractPdfText(file, {
-    onProgress: options.onProgress,
-    language: options.language,
-  });
+  const pages = await extractPdfText(file, options);
 
   const documents: Document[] = [];
   for (const page of pages) {

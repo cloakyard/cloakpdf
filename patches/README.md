@@ -20,3 +20,10 @@ default values, resolver creation, absence of the removed dependency, production
 build and exact pre/post application/service-worker bytes. OSV scans the resulting
 lockfile; existing separately approved exceptions remain explicit. Evidence is in
 `docs/air/evidence/consistency-2026-10-28/`.
+
+## Tesseract.js 7.0.0 worker cleanup
+
+A failed language download or initialization leaves the upstream creation promise pending.
+The adapter patch rejects it, stops the worker, and rejects unfinished jobs on cancellation
+or a worker crash. CloakPDF passes its scan's abort signal and uses the package's
+same-origin worker asset. Recheck this patch when upgrading Tesseract.js.

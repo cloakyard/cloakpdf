@@ -16,8 +16,12 @@ import {
   rgb,
 } from "@pdfme/pdf-lib";
 import type { CropMargins } from "../../types.ts";
-import { PDFJS_WASM_URL } from "../pdfjs-config.ts";
-import { clampScaleForCanvas, decodeImageToPngBytes, getPdfJs } from "./raster.ts";
+import {
+  canvasToImageBytes,
+  decodeImageToPngBytes,
+  withPdfFile,
+  withRasterPage,
+} from "./raster.ts";
 
 /**
  * Below this lossless byte weight, rasterising a page can't plausibly beat
@@ -92,7 +96,7 @@ function pageLosslessWeight(doc: PDFDocument, page: PDFPage): number {
  * reclaiming ~15-25% on typical text PDFs with no quality loss.
  *
  * The render `scale` for rasterised pages is pure supersampling — the output
- * page is sized at 1.0× (`origViewport`), so `scale` only sets the JPEG's pixel
+ * page is sized at its original physical dimensions, so `scale` only sets the JPEG's pixel
  * count. More pixels → bigger JPEG. Higher compression therefore renders at a
  * *lower* scale (fewer pixels, also faster + less memory). The level also tunes
  * how aggressively pages rasterise: bigger JPEGs at `low` clear fewer pages'
@@ -115,6 +119,7 @@ export async function compressPdf(
   file: File,
   quality: "low" | "medium" | "high" = "medium",
   onProgress?: (rendered: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
   const qualitySettings = {
     low: { scale: 2.0, jpegQuality: 0.82 },
@@ -124,118 +129,82 @@ export async function compressPdf(
 
   const { scale, jpegQuality } = qualitySettings[quality];
 
-  const pdfjsLib = await getPdfJs();
-  const loadingTask = pdfjsLib.getDocument({
-    data: new Uint8Array(await file.arrayBuffer()),
-    wasmUrl: PDFJS_WASM_URL,
-  });
-  const sourcePdf = await loadingTask.promise;
-  // Separate pdf-lib parse (its own buffer) for the lossless copy path + weight
-  // analysis — the PDF.js worker may detach the buffer it was handed.
-  const srcLib = await PDFDocument.load(new Uint8Array(await file.arrayBuffer()), {
+  signal?.throwIfAborted();
+  const original = await file.arrayBuffer();
+  const srcLib = await PDFDocument.load(original, {
     updateMetadata: false,
     throwOnInvalidObject: false,
     ignoreEncryption: true,
   });
-  const newPdf = await PDFDocument.create();
-  const total = sourcePdf.numPages;
+  signal?.throwIfAborted();
   const srcPages = srcLib.getPages();
-
-  // Render a single source page to JPEG bytes at the active preset; null if the
-  // page can't be acquired. Releases its canvas before returning.
-  const renderPageJpeg = async (pageNum: number): Promise<Uint8Array> => {
-    const page = await sourcePdf.getPage(pageNum);
-    // Clamp the render scale to the platform canvas ceiling (mobile ~4096
-    // px/side); a large page would otherwise render blank. Output size uses
-    // origViewport below, so this only affects fidelity.
-    const base = page.getViewport({ scale });
-    const safeScale = clampScaleForCanvas(base.width, base.height, scale);
-    const viewport = page.getViewport({ scale: safeScale });
-
-    const canvas = document.createElement("canvas");
-    canvas.width = viewport.width;
-    canvas.height = viewport.height;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) throw new Error(`Failed to acquire 2D canvas context for page ${pageNum}`);
-
-    await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-    // Convert to JPEG via toBlob (avoids the overhead of a data-URL round-trip).
-    const jpegBytes = await new Promise<Uint8Array>((resolve, reject) => {
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return reject(new Error("Canvas toBlob returned null"));
-          blob.arrayBuffer().then((ab) => resolve(new Uint8Array(ab)), reject);
-        },
-        "image/jpeg",
-        jpegQuality,
-      );
-    });
-    canvas.width = 0; // release bitmap memory
-    canvas.height = 0;
-    return jpegBytes;
-  };
-
-  try {
-    // --- Phase 1: decide per page — rasterise only when it measurably wins. ---
-    // A light page is copied losslessly without rendering. A heavy page is
-    // rendered and rasterised only if the JPEG beats its lossless weight.
-    const rasterJpeg = new Map<number, Uint8Array>(); // 0-based page index → JPEG
-    for (let i = 0; i < total; i++) {
-      const weight = pageLosslessWeight(srcLib, srcPages[i]);
-      if (weight >= COMPRESS_RENDER_GATE_BYTES) {
-        const jpeg = await renderPageJpeg(i + 1);
-        if (jpeg.byteLength < weight) rasterJpeg.set(i, jpeg);
-      }
-    }
-
-    // --- Phase 2: copy ALL lossless pages in a SINGLE copyPages call. ---
-    // One call dedupes shared resources (fonts) and drops unreachable objects;
-    // copying per-page instead re-embeds shared fonts and bloats the output 4-5×.
-    const losslessIdx: number[] = [];
-    for (let i = 0; i < total; i++) if (!rasterJpeg.has(i)) losslessIdx.push(i);
-    const restoreLinks = prepareDetailLinkCopy(srcLib);
-    const copied = losslessIdx.length ? await newPdf.copyPages(srcLib, losslessIdx) : [];
-    const copiedByIndex = new Map<number, (typeof copied)[number]>();
-    losslessIdx.forEach((idx, k) => copiedByIndex.set(idx, copied[k]));
-
-    // --- Phase 3: assemble the output in original page order. ---
-    for (let i = 0; i < total; i++) {
-      const lossless = copiedByIndex.get(i);
-      if (lossless) {
-        newPdf.addPage(lossless);
-      } else {
-        const jpeg = rasterJpeg.get(i);
-        if (!jpeg) throw new Error(`Missing rasterised page ${i + 1}`);
-        const image = await newPdf.embedJpg(jpeg);
-        // Draw into a page sized at the original dimensions (in PDF points).
-        const origViewport = (await sourcePdf.getPage(i + 1)).getViewport({ scale: 1.0 });
-        const newPage = newPdf.addPage([origViewport.width, origViewport.height]);
-        newPage.drawImage(image, {
-          x: 0,
-          y: 0,
-          width: origViewport.width,
-          height: origViewport.height,
-        });
-      }
-      onProgress?.(i + 1, total);
-      await new Promise((r) => setTimeout(r, 0));
-    }
-
-    restoreLinks(
-      newPdf.getPages().map((page, index) => ({ page, index, rasterized: rasterJpeg.has(index) })),
+  const total = srcPages.length;
+  const weights = srcPages.map((page) => pageLosslessWeight(srcLib, page));
+  const rasterJpeg = new Map<number, { bytes: Uint8Array; width: number; height: number }>();
+  // Text-only PDFs need no second parser, worker, or private copy of the file.
+  if (srcLib.isEncrypted || weights.some((weight) => weight >= COMPRESS_RENDER_GATE_BYTES)) {
+    await withPdfFile(
+      original.slice(0),
+      async (pdf) => {
+        for (const [index, weight] of weights.entries()) {
+          if (weight < COMPRESS_RENDER_GATE_BYTES) continue;
+          await withRasterPage(
+            pdf,
+            index + 1,
+            scale,
+            async ({ canvas, width, height }) => {
+              const bytes = await canvasToImageBytes(canvas, "image/jpeg", jpegQuality, signal);
+              if (bytes.byteLength < weight) rasterJpeg.set(index, { bytes, width, height });
+            },
+            { signal },
+          );
+        }
+      },
+      signal,
     );
-    const compressed = await newPdf.save({ useObjectStreams: true });
-
-    // If the rebuild didn't actually shrink the file (already-optimised input),
-    // return the source bytes untouched rather than a larger "compressed" file.
-    if (compressed.byteLength >= file.size) {
-      return new Uint8Array(await file.arrayBuffer());
-    }
-    return compressed;
-  } finally {
-    // Always release the PDF.js document + worker session, even on a mid-page throw.
-    void loadingTask.destroy();
   }
+
+  const newPdf = await PDFDocument.create();
+  // --- Phase 2: copy ALL lossless pages in a SINGLE copyPages call. ---
+  // One call dedupes shared resources (fonts) and drops unreachable objects;
+  // copying per-page instead re-embeds shared fonts and bloats the output 4-5×.
+  const losslessIdx: number[] = [];
+  for (let i = 0; i < total; i++) if (!rasterJpeg.has(i)) losslessIdx.push(i);
+  const restoreLinks = prepareDetailLinkCopy(srcLib);
+  const copied = losslessIdx.length ? await newPdf.copyPages(srcLib, losslessIdx) : [];
+  const copiedByIndex = new Map<number, (typeof copied)[number]>();
+  losslessIdx.forEach((idx, k) => copiedByIndex.set(idx, copied[k]));
+
+  // --- Phase 3: assemble the output in original page order. ---
+  for (let i = 0; i < total; i++) {
+    signal?.throwIfAborted();
+    const lossless = copiedByIndex.get(i);
+    if (lossless) {
+      newPdf.addPage(lossless);
+    } else {
+      const jpeg = rasterJpeg.get(i);
+      if (!jpeg) throw new Error(`Missing rasterised page ${i + 1}`);
+      const image = await newPdf.embedJpg(jpeg.bytes);
+      // Draw into a page sized at the original dimensions (in PDF points).
+      const newPage = newPdf.addPage([jpeg.width, jpeg.height]);
+      newPage.drawImage(image, {
+        x: 0,
+        y: 0,
+        width: jpeg.width,
+        height: jpeg.height,
+      });
+    }
+    onProgress?.(i + 1, total);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+
+  signal?.throwIfAborted();
+  restoreLinks(
+    newPdf.getPages().map((page, index) => ({ page, index, rasterized: rasterJpeg.has(index) })),
+  );
+  const compressed = await newPdf.save({ useObjectStreams: true });
+  signal?.throwIfAborted();
+  return compressed.byteLength >= file.size ? new Uint8Array(original) : compressed;
 }
 
 /**
@@ -252,73 +221,47 @@ export async function compressPdf(
 export async function grayscalePdf(
   file: File,
   onProgress?: (rendered: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
-  const SCALE = 2.0;
-
-  const pdfjsLib = await getPdfJs();
-  const arrayBuffer = await file.arrayBuffer();
-  const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  const sourcePdf = await loadingTask.promise;
-  const newPdf = await PDFDocument.create();
-
-  try {
-    for (let i = 1; i <= sourcePdf.numPages; i++) {
-      const page = await sourcePdf.getPage(i);
-      // Clamp to the platform canvas ceiling so a large page doesn't render blank
-      // (output size comes from origViewport below, so fidelity-only).
-      const base = page.getViewport({ scale: SCALE });
-      const safeScale = clampScaleForCanvas(base.width, base.height, SCALE);
-      const viewport = page.getViewport({ scale: safeScale });
-
-      const canvas = document.createElement("canvas");
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error(`Failed to acquire 2D canvas context for page ${i}`);
-
-      await page.render({ canvasContext: ctx, viewport, canvas }).promise;
-
-      // Convert pixels to grayscale in-place using luminance formula
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      for (let p = 0; p < data.length; p += 4) {
-        const gray = Math.round(0.299 * data[p] + 0.587 * data[p + 1] + 0.114 * data[p + 2]);
-        data[p] = gray;
-        data[p + 1] = gray;
-        data[p + 2] = gray;
+  return withPdfFile(
+    file,
+    async (pdf) => {
+      const newPdf = await PDFDocument.create();
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const raster = await withRasterPage(
+          pdf,
+          i,
+          2,
+          async ({ canvas, ctx, width, height }) => {
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const pixels = imageData.data;
+            for (let p = 0; p < pixels.length; p += 4) {
+              const gray = Math.round(
+                0.299 * pixels[p] + 0.587 * pixels[p + 1] + 0.114 * pixels[p + 2],
+              );
+              pixels[p] = pixels[p + 1] = pixels[p + 2] = gray;
+            }
+            ctx.putImageData(imageData, 0, 0);
+            return {
+              bytes: await canvasToImageBytes(canvas, "image/png", undefined, signal),
+              width,
+              height,
+            };
+          },
+          { signal, readPixels: true },
+        );
+        signal?.throwIfAborted();
+        const image = await newPdf.embedPng(raster.bytes);
+        const { width, height } = raster;
+        newPdf.addPage([width, height]).drawImage(image, { x: 0, y: 0, width, height });
+        onProgress?.(i, pdf.numPages);
+        await new Promise((r) => setTimeout(r, 0));
       }
-      ctx.putImageData(imageData, 0, 0);
-
-      const pngBytes = await new Promise<Uint8Array>((resolve, reject) => {
-        canvas.toBlob((blob) => {
-          if (!blob) return reject(new Error("Canvas toBlob returned null"));
-          blob.arrayBuffer().then((ab) => resolve(new Uint8Array(ab)), reject);
-        }, "image/png");
-      });
-
-      // Release canvas bitmap memory
-      canvas.width = 0;
-      canvas.height = 0;
-
-      const image = await newPdf.embedPng(pngBytes);
-      const origViewport = page.getViewport({ scale: 1.0 });
-      const newPage = newPdf.addPage([origViewport.width, origViewport.height]);
-      newPage.drawImage(image, {
-        x: 0,
-        y: 0,
-        width: origViewport.width,
-        height: origViewport.height,
-      });
-
-      onProgress?.(i, sourcePdf.numPages);
-      await new Promise((r) => setTimeout(r, 0));
-    }
-
-    return await newPdf.save({ useObjectStreams: true });
-  } finally {
-    // Always release the PDF.js document + worker session, even on a mid-page throw.
-    void loadingTask.destroy();
-  }
+      signal?.throwIfAborted();
+      return newPdf.save({ useObjectStreams: true });
+    },
+    signal,
+  );
 }
 
 /**
@@ -338,7 +281,9 @@ export async function imagesToPdf(
   images: File[],
   pageSize: "a4" | "letter" | "fit" = "a4",
   onProgress?: (completed: number, total: number) => void,
+  signal?: AbortSignal,
 ): Promise<Uint8Array> {
+  signal?.throwIfAborted();
   const pdf = await PDFDocument.create();
 
   const pageDimensions: Record<string, [number, number]> = {
@@ -347,21 +292,25 @@ export async function imagesToPdf(
   };
 
   for (let i = 0; i < images.length; i++) {
+    signal?.throwIfAborted();
     const imageFile = images[i];
-    const uint8 = new Uint8Array(await imageFile.arrayBuffer());
 
     // pdf-lib embeds PNG and JPEG directly. WebP (and any other format the
     // dropzone accepts) isn't natively embeddable, so decode it to PNG via a
     // canvas first — the tool advertises WebP, so honour it instead of
     // throwing at Create-PDF time.
     let image: Awaited<ReturnType<typeof pdf.embedPng>>;
-    if (imageFile.type === "image/png") {
-      image = await pdf.embedPng(uint8);
-    } else if (imageFile.type === "image/jpeg" || imageFile.type === "image/jpg") {
-      image = await pdf.embedJpg(uint8);
+    const jpeg = imageFile.type === "image/jpeg" || imageFile.type === "image/jpg";
+    if (imageFile.type === "image/png" || jpeg) {
+      const bytes = await imageFile.arrayBuffer();
+      signal?.throwIfAborted();
+      image = jpeg ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
     } else {
-      image = await pdf.embedPng(await decodeImageToPngBytes(imageFile));
+      const png = await decodeImageToPngBytes(imageFile, signal);
+      signal?.throwIfAborted();
+      image = await pdf.embedPng(png);
     }
+    signal?.throwIfAborted();
 
     let pageWidth: number;
     let pageHeight: number;
@@ -389,9 +338,11 @@ export async function imagesToPdf(
 
     onProgress?.(i + 1, images.length);
     // Yield so the main thread can paint progress between (often multi-MB) images.
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
+    else await new Promise((resolve) => setTimeout(resolve, 0));
   }
 
+  signal?.throwIfAborted();
   return pdf.save();
 }
 

@@ -8,7 +8,7 @@
 
 import { Check } from "lucide-react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionButton } from "../components/ActionButton.tsx";
 import { AlertBox } from "../components/AlertBox.tsx";
 import { FileDropZone } from "../components/FileDropZone.tsx";
@@ -188,6 +188,7 @@ async function extractImagesFromPdf(
             canvas.height = imgData.height;
 
             const painted = await paintImageToCanvas(imgData, ctx);
+            signal.throwIfAborted();
             if (!painted) continue;
 
             // Convert to PNG blob
@@ -199,6 +200,7 @@ async function extractImagesFromPdf(
             );
 
             // Build a smaller thumbnail for the preview grid
+            signal.throwIfAborted();
             const thumbScale = Math.min(1, 200 / Math.max(imgData.width, imgData.height));
             const tw = Math.round(imgData.width * thumbScale);
             const th = Math.round(imgData.height * thumbScale);
@@ -217,6 +219,7 @@ async function extractImagesFromPdf(
             });
             indexOnPage++;
           } catch {
+            signal.throwIfAborted();
             // Skip images that can't be decoded
           }
         }
@@ -244,11 +247,6 @@ async function extractImagesFromPdf(
 export default function ExtractImages() {
   const root = useRef<HTMLDivElement>(null);
   const focusRequest = useRef<"intake" | "result" | null>(null);
-  const alive = useRef(true);
-  const activeScan = useRef<{
-    controller: AbortController;
-    task?: ReturnType<typeof pdfjsLib.getDocument>;
-  } | null>(null);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [completed, setCompleted] = useState<{
@@ -257,46 +255,27 @@ export default function ExtractImages() {
     name: string;
   } | null>(null);
   const downloadTask = useAsyncProcess();
-  const cancelScan = useCallback(() => {
-    const scan = activeScan.current;
-    activeScan.current = null;
-    scan?.controller.abort();
-    // Destroy PDF.js work immediately; the loader's finally also releases it.
-    void scan?.task?.destroy().catch(() => {});
-  }, []);
-  useEffect(() => {
-    alive.current = true;
-    return () => {
-      alive.current = false;
-      cancelScan();
-    };
-  }, [cancelScan]);
-
   const pdf = usePdfFile<ExtractedImage[]>({
-    load: async (file) => {
-      const scan: NonNullable<typeof activeScan.current> = { controller: new AbortController() };
-      activeScan.current = scan;
-      const { signal } = scan.controller;
+    load: async (file, signal) => {
+      const arrayBuffer = await file.arrayBuffer();
+      signal.throwIfAborted();
+      const task = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
+      let destruction: Promise<void> | undefined;
+      const destroy = () => (destruction ??= task.destroy().catch(() => {}));
+      signal.addEventListener("abort", destroy, { once: true });
       try {
-        const arrayBuffer = await file.arrayBuffer();
-        signal.throwIfAborted();
-        const task = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-        scan.task = task;
         const doc = await task.promise;
         signal.throwIfAborted();
         return await extractImagesFromPdf(doc, signal, (done, total) => {
-          if (activeScan.current === scan && alive.current) setProgress({ done, total });
+          if (!signal.aborted) setProgress({ done, total });
         });
       } finally {
-        await scan.task?.destroy();
-        if (activeScan.current === scan) {
-          activeScan.current = null;
-          if (alive.current) setProgress(null);
-        }
+        signal.removeEventListener("abort", destroy);
+        await destroy();
+        if (!signal.aborted) setProgress(null);
       }
     },
     onReset: () => {
-      cancelScan();
       setSelected(new Set());
       setProgress(null);
       setCompleted(null);
@@ -360,7 +339,7 @@ export default function ExtractImages() {
   const handleDownload = async () => {
     if (!file || !selected.size) return;
     setCompleted(null);
-    await downloadTask.run(async () => {
+    await downloadTask.run(async (signal) => {
       const baseName = file.name.replace(/\.pdf$/i, "");
       const chosen = Array.from(selected)
         .sort((a, b) => a - b)
@@ -378,10 +357,11 @@ export default function ExtractImages() {
             name: `${baseName}_p${image.page}_img${image.indexOnPage + 1}.png`,
             data: image.blob,
           })),
+          signal,
         );
         name = `${baseName}_images.zip`;
       }
-      if (!alive.current) return;
+      signal.throwIfAborted();
       downloadBlob(blob, name);
       setCompleted({ file, selection: selected, name });
     }, "Couldn’t prepare the download. Your images and selection are still here. Try again.");

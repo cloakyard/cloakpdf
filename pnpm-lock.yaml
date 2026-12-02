@@ -205,6 +205,7 @@ overrides:
 
 patchedDependencies:
   '@rollup/plugin-node-resolve@16.0.3': be62dc9211d95e5034b7dc50fcd1c89993757756796f2f0b4e9386f191d50e53
+  tesseract.js@7.0.0: c9f5c05298eb7fd46395d14eceda38d6063c3a519491b10660982e3544fc023a
 
 importers:
 
@@ -257,7 +258,7 @@ importers:
         version: 4.0.1
       tesseract.js:
         specifier: ^7.0.0
-        version: 7.0.0
+        version: 7.0.0(patch_hash=c9f5c05298eb7fd46395d14eceda38d6063c3a519491b10660982e3544fc023a)
       workbox-window:
         specifier: ^7.4.1
         version: 7.4.1
@@ -7992,7 +7993,7 @@ snapshots:
 
   tesseract.js-core@7.0.0: {}
 
-  tesseract.js@7.0.0:
+  tesseract.js@7.0.0(patch_hash=c9f5c05298eb7fd46395d14eceda38d6063c3a519491b10660982e3544fc023a):
     dependencies:
       bmp-js: 0.1.0
       idb-keyval: 6.3.0

@@ -304,6 +304,7 @@ try {
   await button("Change file");
   await upload();
   await page.waitForFunction(() => window.airChatTest.indexes.length === 5);
+  assert.ok(await page.evaluate(() => window.airChatTest.indexes[3].signal.aborted));
   await page.evaluate(() => window.airChatTest.indexes[3].finish());
   assert.equal(await page.$("textarea"), null);
   await page.evaluate(() => window.airChatTest.indexes[4].finish());
