@@ -446,6 +446,58 @@ try {
   await page.locator("button::-p-text(Retry previews)").click();
   await page.waitForSelector(".editor-preview-recovery", { hidden: true });
   assert.equal(await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent), recognised);
+  // Hold real encodes around a page jump to prove that opening and navigation
+  // do not wait for the whole document. Late previews belong to their revision.
+  const long = await PDFDocument.create();
+  for (let i = 0; i < 16; i++) long.addPage([400, 600]).drawText("Guide page " + (i + 1));
+  await page.evaluate(
+    async (input) => {
+      const w = window as any;
+      const original = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "toBlob")!;
+      let count = 0;
+      HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
+        const step = ++count;
+        if (step === 4) Object.defineProperty(HTMLCanvasElement.prototype, "toBlob", original);
+        original.value.call(
+          this,
+          (blob: Blob | null) => {
+            if (step === 2 || step === 4) w["continueEncode" + step] = () => callback(blob);
+            else callback(blob);
+          },
+          ...args,
+        );
+      };
+      await w.airActions.loadFile(new File([new Uint8Array(input)], "Long guide.pdf"));
+    },
+    Array.from(await long.save()),
+  );
+  await page.waitForFunction(() => {
+    const w = window as any;
+    return w.continueEncode2 && w.airRead.doc?.pages[0].thumbUrl;
+  });
+  assert.equal(await page.$(".editor-preview-recovery"), null);
+  await page.evaluate(() => (window as any).airActions.setSelectedPage(15));
+  await page.waitForFunction(() => (window as any).airRead.selectedPage === 15);
+  assert.match(
+    await page.$eval(".editor-canvas-unavailable", (n) => n.textContent ?? ""),
+    /Preparing/,
+  );
+  await page.evaluate(() => (window as any).continueEncode2());
+  await page.waitForFunction(() => {
+    const w = window as any;
+    return w.continueEncode4 && w.airRead.doc.pages[15].thumbUrl;
+  });
+  assert.equal(await page.evaluate(() => (window as any).airRead.doc.pages[5].thumbUrl), undefined);
+  await page.evaluate(async (input) => {
+    const w = window as any;
+    await w.airActions.loadFile(new File([new Uint8Array(input)], "Final guide.pdf"));
+    w.continueEncode4();
+  }, bytes);
+  await page.waitForFunction(() => (window as any).airRead.doc?.fileName === "Final guide.pdf");
+  assert.equal((await read()).urls.length, 3);
+  console.log(
+    "PASS long PDF opens on its first preview, prioritizes a page jump and discards late encodes.",
+  );
   assert.deepEqual(errors, []);
   await writeFile(
     join(output, "preview-recovery.json"),
@@ -461,6 +513,7 @@ try {
           "undo/redo preview cache",
           "broken image recovery",
           "late retry discarded",
+          "progressive opening, prioritized jump and revision replacement",
         ],
         errors,
       },

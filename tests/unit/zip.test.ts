@@ -112,6 +112,17 @@ describe("makeZip", () => {
     for (const e of read) expect(new Uint8Array(e.data)).toEqual(raw);
   });
 
+  it("preserves checksums across chunk boundaries and rejects overflowing filename headers", async () => {
+    const data = Uint8Array.from({ length: 1024 * 1024 + 5 }, (_, i) => i % 251).subarray(1);
+    const decoded = readZip(await toBytes([{ name: "chapter.pdf", data }]));
+    expect(decoded[0].crc).toBe(crc32(data));
+    expect(decoded[0].data.length).toBe(data.length);
+    expect(decoded[0].data.at(-1)).toBe(data.at(-1));
+    await expect(makeZip([{ name: "é".repeat(32768), data }])).rejects.toThrow(
+      "filename is too long",
+    );
+  });
+
   it("records the entry count in the end-of-central-directory record", async () => {
     const zip = await toBytes(
       Array.from({ length: 12 }, (_, i) => ({ name: `p${i}.pdf`, data: new Uint8Array([i]) })),

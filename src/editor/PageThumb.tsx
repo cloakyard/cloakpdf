@@ -45,6 +45,7 @@ export function PageThumb({
   const { reportPreviewFailure } = useEditorActions();
   const thumbUrl = page.thumbUrl;
   const unavailable = !thumbUrl;
+  const placeholder = thumbUrl === undefined ? "Preparing preview…" : "Preview unavailable";
   const quarterTurn = Math.abs(rotation % 180) === 90;
   // Page metadata and PDF.js bitmap already include saved rotation. CSS adds
   // only the pending organize rotation.
@@ -65,10 +66,10 @@ export function PageThumb({
     <span
       className="editor-thumb-unavailable"
       role="img"
-      aria-label={`${alt ? `${alt}: ` : ""}Preview unavailable`}
+      aria-label={`${alt ? `${alt}: ` : ""}${placeholder}`}
     >
       <FileImage size={20} aria-hidden="true" />
-      <span>Preview unavailable</span>
+      <span>{placeholder}</span>
     </span>
   );
   const image = (

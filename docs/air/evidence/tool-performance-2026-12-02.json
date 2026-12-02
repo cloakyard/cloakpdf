@@ -1,0 +1,206 @@
+{
+  "date": "2026-12-02",
+  "baseline": "9150241",
+  "scope": "All 22 editor panels and 7 standalone routes, including the desktop-only Ask PDF notice on phones.",
+  "method": "Local Chrome 158 on macOS. Production bundles, warm route caches, one frame after visible controls, 33-page PDF, 1440×900 desktop and 390×844 phone. These timings describe this machine. CPU, browser, document content and cache state affect results.",
+  "toolNavigation": {
+    "desktop": {
+      "editorClickToControlsMs": {
+        "Annotate": 30,
+        "Signature": 32,
+        "Fill form": 29,
+        "Select text": 36,
+        "Auto-fill": 28,
+        "Organize": 25,
+        "Redact": 27,
+        "Find & Act": 22,
+        "Scrub": 24,
+        "Metadata": 22,
+        "Crop": 32,
+        "Trim headers & footers": 31,
+        "Erase": 23,
+        "OCR": 25,
+        "N-up": 31,
+        "Stamp": 32,
+        "Page numbers": 29,
+        "Header & footer": 30,
+        "Bates": 26,
+        "QR / barcode": 24,
+        "Bookmarks": 31,
+        "Attach": 28
+      },
+      "standaloneClickToControlsMs": {
+        "Merge PDFs": {
+          "before": 321,
+          "after": 48
+        },
+        "Images to PDF": {
+          "before": 328,
+          "after": 40
+        },
+        "Extract images": {
+          "before": 326,
+          "after": 41
+        },
+        "PDF password": {
+          "before": 327,
+          "after": 40
+        },
+        "Compare PDFs": {
+          "before": 326,
+          "after": 41
+        },
+        "Digital signature": {
+          "before": 325,
+          "after": 41
+        },
+        "Ask your PDF": {
+          "before": 327,
+          "after": 58
+        }
+      },
+      "desktopOnly": [],
+      "horizontalOverflow": 0,
+      "pageErrors": []
+    },
+    "phone": {
+      "editorClickToControlsMs": {
+        "Annotate": 29,
+        "Signature": 20,
+        "Fill form": 29,
+        "Select text": 26,
+        "Auto-fill": 21,
+        "Organize": 31,
+        "Redact": 23,
+        "Find & Act": 17,
+        "Scrub": 27,
+        "Metadata": 19,
+        "Crop": 30,
+        "Trim headers & footers": 23,
+        "Erase": 18,
+        "OCR": 31,
+        "N-up": 18,
+        "Stamp": 27,
+        "Page numbers": 26,
+        "Header & footer": 26,
+        "Bates": 25,
+        "QR / barcode": 26,
+        "Bookmarks": 25,
+        "Attach": 27
+      },
+      "standaloneClickToControlsMs": {
+        "Merge PDFs": {
+          "before": 324,
+          "after": 35
+        },
+        "Images to PDF": {
+          "before": 325,
+          "after": 41
+        },
+        "Extract images": {
+          "before": 326,
+          "after": 42
+        },
+        "PDF password": {
+          "before": 330,
+          "after": 41
+        },
+        "Compare PDFs": {
+          "before": 324,
+          "after": 41
+        },
+        "Digital signature": {
+          "before": 328,
+          "after": 41
+        }
+      },
+      "desktopOnly": ["Ask your PDF"],
+      "horizontalOverflow": 0,
+      "pageErrors": []
+    }
+  },
+  "documentOpening": {
+    "document": "96 synthetic A4 vector/text pages; 390×844 viewport. Three uploads per build; change event to decoded, visible first page.",
+    "before": [
+      {
+        "ms": 2018,
+        "encoded": 96
+      },
+      {
+        "ms": 1994,
+        "encoded": 96
+      },
+      {
+        "ms": 2048,
+        "encoded": 96
+      }
+    ],
+    "after": [
+      {
+        "ms": 428,
+        "encoded": 1
+      },
+      {
+        "ms": 404,
+        "encoded": 1
+      },
+      {
+        "ms": 408,
+        "encoded": 1
+      }
+    ],
+    "encoded": "Canvas encodes observed before first page became visible",
+    "crossEngine": "With a deliberately delayed encoder, WebKit reached page 96 after three encodes and Firefox after four. Both kept the selected page when switching tools. A full-size source bitmap was allocated only when Erase requested pixels."
+  },
+  "comparison": {
+    "document": "24-page PDF compared with a 25-page revision containing an added cover and one edited page",
+    "medianWarmMs": {
+      "before": 3264,
+      "after": 2125
+    },
+    "encodedPngs": {
+      "before": 73,
+      "after": 28
+    },
+    "encodedBytes": {
+      "before": 10092050,
+      "after": 4973379
+    }
+  },
+  "captureTable": {
+    "document": "100 rows, 8 columns, 90 keyboard focus moves in Chromium with 4× CPU throttling, production A/B",
+    "scriptMsPerMove": {
+      "before": 3.65,
+      "after": 1.13
+    },
+    "mainThreadTaskMsPerMove": {
+      "before": 4.09,
+      "after": 1.46
+    }
+  },
+  "ocr": {
+    "sample": "45-line scan, 495 recognized words",
+    "closedPickerOptionsBefore": 495,
+    "closedPickerOptionsAfter": 0,
+    "openPickerOptionsAfter": 495
+  },
+  "zip": {
+    "sample": "64 MiB of already-compressed payloads",
+    "blocking": "Before, median 179 ms main-thread task for a byte-array archive. After, no main-thread tasks at or above 50 ms across three byte-array runs.",
+    "byteArrayElapsedMs": {
+      "before": 179,
+      "after": 174
+    },
+    "blobElapsedMs": {
+      "before": 193,
+      "after": 202
+    }
+  },
+  "correctness": [
+    "All 57 browser suites, including real-model Ask PDF, editor recovery and local Worker/PWA integration",
+    "Desktop and mobile opening, aborted and malformed PDF cleanup, jump to an unprepared page and stale results after replacement",
+    "Download contents checked for merged PDFs, chapter ZIPs, PNG figures and captured table CSV",
+    "Format, lint, types, unit tests, dead-code, Air inventory and production assets checked",
+    "Malformed PDFs released selection workers. Stale reads were cancelled when switching pages or tools."
+  ]
+}

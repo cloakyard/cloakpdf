@@ -1,5 +1,5 @@
 import { Copy, Plus, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { readingRect, type FracRect } from "../../utils/text-select.ts";
 import {
   spreadsheetText,
@@ -145,6 +145,82 @@ export function TableStage({ page }: { page: TextPage }) {
   );
 }
 
+type CapturedRowData = ReturnType<typeof tableRows>[number] & { part: TableRegion };
+
+/** Only the previous and next rows need to update while moving keyboard focus. */
+const CapturedRow = memo(function CapturedRow({
+  row,
+  index: i,
+  activeColumn,
+  busy,
+  onFocus,
+  onEdit,
+}: {
+  row: CapturedRowData;
+  index: number;
+  activeColumn: number;
+  busy: boolean;
+  onFocus: (position: { row: number; col: number }) => void;
+  onEdit: (pageIndex: number, key: string, value: string) => void;
+}) {
+  return (
+    <tr>
+      {row.cells.map((cell, j) => {
+        const value = row.part.corrections?.[cell.key] ?? cell.original;
+        const corrected = row.part.corrections?.[cell.key] !== undefined;
+        return (
+          <td key={cell.key}>
+            <button
+              type="button"
+              className="pdf-table-cell"
+              data-corrected={corrected || undefined}
+              data-dialog-return-focus={`table-${row.part.page.pageIndex}-${cell.key}`}
+              disabled={busy}
+              tabIndex={j === activeColumn ? 0 : -1}
+              aria-haspopup="dialog"
+              aria-label={`Edit row ${i + 1}, column ${j + 1}, ${value || "empty"}${corrected ? ", corrected" : ""}`}
+              onFocus={() => onFocus({ row: i, col: j })}
+              onClick={() => onEdit(row.part.page.pageIndex, cell.key, value)}
+              onKeyDown={(e) => {
+                const table = e.currentTarget.closest("tbody");
+                if (!table) return;
+                let r = i,
+                  c = j;
+                switch (e.key) {
+                  case "ArrowUp":
+                    r = Math.max(0, i - 1);
+                    break;
+                  case "ArrowDown":
+                    r = Math.min(table.rows.length - 1, i + 1);
+                    break;
+                  case "ArrowLeft":
+                    c = Math.max(0, j - 1);
+                    break;
+                  case "ArrowRight":
+                    c = Math.min(row.cells.length - 1, j + 1);
+                    break;
+                  case "Home":
+                    c = 0;
+                    break;
+                  case "End":
+                    c = row.cells.length - 1;
+                    break;
+                  default:
+                    return;
+                }
+                e.preventDefault();
+                table.rows[r]?.cells[c]?.querySelector("button")?.focus();
+              }}
+            >
+              {value}
+            </button>
+          </td>
+        );
+      })}
+    </tr>
+  );
+});
+
 export function TablePanel({ page }: { page: TextPage }) {
   const { capture, region, save } = useCapture(page);
   const { busyLabel, doc } = useEditorRead();
@@ -185,14 +261,20 @@ export function TablePanel({ page }: { page: TextPage }) {
   const rows = pieces.flatMap((piece, i) =>
     i && capture?.omitHeaders && repeatsHeader(piece[0]) ? piece.slice(1) : piece,
   );
-  const cells = rows.map((row) =>
-    row.cells.map((cell) => row.part.corrections?.[cell.key] ?? cell.original),
-  );
+  const exportCells = () =>
+    rows.map((row) => row.cells.map((cell) => row.part.corrections?.[cell.key] ?? cell.original));
   // One Tab stop for the data, including very long captured tables. The four
   // arrow keys move between real buttons inside a semantic HTML table.
   const [cursor, setCursor] = useState({ row: 0, col: 0 });
   const activeRow = Math.min(cursor.row, rows.length - 1);
   const activeCol = Math.min(cursor.col, (rows[activeRow]?.cells.length ?? 0) - 1);
+  const openCell = useCallback(
+    (pageIndex: number, key: string, value: string) => {
+      if (capture)
+        save({ ...capture, edit: { pageIndex, key, draft: { initial: value, current: value } } });
+    },
+    [capture, save],
+  );
   const edit = capture?.edit;
   const rowIndex = edit
     ? rows.findIndex(
@@ -203,7 +285,7 @@ export function TablePanel({ page }: { page: TextPage }) {
   const columnIndex = editRow?.cells.findIndex((cell) => cell.key === edit?.key) ?? -1;
   const editCell = editRow?.cells[columnIndex];
   const result = capture && copyResult?.capture === capture ? copyResult : undefined;
-  if (!capture || !region || !last || (!cells.length && capture.regions.length === 1))
+  if (!capture || !region || !last || (!rows.length && capture.regions.length === 1))
     return (
       <section aria-label="Table capture">
         <p className="air-help" role="status">
@@ -252,7 +334,7 @@ export function TablePanel({ page }: { page: TextPage }) {
     save({ ...capture, dividers: next.map((cut) => (cut - bounds.xPct) / bounds.wPct) });
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(spreadsheetText(cells));
+      await navigator.clipboard.writeText(spreadsheetText(exportCells()));
       setCopyResult({ capture, state: "copied" });
     } catch {
       setCopyResult({ capture, state: "fallback" });
@@ -261,7 +343,7 @@ export function TablePanel({ page }: { page: TextPage }) {
   return (
     <section aria-label="Table capture">
       <p className="air-label" id="capture-size" role="status">
-        {cells.length} {cells.length === 1 ? "row" : "rows"} × {edges.length - 1}{" "}
+        {rows.length} {rows.length === 1 ? "row" : "rows"} × {edges.length - 1}{" "}
         {edges.length === 2 ? "column" : "columns"}
         {multi && ` · Pages ${capture.regions[0].page.pageIndex + 1}–${last.page.pageIndex + 1}`}
       </p>
@@ -284,68 +366,15 @@ export function TablePanel({ page }: { page: TextPage }) {
           </thead>
           <tbody>
             {rows.map((row, i) => (
-              <tr key={row.part.page.pageIndex + "-" + row.cells[0].key}>
-                {row.cells.map((cell, j) => {
-                  const value = cells[i][j];
-                  const corrected = row.part.corrections?.[cell.key] !== undefined;
-                  return (
-                    <td key={cell.key}>
-                      <button
-                        type="button"
-                        className="pdf-table-cell"
-                        data-corrected={corrected || undefined}
-                        data-dialog-return-focus={`table-${row.part.page.pageIndex}-${cell.key}`}
-                        disabled={!!busyLabel}
-                        tabIndex={i === activeRow && j === activeCol ? 0 : -1}
-                        aria-haspopup="dialog"
-                        aria-label={`Edit row ${i + 1}, column ${j + 1}, ${value || "empty"}${corrected ? ", corrected" : ""}`}
-                        onFocus={() => setCursor({ row: i, col: j })}
-                        onClick={() =>
-                          save({
-                            ...capture,
-                            edit: {
-                              pageIndex: row.part.page.pageIndex,
-                              key: cell.key,
-                              draft: { initial: value, current: value },
-                            },
-                          })
-                        }
-                        onKeyDown={(e) => {
-                          let r = i,
-                            c = j;
-                          switch (e.key) {
-                            case "ArrowUp":
-                              r = Math.max(0, i - 1);
-                              break;
-                            case "ArrowDown":
-                              r = Math.min(rows.length - 1, i + 1);
-                              break;
-                            case "ArrowLeft":
-                              c = Math.max(0, j - 1);
-                              break;
-                            case "ArrowRight":
-                              c = Math.min(row.cells.length - 1, j + 1);
-                              break;
-                            case "Home":
-                              c = 0;
-                              break;
-                            case "End":
-                              c = row.cells.length - 1;
-                              break;
-                            default:
-                              return;
-                          }
-                          e.preventDefault();
-                          const table = e.currentTarget.closest("tbody");
-                          table?.rows[r]?.cells[c]?.querySelector("button")?.focus();
-                        }}
-                      >
-                        {value}
-                      </button>
-                    </td>
-                  );
-                })}
-              </tr>
+              <CapturedRow
+                key={row.part.page.pageIndex + "-" + row.cells[0].key}
+                row={row}
+                index={i}
+                activeColumn={i === activeRow ? activeCol : -1}
+                busy={!!busyLabel}
+                onFocus={setCursor}
+                onEdit={openCell}
+              />
             ))}
           </tbody>
         </table>
@@ -395,7 +424,7 @@ export function TablePanel({ page }: { page: TextPage }) {
       <button
         type="button"
         className="air-button air-button--primary"
-        disabled={!!busyLabel || !cells.length}
+        disabled={!!busyLabel || !rows.length}
         onClick={() => void copy()}
       >
         <Copy size={16} aria-hidden="true" />
@@ -407,7 +436,7 @@ export function TablePanel({ page }: { page: TextPage }) {
         disabled={!!busyLabel || !rows.length}
         onClick={() => {
           const name = (doc?.fileName ?? "document").replace(/\.pdf$/iu, "");
-          const blob = new Blob(["\uFEFF", spreadsheetText(cells, "csv")], {
+          const blob = new Blob(["\uFEFF", spreadsheetText(exportCells(), "csv")], {
             type: "text/csv;charset=utf-8",
           });
           downloadBlob(blob, `${name}-table.csv`);
@@ -430,7 +459,7 @@ export function TablePanel({ page }: { page: TextPage }) {
           id="capture-tsv"
           aria-labelledby="capture-copy-status"
           readOnly
-          value={spreadsheetText(cells)}
+          value={spreadsheetText(exportCells())}
           onFocus={(e) => e.currentTarget.select()}
         />
       )}

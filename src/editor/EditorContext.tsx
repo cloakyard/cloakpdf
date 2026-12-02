@@ -46,7 +46,7 @@ import {
   loadDraft,
   saveDraft,
 } from "./draft-store.ts";
-import { renderPagePreviews } from "../utils/pdf-renderer.ts";
+import { renderPagePreviews, streamPagePreviews } from "../utils/pdf-renderer.ts";
 import { EditorHistory } from "./history.ts";
 import { findEditorTool } from "./tools.ts";
 import { DEFAULT_VIEW, type Layout, type ViewMode, type ViewState } from "./types.ts";
@@ -192,6 +192,7 @@ export function EditorProvider({
     initialFile ? { fileName: initialFile.name, rendered: 0, total: 0 } : null,
   );
   const loadRequest = useRef(0);
+  const loadController = useRef<AbortController | null>(null);
   const [busyLabel, setBusyLabel] = useState<string | null>(null);
   // Synchronous in-flight flag for runBusy's re-entry lock (busyLabel is async
   // state and updates a frame late, too slow to block a fast second invocation).
@@ -261,6 +262,59 @@ export function EditorProvider({
     [],
   );
 
+  const focusPage = useRef(selectedPage);
+  focusPage.current = selectedPage;
+  const previewBytes = doc?.bytes;
+  const previewPages = doc?.pages;
+  useEffect(() => {
+    if (!previewBytes || !previewPages) return;
+    const waiting = new Set(
+      previewPages.filter((p) => p.thumbUrl === undefined).map((p) => p.index),
+    );
+    if (!waiting.size) return;
+    const controller = new AbortController();
+    const batch = new Map<number, string | null>();
+    const flush = () => {
+      if (!batch.size) return;
+      if (controller.signal.aborted || docRef.current?.pages !== previewPages)
+        revokeThumbnails([...batch.values()].filter((url): url is string => Boolean(url)));
+      else replacePreviews(previewBytes, batch);
+      batch.clear();
+    };
+    function* order() {
+      const remaining = waiting.values();
+      while (waiting.size) {
+        // Users can jump ahead while the previous page is being encoded.
+        const focused = focusPage.current;
+        const next = waiting.has(focused) ? focused : remaining.next().value!;
+        waiting.delete(next);
+        yield next;
+      }
+    }
+    void (async () => {
+      try {
+        for await (const { index, url } of streamPagePreviews(
+          previewBytes,
+          order(),
+          controller.signal,
+        )) {
+          batch.set(index, url);
+          if (batch.has(focusPage.current) || batch.size >= 8) flush();
+        }
+      } catch {
+        if (!controller.signal.aborted)
+          for (const page of previewPages) {
+            if (page.thumbUrl === undefined && !batch.has(page.index)) batch.set(page.index, null);
+          }
+      } finally {
+        flush();
+      }
+    })();
+    return () => {
+      controller.abort();
+    };
+  }, [previewBytes, previewPages, replacePreviews]);
+
   const reportPreviewFailure = useCallback(
     (index: number, url: string) => {
       const current = docRef.current;
@@ -274,7 +328,9 @@ export function EditorProvider({
   const retryPreviews = useCallback(async () => {
     const current = docRef.current;
     if (!current || previewRequest.current || busyRef.current) return;
-    const missing = current.pages.filter((page) => !page.thumbUrl).map((page) => page.index);
+    const missing = current.pages
+      .filter((page) => page.thumbUrl === null)
+      .map((page) => page.index);
     if (!missing.length) return;
     const controller = new AbortController();
     previewRequest.current = controller;
@@ -367,6 +423,10 @@ export function EditorProvider({
                 });
               resolve();
             } catch (e) {
+              if (request !== loadRequest.current) {
+                resolve();
+                return;
+              }
               // Surface the failure in the editor's error banner. Every byte
               // transform (Apply) and editor task (draft restore)
               // funnels through here, so this is the one place to wire failure
@@ -427,15 +487,23 @@ export function EditorProvider({
     async (file: File) => {
       if (busyRef.current) return;
       const request = ++loadRequest.current;
+      loadController.current?.abort();
+      const controller = new AbortController();
+      loadController.current = controller;
       setOpening({ fileName: file.name, rendered: 0, total: 0 });
       setError(null);
       setEncryptedFile(null);
       setPendingDraft(null);
       draftKeyRef.current = null; // suspend autosave until re-keyed for this file
       try {
-        const next = await createDocFromFile(file, (rendered, total) => {
-          if (request === loadRequest.current) setOpening({ fileName: file.name, rendered, total });
-        });
+        const next = await createDocFromFile(
+          file,
+          (rendered, total) => {
+            if (request === loadRequest.current)
+              setOpening({ fileName: file.name, rendered, total });
+          },
+          { progressive: true, signal: controller.signal },
+        );
         if (request !== loadRequest.current) {
           revokeThumbnails(next.pages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])));
           return;
@@ -467,6 +535,7 @@ export function EditorProvider({
     if (initialFile) void loadFile(initialFile);
     return () => {
       loadRequest.current += 1;
+      loadController.current?.abort();
     };
   }, [initialFile, loadFile]);
 
@@ -701,7 +770,10 @@ export function EditorProvider({
         // Re-derive page geometry + thumbnails from the new bytes. Keep the
         // objects the transform returned (used to drop just-burned marks), or
         // preserve the current ones (still valid in fraction space).
-        const rebuilt = await createDocFromBytes(bytes, base.fileName);
+        const rebuilt = await createDocFromBytes(bytes, base.fileName, undefined, {
+          progressive: true,
+          signal: loadController.current?.signal,
+        });
         if (request !== loadRequest.current) {
           revokeThumbnails(rebuilt.pages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])));
           return;
@@ -780,7 +852,10 @@ export function EditorProvider({
     if (!draft) return;
     const request = loadRequest.current;
     await runBusy("Restoring your edits…", async () => {
-      const restored = await createDocFromBytes(draft.bytes, draft.fileName);
+      const restored = await createDocFromBytes(draft.bytes, draft.fileName, undefined, {
+        progressive: true,
+        signal: loadController.current?.signal,
+      });
       if (request !== loadRequest.current) {
         revokeThumbnails(restored.pages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])));
         return;

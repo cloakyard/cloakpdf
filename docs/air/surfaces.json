@@ -61,7 +61,8 @@
         "recovery",
         "active-work update deferral",
         "other-tab worker activation",
-        "home update after deferral"
+        "home update after deferral",
+        "Immediate standalone loading feedback, resolved import and abandoned import"
       ],
       "viewports": [
         "320x568",
@@ -83,7 +84,8 @@
         "docs/air/evidence/registry-lifecycle-2026-10-19.json",
         "docs/air/evidence/pwa-update-2026-10-19.json",
         "evidence/public-shell-2026-10-26/checks.json.gz",
-        "evidence/consistency-2026-10-26/checks.json.gz"
+        "evidence/consistency-2026-10-26/checks.json.gz",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air route/utility headers and global recovery/loading implemented. 132 utility header layouts and 88 recovery/loading configurations pass. Copy success/failure, retry focus and reload verified. Tool bodies/editor and physical/assistive acceptance remain separate. Constructor checkpoint: busy intake guarded; compact populated acquisition; standalone orientation gate removed after six landscape entry checks. Full device/assistive acceptance remains open. Registry/lifecycle checkpoint: standalone navigation has a derived standalone-only identity; editor search/preselection and constructor file handoff remain separate live routes. All seven standalone components remain lazy; no redundant standaloneOnly filter remains. PWA updates defer during editor/standalone work; real waiting-worker, two-tab, handoff-race and output checks pass. Human/device validation remains open. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open."
     },
@@ -1404,7 +1406,8 @@
       "validated": false,
       "states": [
         "provider/view/tool registration; overview/focus; undo/redo/reset boundaries; busy guard",
-        "tool/layout preservation; source and consumer audit"
+        "tool/layout preservation; source and consumer audit",
+        "Progressive long-document previews, priority page jump and cancelled revision"
       ],
       "viewports": [
         "176 navigation states across 18 sizes, light/dark and 100/200% root text",
@@ -1417,7 +1420,8 @@
         "docs/air/evidence/editor-wrappers-2026-10-19.json",
         "docs/air/validation.md",
         "docs/air/evidence/registry-lifecycle-2026-10-19.json",
-        "docs/air/simple-actions-2026-11-02.md"
+        "docs/air/simple-actions-2026-11-02.md",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },
@@ -1858,7 +1862,8 @@
         "preview retry",
         "preview retry failure",
         "stale retry",
-        "keyboard focus return"
+        "keyboard focus return",
+        "Queued, ready, and unavailable previews"
       ],
       "viewports": [
         "320x568",
@@ -1877,7 +1882,8 @@
         "docs/air/validation.md",
         "docs/air/evidence/collections-2026-10-14.json",
         "docs/air/evidence/geometry-2026-10-14.json",
-        "docs/air/evidence/preview-recovery-2026-10-14.json"
+        "docs/air/evidence/preview-recovery-2026-10-14.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air inspector/page collection checkpoint. 88 layouts, real staged edits/output/history, boundary and 60-page keyboard focus, scan failure/retry, unavailable preview and native Safari/Firefox 200% zoom reviewed. Shared controls checked through all 22 tools; individual unmigrated panel bodies remain tracked separately. Physical touch/software keyboard, OS IME and assistive speech acceptance remain open. Visible-page coordinate checkpoint: rotation/CropBox/UserUnit placement and crop remapping pass PDF.js output comparison; 48 rotated-page layouts pass. This does not approve pending panel interiors or device/assistive gates. Preview recovery checkpoint: 44 canvas/grid layouts, enlarged text, failed retry, retained drafts/OCR/history, stale results and native Safari/Firefox recovery reviewed. Physical and assistive acceptance remains open; pending tool interiors are not approved by this slice."
     },
@@ -1906,7 +1912,8 @@
         "keyboard focus return",
         "On-page forms, contextual text actions and focused search matches",
         "Fit and centre link destination, bound high-density overlay allocation and restore reference viewport",
-        "Show a transient touch magnifier and dismiss it on interruption or a second finger"
+        "Show a transient touch magnifier and dismiss it on interruption or a second finger",
+        "Pending page, focused-page priority and on-demand erase bitmap"
       ],
       "viewports": [
         "320x568",
@@ -1934,7 +1941,8 @@
         "docs/air/evidence/preview-recovery-2026-10-14.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
-        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json"
+        "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air canvas surround, paper focus and inline field implemented. 68 layouts and direct edit/gesture/output regressions pass. Native Safari/Firefox browser zoom inspected. Physical touch/IME/assistive acceptance remains open. Preview failure handling remains open. Visible-page coordinate checkpoint: rotation/CropBox/UserUnit placement and crop remapping pass PDF.js output comparison; 48 rotated-page layouts pass. This does not approve pending panel interiors or device/assistive gates. Preview recovery checkpoint: 44 canvas/grid layouts, enlarged text, failed retry, retained drafts/OCR/history, stale results and native Safari/Firefox recovery reviewed. Physical and assistive acceptance remains open; pending tool interiors are not approved by this slice."
     },
@@ -1950,7 +1958,8 @@
         "preview retry failure",
         "stale retry",
         "200% root text",
-        "keyboard focus return"
+        "keyboard focus return",
+        "Report failed previews independently of queued pages"
       ],
       "viewports": [
         "320x568",
@@ -1965,7 +1974,11 @@
         "1440x900",
         "1920x1080"
       ],
-      "evidence": ["docs/air/validation.md", "docs/air/evidence/preview-recovery-2026-10-14.json"],
+      "evidence": [
+        "docs/air/validation.md",
+        "docs/air/evidence/preview-recovery-2026-10-14.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
+      ],
       "notes": " Preview recovery checkpoint: 44 canvas/grid layouts, enlarged text, failed retry, retained drafts/OCR/history, stale results and native Safari/Firefox recovery reviewed. Physical and assistive acceptance remains open; pending tool interiors are not approved by this slice."
     },
     {
@@ -2414,14 +2427,16 @@
         "delete and undo",
         "mixed annotation apply",
         "Undo a reference move during destination placement",
-        "Target outline, source view restoration, rotated targets and same-page navigation"
+        "Target outline, source view restoration, rotated targets and same-page navigation",
+        "Test a detail link while its target preview is queued"
       ],
       "viewports": [
         "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox."
       ],
       "evidence": [
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
-        "docs/air/evidence/editor-actions-2026-12-02/review.json"
+        "docs/air/evidence/editor-actions-2026-12-02/review.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": ""
     },
@@ -2663,7 +2678,8 @@
         "reduced motion",
         "Correct a recognised word before writing its invisible text layer",
         "Enter, finish, pause and resume an uncertain-word review",
-        "Preserve reviewed words when replacing a scan fails or when corrections change during a rescan"
+        "Preserve reviewed words when replacing a scan fails or when corrections change during a rescan",
+        "Open and close correction choices on a large scan"
       ],
       "viewports": [
         "1440x900",
@@ -2682,7 +2698,8 @@
         "docs/air/evidence/ocr-2026-10-14.json",
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air OCR controls and responsive review; real OCR, independent rotated/cropped/UserUnit output checks, explicit font/position errors, late-result protection and redaction privacy. Existing native text is preserved once. Physical touch/software keyboard and assistive speech remain open; broader Unicode font support and full product migration are incomplete."
     },
@@ -3201,7 +3218,8 @@
         "Continue across pages, inspect combined rows, omit repeated headers and copy once",
         "Inspect a region edge or divider under the finger",
         "Touch and keyboard control of table dividers",
-        "Tap or navigate to a cell, restore its value, copy and download CSV"
+        "Tap or navigate to a cell, restore its value, copy and download CSV",
+        "Keyboard focus changes in an 800-cell capture"
       ],
       "viewports": [
         "15 Chromium sizes × two themes × two text sizes, plus phone and landscape flows in WebKit and Firefox.",
@@ -3212,7 +3230,8 @@
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
         "docs/air/evidence/editor-usability-2026-12-02/review.json",
-        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Software checks cover local document flows, touch emulation and keyboard input. Physical device acceptance remains separate."
     },
@@ -3677,7 +3696,8 @@
         "missing-page",
         "reduced-motion",
         "forced-colors",
-        "Aligned revisions, inserted or removed pages, and Next change"
+        "Aligned revisions, inserted or removed pages, and Next change",
+        "Shared identical previews and bounded large-page comparisons"
       ],
       "viewports": [
         "320x568",
@@ -3696,7 +3716,8 @@
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/compare-2026-10-14.json",
-        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json",
+        "docs/air/evidence/tool-performance-2026-12-02.json"
       ],
       "notes": "Air comparison inputs, persistent file context, results and shared page navigation. 484 geometry observations, representative visual review, native Safari/Firefox 200%, source/pixel/geometry checks and lifecycle cancellation/cleanup pass. Mobile editor pager also verified. Physical touch and assistive acceptance remain open."
     },

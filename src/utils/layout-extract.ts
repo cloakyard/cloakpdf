@@ -1526,13 +1526,24 @@ export async function recognizePageTextGeometry(
 export async function extractPageTextGeometry(
   file: File,
   pageNumber: number,
-  options: { selectionBounds?: boolean } = {},
+  options: { selectionBounds?: boolean; signal?: AbortSignal } = {},
 ): Promise<LayoutPage | null> {
+  const { signal } = options;
+  signal?.throwIfAborted();
   const pdfjsLib = await getPdfJs();
   const arrayBuffer = await file.arrayBuffer();
+  signal?.throwIfAborted();
   const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer, wasmUrl: PDFJS_WASM_URL });
-  const pdf = await loadingTask.promise;
+  let teardown: Promise<void> | undefined;
+  const cancel = () => {
+    teardown = loadingTask.destroy();
+    // The abort event cannot await cleanup. The caller observes it in finally.
+    void teardown.catch(() => {});
+  };
+  signal?.addEventListener("abort", cancel, { once: true });
   try {
+    const pdf = await loadingTask.promise;
+    signal?.throwIfAborted();
     if (pageNumber < 1 || pageNumber > pdf.numPages) return null;
     const page = await pdf.getPage(pageNumber);
     try {
@@ -1541,6 +1552,7 @@ export async function extractPageTextGeometry(
       page.cleanup();
     }
   } finally {
-    void loadingTask.destroy();
+    signal?.removeEventListener("abort", cancel);
+    await (teardown ?? loadingTask.destroy());
   }
 }

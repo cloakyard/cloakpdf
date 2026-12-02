@@ -67,6 +67,7 @@ export class EditorHistory {
         if (page.thumbUrl) old.add(page.thumbUrl);
         page.thumbUrl = replacements.get(page.index) ?? null;
       }
+    if (!old.size) return [];
     const retained = new Set([
       ...this.thumbUrls(),
       ...livePages.flatMap((page) => (page.thumbUrl ? [page.thumbUrl] : [])),

@@ -6,7 +6,7 @@ export function PreviewRecovery() {
   const { doc, previewRetry, busyLabel } = useEditorRead();
   const { retryPreviews } = useEditorActions();
   const ownsFocus = useRef(false);
-  const missing = doc?.pages.filter((page) => !page.thumbUrl).length ?? 0;
+  const missing = doc?.pages.filter((page) => page.thumbUrl === null).length ?? 0;
   if (!missing) return null;
   return (
     <div className="editor-preview-recovery">

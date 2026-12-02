@@ -64,6 +64,7 @@ async function main() {
   });
   const page = await browser.newPage();
   try {
+    await page.setBypassServiceWorker(true);
     page.setDefaultTimeout(30_000);
     page.on("console", (m) => {
       if (m.type() === "error") errors.push(m.text());
@@ -73,7 +74,37 @@ async function main() {
     );
 
     console.log(`→ Loading ${DEV_URL}`);
-    await page.goto(DEV_URL, { waitUntil: "networkidle2" });
+    await page.goto(DEV_URL, { waitUntil: "domcontentloaded" });
+    await page.waitForSelector("h3");
+
+    // A slow tool import must leave navigation usable and its completion must
+    // never replace a newer selection. Exercise both dev and built chunk names.
+    await page.setRequestInterception(true);
+    const isMergeChunk = (url: string) =>
+      /\/(?:standalone\/MergePdf\.tsx|assets\/MergePdf-[^/]+\.js)(?:\?|$)/.test(url);
+    const pending = page.waitForRequest((request) => isMergeChunk(request.url()));
+    page.on("request", (request) => {
+      if (!isMergeChunk(request.url())) void request.continue();
+    });
+    await clickByText(page, "Merge PDFs");
+    const chunk = await pending;
+    await page.waitForFunction(() =>
+      document
+        .querySelector('.pdf-utility-workspace [role="status"]')
+        ?.textContent?.includes("Opening Merge PDFs"),
+    );
+    await page.click('button[aria-label="CloakPDF home"]');
+    await clickByText(page, "Images to PDF");
+    await page.waitForSelector('input[aria-label="Drop images here"]');
+    const finished = page.waitForResponse((response) => isMergeChunk(response.url()));
+    await chunk.continue();
+    await finished;
+    if (!(await page.$('input[aria-label="Drop images here"]')))
+      throw new Error("A stale tool import replaced the active tool.");
+    await page.setRequestInterception(false);
+    page.removeAllListeners("request");
+    await page.click('button[aria-label="CloakPDF home"]');
+    console.log("  ✓ pending standalone import reports status and respects newer navigation");
 
     // 1. Editor-first entry: dropping a PDF on the home drop zone opens the
     //    canvas editor on that file (the focus page renders). The home page's

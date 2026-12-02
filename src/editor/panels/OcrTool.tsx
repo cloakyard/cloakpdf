@@ -48,6 +48,7 @@ export function OcrPreview() {
   const slice = useToolSlice(OCR_ID);
   const { patchToolState } = useEditorActions();
   const [editWord, setEditWord] = useState({ page: -1, index: 0 });
+  const [wordPickerOpen, setWordPickerOpen] = useState(false);
   if (!doc || !ocrHasPreview(slice, doc)) return null;
   const layout = slice.layout as LayoutPage[];
   const page = doc.pages[selectedPage];
@@ -86,43 +87,49 @@ export function OcrPreview() {
           <h3 className="air-label">Recognised text</h3>
           <pre tabIndex={0}>{text.trim() || "No text detected on this page."}</pre>
           {recognised?.source === "ocr" && recognised.items.length > 0 && (
-            <details hidden={reviewingPage}>
+            <details
+              open={wordPickerOpen}
+              hidden={reviewingPage}
+              onToggle={(event) => setWordPickerOpen(event.currentTarget.open)}
+            >
               <summary className="air-button">Correct a word</summary>
-              <div className="pdf-property-field">
-                <label>
-                  Recognised word
-                  <select
-                    className="air-field"
-                    value={wordIndex}
-                    onChange={(e) =>
-                      setEditWord({ page: selectedPage, index: Number(e.target.value) })
-                    }
-                  >
-                    {recognised.items.map((word, i) => (
-                      <option value={i} key={i}>
-                        {i + 1}. {word.text || "(empty)"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Corrected text
-                  <input
-                    className="air-field"
-                    name="corrected-word"
-                    autoComplete="off"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    value={recognised.items[wordIndex]?.text ?? ""}
-                    onChange={(e) =>
-                      patchToolState(OCR_ID, {
-                        layout: correctWord(layout, recognised, wordIndex, e.currentTarget.value),
-                      })
-                    }
-                  />
-                </label>
-              </div>
+              {wordPickerOpen && !reviewingPage && (
+                <div className="pdf-property-field">
+                  <label>
+                    Recognised word
+                    <select
+                      className="air-field"
+                      value={wordIndex}
+                      onChange={(e) =>
+                        setEditWord({ page: selectedPage, index: Number(e.target.value) })
+                      }
+                    >
+                      {recognised.items.map((word, i) => (
+                        <option value={i} key={i}>
+                          {i + 1}. {word.text || "(empty)"}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Corrected text
+                    <input
+                      className="air-field"
+                      name="corrected-word"
+                      autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={recognised.items[wordIndex]?.text ?? ""}
+                      onChange={(e) =>
+                        patchToolState(OCR_ID, {
+                          layout: correctWord(layout, recognised, wordIndex, e.currentTarget.value),
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              )}
             </details>
           )}
         </section>

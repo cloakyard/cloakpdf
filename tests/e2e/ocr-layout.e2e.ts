@@ -250,6 +250,23 @@ try {
     await page.$eval(".pdf-ocr-preview pre", (n) => n.textContent!),
     /Air readable document/,
   );
+  const manual = ".pdf-ocr-preview details";
+  assert.equal(await page.$(manual + " option"), null);
+  await page.click(manual + " summary");
+  const wordOptions = await page.waitForSelector(manual + " select", { visible: true });
+  assert.ok(
+    await wordOptions!.evaluate((select) => (select as HTMLSelectElement).options.length > 1),
+  );
+  await page.select(manual + " select", "1");
+  await page.click(manual + " summary");
+  await page.waitForSelector(manual + " select", { hidden: true });
+  await page.click(manual + " summary");
+  await page.waitForSelector(manual + " select", { visible: true });
+  assert.equal(
+    await page.$eval(manual + " select", (select) => (select as HTMLSelectElement).value),
+    "1",
+  );
+  await page.click(manual + " summary");
   const settings = ".pdf-ocr-scan-settings";
   const openSettings = async () => {
     if (!(await page.$eval(settings, (el) => (el as HTMLDetailsElement).open)))
@@ -538,6 +555,7 @@ try {
   assert.match(await page.$eval(".pdf-ocr-preview pre", (el) => el.textContent!), /Approved/);
   await page.click(".pdf-ocr-preview details summary");
   const corrected = ".pdf-ocr-preview details input";
+  await page.waitForSelector(corrected, { visible: true });
   await page.$eval(corrected, (el) => (el as HTMLInputElement).select());
   await page.type(corrected, "Corrected");
   assert.match(await page.$eval(".pdf-ocr-preview pre", (el) => el.textContent!), /Corrected/);

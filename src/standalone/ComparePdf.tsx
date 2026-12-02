@@ -420,7 +420,12 @@ export default function ComparePdf() {
                   onClick={() => setCurrentPage(index)}
                 >
                   <span className="pdf-compare-thumbnail">
-                    <img src={(page.thumbA ?? page.thumbB)!} alt="" />
+                    <img
+                      src={(page.thumbA ?? page.thumbB)!}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
                   </span>
                   <span>{pageLabel(page)}</span>
                   <span className="air-help">{pageStatus(page)}</span>
@@ -428,7 +433,11 @@ export default function ComparePdf() {
               ))}
             </div>
           )}
-          <p className="air-help">Visual comparison only. Your original PDFs are unchanged.</p>
+          <p className="air-help">
+            {current.reducedResolution
+              ? "This large page is compared at reduced resolution. Small differences may be harder to see."
+              : "Visual comparison only. Your original PDFs are unchanged."}
+          </p>
         </section>
       )}
     </div>

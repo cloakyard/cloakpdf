@@ -1,6 +1,7 @@
 /** Local PDF comparison. Own every loading task, canvas and temporary URL. */
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 import { pdfjsLib } from "./pdf-renderer.ts";
+import { previewCanvasScale } from "./pdf/raster.ts";
 import { PDFJS_WASM_URL } from "./pdfjs-config.ts";
 import { canvas as canvasColors } from "../config/theme.ts";
 
@@ -15,6 +16,7 @@ export interface PageComparison extends ComparedPages {
   thumbB: string | null;
   diffThumb: string | null;
   diffPercent: number;
+  reducedResolution: boolean;
   width: number;
   height: number;
   widthA: number;
@@ -62,12 +64,25 @@ export function comparePixels(
   return { data, width, height, diffPercent };
 }
 
+/** Reuse a source image only after checking every rendered RGBA value. */
+function samePixels(a: ImageData, b: ImageData) {
+  if (a.width !== b.width || a.height !== b.height) return false;
+  const left = new Uint32Array(a.data.buffer, a.data.byteOffset, a.data.byteLength / 4);
+  const right = new Uint32Array(b.data.buffer, b.data.byteOffset, b.data.byteLength / 4);
+  for (let i = 0; i < left.length; i++) {
+    if (left[i] !== right[i]) return false;
+  }
+  return true;
+}
+
 export function releaseComparisons(results: PageComparison[]) {
+  const urls = new Set<string>();
   for (const result of results) {
     for (const url of [result.thumbA, result.thumbB, result.diffThumb]) {
-      if (url) URL.revokeObjectURL(url);
+      if (url) urls.add(url);
     }
   }
+  for (const url of urls) URL.revokeObjectURL(url);
 }
 
 /** Stop waiting immediately; native reads that cannot abort remain observed. */
@@ -80,12 +95,10 @@ function withAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   });
 }
 
-async function renderPage(page: PDFPageProxy, signal: AbortSignal, thumbnail = false) {
+async function renderPage(page: PDFPageProxy, signal: AbortSignal, scale: number) {
   const canvas = document.createElement("canvas");
   let rendered = false;
   try {
-    const natural = page.getViewport({ scale: 1 });
-    const scale = thumbnail ? 144 / Math.max(natural.width, natural.height, 1) : 1.5;
     const viewport = page.getViewport({ scale });
     canvas.width = Math.max(1, Math.floor(viewport.width));
     canvas.height = Math.max(1, Math.floor(viewport.height));
@@ -142,7 +155,8 @@ async function fingerprintPage(pdf: PDFDocumentProxy, index: number, signal: Abo
   } catch {
     signal.throwIfAborted();
   }
-  const canvas = await renderPage(page, signal, true);
+  const natural = page.getViewport({ scale: 1 });
+  const canvas = await renderPage(page, signal, 144 / Math.max(natural.width, natural.height, 1));
   try {
     const { data } = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
     // This key only proposes a pairing. The displayed difference always uses
@@ -205,19 +219,35 @@ export async function comparePdfFiles(
     }
     const total = pairs.length;
     const results: PageComparison[] = [];
+    let clearOverlay: string | null = null;
     onProgress(0, total);
     for (const [index, pair] of pairs.entries()) {
       signal.throwIfAborted();
       const canvases: HTMLCanvasElement[] = [];
       try {
-        const render = async (pdf: PDFDocumentProxy, number: number | null) => {
-          if (number === null) return null;
-          const canvas = await renderPage(await withAbort(pdf.getPage(number), signal), signal);
+        const [original, modified] = await withAbort(
+          Promise.all([
+            pair.original === null ? null : a.getPage(pair.original),
+            pair.modified === null ? null : b.getPage(pair.modified),
+          ]),
+          signal,
+        );
+        const va = original?.getViewport({ scale: 1 });
+        const vb = modified?.getViewport({ scale: 1 });
+        // Both pages and their union use the same scale, including a tall scan paired with a wide one.
+        const scale = previewCanvasScale(
+          Math.max(va?.width ?? 0, vb?.width ?? 0),
+          Math.max(va?.height ?? 0, vb?.height ?? 0),
+          1.5,
+        );
+        const render = async (page: PDFPageProxy | null) => {
+          if (!page) return null;
+          const canvas = await renderPage(page, signal, scale);
           canvases.push(canvas);
           return canvas;
         };
-        const ca = await render(a, pair.original);
-        const cb = await render(b, pair.modified);
+        const ca = await render(original);
+        const cb = await render(modified);
         signal.throwIfAborted();
         const result: PageComparison = {
           ...pair,
@@ -225,6 +255,7 @@ export async function comparePdfFiles(
           thumbB: null,
           diffThumb: null,
           diffPercent: 100,
+          reducedResolution: scale < 1.5,
           width: Math.max(ca?.width ?? 0, cb?.width ?? 0),
           height: Math.max(ca?.height ?? 0, cb?.height ?? 0),
           widthA: ca?.width ?? 0,
@@ -233,21 +264,34 @@ export async function comparePdfFiles(
           heightB: cb?.height ?? 0,
         };
         if (ca) result.thumbA = await canvasUrl(ca, signal, urls);
-        if (cb) result.thumbB = await canvasUrl(cb, signal, urls);
         if (ca && cb) {
-          const diff = comparePixels(
-            ca.getContext("2d")!.getImageData(0, 0, ca.width, ca.height),
-            cb.getContext("2d")!.getImageData(0, 0, cb.width, cb.height),
-          );
-          const canvas = document.createElement("canvas");
-          canvases.push(canvas);
-          canvas.width = diff.width;
-          canvas.height = diff.height;
-          const context = canvas.getContext("2d");
-          if (!context) throw new Error("Difference canvas unavailable.");
-          context.putImageData(new ImageData(diff.data, diff.width, diff.height), 0, 0);
-          result.diffThumb = await canvasUrl(canvas, signal, urls);
-          result.diffPercent = diff.diffPercent;
+          const pixelsA = ca.getContext("2d")!.getImageData(0, 0, ca.width, ca.height);
+          const pixelsB = cb.getContext("2d")!.getImageData(0, 0, cb.width, cb.height);
+          const exact = samePixels(pixelsA, pixelsB);
+          result.thumbB = exact ? result.thumbA : await canvasUrl(cb, signal, urls);
+          const diff = exact ? null : comparePixels(pixelsA, pixelsB);
+          result.diffPercent = diff?.diffPercent ?? 0;
+          if (diff && diff.diffPercent > 0) {
+            const canvas = document.createElement("canvas");
+            canvases.push(canvas);
+            canvas.width = diff.width;
+            canvas.height = diff.height;
+            const context = canvas.getContext("2d");
+            if (!context) throw new Error("Difference canvas unavailable.");
+            context.putImageData(new ImageData(diff.data, diff.width, diff.height), 0, 0);
+            result.diffThumb = await canvasUrl(canvas, signal, urls);
+          } else {
+            // One transparent pixel covers every unchanged overlay at any page dimensions.
+            if (!clearOverlay) {
+              const canvas = document.createElement("canvas");
+              canvases.push(canvas);
+              canvas.width = canvas.height = 1;
+              clearOverlay = await canvasUrl(canvas, signal, urls);
+            }
+            result.diffThumb = clearOverlay;
+          }
+        } else if (cb) {
+          result.thumbB = await canvasUrl(cb, signal, urls);
         }
         results.push(result);
         onProgress(index + 1, total);

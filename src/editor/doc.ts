@@ -23,9 +23,9 @@ export interface PageMeta {
   index: number;
   widthPt: number;
   heightPt: number;
-  /** Transient PDF.js preview cache; null when unavailable. History may repair
+  /** Transient PDF.js preview cache; undefined while queued, null after a failure. History may repair
    * this field in place without changing the immutable document/geometry. */
-  thumbUrl: string | null;
+  thumbUrl: string | null | undefined;
 }
 
 /** Tagged overlay kinds the editor can place on a page. The roster grows as
@@ -109,74 +109,79 @@ export function nextId(prefix = "obj"): string {
   return `${prefix}-${docSeq.toString(36)}`;
 }
 
-/**
- * Build a {@link CanvasDoc} from an uploaded PDF file.
- *
- * Reads the bytes once for pdf-lib (page dimensions / rotation) and renders
- * every page to a preview thumbnail via PDF.js. `pdf-lib` gets a private copy
- * of the bytes (`slice(0)`) because PDF.js detaches the File's ArrayBuffer to
- * its worker on render — the two readers must not share one buffer.
- *
- * @param file - the dropped PDF.
- * @param onProgress - optional `(rendered, total)` for a determinate bar.
- */
+interface PreviewOptions {
+  progressive?: boolean;
+  signal?: AbortSignal;
+}
+
+/** Read a dropped file once. The resulting buffer becomes the editor's canonical bytes. */
 export async function createDocFromFile(
   file: File,
   onProgress?: (rendered: number, total: number) => void,
+  options?: PreviewOptions,
 ): Promise<CanvasDoc> {
-  const buf = await file.arrayBuffer();
-  const bytes = new Uint8Array(buf);
+  return buildDoc(new Uint8Array(await file.arrayBuffer()), file.name, onProgress, options);
+}
 
-  // pdf-lib gets its own copy so PDF.js's worker-side detach can't strand it.
-  const pdf = await PDFDocument.load(bytes.slice(0));
+/** Own a private copy of transform output without constructing and rereading a File. */
+export function createDocFromBytes(
+  bytes: Uint8Array,
+  fileName: string,
+  onProgress?: (rendered: number, total: number) => void,
+  options?: PreviewOptions,
+): Promise<CanvasDoc> {
+  return buildDoc(bytes.slice(), fileName, onProgress, options);
+}
+
+/** Short documents open with every preview ready. Long documents prioritize the
+ * active page while preparing the remaining previews in the background. */
+async function buildDoc(
+  bytes: Uint8Array,
+  fileName: string,
+  onProgress?: (rendered: number, total: number) => void,
+  options?: PreviewOptions,
+): Promise<CanvasDoc> {
+  options?.signal?.throwIfAborted();
+  // The renderer obtains its own transferable buffer. pdf-lib only reads these bytes.
+  const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
+  options?.signal?.throwIfAborted();
+  const deferred = options?.progressive && pdf.getPageCount() > 8;
   const pages: PageMeta[] = pdf.getPages().map((p, index) => {
     const { width, height } = visiblePageGeometry(p);
     return {
       index,
       widthPt: width,
       heightPt: height,
-      thumbUrl: null,
+      thumbUrl: deferred ? undefined : null,
     };
   });
 
-  onProgress?.(0, pages.length);
-
   // Valid document bytes survive a preview failure. The editor names missing
   // previews and can rebuild them without reopening the file or losing edits.
-  try {
-    const thumbs = await renderPagePreviews(
-      file,
-      pages.map((p) => p.index),
-      onProgress,
-    );
-    for (let i = 0; i < pages.length; i++) pages[i].thumbUrl = thumbs[i] ?? null;
-  } catch {
-    // PDF.js may fail even though pdf-lib has read the document successfully.
+  if (!deferred) {
+    onProgress?.(0, pages.length);
+    try {
+      const thumbs = await renderPagePreviews(
+        bytes,
+        pages.map((p) => p.index),
+        onProgress,
+        options?.signal,
+      );
+      for (let i = 0; i < pages.length; i++) pages[i].thumbUrl = thumbs[i] ?? null;
+    } catch {
+      options?.signal?.throwIfAborted();
+      // A readable PDF can still be edited or exported if its preview fails.
+    }
   }
 
   return {
     id: nextId("doc"),
-    fileName: file.name,
+    fileName,
     bytes,
     pageCount: pages.length,
     pages,
     objects: [],
   };
-}
-
-/**
- * Build a {@link CanvasDoc} from raw bytes (e.g. the output of a `DocTransform`
- * or a multi-file "doc constructor" like Merge). Wraps the bytes in a File and
- * reuses {@link createDocFromFile}, so the returned doc owns a private copy of
- * the bytes.
- */
-export async function createDocFromBytes(
-  bytes: Uint8Array,
-  fileName: string,
-  onProgress?: (rendered: number, total: number) => void,
-): Promise<CanvasDoc> {
-  const file = new File([bytes.slice(0)], fileName, { type: "application/pdf" });
-  return createDocFromFile(file, onProgress);
 }
 
 /** Wrap the doc's current bytes as a File so the existing `pdf-operations`

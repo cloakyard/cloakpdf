@@ -54,7 +54,12 @@ export function LinkDestinationControls({
       <button
         className="air-button"
         type="button"
-        disabled={!!busyLabel || (!preview && !doc?.pages[link.target.pageIndex]?.thumbUrl)}
+        disabled={
+          !!busyLabel ||
+          (!preview &&
+            (!doc?.pages[link.target.pageIndex] ||
+              doc.pages[link.target.pageIndex].thumbUrl === null))
+        }
         onClick={() => {
           if (!doc) return;
           if (preview) {

@@ -14,7 +14,7 @@ import type { BookmarkEntry } from "./pdf/bookmarks.ts";
  * {@link revokeThumbnails}.
  */
 
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentLoadingTask, PDFDocumentProxy } from "pdfjs-dist";
 import * as pdfjsLib from "pdfjs-dist";
 import workerSrc from "pdfjs-dist/build/pdf.worker.min.mjs?worker&url";
 import { PDFJS_WASM_URL } from "./pdfjs-config.ts";
@@ -171,26 +171,38 @@ export async function renderPagesToBlobs(
   }
 }
 
-/** Render only the requested previews. A failed page stays null; successful
- * pages remain usable. Abort/fatal failures release every newly created URL.
- * Callers own the returned URLs. Never use this tolerant path for exports. */
-export async function renderPagePreviews(
-  file: File,
-  pageIndices: number[],
-  onProgress?: (rendered: number, total: number) => void,
+/** Stop a PDF.js worker on cancellation and await the same teardown on exit. */
+function releaseOnAbort(task: PDFDocumentLoadingTask, signal?: AbortSignal) {
+  let teardown: Promise<void> | undefined;
+  const destroy = () => (teardown ??= task.destroy());
+  const abort = () => {
+    void destroy().catch(() => {});
+  };
+  signal?.addEventListener("abort", abort, { once: true });
+  return () => {
+    signal?.removeEventListener("abort", abort);
+    return destroy();
+  };
+}
+
+/** Yield previews as they are ready. Each yielded URL is owned by the consumer. */
+export async function* streamPagePreviews(
+  source: File | Uint8Array,
+  indices: Iterable<number>,
   signal?: AbortSignal,
   maxEdge?: number,
-): Promise<(string | null)[]> {
+): AsyncGenerator<{ index: number; url: string | null }> {
   signal?.throwIfAborted();
-  const data = await file.arrayBuffer();
+  const data = source instanceof Uint8Array ? source.slice() : await source.arrayBuffer();
   signal?.throwIfAborted();
   const task = pdfjsLib.getDocument({ data, wasmUrl: PDFJS_WASM_URL });
-  const previews: (string | null)[] = [];
+  const release = releaseOnAbort(task, signal);
   try {
     const pdf = await task.promise;
-    for (const index of pageIndices) {
+    for (const index of indices) {
       signal?.throwIfAborted();
       let canvas: HTMLCanvasElement | undefined;
+      let url: string | null = null;
       try {
         let scale = PREVIEW_SCALE;
         if (maxEdge) {
@@ -199,21 +211,42 @@ export async function renderPagePreviews(
           scale = Math.min(scale, maxEdge / Math.max(viewport.width, viewport.height));
         }
         ({ canvas } = await renderPage(pdf, index + 1, scale, true, signal));
-        previews.push(await canvasToBlobUrl(canvas));
+        url = await canvasToBlobUrl(canvas);
       } catch {
-        previews.push(null);
+        signal?.throwIfAborted();
       } finally {
         if (canvas) canvas.width = canvas.height = 0;
       }
-      signal?.throwIfAborted();
+      if (signal?.aborted) {
+        if (url) URL.revokeObjectURL(url);
+        signal.throwIfAborted();
+      }
+      yield { index, url };
+    }
+  } finally {
+    await release();
+  }
+}
+
+/** Collect previews, tolerating individual page failures. Never use this recovery path for exports. */
+export async function renderPagePreviews(
+  source: File | Uint8Array,
+  pageIndices: number[],
+  onProgress?: (rendered: number, total: number) => void,
+  signal?: AbortSignal,
+  maxEdge?: number,
+): Promise<(string | null)[]> {
+  const previews: (string | null)[] = [];
+  try {
+    for await (const { url } of streamPagePreviews(source, pageIndices, signal, maxEdge)) {
+      previews.push(url);
       onProgress?.(previews.length, pageIndices.length);
+      signal?.throwIfAborted();
     }
     return previews;
   } catch (error) {
     revokeThumbnails(previews.filter((url): url is string => url !== null));
     throw error;
-  } finally {
-    void task.destroy();
   }
 }
 
@@ -255,13 +288,11 @@ async function withPdfDocument<T>(
 ): Promise<T> {
   signal.throwIfAborted();
   const task = pdfjsLib.getDocument({ data: bytes.slice(), wasmUrl: PDFJS_WASM_URL });
-  const abort = () => void task.destroy();
-  signal.addEventListener("abort", abort, { once: true });
+  const release = releaseOnAbort(task, signal);
   try {
     return await read(await task.promise);
   } finally {
-    signal.removeEventListener("abort", abort);
-    await task.destroy();
+    await release();
   }
 }
 
