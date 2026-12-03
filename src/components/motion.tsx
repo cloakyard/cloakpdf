@@ -16,7 +16,7 @@ export type { Variants };
 
 import { motionMilliseconds } from "../../docs/air/motion.mjs";
 
-function useMediaSnapshot(query: string) {
+export function useMediaSnapshot(query: string) {
   const store = useMemo(() => {
     const media = matchMedia(query);
     return {

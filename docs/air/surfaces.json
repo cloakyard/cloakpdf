@@ -1612,7 +1612,8 @@
         "Quiet compact Export icon, 44×44 target at 100% and 200% text",
         "Prepare, inspect and download the same final PDF with exact byte size",
         "Prioritise the inspected page and keep Download reachable on short screens",
-        "Chapter selection, bookmark read recovery, and named file preview"
+        "Chapter selection, bookmark read recovery, and named file preview",
+        "Live split preview and independent settings on laptops; on-demand preview on compact screens"
       ],
       "viewports": [
         "320x568",
@@ -1643,9 +1644,10 @@
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
         "docs/air/evidence/editor-usability-2026-12-02/review.json",
         "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json",
-        "docs/air/evidence/tool-lifetimes-2026-12-02.json"
+        "docs/air/evidence/tool-lifetimes-2026-12-02.json",
+        "docs/air/evidence/export-preview-2026-12-03/review.json"
       ],
-      "notes": "Air interior implemented. 320 theme/viewport/text cases; real outputs for every format/modifier; source/history unchanged; redaction verified across all formats; Safari/Firefox keyboard and 200% zoom pass. Physical/assistive acceptance remains open. No cancellable processing API; preparation is explicitly protected until settlement."
+      "notes": "Air interior implemented. 320 theme/viewport/text cases; real outputs for every format/modifier; source/history unchanged; redaction verified across all formats; Safari/Firefox keyboard and 200% zoom pass. Physical/assistive acceptance remains open. Closing the preview cancels its background preparation. Download retains modal ownership until settlement."
     },
     {
       "path": "src/editor/FinalPdfPreview.tsx",
@@ -1655,7 +1657,8 @@
       "validated": false,
       "states": [
         "Fit, zoom, pan and change output pages, including invalid input and render retry",
-        "Complete fitted page at 568×320 and enlarged text, stable page entry and continuous redraw"
+        "Complete fitted page at 568×320 and enlarged text, stable page entry and continuous redraw",
+        "Retain inspected page and zoom on option changes; identify document and final output previews"
       ],
       "viewports": [
         "320x568",
@@ -1672,7 +1675,8 @@
       ],
       "evidence": [
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/export-preview-2026-12-03/review.json"
       ],
       "notes": ""
     },

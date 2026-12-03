@@ -166,11 +166,65 @@ try {
       Reflect.deleteProperty(window, "restoreExportUrls");
     });
   });
-  await open();
   const proofButton = ".pdf-export-preview-button";
   const canvas = ".pdf-proof-paper canvas";
   const proofPage = (number: number) =>
     page.waitForSelector(canvas + `[aria-label="Final PDF, page ${number} of 2"]`);
+  const desktop = page.viewport()!;
+  await page.setViewport({ width: 390, height: 844 });
+  await open();
+  assert.equal(await page.$(canvas), null);
+  await page.locator(proofButton).click();
+  await proofPage(1);
+  assert.ok(await page.$eval("#export-dialog-title", (node) => document.activeElement === node));
+  await page.click('button[aria-label="Back to export settings"]');
+  assert.ok(await page.$eval(proofButton, (node) => document.activeElement === node));
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(modal, { hidden: true });
+  await page.setViewport(desktop);
+  await open();
+  await proofPage(1);
+  assert.equal(
+    await page.evaluate(() => (document.activeElement as HTMLInputElement).value),
+    "pdf",
+  );
+  for (const [width, height] of [
+    [1024, 768],
+    [1280, 720],
+    [desktop.width, desktop.height],
+  ]) {
+    await page.setViewport({ width, height });
+    await page.focus('input[name="export-format"]:checked');
+    await page.waitForFunction(() => {
+      const proof = document.querySelector(".pdf-proof-viewport")?.getBoundingClientRect();
+      const options = document.querySelector(".pdf-export-formats")?.getBoundingClientRect();
+      const download = document.querySelector("[data-export-download]")?.getBoundingClientRect();
+      return (
+        proof &&
+        options &&
+        download &&
+        proof.width > 200 &&
+        proof.right <= options.left + 1 &&
+        proof.bottom > options.top &&
+        proof.top < options.bottom &&
+        download.top >= 0 &&
+        download.bottom <= innerHeight
+      );
+    });
+    const initialPreview = await page.$eval(
+      ".pdf-proof-viewport",
+      (node) => node.getBoundingClientRect().top,
+    );
+    await page.$eval('input[aria-label="Strip metadata"]', (input) => input.focus());
+    const afterScroll = await page.$eval(
+      ".pdf-proof-viewport",
+      (node) => node.getBoundingClientRect().top,
+    );
+    assert.ok(
+      Math.abs(afterScroll - initialPreview) <= 1,
+      "Scrolling settings moved the laptop preview",
+    );
+  }
   const pixel = () =>
     page.$eval(canvas, (node) => {
       const bitmap = node as HTMLCanvasElement;
@@ -180,24 +234,33 @@ try {
           .getImageData(Math.floor(bitmap.width / 6), Math.floor(bitmap.height * 0.4), 1, 1).data,
       );
     });
-  await page.click(proofButton);
-  await proofPage(1);
-  assert.ok(await page.$eval("#export-dialog-title", (node) => document.activeElement === node));
   const [red, green] = await pixel();
   assert.ok(red > green + 80, "Original proof should contain a red rectangle");
-  await page.click('button[aria-label="Back to export settings"]');
-  assert.ok(await page.$eval(proofButton, (node) => document.activeElement === node));
+  await page.click('button[aria-label="Next preview page"]');
+  await proofPage(2);
+  await page.click('button[aria-label="Zoom into preview"]');
   await page.click('input[aria-label="Grayscale"]');
-  await page.click(proofButton);
-  await proofPage(1);
+  await proofPage(2);
+  assert.match(
+    await page.$eval('[role="group"][aria-label="Preview zoom"]', (node) => node.textContent!),
+    /2×/,
+  );
   const [r, g, b] = await pixel();
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.getAttribute("aria-label")),
+    "Grayscale",
+    "Rendering a new proof stole focus from the option being edited",
+  );
   assert.ok(
     r > 15 && r < 225 && Math.max(r, g, b) - Math.min(r, g, b) <= 2,
     "Grayscale proof must render the transformed pixels",
   );
+  await page.click('button[aria-label="Zoom out of preview"]');
+  await page.click('button[aria-label="Previous preview page"]');
+  await proofPage(1);
   const inspected = await page.evaluate(async () => {
     const file = Reflect.get(window, "exportProofFile") as File;
-    const description = document.querySelector("#export-dialog-description")!.textContent;
+    const description = document.querySelector(".pdf-export-preview-caption")!.textContent;
     if (
       !description?.includes(file.size.toLocaleString() + " bytes") ||
       !description.includes(file.name)
@@ -248,7 +311,6 @@ try {
   });
   await page.click('button[aria-label="Zoom out of preview"]');
   await proofPage(1);
-  const desktop = page.viewport()!;
   for (const [width, height, font] of [
     [568, 320, 16],
     [320, 568, 32],
@@ -258,6 +320,9 @@ try {
     await page.evaluate((size) => {
       document.documentElement.style.fontSize = size + "px";
     }, font);
+    // The media-query change is asynchronous. Wait for a compact view before choosing Preview.
+    await page.waitForSelector(proofButton + ',button[aria-label="Back to export settings"]');
+    if (await page.$(proofButton)) await page.locator(proofButton).click();
     await page.waitForFunction(() => {
       const panel = document.querySelector(".pdf-dialog__body")!;
       const sheet = panel.getBoundingClientRect();
@@ -335,6 +400,8 @@ try {
 
   await open();
   await select("images");
+  await page.waitForSelector(canvas + '[aria-label="Document, page 1 of 2"]');
+  assert.equal(await page.$('canvas[aria-label^="Final PDF"]'), null);
   await auditAirDialog(page, "export-images", evidence);
   const images = await download();
   const imageNames = unzip(images);
@@ -488,7 +555,6 @@ try {
     if (!(await page.$(modal))) await open();
     await select(format);
     if (format === "pdf") {
-      await page.click(proofButton);
       await page.waitForSelector(canvas + '[aria-label="Final PDF, page 1 of 1"]');
       assert.deepEqual(
         (await pixel()).slice(0, 3),
@@ -496,6 +562,13 @@ try {
         "Preview lost the burned redaction",
       );
       assert.equal(await page.$('input[aria-label="Preview page number"]'), null);
+    } else if (format === "images") {
+      await page.waitForSelector(canvas + '[aria-label="Document, page 1 of 1"]');
+      assert.deepEqual(
+        (await pixel()).slice(0, 3),
+        [30, 41, 59],
+        "Document preview exposed content beneath a pending redaction",
+      );
     }
     const path = await download();
     if (format === "images") {

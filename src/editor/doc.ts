@@ -242,7 +242,7 @@ export function withoutDestructive(objects: CanvasObject[]): CanvasObject[] {
  * down last so they always win on any overlap.
  */
 export async function flattenDestructiveObjects(
-  doc: CanvasDoc,
+  doc: Pick<CanvasDoc, "bytes" | "objects" | "fileName">,
   signal?: AbortSignal,
 ): Promise<Uint8Array> {
   signal?.throwIfAborted();
