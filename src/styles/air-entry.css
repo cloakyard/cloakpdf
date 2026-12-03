@@ -1903,6 +1903,87 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 .pdf-export-preview-button {
   justify-self: start;
 }
+.pdf-export-preview-pane,
+.pdf-export-settings {
+  display: contents;
+}
+.pdf-dialog--split {
+  inline-size: min(1040px, 100%);
+  block-size: min(46rem, calc(var(--pdf-visible-height, 100dvh) - 32px));
+}
+.pdf-dialog--split .pdf-dialog__header {
+  align-items: center;
+  padding: 12px 24px;
+  border-block-end: 1px solid var(--air-line);
+}
+.pdf-dialog--split .pdf-export-body {
+  flex: 1;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  scrollbar-gutter: auto;
+}
+.pdf-dialog--split .pdf-export-preview-pane,
+.pdf-dialog--split .pdf-export-settings {
+  min-inline-size: 0;
+  min-block-size: 0;
+  padding: 16px 20px 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 16px;
+}
+.pdf-dialog--split .pdf-export-preview-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-inline-end: 1px solid var(--air-line);
+}
+.pdf-export-preview-title {
+  margin: 0;
+  font: 500 var(--air-text-label)/1.4 var(--air-font);
+}
+.pdf-dialog--split .pdf-proof-viewport,
+.pdf-export-preview-placeholder {
+  flex: 1 0 112px;
+}
+.pdf-dialog--split .pdf-proof-viewport {
+  /* The viewer fits to clientWidth/Height, so this inset stays outside the paper. */
+  border: 8px solid var(--air-surface-soft);
+  box-shadow: 0 0 0 1px var(--air-line);
+}
+.pdf-dialog--split .pdf-proof-paper {
+  box-shadow: var(--air-shadow-surface);
+}
+.pdf-export-preview-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--air-line);
+  border-radius: var(--air-radius-control);
+  background: var(--air-surface-soft);
+  color: var(--air-ink-secondary);
+  text-align: center;
+}
+.pdf-export-preview-caption {
+  color: var(--air-ink-secondary);
+  font: 400 var(--air-text-meta)/1.5 var(--air-font);
+  overflow-wrap: anywhere;
+}
+.pdf-dialog--split .pdf-export-settings {
+  display: grid;
+  align-content: start;
+  gap: 24px;
+}
+.pdf-dialog--split .pdf-export-formats {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.pdf-dialog--split .pdf-export-footer {
+  padding: 12px 24px;
+}
 .pdf-dialog.pdf-dialog--proof {
   width: min(48rem, 100%);
 }

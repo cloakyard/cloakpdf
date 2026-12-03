@@ -1,0 +1,20 @@
+{
+  "baseline": "83c1136",
+  "surface": "Export document",
+  "captures": {
+    "laptop": "1280-720-light.png",
+    "compactPreview": "390-844-dark-proof.png"
+  },
+  "browserChecks": [
+    "Light and dark Chrome at 16 viewport sizes from 320 to 1920 CSS pixels, at 100% and 200% root text size.",
+    "Chrome and Firefox split layout at 1024×544, 1024×768, 1280×720 and 1366×768. Settings scroll independently and Download stays visible.",
+    "Compact settings, dedicated preview, keyboard return and zoom on narrow and short screens.",
+    "All six output formats, PDF transforms, redactions, failure recovery and byte-identical download of the inspected PDF.",
+    "Changing settings during grayscale preparation stops the obsolete transform. Downloading during the replacement transform encodes each of six pages once."
+  ],
+  "tests": [
+    "tests/e2e/export-dialog.e2e.ts",
+    "tests/e2e/editor-job-lifetime.e2e.ts",
+    "tests/e2e/modal-system.e2e.ts"
+  ]
+}

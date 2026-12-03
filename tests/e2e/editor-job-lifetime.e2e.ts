@@ -1,8 +1,9 @@
 /** Real editor operations can leave while a file read or a raster encode is in flight. */
 import assert from "node:assert/strict";
-import { writeFile } from "node:fs/promises";
+import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { PDFDocument, PDFName } from "@pdfme/pdf-lib";
+import { setTimeout as delay } from "node:timers/promises";
+import { PDFDocument, PDFName, PDFRawStream, decodePDFRawStream, rgb } from "@pdfme/pdf-lib";
 import { launch } from "puppeteer-core";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 
@@ -10,7 +11,7 @@ const dir = createEvidenceDirectory("editor-jobs");
 const pdf = await PDFDocument.create();
 const pages = Array.from({ length: 6 }, () => pdf.addPage([400, 600]));
 // Page 1 receives a pending redaction in the editor. Pages 5 and 6 are truly empty.
-pages[1].drawText("1", { x: 10, y: 10, size: 7 });
+pages[1].drawText("1", { x: 10, y: 10, size: 7, color: rgb(1, 0, 0) });
 const field = pdf.getForm().createTextField("Initials");
 field.addToPage(pages[2], { x: 20, y: 20, width: 40, height: 15, borderWidth: 0 });
 const link = pdf.context.register(
@@ -102,24 +103,14 @@ try {
   await page.click('button[aria-label="Undo"]'); // Remove the pending redaction before testing grayscale.
 
   await tool("Export");
-  await page.click('input[aria-label="Grayscale"]');
+  await page.waitForSelector('.pdf-proof-paper canvas[aria-label="Final PDF, page 1 of 6"]');
   await page.evaluate(() => {
     const encode = Object.getOwnPropertyDescriptor(HTMLCanvasElement.prototype, "toBlob")!;
-    // Call the original with the same Worker before resolving the teardown check.
-    // eslint-disable-next-line @typescript-eslint/unbound-method
-    const terminate = Worker.prototype.terminate;
-    Reflect.set(
-      window,
-      "previewReleased",
-      new Promise<void>((resolve) => {
-        Worker.prototype.terminate = function () {
-          Worker.prototype.terminate = terminate;
-          terminate.call(this);
-          resolve();
-        };
-      }),
-    );
     let count = 0;
+    Reflect.set(window, "holdNextEncode", () => {
+      count = 0;
+      Reflect.deleteProperty(window, "finishEncode");
+    });
     HTMLCanvasElement.prototype.toBlob = function (callback, ...args) {
       const hold = ++count === 1;
       Reflect.set(window, "previewEncodes", count);
@@ -133,8 +124,29 @@ try {
       );
     };
   });
-  await page.click(".pdf-export-preview-button");
+  await page.click('input[aria-label="Grayscale"]');
   await page.waitForFunction(() => Reflect.has(window, "finishEncode"));
+  assert.equal(
+    await page.$(".pdf-proof-paper canvas"),
+    null,
+    "Old proof remained during grayscale preparation",
+  );
+  await page.evaluate(() => {
+    // Observe the running transform's worker after the previous proof has been removed.
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const terminate = Worker.prototype.terminate;
+    Reflect.set(
+      window,
+      "previewReleased",
+      new Promise<void>((resolve) => {
+        Worker.prototype.terminate = function () {
+          Worker.prototype.terminate = terminate;
+          terminate.call(this);
+          resolve();
+        };
+      }),
+    );
+  });
   await page.click('button[aria-label="Close export"]');
   await page.waitForSelector('[data-testid="export-dialog"]', { hidden: true });
   await page.evaluate(() => Reflect.get(window, "finishEncode")());
@@ -147,9 +159,60 @@ try {
     1,
     "Dismissed grayscale preview must stop before the next page",
   );
+  const cdp = await page.createCDPSession();
+  await cdp.send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: dir });
+  await page.evaluate(() => Reflect.get(window, "holdNextEncode")());
+  await tool("Export");
+  await page.waitForFunction(() => Reflect.has(window, "finishEncode"));
+  await page.click('input[aria-label="Grayscale"]');
+  await page.click('input[aria-label="Compress"]');
+  await page.click('input[aria-label="Compress"]');
+  await page.evaluate(() => Reflect.get(window, "finishEncode")());
+  await page.waitForSelector('.pdf-proof-paper canvas[aria-label="Final PDF, page 1 of 6"]');
+  assert.match(
+    await page.$eval(".pdf-export-preview-caption", (node) => node.textContent!),
+    /Page checks_edited\.pdf/,
+  );
+  assert.equal(
+    await page.evaluate(() => Reflect.get(window, "previewEncodes")),
+    1,
+    "Superseded preview transforms must not encode another page",
+  );
+  await page.evaluate(() => Reflect.get(window, "holdNextEncode")());
+  await page.click('input[aria-label="Grayscale"]');
+  await page.waitForFunction(() => Reflect.has(window, "finishEncode"));
+  await page.click("[data-export-download]");
+  await page.evaluate(() => Reflect.get(window, "finishEncode")());
+  await page.waitForSelector('[data-testid="export-dialog"]', { hidden: true });
+  assert.equal(
+    await page.evaluate(() => Reflect.get(window, "previewEncodes")),
+    pages.length,
+    "Download during preview preparation should encode each page exactly once",
+  );
+  const output = "Page checks_grayscale.pdf";
+  for (let attempt = 0; attempt < 100 && !(await readdir(dir)).includes(output); attempt++) {
+    await delay(50);
+  }
+  const downloaded = await PDFDocument.load(await readFile(join(dir, output)));
+  const images = downloaded.context
+    .enumerateIndirectObjects()
+    .map(([, entry]) => entry)
+    .filter(
+      (entry): entry is PDFRawStream =>
+        entry instanceof PDFRawStream &&
+        entry.dict.get(PDFName.of("ColorSpace")) === PDFName.of("DeviceRGB"),
+    );
+  assert.equal(images.length, pages.length);
+  for (const image of images) {
+    const pixels = decodePDFRawStream(image).decode();
+    for (let i = 0; i < pixels.length; i += 3) {
+      assert.equal(pixels[i], pixels[i + 1]);
+      assert.equal(pixels[i], pixels[i + 2]);
+    }
+  }
   assert.deepEqual(errors, []);
   console.log(
-    "PASS abandoned blank scan, sparse text, form, link, pending mark and cancelled grayscale preview.",
+    "PASS abandoned blank scan, sparse text, form, link, pending mark, cancelled grayscale preview and shared preview/download preparation.",
   );
 } finally {
   await browser.close();

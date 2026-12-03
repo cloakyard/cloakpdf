@@ -9,12 +9,28 @@ function releaseCanvas(canvas: HTMLCanvasElement) {
   canvas.width = canvas.height = 0;
 }
 
-export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage: number }) {
-  const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null);
+export function FinalPdfPreview({
+  file,
+  initialPage,
+  initialZoom = 1,
+  onPageChange,
+  onZoomChange,
+  source = false,
+}: {
+  file: File;
+  initialPage: number;
+  initialZoom?: number;
+  onPageChange?: (zeroBasedPage: number) => void;
+  onZoomChange?: (zoom: number) => void;
+  source?: boolean;
+}) {
+  const pageLabel = source ? "Document" : "Final PDF";
+  const [loaded, setLoaded] = useState<{ file: File; pdf: PDFDocumentProxy } | null>(null);
+  const pdf = loaded?.file === file ? loaded.pdf : null;
   const [pageNumber, setPageNumber] = useState(initialPage + 1);
   const [entry, setEntry] = useState(String(initialPage + 1));
   const [submitted, setSubmitted] = useState(false);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(initialZoom);
   const [retry, setRetry] = useState(0);
   const [loadError, setLoadError] = useState(false);
   const [paint, setPaint] = useState<"loading" | "ready" | "error">("loading");
@@ -33,11 +49,12 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
     const url = URL.createObjectURL(file);
     const task = pdfjsLib.getDocument({ url, wasmUrl: PDFJS_WASM_URL });
     setLoadError(false);
-    setPdf(null);
+    setLoaded(null);
+    setPaint("loading");
     void task.promise.then(
-      (loaded) => {
+      (pdf) => {
         if (!active) return;
-        setPdf(loaded);
+        setLoaded({ file, pdf });
       },
       () => {
         if (active) setLoadError(true);
@@ -45,6 +62,8 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
     );
     return () => {
       active = false;
+      if (displayed.current) releaseCanvas(displayed.current.canvas);
+      displayed.current = null;
       const release = () => URL.revokeObjectURL(url);
       void task.destroy().then(release, release);
     };
@@ -64,14 +83,6 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
     observer.observe(host);
     return () => observer.disconnect();
   }, []);
-
-  useEffect(
-    () => () => {
-      if (displayed.current) releaseCanvas(displayed.current.canvas);
-      displayed.current = null;
-    },
-    [],
-  );
 
   useEffect(() => {
     const host = paper.current;
@@ -97,7 +108,7 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
           return;
         }
         canvas.setAttribute("role", "img");
-        canvas.setAttribute("aria-label", `Final PDF, page ${pageNumber} of ${pdf.numPages}`);
+        canvas.setAttribute("aria-label", `${pageLabel}, page ${pageNumber} of ${pdf.numPages}`);
         host.style.width = width + "px";
         // Keep the last sharp view visible while the same page is being redrawn.
         host.replaceChildren(canvas);
@@ -124,7 +135,7 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
       }
     })();
     return () => controller.abort();
-  }, [pdf, pageNumber, space, zoom]);
+  }, [pdf, pageLabel, pageNumber, space, zoom]);
 
   const magnify = (factor: number) => {
     const box = paper.current?.getBoundingClientRect();
@@ -140,12 +151,14 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
       };
     }
     setZoom(factor);
+    onZoomChange?.(factor);
   };
 
   const go = (value: number) => {
     if (!pdf || !Number.isSafeInteger(value) || value < 1 || value > pdf.numPages) return;
     anchor.current = null;
     setPageNumber(value);
+    onPageChange?.(value - 1);
     setEntry(String(value));
     setSubmitted(false);
     viewport.current?.scrollTo(0, 0);
@@ -245,13 +258,17 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
         data-zoomed={zoom > 1 || undefined}
         ref={viewport}
         role="region"
-        aria-label="Final PDF page preview"
+        aria-label={`${pageLabel} page preview`}
         tabIndex={zoom > 1 ? 0 : undefined}
       >
         {(!pdf || paint !== "ready") && (
           <div className="pdf-proof-status">
             <p role="status">
-              {failed ? "This page couldn’t be displayed." : "Rendering final PDF…"}
+              {failed
+                ? "This page couldn’t be displayed."
+                : source
+                  ? "Rendering document…"
+                  : "Rendering final PDF…"}
             </p>
             {failed && (
               <button
@@ -267,7 +284,7 @@ export function FinalPdfPreview({ file, initialPage }: { file: File; initialPage
             )}
           </div>
         )}
-        <div ref={paper} className="pdf-proof-paper" />
+        {pdf && <div ref={paper} className="pdf-proof-paper" />}
       </div>
     </>
   );

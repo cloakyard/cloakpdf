@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ModalCloseButton, ModalShell } from "../components/ModalShell.tsx";
+import { useMediaSnapshot } from "../components/motion.tsx";
 import { downloadBlob, downloadPdf, pdfFilename } from "../utils/file-helpers.ts";
 import { extractLayout, extractMarkdown, layoutToPlainText } from "../utils/layout-extract.ts";
 import {
@@ -33,7 +34,8 @@ import { hasPendingPageChanges, ORGANIZE_ID } from "./panels/OrganizeTool.tsx";
 
 const IMAGE_DPI = 150;
 
-type Intent = "preview" | "download";
+type BuildFile = (signal: AbortSignal) => Promise<File>;
+type PreviewResult = { build: BuildFile } & ({ file: File } | { error: string });
 
 function outputSize(bytes: number) {
   const exact = `${bytes.toLocaleString()} bytes`;
@@ -121,12 +123,14 @@ export function ExportButton() {
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const running = useRef<{ intent: Intent; controller: AbortController } | null>(null);
-  const [intent, setIntent] = useState<Intent>("download");
+  const downloadJob = useRef<AbortController | null>(null);
+  const split = useMediaSnapshot("(min-width: 1024px) and (min-height: 34rem)");
   const [showPreview, setShowPreview] = useState(false);
   const previewButton = useRef<HTMLButtonElement>(null);
   const previewTitle = useRef<HTMLHeadingElement>(null);
-  useEffect(() => () => running.current?.controller.abort(), []);
+  const inspectedPage = useRef(selectedPage);
+  const inspectedZoom = useRef(1);
+  useEffect(() => () => downloadJob.current?.abort(), []);
 
   // Output selection + modifiers. Modifiers only apply to a PDF output.
   const [format, setFormat] = useState<Format>("pdf");
@@ -182,14 +186,21 @@ export function ExportButton() {
 
   // The document with every destructive mark burned in, wrapped as a File for
   // the writers. The single source of bytes for every export format.
+  // Progressive thumbnail updates don't change the bytes for preview or download.
+  const sourceBytes = doc?.bytes;
+  const sourceObjects = doc?.objects;
+  const fileName = doc?.fileName;
   const flattenedFile = useCallback(
     async (signal: AbortSignal): Promise<File> => {
-      if (!doc) throw new Error("No document");
-      const bytes = await flattenDestructiveObjects(doc, signal);
+      if (!sourceBytes || !sourceObjects || fileName === undefined) throw new Error("No document");
+      const bytes = await flattenDestructiveObjects(
+        { bytes: sourceBytes, objects: sourceObjects, fileName },
+        signal,
+      );
       signal.throwIfAborted();
-      return docToFile({ bytes, fileName: doc.fileName });
+      return docToFile({ bytes, fileName });
     },
-    [doc],
+    [sourceBytes, sourceObjects, fileName],
   );
 
   // Build the final PDF by applying the enabled modifiers in a fixed order:
@@ -197,13 +208,13 @@ export function ExportButton() {
   // Each op takes a File and returns bytes, so we re-wrap between steps.
   const buildPdf = useCallback(
     async (signal: AbortSignal): Promise<File> => {
-      if (!doc) throw new Error("No document");
       const tags: string[] = [];
       let file = await flattenedFile(signal);
+      const sourceName = file.name;
       signal.throwIfAborted();
       const next = (b: Uint8Array) => {
         signal.throwIfAborted();
-        file = docToFile({ bytes: b, fileName: doc.fileName });
+        file = docToFile({ bytes: b, fileName: sourceName });
       };
       if (flatten) {
         next(await flattenPdf(file));
@@ -228,50 +239,105 @@ export function ExportButton() {
         tags.push("no-metadata");
       }
       const suffix = tags.length ? `_${tags.join("-")}` : "_edited";
-      return new File([file], pdfFilename(doc.fileName, suffix), { type: "application/pdf" });
+      return new File([file], pdfFilename(sourceName, suffix), { type: "application/pdf" });
     },
-    [doc, flattenedFile, flatten, grayscale, compress, repair, stripMeta, quality],
+    [flattenedFile, flatten, grayscale, compress, repair, stripMeta, quality],
   );
 
-  const [prepared, setPrepared] = useState<{
-    build: typeof buildPdf;
-    file: File;
-    page: number;
+  const isPdf = format === "pdf";
+  const build = isPdf ? buildPdf : flattenedFile;
+  const [prepared, setPrepared] = useState<PreviewResult | null>(null);
+  const current = prepared?.build === build ? prepared : null;
+  const file = current && "file" in current ? current.file : null;
+  const previewError = current && "error" in current ? current.error : null;
+  const fileJob = useRef<{
+    build: BuildFile;
+    controller: AbortController;
+    promise: Promise<File>;
   } | null>(null);
-  const current = prepared?.build === buildPdf && format === "pdf" ? prepared : null;
-  const proof = showPreview && current;
-  const lastBuild = useRef(buildPdf);
-  lastBuild.current = buildPdf;
-  const close = () => {
-    if (running.current?.intent === "download") return;
-    running.current?.controller.abort();
-    running.current = null;
-    setPhase(null);
-    setOpen(false);
-  };
-  const wasPreview = useRef(false);
-  useEffect(() => {
-    if (open && proof) previewTitle.current?.focus({ preventScroll: true });
-    else if (open && wasPreview.current) previewButton.current?.focus();
-    wasPreview.current = Boolean(open && proof);
-  }, [open, proof]);
 
-  // Export owns its progress/error state. The modal protects the working doc;
-  // transforms receive private bytes and never create editor history entries.
-  const prepare = async (action: Intent) => {
-    if (!doc || running.current || busyLabel !== null) return;
-    const request = { intent: action, controller: new AbortController() };
-    const { signal } = request.controller;
-    running.current = request;
-    setIntent(action);
+  // Preview and Download share one byte build, even if Download is pressed mid-render.
+  const getFile = useCallback(() => {
+    if (fileJob.current?.build === build) return fileJob.current.promise;
+    setPrepared(null);
+    const controller = new AbortController();
+    const { signal } = controller;
+    const promise = build(signal).then(
+      (ready) => {
+        signal.throwIfAborted();
+        setPrepared({ build, file: ready });
+        return ready;
+      },
+      (cause: unknown) => {
+        if (!signal.aborted) {
+          fileJob.current = null;
+          setPrepared({
+            build,
+            error: cause instanceof Error && cause.message ? cause.message : "Please try again.",
+          });
+        }
+        throw cause;
+      },
+    );
+    fileJob.current = { build, controller, promise };
+    return promise;
+  }, [build]);
+
+  useEffect(() => {
+    setPrepared(null);
+    return () => {
+      fileJob.current?.controller.abort();
+      fileJob.current = null;
+    };
+  }, [open, build]);
+
+  const previewOnly = !split && showPreview && isPdf;
+  const showPane = split || previewOnly;
+  const canPreview = open && showPane && !!doc && unapplied.length === 0;
+  const loadPreview = useCallback(() => {
+    void getFile().catch(() => {
+      /* The pane displays the preparation error. */
+    });
+  }, [getFile]);
+  useEffect(() => {
+    if (!canPreview) return;
+    // Coalesce quick changes to image-heavy transforms before reading any pages.
+    const timer = window.setTimeout(loadPreview, split ? 200 : 0);
+    return () => window.clearTimeout(timer);
+  }, [canPreview, split, loadPreview]);
+  useEffect(() => {
+    if (!canPreview && !downloadJob.current && !file && fileJob.current) {
+      fileJob.current.controller.abort();
+      fileJob.current = null;
+    }
+  }, [canPreview, file]);
+
+  const close = () => {
+    if (!downloadJob.current) setOpen(false);
+  };
+  const wasPreviewOnly = useRef(false);
+  useEffect(() => {
+    if (open && previewOnly) previewTitle.current?.focus({ preventScroll: true });
+    else if (open && wasPreviewOnly.current) previewButton.current?.focus();
+    wasPreviewOnly.current = open && previewOnly;
+  }, [open, previewOnly]);
+
+  // Transforms receive private bytes and never create editor history entries.
+  const download = async () => {
+    if (!doc || unapplied.length > 0 || downloadJob.current || busyLabel !== null) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    downloadJob.current = controller;
     setError(null);
-    setPhase(action === "preview" ? "Preparing the final PDF…" : "Preparing your download…");
+    setPhase("Preparing your download…");
     try {
+      const file = await getFile();
+      signal.throwIfAborted();
       if (format === "images") {
         setPhase("Rendering PNG pages…");
         const indices = Array.from({ length: doc.pageCount }, (_, i) => i);
         const rendered = await renderPagesToBlobs(
-          await flattenedFile(signal),
+          file,
           indices,
           IMAGE_DPI,
           "image/png",
@@ -296,7 +362,7 @@ export function ExportButton() {
         }
       } else if (format === "contact") {
         setPhase("Building contact sheet…");
-        const sheet = await nupPages(await flattenedFile(signal), "3x3");
+        const sheet = await nupPages(file, "3x3");
         signal.throwIfAborted();
         downloadPdf(sheet, pdfFilename(doc.fileName, "_contact-sheet"));
       } else if (format === "split") {
@@ -311,7 +377,7 @@ export function ExportButton() {
         const parts = entries.map(({ first, last }) =>
           Array.from({ length: last - first + 1 }, (_, i) => first - 1 + i),
         );
-        const pdfs = await splitPdfIntoParts(await flattenedFile(signal), parts, signal);
+        const pdfs = await splitPdfIntoParts(file, parts, signal);
         const { makeZip } = await import("../utils/zip.ts");
         const zip = await makeZip(
           pdfs.map((bytes, i) => ({
@@ -327,7 +393,6 @@ export function ExportButton() {
         setPhase(isMd ? "Building Markdown…" : "Extracting text…");
         const onOcrPage = (done: number, total: number) =>
           setPhase(`Recognising page ${done} / ${total}…`);
-        const file = await flattenedFile(signal);
         const content = isMd
           ? await extractMarkdown(file, { onOcrPage, signal })
           : layoutToPlainText(await extractLayout(file, { onOcrPage, signal }));
@@ -339,34 +404,24 @@ export function ExportButton() {
           `${baseName}.${isMd ? "md" : "txt"}`,
         );
       } else {
-        const file = current?.file ?? (await buildPdf(request.controller.signal));
-        request.controller.signal.throwIfAborted();
-        if (lastBuild.current !== buildPdf)
-          throw new Error("The document changed. Please prepare it again.");
-        if (action === "preview") {
-          setPrepared({ file, build: buildPdf, page: selectedPage });
-          setShowPreview(true);
-          return;
-        }
         downloadBlob(file, file.name);
       }
       setOpen(false);
     } catch (cause) {
-      if (request.controller.signal.aborted) return;
+      if (signal.aborted) return;
       setError(
         cause instanceof Error
           ? cause.message
           : "The download could not be prepared. Please try again.",
       );
     } finally {
-      if (running.current === request) {
-        running.current = null;
+      if (downloadJob.current === controller) {
+        downloadJob.current = null;
         setPhase(null);
       }
     }
   };
 
-  const isPdf = format === "pdf";
   const isText = format === "text" || format === "markdown";
 
   return (
@@ -376,6 +431,8 @@ export function ExportButton() {
         onClick={(event) => {
           event.currentTarget.focus();
           setError(null);
+          inspectedPage.current = selectedPage;
+          inspectedZoom.current = 1;
           setShowPreview(false);
           setOpen(true);
         }}
@@ -396,20 +453,19 @@ export function ExportButton() {
         open={open}
         onClose={close}
         onAfterClose={() => {
-          setPrepared(null);
           setShowPreview(false);
           setChaptersFor(null);
           setOutline(null);
         }}
-        dismissOnBackdrop={!busy || intent === "preview"}
-        dismissOnEscape={!busy || intent === "preview"}
-        panelClassName={proof ? "pdf-dialog--proof" : undefined}
+        dismissOnBackdrop={!busy}
+        dismissOnEscape={!busy}
+        panelClassName={split ? "pdf-dialog--split" : previewOnly ? "pdf-dialog--proof" : undefined}
         labelledBy="export-dialog-title"
         describedBy="export-dialog-description"
         testId="export-dialog"
       >
         <header className="pdf-dialog__header">
-          {proof && (
+          {previewOnly && (
             <button
               type="button"
               className="air-icon-button air-button--quiet"
@@ -430,48 +486,80 @@ export function ExportButton() {
               ref={previewTitle}
               tabIndex={-1}
             >
-              {proof ? "PDF preview" : "Export document"}
+              {previewOnly ? "PDF preview" : "Export document"}
             </h2>
           </div>
-          <ModalCloseButton
-            onClick={close}
-            label="Close export"
-            disabled={busy && intent === "download"}
-          />
+          <ModalCloseButton onClick={close} label="Close export" disabled={busy} />
         </header>
         <div className="air-scroll pdf-dialog__body pdf-export-body">
-          {proof ? (
-            <>
-              <FinalPdfPreview file={proof.file} initialPage={proof.page} />
-              <p id="export-dialog-description" className="pdf-dialog__description">
-                <strong>{outputSize(proof.file.size)}</strong>
-                <br />
-                {proof.file.name}
-              </p>
-            </>
-          ) : (
-            <>
+          {showPane && (
+            <section
+              className="air-scroll pdf-export-preview-pane"
+              aria-label={isPdf ? "PDF preview" : "Document preview"}
+            >
+              {split && (
+                <h3 className="pdf-export-preview-title">
+                  {isPdf ? "PDF preview" : "Document preview"}
+                </h3>
+              )}
+              {file && !unapplied.length ? (
+                <>
+                  <FinalPdfPreview
+                    file={file}
+                    source={!isPdf}
+                    initialPage={inspectedPage.current}
+                    initialZoom={inspectedZoom.current}
+                    onPageChange={(value) => {
+                      inspectedPage.current = value;
+                    }}
+                    onZoomChange={(value) => {
+                      inspectedZoom.current = value;
+                    }}
+                  />
+                  {isPdf && (
+                    <p
+                      className="pdf-dialog__description pdf-export-preview-caption"
+                      id={previewOnly ? "export-dialog-description" : undefined}
+                    >
+                      {file.name} · {outputSize(file.size)}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className="pdf-export-preview-placeholder">
+                  <p role="status" id={previewOnly ? "export-dialog-description" : undefined}>
+                    {unapplied.length
+                      ? "Apply your placed edits to preview this document."
+                      : previewError
+                        ? `Couldn’t prepare the preview. ${previewError}`
+                        : "Preparing preview…"}
+                  </p>
+                  {!unapplied.length && previewError && (
+                    <button type="button" className="air-button" onClick={loadPreview}>
+                      Retry preview
+                    </button>
+                  )}
+                </div>
+              )}
+            </section>
+          )}
+          {!previewOnly && (
+            <div className="air-scroll pdf-export-settings">
               <p id="export-dialog-description" className="pdf-dialog__description">
                 {doc
                   ? `${doc.fileName} · ${doc.pageCount} ${doc.pageCount === 1 ? "page" : "pages"}`
                   : "Choose a format for your download."}
               </p>
-              {isPdf && (
+              {isPdf && !split && (
                 <button
                   type="button"
                   ref={previewButton}
                   className="air-button pdf-export-preview-button"
-                  disabled={!doc || unapplied.length > 0}
-                  aria-disabled={busy || unapplied.length > 0}
-                  aria-busy={busy && intent === "preview"}
-                  onClick={() => void prepare("preview")}
+                  disabled={!doc || unapplied.length > 0 || busy}
+                  onClick={() => setShowPreview(true)}
                 >
                   <Eye size={18} aria-hidden="true" />
-                  {busy && intent === "preview"
-                    ? "Preparing preview…"
-                    : error && intent === "preview"
-                      ? "Retry preview"
-                      : "Preview final PDF"}
+                  Preview final PDF
                 </button>
               )}
               {pendingMarks > 0 && (
@@ -540,6 +628,7 @@ export function ExportButton() {
                         aria-describedby={`export-${value}-hint`}
                         checked={format === value}
                         onChange={() => {
+                          setShowPreview(false);
                           setFormat(value);
                           setError(null);
                         }}
@@ -698,7 +787,7 @@ export function ExportButton() {
                   />
                 </fieldset>
               )}
-            </>
+            </div>
           )}
         </div>
         <footer className="pdf-dialog__footer pdf-export-footer">
@@ -707,33 +796,29 @@ export function ExportButton() {
             role="status"
             aria-live="polite"
             aria-atomic="true"
-            hidden={!!proof && !error && !phase}
+            hidden={previewOnly && !error && !phase}
           >
             {error ? (
               <div className="air-notice air-notice--error">
                 <AlertTriangle size={18} strokeWidth={1.6} aria-hidden="true" />
                 <p>
-                  <strong>
-                    {intent === "preview"
-                      ? "Couldn’t prepare the preview."
-                      : "Couldn’t prepare the download."}
-                  </strong>{" "}
-                  {error} Your document and options are unchanged. Try again.
+                  <strong>Couldn’t prepare the download.</strong> {error} Your document and options
+                  are unchanged. Try again.
                 </p>
               </div>
             ) : (
               <p>
                 {phase ?? "Your document stays on this device."}
-                {busy && intent === "download" && " Keep this window open while it finishes."}
+                {busy && " Keep this window open while it finishes."}
               </p>
             )}
           </div>
           <button
             type="button"
-            onClick={() => void prepare("download")}
+            onClick={() => void download()}
             disabled={!doc || unapplied.length > 0}
             aria-disabled={busy || unapplied.length > 0}
-            aria-busy={busy && intent === "download"}
+            aria-busy={busy}
             className="air-button air-button--primary"
             data-export-download
           >
@@ -741,12 +826,7 @@ export function ExportButton() {
             <span className="air-action-labels">
               {["Download", "Preparing…", "Retry download"].map((label) => {
                 const active =
-                  label ===
-                  (intent === "download" && busy
-                    ? "Preparing…"
-                    : intent === "download" && error
-                      ? "Retry download"
-                      : "Download");
+                  label === (busy ? "Preparing…" : error ? "Retry download" : "Download");
                 return (
                   <span key={label} data-active={active ? "" : undefined} aria-hidden={!active}>
                     {label}
