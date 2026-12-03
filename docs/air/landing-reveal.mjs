@@ -23,7 +23,14 @@ export function mountLandingReveals(
       target.scrollIntoView();
     }
   }
-  if (!win.IntersectionObserver || !win.matchMedia) return;
+  const connection = win.navigator.connection;
+  if (
+    !win.IntersectionObserver ||
+    !win.matchMedia ||
+    connection?.saveData ||
+    win.navigator.deviceMemory <= 4
+  )
+    return;
   const media = win.matchMedia(
     "screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)",
   );
@@ -199,5 +206,12 @@ export function mountLandingReveals(
     options,
   );
   media.addEventListener("change", stop, options);
+  connection?.addEventListener?.(
+    "change",
+    () => {
+      if (connection.saveData) stop();
+    },
+    options,
+  );
   return stop;
 }

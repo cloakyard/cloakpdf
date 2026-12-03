@@ -12,6 +12,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileDropZone } from "../components/FileDropZone.tsx";
 import { PageStack } from "./PageStack.tsx";
+import { MergeStudy } from "./MergeStudy.tsx";
 import { ToolEntry } from "./ToolEntry.tsx";
 import { categories, HOME_CARD_TOOLS, type ToolId } from "../config/tool-registry.ts";
 import { EDITOR_TOOLS } from "../editor/tools.ts";
@@ -138,9 +139,31 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
   const homeRef = useRef<HTMLDivElement>(null);
   const stopReveals = useRef<(() => void) | undefined>(undefined);
   useEffect(() => {
-    if (homeRef.current)
-      stopReveals.current = mountLandingReveals(homeRef.current, { restoreFragment: true });
-    return () => stopReveals.current?.();
+    const home = homeRef.current;
+    if (!home) return;
+    const device = navigator as Navigator & {
+      deviceMemory?: number;
+      connection?: EventTarget & { saveData?: boolean };
+    };
+    stopReveals.current = mountLandingReveals(home, {
+      restoreFragment: true,
+      followReadingLine: true,
+    });
+    const updateResources = () => {
+      const eligible =
+        typeof home.animate === "function" &&
+        typeof window.IntersectionObserver === "function" &&
+        !device.connection?.saveData &&
+        (device.deviceMemory ?? Infinity) > 4;
+      home.toggleAttribute("data-chapter-motion", eligible);
+      if (!eligible) stopReveals.current?.();
+    };
+    updateResources();
+    device.connection?.addEventListener?.("change", updateResources);
+    return () => {
+      device.connection?.removeEventListener?.("change", updateResources);
+      stopReveals.current?.();
+    };
   }, []);
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -230,7 +253,6 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
             documents on your device.
           </p>
         </div>
-        <PageStack />
         <div id="workbench" className="pdf-entry" tabIndex={-1}>
           <FileDropZone
             accept="application/pdf,.pdf"
@@ -246,6 +268,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
             Explore the tools <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
+        <PageStack />
       </section>
 
       <section
@@ -362,10 +385,13 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
                   key={category.key}
                   aria-labelledby={`category-${category.key}`}
                 >
-                  <div className="pdf-category-intro" data-air-reveal="">
-                    <h3 id={`category-${category.key}`}>{category.label}</h3>
-                    <p>{category.description}</p>
-                    <span className="air-reveal-veil" aria-hidden="true" />
+                  <div className="pdf-category-heading">
+                    <div className="pdf-category-intro" data-air-reveal="">
+                      <h3 id={`category-${category.key}`}>{category.label}</h3>
+                      <p>{category.description}</p>
+                      <span className="air-reveal-veil" aria-hidden="true" />
+                    </div>
+                    {category.key === "combine" && <MergeStudy />}
                   </div>
                   <div>
                     {categoryTools.map((tool) => (

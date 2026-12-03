@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.8
+version: 1.8.9
 status: approved
 date: 2026-12-03
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: b6be584642baba6c3028ee069365030611fef0aae8c3345682b98cfbfda06afd
+family-contract-sha256: ae07bd988079daecbaab04ec4512facd3136bb06b118e87510d7445096e48b8b
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.8 — product landing stories** · Direction: **Air** · Updated: **2026-12-03**
+Version: **1.8.9 — frosted glass on product landings** · Direction: **Air** · Updated: **2026-12-03**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -791,7 +791,7 @@ inapplicable states with a reason in the inventory; do not silently skip them.
 ### Landing pages
 
 Cloakyard is the reference for how a public landing unfolds through ordinary
-document scrolling. Each product uses its own subject, materials and actions
+document scrolling. Each product uses its own subject, glass pigment and actions
 within this sequence.
 
 1. **Open with the task.** A quiet family header leads to a short promise, the
@@ -863,18 +863,28 @@ This is social-preview coverage; it does not replace editor or native acceptance
 
 ### Product landing artwork
 
-The official product artwork and its local source establish the identity of
-each landing. Keep its material, silhouettes, colours and settled pose
-recognisable throughout the page. The opening illustration, chapter details
-and closing invitation can each show a different view of that subject.
+Use Cloakyard’s frosted glass for the animated objects on every product landing.
+The opening and its illustrated chapter share a translucent body in the app’s
+primary artwork colour, a softly clouded face, and a narrow bright bevel paired
+with a darker depth edge. Render small identifying details as engravings.
+Overlapping pieces show their separate edges and the build-up of tinted glass.
+Keep the material visible in a still frame in both themes and at phone size.
+Use the same finished object in the static fallback and social card.
+
+Start with the official light and dark app marks. Carry a distinctive outline,
+internal detail and colour relationship from the mark into the opening object
+and its illustrated chapter. Choose motion from the task the app performs. A
+chapter can show a different view or scale of the opening object.
+Keep optical effects inside the decorative artwork. Preserve the official
+product marks, semantic controls, real screenshots and user-created outputs.
 Cloakyard’s wire mobile, turning folio and assembled family mark belong to
 the directory. The product sites use these distinct subjects.
 
 - **Cloakyard:** suspend one unbranded frosted glass object for each productivity
-  app on a balanced wire mobile. Tint each object with its app’s artwork
-  colour in each theme and carry that tint through flight to the shelf.
-  For CloakRoll use the violet ridge of its film mark. For CloakTools use
-  the cobalt case. Etched details distinguish each tool. A narrow
+  app on a balanced wire mobile. Cast the same identifying motifs used on each
+  product landing into its hanging object. Preserve their material and secondary
+  colours through flight and on the shelf: pale ruled PDF glass, portrait résumé,
+  stacked photo, download receiver, sunset film and open toolbox. A narrow
   highlight along the bevel shows the thickness of the glass in both themes.
   Up to six objects fit on a branch, with an open hook for
   growth. Additional apps open another branch at the same scale. Keep the
@@ -889,38 +899,49 @@ the directory. The product sites use these distinct subjects.
   open seventh cell lands last. The completed mark supports explicit replay.
   Keep the static composition and the real product links usable throughout.
   The mobile rests between interactions and uses the static artwork policy below.
-- **PDF:** five white pages start as a compact stack. The four rear sheets spread
+- **PDF:** five milky frosted pages start as a compact stack. Keep their faces
+  nearly clear with a slight blue cast. Use the logo’s offset sheet, turned
+  corner, short rules and divided table. Keep its fine blue edges distinct
+  against both themes. The four rear sheets spread
   left and right over 2,200ms with the shared spatial curve and 60ms stagger,
   keeping their stacking order. The front page and real dropzone stay anchored.
   Settle open after one unveiling; do not loop, reorder, or animate file intake.
-- **Drop:** square teal pixels descend into file, package, disc and archive forms.
+  Two engraved leaves settle into a single binding beside Combine & convert.
+- **Drop:** square teal glass pixels descend into file, package, disc and archive forms.
   Show FILE, PKG, ISO and ZIP once per run, then keep the final form still. Use 720ms
   arrivals, a 3ms bottom-to-top row stagger plus at most 9ms scatter, 180ms
   dispersal with at most 24ms stagger and a 320ms hold between forms. The complete
   sequence stays under five seconds (4,764ms maximum active timeline). Use shared
   spatial/exit curves and linear descent with a gentle landing; never loop.
-  These are illustrative file types, never a simulated real transfer or progress bar.
+  Draw the rounded receiver and descending arrow from the Drop mark.
+  Match an engraved file and receipt at the checksum chapter using an illustrative
+  digest. The real queue screenshot shows transfer progress.
 - **Resume:** a green career path with three milestones gathers into the spine of
-  one white résumé over 3,400ms with the shared spatial curve. Keep the paper's
+  one green glass résumé over 3,400ms with the shared spatial curve. Keep its
   name and content illustrative; do not imply automatic writing or hiring results.
   Settle into a complete static résumé. Keep the headline and real Start
-  blank/sample/import/restore actions stationary.
+  blank/sample/import/restore actions stationary. Show the sample splitting into
+  a PDF to share and an editable JSON copy in the export chapter. Repeat the
+  mark’s green header, circular portrait and short rules.
 - **IMG** uses its coral sun, layered mountain landscape and crop corners.
   The sun rises, the planes settle and the corners frame the composition within
-  3,200ms. Carry the landscape into an image-editing chapter using an
-  illustrative image. Keep the real upload and editor actions independent.
-- **Roll** uses its five-scene photographic filmstrip and its 2,660ms finite
-  arrival. A frame can lead into the explanation of USB import, Finder
-  originals or backup verification. Use sample material for the website.
-- **Tools** uses its three folded documents fanning into a tray over 2,460ms.
-  A folded document can identify a real utility in a chapter on file creation
-  or preparation. Keep install and source destinations accurate for the
-  current release status.
-- Tint illustrative detail with the product’s artwork pigment. Use neutral
-  planes and truthful paper/image colours. The UI's focus, links and controls retain Air.
-  Document lettering inside decorative paper is artwork, not a new UI font.
-  White paper uses the fixed light `paper-ink` and `paper-line` tokens in either
-  theme, alongside the existing `paper-accent`; surrounding controls use live themes.
+  3,200ms. Preserve tonal separation between its sun and ridges in the coral
+  glass. Use the mark’s offset print borders, warm sun and overlapping ridges.
+  Carry its frame through to the portrait and print-sheet chapter.
+  Keep the real upload and editor actions independent.
+- **Roll** uses a violet glass filmstrip with five scenes and a 2,660ms finite
+  arrival. Use the mark’s rectangular sprockets, amber sun and violet ridges.
+  Pick up that scene again when the still and motion originals settle
+  together in a folder. Preserve both outlines in the completed illustration.
+- **Tools** uses three folded samples fanning into a cobalt glass tray over
+  2,460ms. Use the mark’s open case, central latch, wrench and amber-handled
+  screwdriver. Carry its etched file illustration into the creation, preparation
+  and link-routing examples. Keep the original and the prepared copy legible.
+- Match PDF blue, Resume green, IMG coral and Drop teal to the respective Air
+  artwork pigments in each theme. Use the violet ridge of the Roll mark and the
+  cobalt case of the Tools mark. Additional scene colours can identify details
+  within those objects. Document and photograph samples used as product evidence
+  retain their original colours. UI focus, links and controls use Air tokens.
 - Static artwork renders without the animation module. Reduced motion, forced
   colours and constrained/save-data visits do not start decorative motion.
   For this lightweight transform/opacity artwork, constrained means a reported
@@ -2018,8 +2039,11 @@ journeys across all apps; it is not inferred from the pilot alone.
   new editor handoff remains safe. First-install cache feedback must not suppress
   later update notices. Validate with real waiting-worker/two-tab tests and output.
 
-- The landing unveils four rear paper sheets to either side of an anchored front
+- The landing unveils four lightly blue-tinted frosted glass sheets to either side of an anchored front
   sheet, once, using the portable artwork lifecycle. Keep their stacking order and
   the real PDF dropzone fixed throughout. Static/reduced-motion visits show the
-  opened stack. Pause offscreen/hidden and cancel on workspace/privacy departure.
+  opened stack. Keep the faces pale and concentrate the blue at the fine bevel
+  and fold. Preserve enough contrast in the etching to read each page. Repeat
+  the bevel and engraved detail on the two leaves that join
+  in Combine & convert. Pause offscreen/hidden and cancel on workspace/privacy departure.
   This replaces the landing shader; no editor decoration or animation dependency.

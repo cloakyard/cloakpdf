@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { launch } from "puppeteer-core";
+import sharp from "sharp";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 
 const output = createEvidenceDirectory("cloakpdf-air-artwork");
@@ -15,6 +16,7 @@ const browser = await launch({
 const layouts: unknown[] = [];
 const lifecycle: string[] = [];
 const errors: string[] = [];
+const faceColours: Record<string, number[]> = {};
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -52,6 +54,7 @@ try {
           await new Promise(requestAnimationFrame);
           const root = document.querySelector<HTMLElement>(".pdf-page-stack")!;
           const sheets = [...root.querySelectorAll<HTMLElement>(".pdf-page-stack-sheet")];
+          const browse = document.querySelector(".pdf-file-browse")!.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             contained: sheets.every((sheet) => {
@@ -65,6 +68,8 @@ try {
             animations: root.getAnimations({ subtree: true }).length,
             paperInk: getComputedStyle(root.querySelector(".pdf-page-stack-front")!).color,
             input: Boolean(document.querySelector("input[type=file]:not(:disabled)")),
+            browseVisible: browse.top >= 0 && browse.bottom <= innerHeight,
+            bound: getComputedStyle(document.querySelector("[data-merge-cover]")!).opacity,
           };
         }, text);
         assert.equal(state.overflow, false, JSON.stringify({ width, height, theme, text, state }));
@@ -77,9 +82,43 @@ try {
         assert.equal(
           state.paperInk,
           "rgb(32, 35, 41)",
-          "White paper keeps readable dark ink in both themes",
+          "The glass engraving keeps readable dark ink in both themes",
         );
         assert.equal(state.input, true);
+        if (text === 16) assert.ok(state.browseVisible, `Browse files at ${width}×${height}`);
+        assert.equal(state.bound, "1");
+        if (width === 1440 && text === 16) {
+          const front = await page.$(".pdf-page-stack-front");
+          assert.ok(front);
+          const image = sharp(await front.screenshot());
+          const box = await image.metadata();
+          const pixels = await image
+            .extract({
+              left: Math.floor(box.width * 0.45),
+              top: Math.floor(box.height * 0.32),
+              width: Math.floor(box.width * 0.05),
+              height: Math.floor(box.height * 0.08),
+            })
+            .removeAlpha()
+            .raw()
+            .toBuffer();
+          const colour = [0, 1, 2].map((channel) => {
+            const values = pixels.filter((_, index) => index % 3 === channel).sort();
+            return values[Math.floor(values.length / 2)];
+          });
+          faceColours[theme] = colour;
+          const [red, green, blue] = colour;
+          assert.ok(
+            blue >= green && green >= red && blue - red <= 32,
+            `Cool neutral frost: ${colour.join(",")}`,
+          );
+          const lower = theme === "light" ? 175 : 135;
+          const upper = theme === "light" ? 235 : 205;
+          assert.ok(
+            green >= lower && green <= upper,
+            `Readable ${theme} glass face: ${colour.join(",")}`,
+          );
+        }
         layouts.push({ width, height, theme, text, ...state });
         if (text === 16 && [320, 390, 1280, 1440].includes(width))
           await page.screenshot({
@@ -162,6 +201,39 @@ try {
           document.querySelector<HTMLElement>(".pdf-page-stack")!.dataset.artState === "complete",
       );
       assert.deepEqual(await geometry(), before, "Front sheet and real entry must remain anchored");
+      const mergePose = (fraction: number) =>
+        p.$eval(
+          ".pdf-merge-study",
+          async (art, viewportFraction) => {
+            scrollTo({
+              top: scrollY + art.getBoundingClientRect().top - innerHeight * viewportFraction,
+              behavior: "instant",
+            });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            return {
+              cover: Number(getComputedStyle(art.querySelector("[data-merge-cover]")!).opacity),
+              spread:
+                art.querySelector('[data-merge-leaf="2"]')!.getBoundingClientRect().right -
+                art.querySelector('[data-merge-leaf="1"]')!.getBoundingClientRect().left,
+            };
+          },
+          fraction,
+        );
+      if (
+        await p.evaluate(() =>
+          CSS.supports("(animation-timeline: view()) and (animation-range: entry)"),
+        )
+      ) {
+        const loose = await mergePose(0.95);
+        const mid = await mergePose(0.68);
+        const bound = await mergePose(0.34);
+        assert.equal(loose.cover, 0);
+        assert.ok(mid.cover > loose.cover && mid.cover < bound.cover);
+        assert.equal(bound.cover, 1);
+        assert.ok(bound.spread < mid.spread && mid.spread < loose.spread);
+        assert.equal((await mergePose(0.68)).spread, mid.spread);
+      }
       assert.equal(
         await p.$eval(".pdf-page-stack", (e) => e.getAnimations({ subtree: true }).length),
         0,
@@ -194,6 +266,11 @@ try {
         await p.$eval(".pdf-page-stack", (e) => e.getAnimations({ subtree: true }).length),
         0,
       );
+      assert.equal(
+        await p.$eval(".pdf-merge-study", (e) => e.getAnimations({ subtree: true }).length),
+        0,
+      );
+      assert.equal(await p.$$eval('[data-air-reveal="pending"]', (blocks) => blocks.length), 0);
       lifecycle.push(mode);
     }
     await ctx.close();
@@ -201,7 +278,7 @@ try {
   assert.deepEqual(errors, []);
   await writeFile(
     resolve(output, "results.json"),
-    JSON.stringify({ layouts, lifecycle, errors }, null, 2),
+    JSON.stringify({ layouts, lifecycle, faceColours, errors }, null, 2),
   );
   console.log(
     `PASS: ${layouts.length} layouts, finite unveiling, lifecycle/fallbacks and real file entry.`,

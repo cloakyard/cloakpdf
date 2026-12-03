@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef } from "react";
 import { mountAirArtwork } from "../../docs/air/artwork.mjs";
 
+import { PdfGlassDefinitions } from "./PdfGlass.tsx";
+
 const sheets = [
   {
     closed: "translate(-10px, 11px) rotate(-3deg)",
@@ -51,6 +53,7 @@ export function PageStack() {
 
   return (
     <div className="pdf-page-stack air-artwork" ref={stack}>
+      <PdfGlassDefinitions />
       <div className="pdf-page-stack-board" aria-hidden="true">
         {sheets.map((sheet, index) => (
           <div
@@ -58,17 +61,28 @@ export function PageStack() {
             key={sheet.open}
             style={{ transform: sheet.open, zIndex: index + 1 }}
           >
-            <span className="pdf-page-stack-rules" />
+            <svg className="pdf-glass-face" viewBox="0 0 276 332" preserveAspectRatio="none">
+              <use href="#pdf-glass-photo" filter="url(#pdf-glass-pigment)" />
+            </svg>
           </div>
         ))}
         <div className="pdf-page-stack-sheet pdf-page-stack-front">
+          <svg className="pdf-glass-face" viewBox="0 0 276 332" preserveAspectRatio="none">
+            <use href="#pdf-glass-leaf" width="276" height="332" />
+            <use
+              className="pdf-grid-etch"
+              href="#pdf-report-grid"
+              x="48"
+              y="169"
+              width="160"
+              height="105"
+            />
+          </svg>
           <p>
             An idea
             <br />
             worth keeping.
           </p>
-          <span className="pdf-page-stack-rules" />
-          <span className="pdf-page-stack-short-rule" />
         </div>
       </div>
       <button
