@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.9
+version: 1.8.10
 status: approved
 date: 2026-12-03
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 48fc4839e5693023c5807f4e4e831301a7252a24c1ea4e4478d6cd9275044c0c
+family-contract-sha256: 448f039db5a4814bb932d2e839b14385801c713a9b19323a0f08bf281c83e847
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.9 — frosted glass on product landings** · Direction: **Air** · Updated: **2026-12-03**
+Version: **1.8.10 — identity and storytelling on product landings** · Direction: **Air** · Updated: **2026-12-03**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -792,7 +792,8 @@ inapplicable states with a reason in the inventory; do not silently skip them.
 
 Cloakyard is the reference for how a public landing unfolds through ordinary
 document scrolling. Each product uses its own subject, glass pigment and actions
-within this sequence.
+within this sequence. The directory introduces a family of apps. A product
+landing follows one workflow from the visitor’s starting point to a useful result.
 
 1. **Open with the task.** A quiet family header leads to a short promise, the
    real primary action and one product-specific illustration. Place related
@@ -817,12 +818,18 @@ within this sequence.
 
 The directory groups its real entries by platform. Every app has a name,
 purpose, platform or release status, product destination and source. KERR
-remains a text exploration link with brief context. A product site groups
-its own workflows and retains its existing entry points and supported claims.
+has an exploration link, brief context and a decorative light ring that tilts
+with scroll. When focus or a tap selects an app, its caption names the app and
+explains its platform. Native captions can name the verified implementation
+language and intended OS release, as in “Native Swift app for macOS 27”.
+List the actual minimum OS, architecture and release status at the destination.
+Reserve enough caption space for the longest selection, including at 200% text
+on a narrow phone. Selection keeps the links and next chapter in place.
 
 When an object travels between sections, reserve space at both ends and a
 clear path past headings, copy, official marks, links and focus rings.
-Give the object one visible owner throughout the handoff. Once it lands,
+Keep the same shape, proportions and active appearance from the opening through
+flight to its destination. Give the object one visible owner. Once it lands,
 keep it beside its subject during further downward scroll. Reverse the
 handoff when the reader crosses that section again. Preserve the browser’s
 wheel, touch, keyboard and scrollbar behaviour. Confine an optional drag
@@ -840,7 +847,9 @@ screenshot frames, badges, counts or extra footer rows. Product names, truthful
 copy and the original mark remain distinct. The fixed light image is the same
 in light and dark sharing clients; it is an output artifact, not a responsive UI.
 
-Reuse the existing landing artwork at its complete static/reduced-motion pose.
+Capture the shipped hero in its complete static or reduced-motion pose. The
+directory card shows its registered app marks on the wire. Each product card
+shows the original task illustration from its own opening.
 The shared `render-social.mjs` captures only that decorative region from a local
 production build, never a document, editor session or native screenshot. It uses
 a fresh browser context, blocks outside network requests and keeps all generation
@@ -863,48 +872,42 @@ This is social-preview coverage; it does not replace editor or native acceptance
 
 ### Product landing artwork
 
-Use Cloakyard’s frosted glass for the animated objects on every product landing.
-Make most of each object clear, milky or smoke-grey in both appearances. Let a
-small edge, one working detail or a finished mark carry the app’s primary
-colour. Use the same accent in the opening and chapter. Model depth with a
-frosted face, a bright bevel, a darker contact edge and visible overlap. Etch
-fine detail into the face and keep the input and result readable at phone size.
-Keep the material visible in a still frame in both themes and at phone size.
-Use the same finished object in the static fallback and social card.
+Use the registered circular mark in its light or dark appearance wherever the
+object identifies an app. Preserve its proportions and the registration of the
+painted silhouette. On the family directory, that identity is the subject of
+the mobile. On a product site, the mark identifies the brand and the hero
+illustrates a real operation in an original composition. Show a recognisable
+input, the change the app makes, and a result the visitor can identify in a
+still frame. Carry a detail from that operation into the relevant chapter.
 
-Use the official light and dark marks as references for colour and finish.
-Develop an original illustration around a real operation. A reader should be
-able to identify the input and the result from the settled artwork, such as
-two numbered leaves joined at a spine. A smaller detail of that operation
-can carry the story from the opening into the chapter.
+Use the brand master as a reference for the finish of frosted glass. Keep most
+glass clear, milky or smoke-grey. Carry the app’s primary colour through one
+continuous edge or working detail, visibly enough to recognise at phone size
+in both themes. A softly lit face, narrow bevel and darker contact edge give
+the glass depth. Give paper, photographs and printed ink their own material. Test the actual ink against its immediate surface, in both themes
+and at phone size. Keep essential words in live text beside the illustration.
+Real screenshots and user-created outputs retain their original appearance.
 
-Use the official marks where the interface identifies a product. Keep logo
-paths, badges and miniature replicas out of the task illustrations. Keep the
-glass treatment inside the artwork, with actual screenshots and user-created
-outputs shown in their original form.
-Cloakyard’s wire mobile, turning folio and assembled family mark belong to
-the directory. The product sites use these distinct subjects.
+Cloakyard’s wire mobile, turning folio and assembled family mark belong to the
+directory. Each product below has its own subject and useful action.
 
-- **Cloakyard:** suspend one unbranded frosted glass object for each productivity
-  app on a balanced wire mobile. Cast the same identifying motifs used on each
-  product landing into its hanging object. Each piece shows a small operation: bind
-  pages, arrange career milestones, frame a crop, finish a download, pair still
-  and motion exposures, or prepare a file. Preserve the material and secondary
-  colours through flight and on the shelf. A narrow
-  highlight along the bevel shows the thickness of the glass in both themes.
-  Up to six objects fit on a branch, with an open hook for
-  growth. Additional apps open another branch at the same scale. Keep the
-  official marks beside the app names in the directory. A visitor can tug an
-  object or use the keyboard to nudge it. Ordinary page scrolling takes the
-  objects to their shelves. Each stays in its app row as the reader continues
-  down the page. Scrolling back past its landing point reverses the handoff.
-  The principles folio opens at a fixed spine. The cover opens first, then
-  the illustrated leaf turns to reveal the final spread. Its engraved glass
-  leaves, the landing header mark and the invitation carry the soft finish
-  of the mobile. At the invitation, the six cubes arrive one by one and the
-  open seventh cell lands last. The completed mark supports explicit replay.
-  Keep the static composition and the real product links usable throughout.
-  The mobile rests between interactions and uses the static artwork policy below.
+- **Cloakyard:** suspend each app’s official round web mark from the centre of its
+  top edge. Use the registered light and dark assets throughout the journey.
+  Each rod end supports one mark or another rod. A lone mark hangs directly
+  from its support. Each branch holds up to six apps. Additional apps open
+  another branch at the same scale. A visitor can tug a mark or use the
+  keyboard to nudge it. Scrolling takes each mark to its own shelf beside the
+  app name. It stays there on further downward scroll and retraces its path
+  when the reader returns. In Curiosity, a luminous disk turns around KERR’s
+  shadow as the reader passes. Its exploration and source links remain in flow.
+  The principles folio has a frosted cover over three matte paper leaves.
+  A sealed letter, an unfolded pattern and a stitched binding illustrate
+  privacy, openness and care. Keep the spine fixed as the reader turns pages
+  by scrolling or choosing a heading. The invitation assembles the same blue
+  glass mark used in the site header. Six cubes arrive one by one, with the
+  open seventh cell last. The completed mark supports explicit replay.
+  The mobile rests between interactions. Each chapter has a still composition
+  under the static artwork policy below.
 - **PDF:** five milky frosted pages start as a compact stack. Keep their faces
   nearly clear with a slight blue cast. Give the leaves different engraved
   subjects and a page order. Keep their fine blue edges distinct
@@ -947,8 +950,10 @@ the directory. The product sites use these distinct subjects.
   cobalt case of the Tools mark. Additional scene colours can identify details
   within those objects. Document and photograph samples used as product evidence
   retain their original colours. UI focus, links and controls use Air tokens.
-- Static artwork renders without the animation module. Reduced motion, forced
-  colours and constrained/save-data visits do not start decorative motion.
+- Render the settled artwork and its task, destination and source links before
+  loading optional motion, including on a direct link to a later chapter.
+  Reduced motion, forced colours and constrained/save-data visits keep that
+  readable composition.
   For this lightweight transform/opacity artwork, constrained means a reported
   device memory of 4 GiB or less. Missing memory information is not a restriction.
   Never gate it on CPU count: WebKit's privacy-rounded four-thread value is not
