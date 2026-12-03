@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
-import { defaultClientConditions, defineConfig } from "vite-plus";
+import { defaultClientConditions, defaultExclude, defineConfig } from "vite-plus";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -58,6 +58,7 @@ function pdfjsWasmAssets() {
 
 export default defineConfig({
   test: {
+    exclude: [...defaultExclude, ".agents/skills/**", ".claude/skills/**"],
     // Vitest v4 compatibility: preserve mock call history.
     // Remove after tests no longer rely on calls from setup or earlier tests.
     // https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
