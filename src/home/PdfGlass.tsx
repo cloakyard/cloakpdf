@@ -26,10 +26,41 @@ export function PdfGlassDefinitions() {
           <feBlend in="engraving" in2="pigment" mode="hard-light" />
           <feComposite in2="SourceAlpha" operator="in" />
         </filter>
-        <symbol id="pdf-report-grid" viewBox="42 58 45 30">
-          <g fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="45" y="61" width="39" height="24" rx="2" strokeWidth="1.8" />
-            <path d="M45.8 69.5h37.3M61.5 70v14" strokeWidth="1.5" />
+        <symbol id="pdf-field-ridge" viewBox="0 0 100 49">
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M2 39 24 17l10 8L53 4l18 21 8-7 19 21M13 40l14-13 6 5 14-16 6 4 6-7m-8-7-3 13m18 3 6 10 7-5 10 12" />
+            <path
+              d="M2 43c19-3 30-1 43 0s32 3 52-1M8 47l24-1m11 2 21-1"
+              opacity=".64"
+              strokeWidth="1.1"
+            />
+            <circle cx="83" cy="10" r="4" />
+          </g>
+        </symbol>
+        <symbol id="pdf-field-bridge" viewBox="0 0 100 49">
+          <g
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M2 29h96M4 33h91M18 29V9l3-2 2 2v20m54 0V9l2-2 3 2v20M2 26Q13 22 21 8q27 37 58 0 6 15 19 18" />
+            <path
+              d="M8 24v5m6-10v10m17-12v12m8-8v8m9-6v6m10-6v6m9-10v10m23-9v9M18 33l-2 9m7-9 2 9m53-9-2 8m6-8 2 7"
+              strokeWidth="1.3"
+            />
+            <path
+              d="M2 44q15-3 30 0t32 0 33-1M27 48l19-1m23 0 9-1"
+              opacity=".68"
+              strokeWidth="1.1"
+            />
           </g>
         </symbol>
         <symbol id="pdf-glass-leaf" viewBox="0 0 276 332" preserveAspectRatio="none">

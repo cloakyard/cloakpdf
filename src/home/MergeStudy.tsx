@@ -13,6 +13,7 @@ export function MergeStudy() {
         <g data-merge-cover="">
           <use href="#pdf-glass-leaf" x="-14" y="-9" width="199" height="131" />
           <path d="M81 0q4 2 8 0v113q-4 2-8 0z" fill="url(#merge-spine)" />
+          <path className="pdf-merge-rule" d="M84 8v96" />
         </g>
         <g data-merge-leaf="1">
           <use href="#pdf-glass-leaf" x="-5" y="-5" width="92" height="118" />
@@ -20,11 +21,14 @@ export function MergeStudy() {
             01
           </text>
           <path className="pdf-merge-rule" d="M10 31H71M10 86h43m-43 5h30" />
-          <g className="pdf-merge-print" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d="m9 71 16-23 8 10 12-17 25 30ZM18 69l9-12 5 4m4-3 9-11 7 10 3-2 11 15" />
-            <path d="m25 48 1 7m19-14-1 9 4 3M9 75h62" />
-            <circle cx="61" cy="45" r="4" />
-          </g>
+          <use
+            className="pdf-field-etch"
+            href="#pdf-field-ridge"
+            x="8"
+            y="38"
+            width="65"
+            height="43"
+          />
         </g>
         <g transform="translate(86)">
           <g data-merge-leaf="2">
@@ -34,8 +38,8 @@ export function MergeStudy() {
             </text>
             <path className="pdf-merge-rule" d="M11 31h60m-60 55h46m-46 5h27" />
             <use
-              className="pdf-grid-etch"
-              href="#pdf-report-grid"
+              className="pdf-field-etch"
+              href="#pdf-field-bridge"
               x="9"
               y="37"
               width="64"

@@ -2,7 +2,7 @@
 
 3 December 2026 · Local production build · Air 1.8.9
 
-The opening puts the PDF picker alongside the five-sheet fan on wide screens and ahead of it on phones. In **Combine & convert**, two numbered sample sheets settle into one open volume. Both page numbers remain visible. The folded report, staggered backing and engraved table follow the [light](../../public/cloakpdf-mark-light.svg) and [dark](../../public/cloakpdf-mark-dark.svg) product marks. The local raster preserves the Cloakyard glass object’s photographed bevel and transmission. The privacy chapter still describes optional downloads and ends with the source link. **Editor** in the navigation returns to file intake.
+The opening puts the PDF picker alongside the five-sheet fan on wide screens and ahead of it on phones. In **Combine & convert**, two numbered sample sheets settle into one open volume. Both page numbers remain visible. The fan opens on a numbered mountain sketch with a proofreader’s tick. In the toolkit, the mountain and a separately drawn suspension bridge become facing pages with one spine. The local raster preserves the Cloakyard glass object’s photographed bevel and transmission. The privacy chapter still describes optional downloads and ends with the source link. **Editor** in the navigation returns to file intake.
 
 ![The five glass sheets, the engraved two-page spread in both themes and the generated social preview](evidence/landing-story-2026-12-03.jpg)
 

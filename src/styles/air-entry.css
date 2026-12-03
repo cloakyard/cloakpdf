@@ -402,7 +402,7 @@ textarea.editor-inline-text {
   forced-color-adjust: none;
   view-timeline-name: --pdf-merge;
 }
-.pdf-grid-etch {
+.pdf-field-etch {
   color: color-mix(in srgb, var(--air-paper-ink) 78%, var(--air-light-cloakpdf));
 }
 .pdf-merge-number {
@@ -416,9 +416,11 @@ textarea.editor-inline-text {
   stroke: color-mix(in srgb, var(--air-paper-ink) 38%, transparent);
   stroke-width: 1.1;
 }
-.pdf-merge-print {
-  stroke: color-mix(in srgb, var(--air-paper-accent) 18%, var(--air-paper-ink));
-  stroke-width: 0.95;
+.pdf-folio-number {
+  fill: var(--air-paper-ink);
+  font:
+    italic 23px Georgia,
+    serif;
 }
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {

@@ -62,7 +62,21 @@ export function PageStack() {
             style={{ transform: sheet.open, zIndex: index + 1 }}
           >
             <svg className="pdf-glass-face" viewBox="0 0 276 332" preserveAspectRatio="none">
-              <use href="#pdf-glass-photo" filter="url(#pdf-glass-pigment)" />
+              {index === 0 ? (
+                <use href="#pdf-glass-photo" filter="url(#pdf-glass-pigment)" />
+              ) : (
+                <use href="#pdf-glass-leaf" width="276" height="332" />
+              )}
+              {index === 1 && (
+                <use
+                  className="pdf-field-etch"
+                  href="#pdf-field-bridge"
+                  x="102"
+                  y="195"
+                  width="137"
+                  height="73"
+                />
+              )}
             </svg>
           </div>
         ))}
@@ -70,13 +84,20 @@ export function PageStack() {
           <svg className="pdf-glass-face" viewBox="0 0 276 332" preserveAspectRatio="none">
             <use href="#pdf-glass-leaf" width="276" height="332" />
             <use
-              className="pdf-grid-etch"
-              href="#pdf-report-grid"
-              x="48"
-              y="169"
-              width="160"
-              height="105"
+              className="pdf-field-etch"
+              href="#pdf-field-ridge"
+              x="49"
+              y="159"
+              width="167"
+              height="88"
             />
+            <g className="pdf-field-etch" fill="none" stroke="currentColor" strokeLinecap="round">
+              <path d="M49 263h55m-55 8h38m56-11 5 4 9-12" strokeWidth="2.2" />
+              <path d="M48 283h172" opacity=".48" />
+            </g>
+            <text className="pdf-folio-number" x="198" y="274">
+              01
+            </text>
           </svg>
           <p>
             An idea
