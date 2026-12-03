@@ -1,10 +1,10 @@
 {
-  "version": "1.8.7",
+  "version": "1.8.8",
   "source": {
     "repository": "https://github.com/cloakyard/cloakyard",
     "directory": "design/air",
     "status": "approved",
-    "contractSha256": "73a636b3bcb83ce96290a30fa8f430e58d3cd20a99b8466cc06f07feed4f89f3"
+    "contractSha256": "b6be584642baba6c3028ee069365030611fef0aae8c3345682b98cfbfda06afd"
   },
   "stylesheet": "src/styles/air.css",
   "studyAssets": {
@@ -27,8 +27,8 @@
     "artwork.mjs": "932fc9f09a5b709e993de83296b6c8d4cdabfe6380db92124b5663088b02d7d2",
     "artwork.d.mts": "a5638e0399776647ac1ed883a2026fa94e6515d47cd6054eb63ef27184cbf30f",
     "landing-reveal.css": "11a3cb589f8667f7314bd457e4939c36978c0d58c1cfc3d670288d1b244192ab",
-    "landing-reveal.mjs": "7e11116c19cac30465c462ce9e888915618ca4d678d73773259baa997c0fab8a",
-    "landing-reveal.d.mts": "7c48f498e20f671cc4c37b27453c6ee62e195d4f347bbf8617cd995f1da7da7c",
+    "landing-reveal.mjs": "9d91d5cb319b9b2909600dbd466a6e11121d2089978f79734d08eca53a5c2d63",
+    "landing-reveal.d.mts": "9c0c6652d013d58ddf496d7181d77bda399a1b48b114a5383a314fd6dafe0ac1",
     "update-notice.tsx": "6c5f9a1d0cf7131f8672109464f5c538354994310193b879d81e919286e514b3",
     "pwa-updates.ts": "ed7692a3979c842282f13ca6fd901eb69eadb28412a5b2b5cf115465532d70a2",
     "privacy.tsx": "012716986f6cc8fa0059e976f7f9bfe615e763de446e7f659675e4098ef27dec",

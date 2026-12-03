@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.7
+version: 1.8.8
 status: approved
-date: 2026-12-02
+date: 2026-12-03
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 73a636b3bcb83ce96290a30fa8f430e58d3cd20a99b8466cc06f07feed4f89f3
+family-contract-sha256: b6be584642baba6c3028ee069365030611fef0aae8c3345682b98cfbfda06afd
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.7 — compact editor workflows** · Direction: **Air** · Updated: **2026-12-02**
+Version: **1.8.8 — product landing stories** · Direction: **Air** · Updated: **2026-12-03**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -114,9 +114,11 @@ quiet blue indicator. It does not depend on a framework's default component skin
 - Group by proximity: 8px for one control's parts, 12px between related controls,
   24px between tasks, 48–64px between page sections. Start with open space; add a
   divider only for a genuine boundary. Do not put every group in a card.
-- Landing pages have a light, centred promise and an open product row. An editor
-  has one containing surface, a persistent canvas and unboxed inspector groups.
-  Quiet family navigation gives way to task actions inside the workspace.
+- Landing pages pair a short promise and its primary action with a recognisable
+  piece of product artwork. Give copy and artwork their own space on a wide
+  screen. Stack them in reading order when space narrows. An editor has one
+  containing surface, a persistent canvas and unboxed inspector groups. Quiet
+  family navigation gives way to task actions inside the workspace.
 - Hero/section display uses weight 400 with tight optical tracking. Headings must
   have natural line breaks at each size; do not simply scale a desktop screenshot.
 - Product text explains the job. Avoid technical ledgers, invented readouts,
@@ -156,19 +158,16 @@ from that project. Keep both vector masters in the product checkout.
   Selected segments use the same neutral surface and a small blue marker.
 - Focus outlines and selection use shared blue; hyperlinks use neutral ink. Logo colours may remain;
   they never tint the whole app or create a rainbow of tool categories.
-- A landing may express its product through the material artwork defined below.
-  The existing low-contrast light horizon remains a family option: two offset, softly lit
-  planes echo the family mark's overlapping geometry. It occupies the space below
-  hero copy and above product entries. Its light follows the app mark, using the
-  primary gradient stop in light mode and the highlight stop in dark mode. Text
-  remains on a solid, quiet background.
-  No generic purple glow, animated blob, cosmic backdrop or GPU effect in editors.
+- Carry the product mark’s colour into its landing illustration. Keep actual
+  paper, photographs and other depicted materials true to the product. Text
+  sits on a solid, quiet background in both appearances. The two softly lit
+  planes of the Air light study remain a reference for the family palette.
 
-The landing artwork uses the following original logo colours. Set the horizon's
-CSS `color` to its canonical `--air-light-{app}` token (lowercase app name); the
-shader reads that computed colour and static
-SVG edges use `currentColor`. Keep the page and planes neutral. This artwork-only
-palette never overrides `--air-accent`, focus, controls, or document/image output.
+Use the theme-specific pigments from the official marks below. An existing
+`--air-light-{app}` token supplies its corresponding pigment. For CloakRoll,
+use the foreground ridge of the film mark. For CloakTools, use the cobalt case.
+Page surfaces, `--air-accent`, focus rings, controls and exported user content
+retain their established roles.
 
 | Landing     | Light artwork | Dark artwork |
 | ----------- | ------------- | ------------ |
@@ -177,6 +176,8 @@ palette never overrides `--air-accent`, focus, controls, or document/image outpu
 | CloakDrop   | `#338DAB`     | `#5FCDD6`    |
 | CloakResume | `#10B981`     | `#6EE7B7`    |
 | CloakIMG    | `#F4512C`     | `#FF9A76`    |
+| CloakRoll   | `#6F4ABC`     | `#B090EA`    |
+| CloakTools  | `#2862DA`     | `#427BE4`    |
 
 ### Two equally designed appearances
 
@@ -789,15 +790,44 @@ inapplicable states with a reason in the inventory; do not silently skip them.
 
 ### Landing pages
 
-Shared sequence: quiet header → short centred promise → direct primary action →
-real product entry/preview where useful → concise capability groups → factual
-privacy explanation → compact family footer. A subtle app-coloured light field may sit
-below the hero copy. Avoid fake product capabilities, excessive feature counts,
-industrial grids, oversized decorative icons, or compulsory dark sections.
+Cloakyard is the reference for how a public landing unfolds through ordinary
+document scrolling. Each product uses its own subject, materials and actions
+within this sequence.
 
-The family home is a product directory. Each card says what the app does, its
-platform, and how to open it. KERR is a text exploration link with brief context;
-no screenshot, simulation, orbital illustration, animated preview, or embedded app.
+1. **Open with the task.** A quiet family header leads to a short promise, the
+   real primary action and one product-specific illustration. Place related
+   actions with the promise. A browser tool can offer file intake, a new
+   document, a sample or a saved draft as applicable. A native product leads
+   to its current release, install instructions or clearly labelled preview.
+2. **Show what the product does.** Use open, titled sections for the actual
+   capabilities and workflows. Carry a recognisable detail of the opening
+   artwork into the section where it explains the task. A page can settle
+   beside a PDF tool or a film frame beside a description of verified
+   originals. A static illustration is sufficient when the relationship is
+   already clear. An accurate screenshot can supply evidence in this section.
+3. **Explain what the reader can trust.** Give privacy, storage, verification
+   or recovery a chapter where useful. Describe the real product behaviour
+   and link to the full policy or source. If a choice changes an illustration,
+   keep the selected text, artwork and accessible state in sync. A deliberate
+   choice survives reflow and incidental scrolling within that chapter.
+4. **Close with a useful action.** Return to opening, installing, exploring
+   or contributing as appropriate. A finished detail from the product motif
+   can accompany the invitation. Keep the link independently reachable and
+   finish with the shared public footer.
+
+The directory groups its real entries by platform. Every app has a name,
+purpose, platform or release status, product destination and source. KERR
+remains a text exploration link with brief context. A product site groups
+its own workflows and retains its existing entry points and supported claims.
+
+When an object travels between sections, reserve space at both ends and a
+clear path past headings, copy, official marks, links and focus rings.
+Give the object one visible owner throughout the handoff. Once it lands,
+keep it beside its subject during further downward scroll. Reverse the
+handoff when the reader crosses that section again. Preserve the browser’s
+wheel, touch, keyboard and scrollbar behaviour. Confine an optional drag
+to its grip and provide an equivalent keyboard action. Place task and source
+links before optional decorative controls in focus order.
 
 ### Social previews
 
@@ -826,31 +856,39 @@ product card and must never expose user content. Version the image URL when its
 bytes change, and verify the actual crawler response and PNG after deployment.
 A metadata change does not force third-party services to refresh old cached posts.
 
-Validate all six cards together at native and reduced sharing sizes, on light and
-dark surrounding surfaces. Check served home/privacy/recovery metadata, duplicate
+Validate the directory card and all six product cards together at native and
+reduced sharing sizes, on light and dark surrounding surfaces. Check served home/privacy/recovery metadata, duplicate
 properties, image MIME/bytes, accessible descriptions and standalone regeneration.
 This is social-preview coverage; it does not replace editor or native acceptance.
 
 ### Product landing artwork
 
-The approved extension keeps Air's header, typography, spacing, neutral links,
-controls and surrounding surfaces. One contained composition between the promise
-and primary entry gives an app its own identity. It replaces that landing's horizon;
-do not stack multiple decorative effects or use an app screenshot as the hero hook.
-An accurate product screenshot may remain in the following feature section.
+The official product artwork and its local source establish the identity of
+each landing. Keep its material, silhouettes, colours and settled pose
+recognisable throughout the page. The opening illustration, chapter details
+and closing invitation can each show a different view of that subject.
+Cloakyard’s wire mobile, turning folio and assembled family mark belong to
+the directory. The product sites use these distinct subjects.
 
-- **Cloakyard:** one isometric blue building block arrives per productivity app,
-  forming a growing grid inspired by the mark. Generate cells from the product
-  registry in stable expanding shells; adding an app needs no bespoke motif or
-  fixed five-item composition. Only the next available cell remains a faint
-  outline. Do not repeat the logo below the artwork or depict KERR as an app cube.
-  Each block arrives from above with the shared ease-out, transform/opacity only,
-  for up to 600ms with a 620ms step and 160ms opening delay. At larger counts,
-  compress the step to 3,900ms divided by the count and keep arrivals sequential.
-  The next outline settles over 480ms after the last block. Total active motion
-  stays at or below 4,540ms; settle at rest and preserve the shared replay lifecycle.
-  Fit the generated composition to reserved responsive bounds; only the Yard
-  artwork blue and neutral face shades are used. No app-specific miniature scenes.
+- **Cloakyard:** suspend one unbranded frosted glass object for each productivity
+  app on a balanced wire mobile. Tint each object with its app’s artwork
+  colour in each theme and carry that tint through flight to the shelf.
+  For CloakRoll use the violet ridge of its film mark. For CloakTools use
+  the cobalt case. Etched details distinguish each tool. A narrow
+  highlight along the bevel shows the thickness of the glass in both themes.
+  Up to six objects fit on a branch, with an open hook for
+  growth. Additional apps open another branch at the same scale. Keep the
+  official marks beside the app names in the directory. A visitor can tug an
+  object or use the keyboard to nudge it. Ordinary page scrolling takes the
+  objects to their shelves. Each stays in its app row as the reader continues
+  down the page. Scrolling back past its landing point reverses the handoff.
+  The principles folio opens at a fixed spine. The cover opens first, then
+  the illustrated leaf turns to reveal the final spread. Its engraved glass
+  leaves, the landing header mark and the invitation carry the soft finish
+  of the mobile. At the invitation, the six cubes arrive one by one and the
+  open seventh cell lands last. The completed mark supports explicit replay.
+  Keep the static composition and the real product links usable throughout.
+  The mobile rests between interactions and uses the static artwork policy below.
 - **PDF:** five white pages start as a compact stack. The four rear sheets spread
   left and right over 2,200ms with the shared spatial curve and 60ms stagger,
   keeping their stacking order. The front page and real dropzone stay anchored.
@@ -865,10 +903,21 @@ An accurate product screenshot may remain in the following feature section.
 - **Resume:** a green career path with three milestones gathers into the spine of
   one white résumé over 3,400ms with the shared spatial curve. Keep the paper's
   name and content illustrative; do not imply automatic writing or hiring results.
-  Run once and settle into a complete static résumé. No playback controls.
-  The headline and real Start blank/sample/import/restore actions never move.
-- Artwork uses only the product's existing `light-{app}` colour, neutral planes
-  and truthful paper/image colours. The UI's focus, links and controls retain Air.
+  Settle into a complete static résumé. Keep the headline and real Start
+  blank/sample/import/restore actions stationary.
+- **IMG** uses its coral sun, layered mountain landscape and crop corners.
+  The sun rises, the planes settle and the corners frame the composition within
+  3,200ms. Carry the landscape into an image-editing chapter using an
+  illustrative image. Keep the real upload and editor actions independent.
+- **Roll** uses its five-scene photographic filmstrip and its 2,660ms finite
+  arrival. A frame can lead into the explanation of USB import, Finder
+  originals or backup verification. Use sample material for the website.
+- **Tools** uses its three folded documents fanning into a tray over 2,460ms.
+  A folded document can identify a real utility in a chapter on file creation
+  or preparation. Keep install and source destinations accurate for the
+  current release status.
+- Tint illustrative detail with the product’s artwork pigment. Use neutral
+  planes and truthful paper/image colours. The UI's focus, links and controls retain Air.
   Document lettering inside decorative paper is artwork, not a new UI font.
   White paper uses the fixed light `paper-ink` and `paper-line` tokens in either
   theme, alongside the existing `paper-accent`; surrounding controls use live themes.
@@ -888,10 +937,9 @@ An accurate product screenshot may remain in the following feature section.
   events with departure cleanup, not a timer or duplicate hardcoded easing values.
   Read motion tokens inside each run, after readiness. Test a delayed CSS response
   in WebKit and Chrome as well as a warm local load.
-- Landing artwork has no separate visible Play, Pause or Replay controls. Each
-  automatic arrival finishes within five seconds and remains still; returning
-  visibility or removing a motion restriction must not restart a completed sequence.
-  After completion, click/tap the artwork itself to replay the same finite sequence.
+- Each automatic artwork arrival finishes within five seconds and remains still.
+  Bringing the page back into view or removing a motion restriction preserves the
+  completed pose. A click or tap on the artwork explicitly replays the sequence.
   Ignore presses begun before completion and all rapid/repeated activation during a
   run; never interrupt, queue, or loop. The completed artwork is a native button
   overlay named “Replay {app} animation”, with Air's inset keyboard focus outline
@@ -903,6 +951,12 @@ An accurate product screenshot may remain in the following feature section.
   resource/data restrictions, missing APIs and no-JS visits expose no replay action.
   Keep illustrative children hidden from assistive technology. The button covers
   only the reserved artwork, never the real upload, download or editor action.
+- Start a below-fold assembly when enough of its scene is visible to recognise
+  the individual pieces. A sliver at the viewport edge can prepare the first
+  pose without spending its animation time. Direct fragment entry can play
+  the first arrival. Returning to a previously visited history entry preserves
+  an already completed composition. Keep the reading position, focus target and artwork completion
+  state local to that history entry and separate from document or draft data.
 - Keep the action usable before, during and after motion. Reserve the artwork's
   layout space, contain only its moving marks, and shrink ornamental space first
   in short landscape. Text and controls reflow at enlarged sizes. No fake upload,
@@ -910,7 +964,10 @@ An accurate product screenshot may remain in the following feature section.
 - Use local transform/opacity animation with no new graphics/runtime dependency
   when it can express the approved material. Remove superseded production shader
   wrappers, styles, build artifacts and checks; preserve canonical reference assets
-  still used by other products. Adopt new motifs only after their own visual review.
+  still used by other products. Load optional renderers separately from content
+  and controls. Render scroll-linked art on a geometry, input or viewport change.
+  Let any settling motion finish and release frame callbacks at rest. Adopt new
+  motifs only after their own visual review.
 
 ### Landing navigation and text resilience
 
@@ -924,6 +981,13 @@ footers normalize macOS font smoothing to antialiased/grayscale; document output
 keeps its existing rendering. Inline credit links
 inherit copy and its persistent underline. Do not use a separate mark size or
 wordmark scale on a reading/recovery route.
+
+Use native links for section destinations, product entry, source, privacy and
+installation information. Preserve the URL fragment, Back/Forward, opening a
+new tab and modified clicks. An explicitly activated same-page link may
+scroll smoothly when motion is enabled. Direct visits and history restoration
+show the requested reading position immediately. Restore the corresponding
+focus without moving the page again.
 
 Public shell content follows the same recipe across the family:
 
@@ -1336,16 +1400,10 @@ human visual inspection; passing a linter does not establish UX conformance.
 
 ## 7. Motion and shader discipline
 
-Motion is part of Air's design acceptance, not a later decorative pass. Before
-locking the system, the reference must demonstrate a working, locally bundled
-light treatment using [Shaders](https://shaders.com/) and its
-[open-source library](https://github.com/shader-effects-inc/shaders). Compose it
-around Air's two offset planes and quiet app-coloured light rather than adopting a preset
-unchanged. Review the short arrival and deliberate pointer response in both
-themes, alongside touch, reduced-motion, static and no-WebGPU alternatives.
-The reference now demonstrates this custom Shaders composition. Its working
-implementation is review evidence; it does not itself grant visual or production
-performance approval.
+Judge motion on the rendered product, including intermediate frames in both
+themes. The locally bundled Air light study demonstrates the two-plane shader
+and remains available for evaluating the reference material. Production landing
+pages use the product artwork and chapter behaviour in section 5.
 
 - Shared motion: pointer press 120ms; hover arrow 160ms; popover/disclosure/notice entry 180ms; dialog 240ms;
   exit 160ms. Ease-out `cubic-bezier(0.23, 1, 0.32, 1)`; reversible spatial motion
@@ -1353,25 +1411,33 @@ performance approval.
 - CSS time tokens may serialize in seconds or milliseconds after production
   optimization. JavaScript must convert both units to milliseconds before passing
   them to WAAPI or using a deadline. Verify the actual production effect duration,
-  not only its playing/complete states; the landing light arrival remains 900ms.
+  including intermediate frames in the intended reading order. The reference
+  light study uses a 900ms arrival.
 - A completion acknowledgement may settle from 8px/0.90 scale over 240ms, once.
-  A landing entry may use a single 900ms light arrival. These are the moments for
-  playful character. Avoid bouncing controls, moving text, repeated reveals and
-  continuous decorative activity during work.
-- Public landing directories may reveal each editorial block once as it enters view.
-  Use a soft top-to-bottom wipe over a 4px upward settle and a fade from 60% to
-  full opacity. All three run together for 520ms with CSS `ease-out`. Start
-  simultaneously eligible blocks 240ms apart in reading order. The wipe uses
-  the flat page colour at 85% opacity and a feather 35% of the block height.
-  Keep each block's layout and dividers steady. Skip blocks the reader scrolls past.
-  Content is visible before enhancement. Focus, deep links, history restoration,
-  print, forced colours and reduced motion show the relevant content immediately.
-  Keep navigation, the hero, utility pages and active workspaces outside this treatment.
-  The portable `landing-reveal.css` and `landing-reveal.mjs` implement the approved
-  recipe. Client-rendered entries can request initial fragment restoration after the
-  target mounts. This also applies with reduced motion or without an observer.
-  Preserve browser history restoration and focus already placed by the reader.
-  Each landing page opts in after its responsive and accessibility review.
+  Keep playful material movement on the public landing. Working controls, reading
+  text and active document canvases stay steady.
+- Editorial chapters can reveal once as they enter the viewport. On gradual
+  entry, use a soft top-to-bottom wipe, a 4px upward settle and a fade from
+  60% to full opacity over 520ms with CSS `ease-out`. Stagger simultaneously
+  arriving siblings by 240ms in reading order. The feather spans 35% of the
+  block height. Use 85% page colour over a flat background or an equivalent
+  ink mask beside travelling artwork. Keep dividers and layout steady.
+- On a story landing the reading line is halfway down the viewport. Show
+  the active paragraph completely as it reaches that line, even when the
+  reader overtakes a reveal or jumps across chapters. Clear the paragraph’s
+  veil as well as its opacity animation. A later chapter starts on its own
+  arrival. Skipped blocks stay settled on reverse scroll. Use the portable
+  `landing-reveal.css` and `landing-reveal.mjs` with `followReadingLine`
+  for this behaviour. Apply it to editorial content below the opening action.
+- Default to readable content before enhancement. Focus and fragment
+  navigation expose the destination immediately. Restored visits, print,
+  reduced motion, forced colours, Save-Data, constrained devices and failed
+  enhancements retain fully readable content. Verify a slow row entry, a
+  fast wheel or touch pass, a direct jump, a reverse pass and a history
+  return. Capture the active paragraph and adjacent artwork together while
+  moving, after settling and at doubled text size on phone, tablet, laptop
+  and desktop.
+
 - Pointer hover may move a directional arrow by 2px over 160ms. Press uses 0.98
   scale for 120ms; release is immediate. Keyboard presses never compress controls.
   Control colours, selection, focus and appearance changes are immediate. No hover
@@ -1402,13 +1468,11 @@ performance approval.
   `transition: all`. Hover movement is fine-pointer/hover-capable only.
 - Reduced motion removes spatial/decorative movement, preserves immediate state
   and progress, and uses opacity only when useful. Focus never animates.
-- One optional Air light effect on a landing page, never in an active workspace.
-  Code is local/lazy; use the approved Shaders library only if it improves the
-  chosen light treatment. A static CSS/image fallback must render first.
-- Suspend offscreen/hidden effects and settle reduced-motion/constrained visits.
-  Landing artwork uses one entrance of at most five seconds or deliberate pointer
-  response, with no autonomous loop or playback controls. Content and actions
-  never depend on GPU support or successful effect loading.
+- Keep decorative light within the artwork. Bundle optional effects locally
+  and load them on demand. Render the complete static composition first.
+  Suspend effects when hidden or offscreen. Preserve the finite replay policy
+  in section 5 and keep reading, navigation and file intake independent of
+  GPU support or successful effect loading.
 - The reference's light follows a mass 1 / stiffness 100 / damping 10 spring,
   confined to the middle 70% of the artwork. It settles within 1.8s after the last
   pointer input. The 900ms arrival uses `motion-arrival` and the shared ease-out;
