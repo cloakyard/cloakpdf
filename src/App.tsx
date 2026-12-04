@@ -267,7 +267,7 @@ export function App() {
 
   return (
     <div className="pdf-app">
-      <Layout onHome={goHome} view={view.kind}>
+      <Layout view={view.kind} onToolHome={view.kind === "tool" ? goHome : undefined}>
         <div key={viewKey}>
           <ViewContent view={view} onSelectTool={handleSelectTool} onOpenEditor={openEditor} />
         </div>

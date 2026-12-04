@@ -78,7 +78,9 @@
       "openssl"
     ],
     "entry": [
-      "tests/e2e/**/*.ts"
+      "tests/e2e/**/*.ts",
+      "privacy/index.html",
+      "src/privacy-document.tsx"
     ],
     "project": [
       "src/**/*.{ts,tsx,css}",

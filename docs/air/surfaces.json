@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.11",
+  "contractVersion": "1.8.12",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -3693,6 +3693,24 @@
       ],
       "evidence": ["docs/air/evidence/entry-2026-10-13.json", "docs/air/validation.md"],
       "notes": "Air entry slice implemented. Evidence distinguishes home/policy matrix, notice cases and feature journeys. Physical touch and screen-reader acceptance remain open; not every state was exercised at every dimension."
+    },
+    {
+      "path": "src/privacy-document.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": false,
+      "states": [
+        "direct visit",
+        "script disabled",
+        "keyboard navigation",
+        "Back and Forward",
+        "enlarged text",
+        "light and dark"
+      ],
+      "viewports": ["phone", "tablet", "laptop", "desktop"],
+      "evidence": ["evidence/public-policy-2026-12-04.json"],
+      "notes": "Public policy and shared shell verified in local browser builds. Physical-device and screen-reader checks remain open."
     },
     {
       "path": "src/standalone/AskPdf.tsx",

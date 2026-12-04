@@ -249,8 +249,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
       <section className="air-page-width pdf-hero" aria-labelledby="home-title">
         <div className="pdf-hero-copy">
           <h1 id="home-title">
-            Your PDF. <br />
-            <span>Your space.</span>
+            Your PDF. <span>Your space.</span>
           </h1>
           <p className="air-page-lede">
             Mark up a page, bring files together, or sign the final copy. Work with your PDFs right
@@ -464,7 +463,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
             <p>
               CloakPDF may download app code, OCR data, or optional AI models. Your document stays
               in your browser when it does.{" "}
-              <a href={`${import.meta.env.BASE_URL}?view=privacy`}>Read the privacy policy</a>
+              <a href={`${import.meta.env.BASE_URL}privacy/`}>Read the privacy policy</a>
             </p>
             <div className="pdf-privacy-links">
               <a href="#workbench">

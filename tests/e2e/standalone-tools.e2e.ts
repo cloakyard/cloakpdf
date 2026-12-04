@@ -643,7 +643,7 @@ async function main(): Promise<void> {
         });
         await uploadFiles(page, 'input[type="file"]', emptyPath);
         await page.waitForFunction(() => typeof window.__extractIntake?.release === "function");
-        await page.click('button[aria-label="CloakPDF home"]');
+        await page.click('a[aria-label="CloakPDF home"]');
         await page.waitForSelector(".pdf-tool-entry-title");
         const reads = await page.evaluate(async () => {
           window.__extractIntake!.release!();
@@ -1203,7 +1203,7 @@ async function main(): Promise<void> {
           "Failed comparison discarded inputs.",
         );
         await startComparison(1);
-        await page.locator('button[aria-label="CloakPDF home"]').click();
+        await page.locator('a[aria-label="CloakPDF home"]').click();
         await page.waitForFunction(() => !document.querySelector(".pdf-compare"));
         assert(
           await page.evaluate(() =>

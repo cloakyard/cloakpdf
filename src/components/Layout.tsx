@@ -6,11 +6,11 @@ import { useRef, type ReactNode } from "react";
 import { PublicFooter } from "./PublicFooter.tsx";
 export function Layout({
   children,
-  onHome,
   view,
+  onToolHome,
 }: {
   children: ReactNode;
-  onHome: () => void;
+  onToolHome?: () => void;
   view: "home" | "tool" | "privacy";
 }) {
   const disclosure = useRef<HTMLDetailsElement>(null);
@@ -40,15 +40,27 @@ export function Layout({
       </a>
       <div className="pdf-header-shell">
         <header className="air-page-width air-page-header pdf-header">
-          <button
-            type="button"
-            onClick={onHome}
+          <a
+            href={import.meta.env.BASE_URL}
+            onClick={(event) => {
+              if (
+                onToolHome &&
+                event.button === 0 &&
+                !event.metaKey &&
+                !event.ctrlKey &&
+                !event.shiftKey &&
+                !event.altKey
+              ) {
+                event.preventDefault();
+                onToolHome();
+              }
+            }}
             aria-label="CloakPDF home"
             className="air-page-brand pdf-brand"
           >
             <ProductMark />
             <span translate="no">CloakPDF</span>
-          </button>
+          </a>
           <nav className="air-page-nav pdf-desktop-nav" aria-label="Primary navigation">
             {links}
           </nav>

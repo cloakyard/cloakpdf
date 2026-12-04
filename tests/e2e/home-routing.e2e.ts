@@ -116,7 +116,7 @@ async function main() {
         .querySelector('.pdf-utility-workspace [role="status"]')
         ?.textContent?.includes("Opening Merge PDFs"),
     );
-    await page.click('button[aria-label="CloakPDF home"]');
+    await page.click('a[aria-label="CloakPDF home"]');
     await clickByText(page, "Images to PDF");
     await page.waitForSelector('input[aria-label="Browse files · Drop images here"]');
     const finished = page.waitForResponse((response) => isMergeChunk(response.url()));
@@ -126,7 +126,7 @@ async function main() {
       throw new Error("A stale tool import replaced the active tool.");
     await page.setRequestInterception(false);
     page.removeAllListeners("request");
-    await page.click('button[aria-label="CloakPDF home"]');
+    await page.click('a[aria-label="CloakPDF home"]');
     console.log("  ✓ pending standalone import reports status and respects newer navigation");
 
     // 1. Editor-first entry: dropping a PDF on the home drop zone opens the

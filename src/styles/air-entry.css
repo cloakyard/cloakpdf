@@ -143,8 +143,11 @@ textarea.editor-inline-text {
 .pdf-home .pdf-hero h1 {
   margin: 0;
   font-size: var(--air-text-hero);
-  letter-spacing: -0.055em;
-  line-height: 1.01;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+.pdf-hero h1 span {
+  display: block;
 }
 .pdf-hero h1 span,
 .pdf-privacy-copy h2 span {

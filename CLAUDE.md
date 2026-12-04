@@ -27,7 +27,7 @@ CloakPDF is a **100% client-side** React 19 + TypeScript 7 single-page app serve
 
 ### View routing
 
-There is no router library. [src/App.tsx](src/App.tsx) is a state machine over four views: home grid, standalone tool view, the unified **editor**, and privacy. The active view is plain `useState` — no URL hash (cross-component navigation goes through `CustomEvent`s in [src/utils/nav.ts](src/utils/nav.ts)). The home is **editor-first**: dropping a PDF on the home drop zone opens the canvas editor. Standalone tools and the editor each render as a top-level lazy chunk under a `Suspense` boundary.
+The canonical privacy route is a separate HTML document rendered from the React policy at build time. The worker also serves it at the bookmarked `?view=privacy` address. The offline app retains its privacy view. There is no router library. [src/App.tsx](src/App.tsx) is a state machine over four views: home grid, standalone tool view, the unified **editor**, and privacy. The active view is plain `useState` — no URL hash (cross-component navigation goes through `CustomEvent`s in [src/utils/nav.ts](src/utils/nav.ts)). The home is **editor-first**: dropping a PDF on the home drop zone opens the canvas editor. Standalone tools and the editor each render as a top-level lazy chunk under a `Suspense` boundary.
 
 ### Two tool surfaces, one derived id
 

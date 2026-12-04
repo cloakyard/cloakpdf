@@ -15,10 +15,7 @@ export function PublicFooter({ privacy = false }: { privacy?: boolean }) {
         </span>
       </p>
       <nav aria-label="Footer navigation">
-        <a
-          href={`${import.meta.env.BASE_URL}?view=privacy`}
-          aria-current={privacy ? "page" : undefined}
-        >
+        <a href={`${import.meta.env.BASE_URL}privacy/`} aria-current={privacy ? "page" : undefined}>
           Privacy
         </a>
         <a href="https://github.com/cloakyard/cloakpdf" target="_blank" rel="noopener noreferrer">
