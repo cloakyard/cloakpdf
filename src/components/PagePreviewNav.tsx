@@ -144,7 +144,7 @@ function PageJump({ page, total, onChange, bytes }: PagePreviewNavProps) {
       <button
         type="button"
         className="air-button air-button--quiet pdf-page-jump"
-        aria-label="Go to page"
+        aria-label={`Go to page, ${page + 1}/${total}`}
         aria-describedby={id}
         aria-haspopup="dialog"
         title="Go to page"

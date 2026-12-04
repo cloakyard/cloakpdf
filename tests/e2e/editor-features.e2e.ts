@@ -106,7 +106,7 @@ async function runFixture(page: Page, fixture: string, errors: string[]) {
   const aspect = bb.width / bb.height;
 
   // 1. Signature: draw → place → corner-resize (aspect-locked).
-  await page.click('button[aria-label="Signature"]');
+  await page.click('button[aria-label="Sign"]');
   await page.waitForSelector('canvas[aria-label^="Signature drawing area"]', { timeout: 10_000 });
   await scribblePad(page);
   await waitText(page, /Tap the page to place/i, 10_000);
@@ -123,7 +123,7 @@ async function runFixture(page: Page, fixture: string, errors: string[]) {
   await waitText(page, /\b1 signature\b/i, 5_000);
 
   // 2. QR: place → same spot on all pages → count == pages.
-  await page.click('button[aria-label="QR / barcode"]');
+  await page.click('button[aria-label="QR code"]');
   await waitText(page, /Enter content to place|Tap the page to place the code/i, 10_000);
   await page.type('input[placeholder^="https://example"]', "https://cloakpdf.app/v/1");
   await waitText(page, /Tap the page to place the code/i, 10_000);
@@ -150,7 +150,7 @@ async function runFixture(page: Page, fixture: string, errors: string[]) {
 
   // 3. Stamp previews mount (Stage paints live; assert no error + panel active).
   for (const [label, panelRe] of [
-    ["Page numbers", /Add page numbers/i],
+    ["Numbers", /Add page numbers/i],
     ["Header & footer", /Add header . footer/i],
     ["Bates", /Add Bates numbers/i],
   ] as const) {

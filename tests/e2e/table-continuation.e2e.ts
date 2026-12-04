@@ -72,7 +72,7 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(url);
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(file);
-  await page.locator('button[aria-label="Select text"]').click();
+  await page.locator('button[aria-label="Select"]').click();
   await page.locator('[aria-label="Selection mode"] button::-p-text(Table)').click();
   await page.waitForSelector('section[aria-label="Table capture"]');
   const paper = page.locator('.editor-paper[role="region"]');

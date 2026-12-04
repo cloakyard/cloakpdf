@@ -47,10 +47,10 @@ try {
       .setAttribute("data-persistence-proof", "same-page");
   });
   await page.click('button[aria-label="Annotate"]');
-  await page.click('button[aria-label="Signature"]');
+  await page.click('button[aria-label="Sign"]');
   assert.ok(await page.$('[data-persistence-proof="same-page"]'));
   assert.match(await page.$eval(".editor-topbar", (n) => n.textContent!), /120%/);
-  await page.click('button[aria-label="Signature"]');
+  await page.click('button[aria-label="Sign"]');
   await page.click('button[aria-label="Fit to screen"]');
   await page.click('button[aria-label="2-column grid"]');
   await page.click('button[aria-label="Single page"]');
@@ -68,7 +68,7 @@ try {
     await page.keyboard.press("Tab");
     assert.ok(await page.evaluate(() => !!document.activeElement?.closest(".editor-properties")));
   }
-  await page.click('[aria-label="Page numbers"]');
+  await page.click('[aria-label="Numbers"]');
   const cdp = await page.createCDPSession();
   const sizes = [
     [320, 568],
@@ -394,7 +394,7 @@ try {
   const startLabel = page.locator("#number-startNumber");
   await startLabel.fill("17");
   // Jumping pages is an explicit view change and preserves the open tool draft.
-  const jump = 'button[aria-label="Go to page"]';
+  const jump = 'button[aria-label^="Go to page, "]';
   const destination = '.pdf-page-jump-dialog input[name="page"]';
   await page.click(jump);
   await page.waitForFunction(
@@ -509,7 +509,7 @@ try {
   // Exercise real commit/undo and keep document shortcuts out of Export's modal.
   await page.setViewport({ width: 1440, height: 900 });
   await page.waitForSelector(".editor-toolrail");
-  await page.click('[aria-label="Page numbers"]');
+  await page.click('[aria-label="Numbers"]');
   await page.waitForSelector(".editor-properties");
   const apply = await page.$("button::-p-text(Add page numbers)");
   assert.ok(apply, "Page numbers apply action");

@@ -145,8 +145,9 @@ export function mountAirArtwork(root, { run, settle }) {
   }
   const observer = win.IntersectionObserver
     ? new win.IntersectionObserver(
-        ([entry]) => {
-          visible = entry.isIntersecting;
+        (entries) => {
+          // A fast focus or scroll jump can report departure and return together.
+          visible = entries.at(-1).isIntersecting;
           sync();
         },
         { threshold: 0 },

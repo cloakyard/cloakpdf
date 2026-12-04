@@ -52,7 +52,7 @@ export const ToolRail = memo(function ToolRail({ onOpenPalette }: { onOpenPalett
                     setViewMode(tool.mode);
                 }}
                 title={tool.name}
-                aria-label={tool.name}
+                aria-label={tool.railLabel ?? tool.name}
                 aria-pressed={active}
                 className="editor-toolrail__button"
               >

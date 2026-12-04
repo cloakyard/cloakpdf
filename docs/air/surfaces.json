@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.12",
+  "contractVersion": "1.8.13",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -926,6 +926,7 @@
         "Selection and document tools review across 11 standard widths and both themes"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/validation.md",
         "docs/air/evidence/compare-2026-10-14.json",
         "docs/air/evidence/mobile-navigation-2026-11-21.json",
@@ -1734,6 +1735,7 @@
         "568x320"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/validation.md",
         "docs/air/evidence/navigation-2026-10-14.json",
         "docs/air/evidence/search-scrub-2026-10-15.json",
@@ -2026,6 +2028,7 @@
         "1920x1080"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/validation.md",
         "docs/air/evidence/collections-2026-10-14.json",
         "docs/air/evidence/editor-wrappers-2026-10-19.json",
@@ -2149,6 +2152,7 @@
         "844x501"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "docs/air/validation.md",
         "docs/air/evidence/navigation-2026-10-14.json",
         "docs/air/tablet-followup-2026-11-09.md"
@@ -3565,6 +3569,7 @@
         "native Chrome 200%"
       ],
       "evidence": [
+        "docs/air/evidence/element-audit-2026-12-04.json",
         "evidence/product-artwork-2026-10-25/",
         "docs/air/safari-startup-2026-10-29.md",
         "docs/air/artwork-replay-2026-10-29.md",

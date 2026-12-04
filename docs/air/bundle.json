@@ -1,10 +1,10 @@
 {
-  "version": "1.8.12",
+  "version": "1.8.13",
   "source": {
     "repository": "https://github.com/cloakyard/cloakyard",
     "directory": "design/air",
     "status": "approved",
-    "contractSha256": "1e0bcda1bf9683a58f191d684c63a084b01ebf57006c78420b040d2b155f9b95"
+    "contractSha256": "77750303a71b7b0eb1aed19ae17249dc658c2584511653c3982ee16c4c79366c"
   },
   "stylesheet": "src/styles/air.css",
   "studyAssets": {
@@ -24,7 +24,7 @@
     "presence.mjs": "f8b608491f2144b072c41b0fbc0a082ffcc8f488d0555565981ad7d4c411ed57",
     "presence.d.mts": "a09aa9fdb94ac0da038ceb57db1a5ab8a52c66dcbd9610045bbe604dcad32e2b",
     "presence.tsx": "7726021c74356931fed7614779d03b6a14568c401f8760be2a6564a854e8221d",
-    "artwork.mjs": "932fc9f09a5b709e993de83296b6c8d4cdabfe6380db92124b5663088b02d7d2",
+    "artwork.mjs": "447cc1e3493d710108834aab53dc60afd6258aef6145b902f7b77cfdf0f01c2b",
     "artwork.d.mts": "a5638e0399776647ac1ed883a2026fa94e6515d47cd6054eb63ef27184cbf30f",
     "landing-reveal.css": "11a3cb589f8667f7314bd457e4939c36978c0d58c1cfc3d670288d1b244192ab",
     "landing-reveal.mjs": "ef67060c7c003288a7c75d165dfb5da5d5f329406cca7ac3e82621d06264892b",
