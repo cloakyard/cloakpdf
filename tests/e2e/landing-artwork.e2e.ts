@@ -66,7 +66,6 @@ try {
             hidden: root.querySelector(".pdf-page-stack-board")!.getAttribute("aria-hidden"),
             replayHidden: root.querySelector<HTMLButtonElement>(".air-artwork-replay")!.hidden,
             animations: root.getAnimations({ subtree: true }).length,
-            paperInk: getComputedStyle(root.querySelector(".pdf-page-stack-front")!).color,
             input: Boolean(document.querySelector("input[type=file]:not(:disabled)")),
             browseVisible: browse.top >= 0 && browse.bottom <= innerHeight,
             bound: getComputedStyle(document.querySelector("[data-merge-cover]")!).opacity,
@@ -79,44 +78,58 @@ try {
         assert.equal(state.hidden, "true");
         assert.equal(state.replayHidden, true);
         assert.equal(state.animations, 0);
-        assert.equal(
-          state.paperInk,
-          "rgb(32, 35, 41)",
-          "The glass engraving keeps readable dark ink in both themes",
-        );
         assert.equal(state.input, true);
         if (text === 16) assert.ok(state.browseVisible, `Browse files at ${width}×${height}`);
         assert.equal(state.bound, "1");
         if (width === 1440 && text === 16) {
           const front = await page.$(".pdf-page-stack-front");
           assert.ok(front);
-          const image = sharp(await front.screenshot());
-          const box = await image.metadata();
-          const pixels = await image
-            .extract({
-              left: Math.floor(box.width * 0.45),
-              top: Math.floor(box.height * 0.32),
-              width: Math.floor(box.width * 0.05),
-              height: Math.floor(box.height * 0.08),
-            })
+          const { data, info } = await sharp(await front.screenshot())
             .removeAlpha()
             .raw()
-            .toBuffer();
-          const colour = [0, 1, 2].map((channel) => {
-            const values = pixels.filter((_, index) => index % 3 === channel).sort();
-            return values[Math.floor(values.length / 2)];
-          });
-          faceColours[theme] = colour;
-          const [red, green, blue] = colour;
+            .toBuffer({ resolveWithObject: true });
+          const logo = await sharp(
+            resolve(import.meta.dirname, `../../public/cloakpdf-mark-${theme}.svg`),
+          )
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          const sample = (bytes: Uint8Array, width: number, x: number, y: number) => {
+            const start = (Math.floor(y) * width + Math.floor(x)) * 3;
+            return Array.from(bytes.subarray(start, start + 3));
+          };
+          // The registered mark is drawn in a 128-unit viewBox. These are inside its
+          // solid dog-ear and its illuminated face, clear of the rules and rim.
+          const referenceAt = (x: number, y: number) =>
+            sample(
+              logo.data,
+              logo.info.width,
+              (logo.info.width * x) / 128,
+              (logo.info.height * y) / 128,
+            );
+          const cobalt = referenceAt(83, 34);
+          const lightFace = referenceAt(49, 28);
+          const face = sample(data, info.width, info.width * 0.55, info.height * 0.29);
+          faceColours[theme] = face;
           assert.ok(
-            blue >= green && green >= red && blue - red <= 32,
-            `Cool neutral frost: ${colour.join(",")}`,
+            face.every((v, c) => Math.abs(v - lightFace[c]) <= 37),
+            `Matte ${theme} page ${face.join(", ")} against registered mark ${lightFace.join(", ")}`,
           );
-          const lower = theme === "light" ? 175 : 135;
-          const upper = theme === "light" ? 235 : 205;
+          const lowerFace = sample(data, info.width, info.width * 0.63, info.height * 0.65);
           assert.ok(
-            green >= lower && green <= upper,
-            `Readable ${theme} glass face: ${colour.join(",")}`,
+            Math.max(...lowerFace) - Math.min(...lowerFace) < 32,
+            `The printed page has a neutral body: ${lowerFace.join(", ")}`,
+          );
+          let headingPixels = 0;
+          for (let y = Math.floor(info.height * 0.16); y < info.height * 0.27; y++) {
+            for (let x = Math.floor(info.width * 0.15); x < info.width * 0.53; x++) {
+              if (sample(data, info.width, x, y).every((v, c) => Math.abs(v - cobalt[c]) <= 10))
+                headingPixels++;
+            }
+          }
+          assert.ok(
+            headingPixels > info.width * info.height * 0.001,
+            `The ${theme} printed heading carries the mark's cobalt (${cobalt.join(", ")}): ${headingPixels} painted pixels`,
           );
         }
         layouts.push({ width, height, theme, text, ...state });
@@ -213,6 +226,7 @@ try {
             await new Promise(requestAnimationFrame);
             return {
               cover: Number(getComputedStyle(art.querySelector("[data-merge-cover]")!).opacity),
+              binding: Number(getComputedStyle(art.querySelector("[data-merge-binding]")!).opacity),
               spread:
                 art.querySelector('[data-merge-leaf="2"]')!.getBoundingClientRect().right -
                 art.querySelector('[data-merge-leaf="1"]')!.getBoundingClientRect().left,
@@ -232,7 +246,34 @@ try {
         assert.ok(mid.cover > loose.cover && mid.cover < bound.cover);
         assert.equal(bound.cover, 1);
         assert.ok(bound.spread < mid.spread && mid.spread < loose.spread);
-        assert.equal((await mergePose(0.68)).spread, mid.spread);
+        assert.equal(loose.binding, 0, "Loose sheets have no shared spine");
+        assert.ok(mid.binding < mid.cover, "The two leaves align before the stitching engages");
+        assert.equal(bound.binding, 1, "The completed document is bound");
+        assert.deepEqual(await mergePose(0.68), mid, "Reversing scroll restores the same pose");
+        assert.deepEqual(await mergePose(0.95), loose);
+
+        // A tall screen can reach the footer before the chapter reaches the reading line.
+        const filedAt = (visible: number) =>
+          p.$eval(
+            ".pdf-filed-document",
+            async (art, visible) => {
+              const box = art.getBoundingClientRect();
+              scrollTo({
+                top: scrollY + box.top - innerHeight + box.height * visible,
+                behavior: "instant",
+              });
+              await new Promise(requestAnimationFrame);
+              await new Promise(requestAnimationFrame);
+              const leaf = art.querySelector(".pdf-filed-leaf")!;
+              return new DOMMatrix(getComputedStyle(leaf).transform).m42;
+            },
+            visible,
+          );
+        const raised = await filedAt(0.05);
+        const halfway = await filedAt(0.55);
+        assert.ok(raised < halfway && halfway < 0, "The page slides into the sleeve as it enters");
+        assert.equal(await filedAt(1.1), 0, "The page settles before the footer");
+        assert.equal(await filedAt(0.55), halfway, "Reversing scroll restores the filing position");
       }
       assert.equal(
         await p.$eval(".pdf-page-stack", (e) => e.getAnimations({ subtree: true }).length),
@@ -268,6 +309,10 @@ try {
       );
       assert.equal(
         await p.$eval(".pdf-merge-study", (e) => e.getAnimations({ subtree: true }).length),
+        0,
+      );
+      assert.equal(
+        await p.$eval(".pdf-filed-document", (e) => e.getAnimations({ subtree: true }).length),
         0,
       );
       assert.equal(await p.$$eval('[data-air-reveal="pending"]', (blocks) => blocks.length), 0);

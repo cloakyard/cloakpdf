@@ -79,6 +79,26 @@ async function main() {
       console.log(`  ✓ ${width}px search stays anchored, ranked, and overflow-free`);
     }
 
+    for (const term of ["Redact", "Compress", "OCR"]) {
+      const example = await page.$(`button::-p-text(${term})`);
+      if (!example) fail(`Missing suggested search for ${term}.`);
+      await example.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (term) => {
+          const input = document.querySelector<HTMLInputElement>("#home-tool-search");
+          return (
+            input?.value === term &&
+            document.activeElement === input &&
+            Boolean(document.querySelector('[aria-label="Matching PDF tools"] button'))
+          );
+        },
+        {},
+        term,
+      );
+      await page.keyboard.press("Escape");
+    }
+
     // Shortcut, singular grammar, and explicit clear target.
     await page.setViewport({ width: 1280, height: 900, deviceScaleFactor: 1 });
     await page.$eval('input[aria-label="Search PDF tools"]', (input) =>

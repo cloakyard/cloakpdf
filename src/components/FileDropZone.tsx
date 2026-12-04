@@ -104,15 +104,29 @@ export function FileDropZone({
         aria-label={label}
         aria-describedby={hintId}
       />
-      {!hero && <FileUp className="pdf-file-icon" strokeWidth={1.5} aria-hidden="true" />}
-      <span className="air-file-invitation">{isDragOver ? "Release to open" : label}</span>
-      <span id={hintId} className="air-help">
-        {hint ||
-          `${multiple ? "Choose one or more files" : "Choose one file"}. ${accept.includes("image/") ? "Images" : "PDF"} opened on your device.`}
-      </span>
-      <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
-        Browse files <ArrowRight size={16} />
-      </span>
+      {hero ? (
+        <>
+          <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
+            <FileUp size={18} strokeWidth={1.6} />{" "}
+            <span>{isDragOver ? "Release to open" : "Open a PDF"}</span>
+          </span>
+          <span id={hintId} className="air-help">
+            {hint}
+          </span>
+        </>
+      ) : (
+        <>
+          <FileUp className="pdf-file-icon" strokeWidth={1.5} aria-hidden="true" />
+          <span className="air-file-invitation">{isDragOver ? "Release to open" : label}</span>
+          <span id={hintId} className="air-help">
+            {hint ||
+              `${multiple ? "Choose one or more files" : "Choose one file"}. ${accept.includes("image/") ? "Images" : "PDF"} opened on your device.`}
+          </span>
+          <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
+            Browse files <ArrowRight size={16} />
+          </span>
+        </>
+      )}
     </label>
   );
 }

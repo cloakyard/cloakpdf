@@ -15,7 +15,7 @@ export const ToolEntry = memo(function ToolEntry({
     <button type="button" className="pdf-tool-entry" onClick={() => onSelect(tool.id as ToolId)}>
       <Icon className="size-5" aria-hidden="true" />
       <span className="pdf-tool-entry-copy">
-        <h3 className="pdf-tool-entry-title">{tool.title}</h3>
+        <span className="pdf-tool-entry-title">{tool.title}</span>
         {tool.beta && <span className="pdf-tool-entry-meta">Beta</span>}
         <span className="pdf-tool-entry-description">{tool.description}</span>
         {tool.requirements && <span className="pdf-tool-entry-meta">{tool.requirements}</span>}

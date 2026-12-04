@@ -1,79 +1,151 @@
-/** The directory’s photographic plate and a clear field for the product’s own engravings. */
+/** Shared document illustrations. The artwork's two appearances use the registered mark's pigments. */
 export function PdfGlassDefinitions() {
-  const texture = `${import.meta.env.BASE_URL}glass/pdf.webp`;
   return (
     <svg width="0" height="0" className="pdf-glass-defs" aria-hidden="true" focusable="false">
       <defs>
-        <image id="pdf-glass-photo" href={texture} width="276" height="332" />
+        <style>{`
+          .pdf-home {
+            --pdf-binding: light-dark(#327de5, #285c9a);
+            --pdf-binding-light: light-dark(#83c8ff, #599cce);
+            --pdf-binding-dark: light-dark(#194db0, #1c3870);
+            --pdf-paper: light-dark(#fcfaf5, #edece6);
+            --pdf-print: light-dark(#335da5, #315995);
+            --pdf-pen: light-dark(#163675, #183970);
+            --pdf-glass-lit: light-dark(#f6f8f8, #e9eef0);
+            --pdf-glass-mid: light-dark(#e9eff1, #d9e2e6);
+            --pdf-glass-shade: light-dark(#e1e9ed, #cdd9df);
+            --pdf-glass-rim: #5e7d9f;
+          }
+        `}</style>
+        <linearGradient id="pdf-blue-glass" x2=".65" y2="1">
+          <stop stopColor="var(--pdf-binding-light)" />
+          <stop offset=".26" stopColor="var(--pdf-binding)" />
+          <stop offset=".7" stopColor="var(--pdf-binding)" />
+          <stop offset="1" stopColor="var(--pdf-binding-dark)" />
+        </linearGradient>
+        <linearGradient id="pdf-frost" x1=".12" y1="0" x2=".8" y2="1">
+          <stop stopColor="var(--pdf-glass-lit)" stopOpacity=".74" />
+          <stop offset=".55" stopColor="var(--pdf-glass-mid)" stopOpacity=".54" />
+          <stop offset="1" stopColor="var(--pdf-glass-shade)" stopOpacity=".68" />
+        </linearGradient>
+        {/* The etching stays fixed on each glass panel while its contents move. */}
         <filter
-          id="pdf-glass-pigment"
+          id="pdf-grain"
+          filterUnits="userSpaceOnUse"
           x="0"
           y="0"
-          width="100%"
-          height="100%"
+          width="48"
+          height="48"
           colorInterpolationFilters="sRGB"
         >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency=".73"
+            numOctaves="2"
+            seed="13"
+            stitchTiles="stitch"
+          />
           <feColorMatrix
             type="matrix"
-            values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 0 1"
+            values=".33 .34 .33 0 0  .33 .34 .33 0 0  .33 .34 .33 0 0  0 0 0 0 1"
           />
-          <feComponentTransfer result="engraving">
-            <feFuncR type="table" tableValues={toneCurve} />
-            <feFuncG type="table" tableValues={toneCurve} />
-            <feFuncB type="table" tableValues={toneCurve} />
-          </feComponentTransfer>
-          <feFlood floodColor="var(--pdf-glass-pigment)" result="pigment" />
-          <feBlend in="engraving" in2="pigment" mode="hard-light" />
-          <feComposite in2="SourceAlpha" operator="in" />
         </filter>
-        <symbol id="pdf-field-ridge" viewBox="0 0 100 49">
-          <g
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2 39 24 17l10 8L53 4l18 21 8-7 19 21M13 40l14-13 6 5 14-16 6 4 6-7m-8-7-3 13m18 3 6 10 7-5 10 12" />
-            <path
-              d="M2 43c19-3 30-1 43 0s32 3 52-1M8 47l24-1m11 2 21-1"
-              opacity=".64"
-              strokeWidth="1.1"
-            />
-            <circle cx="83" cy="10" r="4" />
-          </g>
-        </symbol>
-        <symbol id="pdf-field-bridge" viewBox="0 0 100 49">
-          <g
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2 29h96M4 33h91M18 29V9l3-2 2 2v20m54 0V9l2-2 3 2v20M2 26Q13 22 21 8q27 37 58 0 6 15 19 18" />
-            <path
-              d="M8 24v5m6-10v10m17-12v12m8-8v8m9-6v6m10-6v6m9-10v10m23-9v9M18 33l-2 9m7-9 2 9m53-9-2 8m6-8 2 7"
-              strokeWidth="1.3"
-            />
-            <path
-              d="M2 44q15-3 30 0t32 0 33-1M27 48l19-1m23 0 9-1"
-              opacity=".68"
-              strokeWidth="1.1"
-            />
-          </g>
-        </symbol>
-        <symbol id="pdf-glass-leaf" viewBox="0 0 276 332" preserveAspectRatio="none">
-          <image
-            href={`${import.meta.env.BASE_URL}glass/pdf-blank.webp`}
-            width="276"
-            height="332"
-            filter="url(#pdf-glass-pigment)"
+        <pattern id="pdf-surface-grain" patternUnits="userSpaceOnUse" width="48" height="48">
+          <rect width="48" height="48" filter="url(#pdf-grain)" />
+        </pattern>
+        <path id="pdf-pane" d="M11 7h130l26 26v180q0 3-3 3H12q-3 0-3-3V10q0-3 2-3Z" />
+        <path id="pdf-dogear" d="m141 7 26 26-22-1q-3-.2-3.3-3.2Z" />
+        <symbol id="pdf-file-cover" viewBox="0 0 176 224" preserveAspectRatio="none">
+          <rect
+            x="6"
+            y="5"
+            width="162"
+            height="213"
+            rx="8"
+            fill="url(#pdf-frost)"
+            stroke="var(--pdf-glass-rim)"
+            strokeWidth="1.4"
           />
+          <rect
+            x="6"
+            y="5"
+            width="162"
+            height="213"
+            rx="8"
+            fill="url(#pdf-surface-grain)"
+            opacity=".12"
+          />
+          <path d="M17 5h8v213h-8q-10 0-10-10V15q0-10 10-10Z" fill="url(#pdf-blue-glass)" />
+          <path
+            d="M28 8h130q7 0 7 7"
+            fill="none"
+            stroke="white"
+            strokeOpacity=".8"
+            strokeWidth="1.8"
+          />
+        </symbol>
+        <symbol id="pdf-paper-leaf" viewBox="0 0 176 224" preserveAspectRatio="none">
+          <rect
+            x="9"
+            y="7"
+            width="158"
+            height="209"
+            rx="2.5"
+            fill="var(--pdf-paper)"
+            stroke="#b8bdba"
+            strokeWidth="1.15"
+          />
+        </symbol>
+        <symbol id="pdf-folded-page" viewBox="0 0 176 224" preserveAspectRatio="none">
+          <use href="#pdf-pane" fill="var(--pdf-paper)" stroke="#b8bdba" strokeWidth="1.15" />
+          <use href="#pdf-dogear" transform="translate(.4 1.35)" fill="#adb2b1" opacity=".5" />
+          <use href="#pdf-dogear" fill="#e7e7df" stroke="#c1c6c3" strokeWidth=".8" />
+        </symbol>
+        <symbol id="pdf-markup" viewBox="0 0 176 224" preserveAspectRatio="none">
+          <use href="#pdf-folded-page" width="176" height="224" />
+          <g fill="none" strokeLinecap="round">
+            <path d="M31 48h56" stroke="var(--pdf-binding)" strokeWidth="7" />
+            <path d="M31 65h30" stroke="var(--pdf-binding)" strokeWidth="4.4" />
+            <path d="M31 98h99" stroke="var(--pdf-print)" strokeWidth="4" />
+            <rect
+              x="30"
+              y="111"
+              width="81"
+              height="21"
+              rx="3"
+              fill="var(--pdf-binding-light)"
+              fillOpacity=".68"
+            />
+            <path d="M38 121.5h65" stroke="var(--pdf-pen)" strokeWidth="4.5" />
+            <path d="M30 110v23m81-23v23" stroke="var(--pdf-binding)" strokeWidth="3.8" />
+            <path d="M31 148h47" stroke="var(--pdf-print)" strokeWidth="4" />
+          </g>
+          <g fill="var(--pdf-binding)">
+            <circle cx="30" cy="108" r="4.7" />
+            <circle cx="111" cy="135" r="4.7" />
+          </g>
+          <text className="pdf-page-folio" x="147" y="194" textAnchor="end">
+            01
+          </text>
+        </symbol>
+        <symbol id="pdf-signature" viewBox="0 0 176 224" preserveAspectRatio="none">
+          <use href="#pdf-paper-leaf" width="176" height="224" />
+          <g fill="none" strokeLinecap="round">
+            <path d="M31 48h48" stroke="var(--pdf-binding)" strokeWidth="7" />
+            <path d="M31 78h77m-77 13h55" stroke="var(--pdf-print)" strokeWidth="4" />
+            <path d="M31 153h112" stroke="var(--pdf-print)" strokeWidth="2.2" />
+            <path
+              d="M29 145c13-4 19-15 26-26 5-8 9-13 11-10 3.5 5-9 27-11 34-2 6 12-3 18-9 5-5 8-6 7-2-2 5-1 9 5 5l7-5c3-2 3 0 3 2 0 5 8 3 14 .4 10-4 22-7 37-5"
+              stroke="var(--pdf-pen)"
+              strokeWidth="4.5"
+              strokeLinejoin="round"
+            />
+          </g>
+          <text className="pdf-page-folio" x="147" y="194" textAnchor="end">
+            02
+          </text>
         </symbol>
       </defs>
     </svg>
   );
 }
-
-const toneCurve = "0 .08 .14 .2 .27 .34 .41 .5 .575 .74 .985";

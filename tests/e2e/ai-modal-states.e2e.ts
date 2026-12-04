@@ -59,7 +59,7 @@ async function button(label: string) {
 }
 async function openAsk() {
   await page.evaluate(() => {
-    Array.from(document.querySelectorAll("h3"))
+    Array.from(document.querySelectorAll(".pdf-tool-entry-title"))
       .find((node) => node.textContent === "Ask your PDF")
       ?.closest("button")
       ?.click();

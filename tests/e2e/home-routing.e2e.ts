@@ -35,7 +35,7 @@ async function clickByText(page: Page, label: string): Promise<boolean> {
   return page.evaluate((text) => {
     const els = Array.from(document.querySelectorAll("button, a, [role=button]"));
     const el = els.find((e) => {
-      const head = e.querySelector("h3")?.textContent ?? e.textContent ?? "";
+      const head = e.querySelector(".pdf-tool-entry-title")?.textContent ?? e.textContent ?? "";
       return head.trim().toLowerCase() === text.toLowerCase();
     });
     if (!el) return false;
@@ -75,7 +75,7 @@ async function main() {
 
     console.log(`→ Loading ${DEV_URL}`);
     await page.goto(DEV_URL, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("h3");
+    await page.waitForSelector(".pdf-tool-entry-title");
 
     // A slow tool import must leave navigation usable and its completion must
     // never replace a newer selection. Exercise both dev and built chunk names.

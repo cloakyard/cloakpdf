@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.8.10",
+  "contractVersion": "1.8.11",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -3449,6 +3449,17 @@
       "notes": "Output-preservation exception: 42 TTF faces for 11 embedded annotation families exactly match CSS URLs and FONT_FAMILIES variants; all bytes unchanged from b9738c0. Built-in PDF families remain available. The real annotation export embeds Roboto successfully. These are document fonts, not interface typography; retain the SIL license. Physical/assistive acceptance remains separate."
     },
     {
+      "path": "src/home/FiledDocument.tsx",
+      "kind": "app-surface",
+      "sourceReviewed": true,
+      "airImplemented": true,
+      "validated": true,
+      "states": ["settled sleeve", "scroll and reverse", "static fallback", "light and dark"],
+      "viewports": ["390x844", "1280x720", "1440x1000"],
+      "evidence": ["docs/air/landing-story-2026-12-03.md"],
+      "notes": "The signed page enters its sleeve as the privacy chapter arrives. Its pose follows the visible portion of the illustration."
+    },
+    {
       "path": "src/home/HomeScreen.tsx",
       "kind": "app-surface",
       "sourceReviewed": true,
@@ -3469,7 +3480,8 @@
         "hidden/offscreen cleanup",
         "neutral links/hover",
         "200% text and browser zoom",
-        "Touch-friendly PDF intake invitation"
+        "Touch-friendly PDF intake invitation",
+        "Suggested search, focus return and filed-document ending"
       ],
       "viewports": [
         "320x568",
@@ -3577,7 +3589,7 @@
       ],
       "viewports": ["390x844", "768x1024", "1280x720", "1440x900"],
       "evidence": ["docs/air/landing-story-2026-12-03.md"],
-      "notes": "Photographic glass with logo-derived engraving, reviewed in the static state and in motion."
+      "notes": "Local SVG definitions carry the edited report and signed page through all three chapters. The opaque paper and blue printed heading are sampled against the logo. The frosted cover and pocket have their own texture."
     },
     {
       "path": "src/home/ToolEntry.tsx",

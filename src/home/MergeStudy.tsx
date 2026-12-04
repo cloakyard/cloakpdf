@@ -1,51 +1,39 @@
-/** Two numbered field notes bound together. Only the illustrative leaves move. */
+/** The marked-up report and signed page register against a single spine as the reader reaches Combine & convert. */
 export function MergeStudy() {
   return (
-    <svg className="pdf-merge-study" viewBox="0 0 264 158" aria-hidden="true" focusable="false">
-      <defs>
-        <linearGradient id="merge-spine">
-          <stop stopColor="var(--pdf-glass-pigment)" />
-          <stop offset=".46" stopColor="var(--air-paper-ink)" />
-          <stop offset="1" stopColor="var(--pdf-glass-pigment)" />
-        </linearGradient>
-      </defs>
-      <g transform="translate(44 24) rotate(-5 87 54) skewX(-5)">
+    <svg className="pdf-merge-study" viewBox="0 0 270 166" aria-hidden="true" focusable="false">
+      <g transform="translate(37 24) rotate(-5 98 62) skewX(-3)">
         <g data-merge-cover="">
-          <use href="#pdf-glass-leaf" x="-14" y="-9" width="199" height="131" />
-          <path d="M81 0q4 2 8 0v113q-4 2-8 0z" fill="url(#merge-spine)" />
-          <path className="pdf-merge-rule" d="M84 8v96" />
-        </g>
-        <g data-merge-leaf="1">
-          <use href="#pdf-glass-leaf" x="-5" y="-5" width="92" height="118" />
-          <text className="pdf-merge-number" x="10" y="24">
-            01
-          </text>
-          <path className="pdf-merge-rule" d="M10 31H71M10 86h43m-43 5h30" />
-          <use
-            className="pdf-field-etch"
-            href="#pdf-field-ridge"
-            x="8"
-            y="38"
-            width="65"
-            height="43"
+          <path
+            d="M1 .5 91 3q6 0 9 2 3-2 9-2l85-1q4 0 4 4v119q0 4-4 4l-88 .5-7 2-9-2L1 127q-4 0-4-4V5q0-4.5 4-4.5Z"
+            fill="url(#pdf-frost)"
+            stroke="var(--pdf-binding-dark)"
+            strokeWidth="1.2"
+          />
+          <path d="M94 4q5-2 10 .2l1 124-6 2-5-2Z" fill="url(#pdf-blue-glass)" />
+          <path
+            d="m1 124 90 2 8 2.5 8-2 87-.5"
+            fill="none"
+            stroke="var(--pdf-binding-light)"
+            strokeWidth="1.5"
           />
         </g>
-        <g transform="translate(86)">
-          <g data-merge-leaf="2">
-            <use href="#pdf-glass-leaf" x="-4" y="-5" width="92" height="118" />
-            <text className="pdf-merge-number" x="11" y="24">
-              02
-            </text>
-            <path className="pdf-merge-rule" d="M11 31h60m-60 55h46m-46 5h27" />
-            <use
-              className="pdf-field-etch"
-              href="#pdf-field-bridge"
-              x="9"
-              y="37"
-              width="64"
-              height="43"
-            />
+        {([1, 2] as const).map((number) => (
+          <g key={number} transform={number === 1 ? "translate(0 0)" : "translate(99 0)"}>
+            <g data-merge-leaf={number}>
+              <use href={number === 1 ? "#pdf-markup" : "#pdf-signature"} width="98" height="126" />
+            </g>
           </g>
+        ))}
+        <g data-merge-binding="" fill="none" strokeLinecap="round">
+          <path d="M98 8v111" stroke="var(--pdf-binding-dark)" strokeWidth="2.3" />
+          <path d="M99.5 9v110" stroke="var(--pdf-binding-light)" />
+          <path
+            d="M93 21q5-2.5 11 0m-11 84q5-2.5 11 0"
+            stroke="var(--pdf-binding-dark)"
+            strokeWidth="2.7"
+          />
+          <path d="M93 20.5q5-2 11 0m-11 84q5-2 11 0" stroke="var(--pdf-binding-light)" />
         </g>
       </g>
     </svg>

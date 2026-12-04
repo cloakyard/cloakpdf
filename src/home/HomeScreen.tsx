@@ -1,7 +1,9 @@
 import { mountLandingReveals } from "../../docs/air/landing-reveal.mjs";
 import "../../docs/air/landing-reveal.css";
 import {
+  ArrowDown,
   ArrowRight,
+  ArrowUp,
   ArrowUpRight,
   FileArchive,
   FileImage,
@@ -12,6 +14,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileDropZone } from "../components/FileDropZone.tsx";
 import { PageStack } from "./PageStack.tsx";
+import { FiledDocument } from "./FiledDocument.tsx";
 import { MergeStudy } from "./MergeStudy.tsx";
 import { ToolEntry } from "./ToolEntry.tsx";
 import { categories, HOME_CARD_TOOLS, type ToolId } from "../config/tool-registry.ts";
@@ -243,30 +246,35 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
     <div ref={homeRef} className="air-page pdf-home">
       <section className="air-page-width pdf-hero" aria-labelledby="home-title">
         <div className="pdf-hero-copy">
-          <p className="air-page-eyebrow">A little space for your documents</p>
           <h1 id="home-title">
             Your PDF. <br />
             <span>Your space.</span>
           </h1>
           <p className="air-page-lede">
-            Edit, organise, sign, and make it yours. A complete PDF toolkit that keeps your
-            documents on your device.
+            Mark up a page, bring files together, or sign the final copy. Work with your PDFs right
+            on your device.
           </p>
         </div>
-        <div id="workbench" className="pdf-entry" tabIndex={-1}>
+        <div
+          id="workbench"
+          className="pdf-entry"
+          tabIndex={-1}
+          onFocus={(event) => {
+            if (event.currentTarget === event.target)
+              event.currentTarget.querySelector("input")?.focus({ preventScroll: true });
+          }}
+        >
           <FileDropZone
             accept="application/pdf,.pdf"
             size="hero"
             onFiles={(files) => onOpenEditor(files[0] ?? null)}
             label="Open a PDF in the editor"
-            hint="One PDF. Opened here, on your device."
+            hint="or drop it here"
           />
-          <p className="pdf-entry-note">
-            <ConnectionStatus /> <span>No account needed.</span>
-          </p>
           <a className="air-button air-button--quiet" href="#toolkit">
-            Explore the tools <ArrowRight size={16} aria-hidden="true" />
+            Explore the tools <ArrowDown size={16} aria-hidden="true" />
           </a>
+          <ConnectionStatus />
         </div>
         <PageStack />
       </section>
@@ -279,8 +287,10 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
       >
         <div className="pdf-toolkit-head">
           <div>
-            <p className="air-page-eyebrow">Find your next step</p>
-            <h2 id="toolkit-title">Small tasks. Sorted.</h2>
+            <h2 id="toolkit-title">The PDF toolkit</h2>
+            <p className="pdf-toolkit-intro">
+              Pick a task below, or search for a tool in the editor.
+            </p>
           </div>
           <div role="search" aria-label="PDF tool search" className="pdf-search-region">
             <label htmlFor="home-tool-search" className="air-label">
@@ -299,7 +309,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
                   stopReveals.current?.();
                   setSearchQuery(event.target.value);
                 }}
-                placeholder="Try redact, merge, or OCR"
+                placeholder="Find a tool…"
                 autoComplete="off"
                 spellCheck={false}
                 aria-label="Search PDF tools"
@@ -318,18 +328,36 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
                 <kbd aria-hidden="true">{isMac ? "⌘ K" : "Ctrl K"}</kbd>
               )}
             </div>
+            <div className="pdf-search-preview">
+              {!activeSearchQuery && (
+                <div
+                  className="pdf-search-examples"
+                  role="group"
+                  aria-label="Suggested tool searches"
+                >
+                  <span>Try</span>
+                  {["Redact", "Compress", "OCR"].map((term) => (
+                    <button
+                      type="button"
+                      key={term}
+                      onClick={() => {
+                        stopReveals.current?.();
+                        setSearchQuery(term);
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <span id="tool-search-count" data-testid="tool-search-count" role="status">
+                {activeSearchQuery &&
+                  `${searchResults.length} matching ${searchResults.length === 1 ? "tool" : "tools"}`}
+              </span>
+            </div>
           </div>
         </div>
-        <p
-          id="tool-search-count"
-          className="pdf-search-count"
-          data-testid="tool-search-count"
-          role="status"
-        >
-          {activeSearchQuery
-            ? `${searchResults.length} matching ${searchResults.length === 1 ? "tool" : "tools"}`
-            : "Search includes every editor tool and standalone utility."}
-        </p>
         {activeSearchQuery ? (
           searchResults.length ? (
             <ol className="pdf-results" aria-label="Matching PDF tools">
@@ -405,40 +433,34 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
         )}
       </section>
       {!activeSearchQuery && (
-        <section
-          data-air-reveal=""
-          id="privacy-model"
-          className="air-page-width pdf-privacy-summary"
-          tabIndex={-1}
-          aria-labelledby="local-title"
-        >
-          <div>
-            <p className="air-page-eyebrow">Private by design</p>
+        <section className="air-page-width pdf-privacy-summary" aria-labelledby="local-title">
+          <FiledDocument />
+          <div className="pdf-privacy-copy" id="privacy-model" tabIndex={-1} data-air-reveal="">
             <h2 id="local-title">
               Your documents.
               <br />
-              Still yours.
+              <span>Still yours.</span>
             </h2>
-          </div>
-          <div>
+            <p>From the first edit to the saved copy, your PDF stays on your device.</p>
             <p>
-              Open a file, work on it here, and save the result to your device. Your PDF content
-              stays in your browser.
+              CloakPDF may download app code, OCR data, or optional AI models. Your document stays
+              in your browser when it does.{" "}
+              <a href={`${import.meta.env.BASE_URL}?view=privacy`}>Read the privacy policy</a>
             </p>
-            <p>
-              The app may download its code, OCR data, or optional AI models. Your documents aren’t
-              sent with those requests.
-            </p>
-            <a
-              className="air-button air-button--quiet"
-              href="https://github.com/cloakyard/cloakpdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Explore the source <ArrowUpRight size={16} aria-hidden="true" />
-            </a>
+            <div className="pdf-privacy-links">
+              <a href="#workbench">
+                Back to the file picker <ArrowUp size={16} aria-hidden="true" />
+              </a>
+              <a
+                href="https://github.com/cloakyard/cloakpdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Explore the source <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            </div>
+            <span className="air-reveal-veil" aria-hidden="true" />
           </div>
-          <span className="air-reveal-veil" aria-hidden="true" />
         </section>
       )}
     </div>
@@ -458,8 +480,8 @@ function ConnectionStatus() {
     };
   }, []);
   return (
-    <span role="status">
-      {online ? "Your files stay local." : "Offline. Some tools may need uncached assets."}
+    <span className="pdf-entry-status" role="status">
+      {online ? "" : "Offline. Some tools may need uncached assets."}
     </span>
   );
 }

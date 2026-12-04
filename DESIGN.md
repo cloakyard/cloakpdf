@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.10
+version: 1.8.11
 status: approved
-date: 2026-12-03
+date: 2026-12-04
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 448f039db5a4814bb932d2e839b14385801c713a9b19323a0f08bf281c83e847
+family-contract-sha256: f5e8a9b327e9f5ce0406da21bf0ccd465494f11833d2b4c81eae1ab4a16aacc5
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.10 — identity and storytelling on product landings** · Direction: **Air** · Updated: **2026-12-03**
+Version: **1.8.11 — materials for product artwork** · Direction: **Air** · Updated: **2026-12-04**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -880,13 +880,17 @@ illustrates a real operation in an original composition. Show a recognisable
 input, the change the app makes, and a result the visitor can identify in a
 still frame. Carry a detail from that operation into the relevant chapter.
 
-Use the brand master as a reference for the finish of frosted glass. Keep most
-glass clear, milky or smoke-grey. Carry the app’s primary colour through one
-continuous edge or working detail, visibly enough to recognise at phone size
-in both themes. A softly lit face, narrow bevel and darker contact edge give
-the glass depth. Give paper, photographs and printed ink their own material. Test the actual ink against its immediate surface, in both themes
-and at phone size. Keep essential words in live text beside the illustration.
-Real screenshots and user-created outputs retain their original appearance.
+Choose materials by the part they play in the object. A page can be matte paper,
+a wrench brushed metal and an arrow partly submerged in water. Use the brand
+master to judge the lighting, silhouette and amount of pigment. The portion of a
+document inside a finely etched sleeve loses
+contrast and detail at its lip. The exposed print stays crisp. Under water, a
+submerged shape can refract. Keep etched texture still and confined to the glass.
+Use a narrow lit edge and a darker contact edge to show thickness. Give the app
+colour one readable role, such as a binding, a folded corner or a working detail.
+Check the subject at 32px in light and dark. Keep essential words in live text
+beside the illustration. Real screenshots and user-created outputs retain their
+original appearance.
 
 Cloakyard’s wire mobile, turning folio and assembled family mark belong to the
 directory. Each product below has its own subject and useful action.
@@ -908,14 +912,13 @@ directory. Each product below has its own subject and useful action.
   open seventh cell last. The completed mark supports explicit replay.
   The mobile rests between interactions. Each chapter has a still composition
   under the static artwork policy below.
-- **PDF:** five milky frosted pages start as a compact stack. Keep their faces
-  nearly clear with a slight blue cast. Give the leaves different engraved
-  subjects and a page order. Keep their fine blue edges distinct
-  against both themes. The four rear sheets spread
-  left and right over 2,200ms with the shared spatial curve and 60ms stagger,
-  keeping their stacking order. The front page and real dropzone stay anchored.
-  Settle open after one unveiling; do not loop, reorder, or animate file intake.
-  Two engraved leaves settle into a single binding beside Combine & convert.
+- **PDF:** a frosted file cover and four matte report sheets form a compact stack.
+  A marked passage and a signature distinguish the two numbered pages. The four
+  rear layers spread left and right over 2,200ms with the shared spatial curve
+  and 60ms stagger. Keep their order, front page and real dropzone anchored.
+  Settle after one unveiling and support explicit replay. The two printed leaves
+  fit one binding beside Combine & convert. At the privacy chapter the signed
+  page enters a frosted filing sleeve as the reader scrolls.
 - **Drop:** glass pixels descend into file, package, disc and archive forms, with teal on the receiving edge.
   Show FILE, PKG, ISO and ZIP once per run, then keep the final form still. Use 720ms
   arrivals, a 3ms bottom-to-top row stagger plus at most 9ms scatter, 180ms
@@ -2049,11 +2052,11 @@ journeys across all apps; it is not inferred from the pilot alone.
   new editor handoff remains safe. First-install cache feedback must not suppress
   later update notices. Validate with real waiting-worker/two-tab tests and output.
 
-- The landing unveils four lightly blue-tinted frosted glass sheets to either side of an anchored front
-  sheet, once, using the portable artwork lifecycle. Keep their stacking order and
-  the real PDF dropzone fixed throughout. Static/reduced-motion visits show the
-  opened stack. Keep the faces pale and concentrate the blue at the fine bevel
-  and fold. Preserve enough contrast in the etching to read each page. Repeat
-  the bevel and engraved detail on the two leaves that join
-  in Combine & convert. Pause offscreen/hidden and cancel on workspace/privacy departure.
-  This replaces the landing shader; no editor decoration or animation dependency.
+- The product mark shows a folded paper report inside a blue frosted file. Keep
+  the heading exposed and the printed table visible through the front pocket.
+- The landing fans three matte pages and one frosted cover behind an anchored
+  report. Keep their stacking order and the real file picker fixed. Static and
+  reduced-motion visits show the opened stack. The marked report and the signed
+  page share one binding in Combine & convert. At the privacy chapter the signed
+  page enters a frosted sleeve. Only the print behind its lip softens. Pause
+  artwork offscreen or when hidden and cancel on workspace or privacy departure.

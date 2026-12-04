@@ -156,7 +156,8 @@ async function openTool(page: Page, title: string): Promise<void> {
   await page.waitForFunction(
     (expected) =>
       Array.from(document.querySelectorAll("button, a, [role=button]")).some(
-        (candidate) => (candidate.querySelector("h3")?.textContent ?? "").trim() === expected,
+        (candidate) =>
+          (candidate.querySelector(".pdf-tool-entry-title")?.textContent ?? "").trim() === expected,
       ),
     { timeout: 30_000 },
     title,
@@ -170,7 +171,8 @@ async function openTool(page: Page, title: string): Promise<void> {
   const clicked = await page.evaluate((expected) => {
     const cards = Array.from(document.querySelectorAll("button, a, [role=button]"));
     const card = cards.find(
-      (candidate) => (candidate.querySelector("h3")?.textContent ?? "").trim() === expected,
+      (candidate) =>
+        (candidate.querySelector(".pdf-tool-entry-title")?.textContent ?? "").trim() === expected,
     );
     if (!(card instanceof HTMLElement)) return false;
     card.click();
@@ -642,7 +644,7 @@ async function main(): Promise<void> {
         await uploadFiles(page, 'input[type="file"]', emptyPath);
         await page.waitForFunction(() => typeof window.__extractIntake?.release === "function");
         await page.click('button[aria-label="CloakPDF home"]');
-        await page.waitForSelector("h3");
+        await page.waitForSelector(".pdf-tool-entry-title");
         const reads = await page.evaluate(async () => {
           window.__extractIntake!.release!();
           await new Promise(requestAnimationFrame);
