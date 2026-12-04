@@ -1,7 +1,7 @@
 /** Reusable local-file acquisition surface for every PDF workflow. */
 
-import { ArrowRight, FileUp } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { FolderOpen, FileUp } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 import { EncryptedPdfNotice } from "./EncryptedPdfNotice.tsx";
 
 interface FileDropZoneProps {
@@ -27,48 +27,52 @@ export function FileDropZone({
   encryptedFile = null,
   onClearEncrypted,
 }: FileDropZoneProps) {
-  const hero = size === "hero";
+  const [error, setError] = useState("");
   const [isDragOver, setIsDragOver] = useState(false);
   const hintId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const dragDepth = useRef(0);
   const wasEncrypted = useRef(false);
   useEffect(() => {
     if (wasEncrypted.current && !encryptedFile) inputRef.current?.focus();
     wasEncrypted.current = Boolean(encryptedFile);
   }, [encryptedFile]);
-  useEffect(() => {
-    // Missing the acquisition target must not replace the app with a dropped
-    // file. Text/link dragging keeps its normal browser behaviour.
-    const preventFileNavigation = (event: DragEvent) => {
-      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
-    };
-    document.addEventListener("dragover", preventFileNavigation);
-    document.addEventListener("drop", preventFileNavigation);
-    return () => {
-      document.removeEventListener("dragover", preventFileNavigation);
-      document.removeEventListener("drop", preventFileNavigation);
-    };
-  }, []);
-  const handleDrop = useCallback(
-    (event: React.DragEvent) => {
-      if (!event.dataTransfer.types.includes("Files")) return;
-      event.preventDefault();
-      event.stopPropagation();
-      setIsDragOver(false);
-      const files = Array.from(event.dataTransfer.files);
-      if (!disabled && files.length > 0) onFiles(files);
-    },
-    [onFiles, disabled],
-  );
-
-  const handleChange = useCallback(
-    (event: React.ChangeEvent<HTMLInputElement>) => {
-      const files = Array.from(event.target.files ?? []);
-      if (!disabled && files.length > 0) onFiles(files);
-      event.target.value = "";
-    },
-    [onFiles, disabled],
-  );
+  function selectFiles(files: File[]) {
+    if (disabled || !files.length) return;
+    if (!multiple && files.length > 1) {
+      setError("Choose one file at a time.");
+      return;
+    }
+    if (files.some((file) => !file.size)) {
+      setError("This selection contains an empty file. Choose a file with content.");
+      return;
+    }
+    // Queue constructors validate the entire batch and preserve its existing order.
+    if (!multiple) {
+      const types = accept
+        .toLowerCase()
+        .split(",")
+        .map((type) => type.trim());
+      const file = files[0];
+      const matches = types.some((type) =>
+        type.startsWith(".")
+          ? file.name.toLowerCase().endsWith(type)
+          : type.endsWith("/*")
+            ? file.type.startsWith(type.slice(0, -1))
+            : file.type === type,
+      );
+      if (!matches) {
+        setError(
+          types.includes(".pdf")
+            ? "Choose a PDF file."
+            : `Choose a file in one of these formats: ${types.filter((type) => type.startsWith(".")).join(", ") || accept}.`,
+        );
+        return;
+      }
+    }
+    setError("");
+    onFiles(files);
+  }
 
   if (encryptedFile && onClearEncrypted) {
     return <EncryptedPdfNotice file={encryptedFile} onChangeFile={onClearEncrypted} />;
@@ -76,21 +80,32 @@ export function FileDropZone({
 
   return (
     <label
-      className={`air-file-drop pdf-file-drop ${hero ? "pdf-file-drop--hero" : ""}`}
+      className={`air-file-drop pdf-file-drop ${size === "hero" ? "pdf-file-drop--hero" : ""}`}
+      onDragEnter={(event) => {
+        if (disabled || !event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        dragDepth.current++;
+        setIsDragOver(true);
+      }}
       onDragOver={(event) => {
         if (!event.dataTransfer.types.includes("Files")) return;
         event.preventDefault();
+        event.dataTransfer.dropEffect = disabled ? "none" : "copy";
         if (!disabled) setIsDragOver(true);
       }}
       onDragLeave={(event) => {
-        if (
-          event.relatedTarget instanceof Node &&
-          event.currentTarget.contains(event.relatedTarget)
-        )
-          return;
-        setIsDragOver(false);
+        if (!event.dataTransfer?.types.includes("Files") && !isDragOver) return;
+        dragDepth.current = Math.max(0, dragDepth.current - 1);
+        if (!dragDepth.current) setIsDragOver(false);
       }}
-      onDrop={handleDrop}
+      onDrop={(event) => {
+        if (!event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragDepth.current = 0;
+        setIsDragOver(false);
+        selectFiles(Array.from(event.dataTransfer.files));
+      }}
       data-dragging={(!disabled && isDragOver) || undefined}
       data-disabled={disabled || undefined}
     >
@@ -100,32 +115,26 @@ export function FileDropZone({
         type="file"
         accept={accept}
         multiple={multiple}
-        onChange={handleChange}
-        aria-label={label}
-        aria-describedby={hintId}
+        onChange={(event) => {
+          const files = Array.from(event.currentTarget.files ?? []);
+          event.currentTarget.value = "";
+          selectFiles(files);
+        }}
+        aria-label={`Browse files · ${label}`}
+        aria-describedby={error ? `${hintId} ${hintId}-error` : hintId}
       />
-      {hero ? (
-        <>
-          <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
-            <FileUp size={18} strokeWidth={1.6} />{" "}
-            <span>{isDragOver ? "Release to open" : "Open a PDF"}</span>
-          </span>
-          <span id={hintId} className="air-help">
-            {hint}
-          </span>
-        </>
-      ) : (
-        <>
-          <FileUp className="pdf-file-icon" strokeWidth={1.5} aria-hidden="true" />
-          <span className="air-file-invitation">{isDragOver ? "Release to open" : label}</span>
-          <span id={hintId} className="air-help">
-            {hint ||
-              `${multiple ? "Choose one or more files" : "Choose one file"}. ${accept.includes("image/") ? "Images" : "PDF"} opened on your device.`}
-          </span>
-          <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
-            Browse files <ArrowRight size={16} />
-          </span>
-        </>
+      <FileUp className="pdf-file-icon" size={24} strokeWidth={1.6} aria-hidden="true" />
+      <span className="air-file-invitation">{isDragOver ? "Release to open" : label}</span>
+      <span id={hintId} className="air-help">
+        {hint}
+      </span>
+      <span className="air-button air-button--primary pdf-file-browse" aria-hidden="true">
+        <FolderOpen size={18} strokeWidth={1.6} /> Browse files
+      </span>
+      {error && (
+        <span id={`${hintId}-error`} className="pdf-drop-error" role="alert">
+          {error}
+        </span>
       )}
     </label>
   );

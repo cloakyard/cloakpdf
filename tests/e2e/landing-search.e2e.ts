@@ -182,7 +182,7 @@ async function main() {
     await page.waitForSelector('[aria-label="Matching PDF tools"] > li:first-child > button');
     await page.click('[aria-label="Matching PDF tools"] > li:first-child > button');
     await page.waitForFunction(() => document.body.innerText.includes("Open a PDF to continue"));
-    const editorDropInput = await page.$('input[aria-label="Drop a PDF here"]');
+    const editorDropInput = await page.$('input[aria-label="Browse files · Drop a PDF here"]');
     if (!editorDropInput) fail("Editor result did not expose the local PDF dropzone.");
     await editorDropInput.uploadFile(resolve("tests/fixtures/sample.pdf"));
     await page.waitForFunction(

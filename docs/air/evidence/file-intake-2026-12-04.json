@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-04",
+  "viewportCSSPixels": [
+    [390, 844],
+    [768, 1024],
+    [1280, 800],
+    [1440, 900]
+  ],
+  "themes": ["light", "dark"],
+  "engines": {
+    "chromium": {
+      "views": {
+        "home": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "merge-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "images-to-pdf-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "extract-images-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "pdf-password-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "compare-pdf-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "compare-pdf-1": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "digital-signature-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "ask-pdf": {
+          "modelGateObservations": 8
+        }
+      },
+      "externalDragChecks": [
+        {
+          "width": 390,
+          "theme": "dark",
+          "journey": "nested file drag, unsupported selection, off-target file and URL"
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "journey": "nested file drag, unsupported selection, off-target file and URL"
+        }
+      ],
+      "pageErrors": []
+    },
+    "webkit": {
+      "views": {
+        "home": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "merge-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "images-to-pdf-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "extract-images-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "pdf-password-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "compare-pdf-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "compare-pdf-1": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "digital-signature-0": {
+          "observations": 8,
+          "solidBorder": true,
+          "paddingByWidth": {
+            "390": "16px",
+            "768": "24px",
+            "1280": "24px",
+            "1440": "24px"
+          },
+          "smallestBrowseHeight": 44,
+          "overflowOrClipping": 0
+        },
+        "ask-pdf": {
+          "modelGateObservations": 8
+        }
+      },
+      "externalDragChecks": [
+        {
+          "width": 390,
+          "theme": "dark",
+          "journey": "nested file drag, unsupported selection, off-target file and URL"
+        },
+        {
+          "width": 1440,
+          "theme": "light",
+          "journey": "nested file drag, unsupported selection, off-target file and URL"
+        }
+      ],
+      "pageErrors": []
+    }
+  },
+  "featureChecks": {
+    "routing": "Keyboard activation and cancellation of the native chooser, invalid drop and local editor handoff.",
+    "standalone": "All six non-AI standalone tool workflows passed with the repository demo PDFs. Covers both comparison slots and the signing certificate input.",
+    "landingLayouts": 68,
+    "askPdf": "Cold model gate on production. The deterministic model-boundary suite indexed a real fixture and exercised retry and document replacement."
+  }
+}

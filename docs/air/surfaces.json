@@ -78,6 +78,7 @@
         "1920x1080"
       ],
       "evidence": [
+        "docs/air/evidence/file-intake-2026-12-04.json",
         "docs/air/validation.md",
         "docs/air/evidence/recovery-utility-2026-10-13.json",
         "docs/air/evidence/constructors-2026-10-13.json",
@@ -621,6 +622,7 @@
         "native Chrome 200%"
       ],
       "evidence": [
+        "docs/air/evidence/file-intake-2026-12-04.json",
         "docs/air/evidence/entry-2026-10-13.json",
         "docs/air/validation.md",
         "docs/air/evidence/constructors-2026-10-13.json",
@@ -3502,6 +3504,7 @@
         "native Chrome 200%"
       ],
       "evidence": [
+        "docs/air/evidence/file-intake-2026-12-04.json",
         "docs/air/landing-reveals-2026-11-24.md",
         "docs/air/evidence/entry-2026-10-13.json",
         "docs/air/validation.md",

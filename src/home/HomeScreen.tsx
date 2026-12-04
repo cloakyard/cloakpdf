@@ -270,8 +270,8 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
             accept="application/pdf,.pdf"
             size="hero"
             onFiles={(files) => onOpenEditor(files[0] ?? null)}
-            label="Open a PDF in the editor"
-            hint="or drop it here"
+            label="Drop a PDF to start editing"
+            hint="One PDF · Opens on your device"
           />
           <a className="air-button air-button--quiet" href="#toolkit">
             Explore the tools <ArrowDown size={16} aria-hidden="true" />

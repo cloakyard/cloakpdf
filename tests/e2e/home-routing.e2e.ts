@@ -77,6 +77,29 @@ async function main() {
     await page.goto(DEV_URL, { waitUntil: "domcontentloaded" });
     await page.waitForSelector(".pdf-tool-entry-title");
 
+    const input = ".pdf-file-drop--hero input[type=file]";
+    await page.focus(input);
+    const chooser = page.waitForFileChooser();
+    await page.keyboard.press("Enter");
+    await (await chooser).cancel();
+    await page.$eval(".pdf-file-drop--hero", (zone) => {
+      const files = new DataTransfer();
+      files.items.add(new File(["hello"], "notes.txt", { type: "text/plain" }));
+      zone.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: files }),
+      );
+    });
+    await page.waitForSelector(".pdf-file-drop--hero [role=alert]");
+    if (
+      !(await page.$eval(".pdf-file-drop--hero [role=alert]", (el) =>
+        el.textContent?.includes("Choose a PDF"),
+      ))
+    )
+      throw new Error("Wrong file did not produce a recoverable PDF error.");
+    console.log(
+      "  ✓ Native keyboard browse, cancellation and invalid drop keep the home available",
+    );
+
     // A slow tool import must leave navigation usable and its completion must
     // never replace a newer selection. Exercise both dev and built chunk names.
     await page.setRequestInterception(true);
@@ -95,11 +118,11 @@ async function main() {
     );
     await page.click('button[aria-label="CloakPDF home"]');
     await clickByText(page, "Images to PDF");
-    await page.waitForSelector('input[aria-label="Drop images here"]');
+    await page.waitForSelector('input[aria-label="Browse files · Drop images here"]');
     const finished = page.waitForResponse((response) => isMergeChunk(response.url()));
     await chunk.continue();
     await finished;
-    if (!(await page.$('input[aria-label="Drop images here"]')))
+    if (!(await page.$('input[aria-label="Browse files · Drop images here"]')))
       throw new Error("A stale tool import replaced the active tool.");
     await page.setRequestInterception(false);
     page.removeAllListeners("request");

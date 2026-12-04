@@ -201,7 +201,7 @@ async function auditHome(page: Page, viewport: ViewportCase) {
     });
     await page.waitForSelector(".pdf-file-drop[data-dragging]");
     assert.equal(
-      await page.$eval(".pdf-file-drop--hero .pdf-file-browse", (el) => el.textContent?.trim()),
+      await page.$eval(".pdf-file-drop--hero .air-file-invitation", (el) => el.textContent?.trim()),
       "Release to open",
     );
     await page.$eval(".pdf-file-drop", (el) =>

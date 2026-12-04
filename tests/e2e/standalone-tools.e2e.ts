@@ -333,7 +333,7 @@ async function main(): Promise<void> {
       });
       await uploadFiles(
         page,
-        'input[type="file"][aria-label="Drop PDF files here"]',
+        'input[type="file"][aria-label="Browse files · Drop PDF files here"]',
         FIXTURES.sample,
         FIXTURES.multipage,
         FIXTURES.scanned,
@@ -401,7 +401,7 @@ async function main(): Promise<void> {
       async (page, directory) => {
         await uploadFiles(
           page,
-          'input[type="file"][aria-label="Drop images here"]',
+          'input[type="file"][aria-label="Browse files · Drop images here"]',
           ...IMAGE_FIXTURES,
         );
         const output = await clickAndDownload(page, directory, "Combine 2 images & download");
@@ -419,7 +419,7 @@ async function main(): Promise<void> {
       async (page, directory) => {
         await uploadFiles(
           page,
-          'input[type="file"][aria-label="Drop a PDF file here"]',
+          'input[type="file"][aria-label="Browse files · Drop a PDF file here"]',
           FIXTURES.scanned,
         );
         await page.waitForFunction(
@@ -664,7 +664,7 @@ async function main(): Promise<void> {
       async (page, directory) => {
         await uploadFiles(
           page,
-          'input[type="file"][aria-label="Drop a PDF file here"]',
+          'input[type="file"][aria-label="Browse files · Drop a PDF file here"]',
           FIXTURES.sample,
         );
         await page.waitForSelector("#new-password", { timeout: 30_000 });
@@ -852,8 +852,10 @@ async function main(): Promise<void> {
       "Compare PDFs",
       "compare-pdfs",
       async (page, directory) => {
-        const originalInput = 'input[type="file"][aria-label="Drop the original PDF"]';
-        const modifiedInput = 'input[type="file"][aria-label="Drop the modified PDF"]';
+        const originalInput =
+          'input[type="file"][aria-label="Browse files · Drop the original PDF"]';
+        const modifiedInput =
+          'input[type="file"][aria-label="Browse files · Drop the modified PDF"]';
         const startComparison = async (pages: number) => {
           await clickButton(page, "Compare PDFs");
           await page.waitForFunction(
@@ -924,7 +926,9 @@ async function main(): Promise<void> {
         await clickButton(page, "New comparison");
         assert(
           await page.evaluate(
-            () => document.activeElement?.getAttribute("aria-label") === "Drop the original PDF",
+            () =>
+              document.activeElement?.getAttribute("aria-label") ===
+              "Browse files · Drop the original PDF",
           ),
           "Reset did not restore intake focus.",
         );
@@ -1224,7 +1228,7 @@ async function main(): Promise<void> {
       async (page, directory) => {
         await uploadFiles(
           page,
-          'input[type="file"][aria-label="Drop a PDF file here"]',
+          'input[type="file"][aria-label="Browse files · Drop a PDF file here"]',
           FIXTURES.sample,
         );
         await clickButton(page, "Generate");
