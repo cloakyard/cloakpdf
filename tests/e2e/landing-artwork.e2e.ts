@@ -107,7 +107,11 @@ try {
               (logo.info.width * x) / 128,
               (logo.info.height * y) / 128,
             );
-          const cobalt = referenceAt(83, 34);
+          const cobalt = referenceAt(76, 24);
+          assert.ok(
+            cobalt[2] - cobalt[0] > 70,
+            "The reference sample must be inside the blue fold",
+          );
           const lightFace = referenceAt(49, 28);
           const face = sample(data, info.width, info.width * 0.55, info.height * 0.29);
           faceColours[theme] = face;

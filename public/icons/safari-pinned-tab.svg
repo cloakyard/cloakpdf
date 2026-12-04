@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <title>CloakPDF</title>
   <mask id="pdf-cut">
-    <rect width="128" height="128" fill="white" />
-    <g fill="none" stroke="black" stroke-linecap="round">
-      <path d="M31 55h18l7 7h42" stroke-width="3" />
-      <path d="M43 40h21m-21 8h13" stroke-width="3.4" />
-      <rect x="43" y="70" width="38" height="17" rx="1" stroke-width="3" />
+    <rect width="128" height="128" fill="white"/>
+    <path d="m27 73 72-20" fill="none" stroke="black" stroke-width="4"/>
+    <g transform="rotate(-8 64 81)" fill="none" stroke="black" stroke-linecap="round">
+      <path d="M46 38h20m-20 9h12M76 21v12h12" stroke-width="3.5"/>
     </g>
   </mask>
-  <g transform="rotate(3 64 64)" mask="url(#pdf-cut)">
-    <path d="M36 23h38l18 18v54H36Z M29 47h7v47h56V45h6v56H31Z" />
+  <g transform="rotate(3.5 64 64)" mask="url(#pdf-cut)">
+    <rect x="27" y="38" width="72" height="66" rx="4.5"/>
+    <path d="M39 21q0-3 3-3h33l16 16v62H39Z" transform="rotate(-8 64 81)"/>
   </g>
 </svg>

@@ -17,7 +17,7 @@ if (launcher === source || launcher.includes('class="air-icon-contour')) {
 
 async function exportLauncher(name, size, maskable = false) {
   const svg = maskable
-    ? launcher.replace('<g id="motif">', '<g id="motif" transform="translate(3.2 3.2) scale(.95)">')
+    ? launcher.replace('<g id="motif">', '<g id="motif" transform="translate(6.4 6.4) scale(.9)">')
     : launcher;
   const png = await sharp(Buffer.from(svg), { density: 576 })
     .resize(size, size)
