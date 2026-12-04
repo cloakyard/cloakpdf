@@ -16,6 +16,8 @@ import { FileDropZone } from "../components/FileDropZone.tsx";
 import { PageStack } from "./PageStack.tsx";
 import { FiledDocument } from "./FiledDocument.tsx";
 import { MergeStudy } from "./MergeStudy.tsx";
+import { SignatureStudy } from "./SignatureStudy.tsx";
+import { LocalAnswerStudy } from "./LocalAnswerStudy.tsx";
 import { ToolEntry } from "./ToolEntry.tsx";
 import { categories, HOME_CARD_TOOLS, type ToolId } from "../config/tool-registry.ts";
 import { EDITOR_TOOLS } from "../editor/tools.ts";
@@ -406,7 +408,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
               const categoryTools = visibleHomeTools.filter(
                 (tool) => tool.category === category.key,
               );
-              if (!categoryTools.length) return null;
+              if (!categoryTools.length && category.key !== "ai") return null;
               return (
                 <section
                   className="pdf-category"
@@ -420,8 +422,13 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
                       <span className="air-reveal-veil" aria-hidden="true" />
                     </div>
                     {category.key === "combine" && <MergeStudy />}
+                    {category.key === "security" && <SignatureStudy />}
+                    {category.key === "ai" && <LocalAnswerStudy />}
                   </div>
                   <div>
+                    {!categoryTools.length && (
+                      <p className="pdf-desktop-tool-note">Ask your PDF is available on desktop.</p>
+                    )}
                     {categoryTools.map((tool) => (
                       <ToolEntry key={tool.id} tool={tool} onSelect={onSelectTool} />
                     ))}

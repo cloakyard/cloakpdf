@@ -1,7 +1,12 @@
-/** The marked-up report and signed page register against a single spine as the reader reaches Combine & convert. */
+/** The field report and approval page register against a single spine as the reader reaches Combine & convert. */
 export function MergeStudy() {
   return (
-    <svg className="pdf-merge-study" viewBox="0 0 270 166" aria-hidden="true" focusable="false">
+    <svg
+      className="pdf-chapter-study pdf-merge-study"
+      viewBox="0 0 270 166"
+      aria-hidden="true"
+      focusable="false"
+    >
       <g transform="translate(37 24) rotate(-5 98 62) skewX(-3)">
         <g data-merge-cover="">
           <path
@@ -21,7 +26,16 @@ export function MergeStudy() {
         {([1, 2] as const).map((number) => (
           <g key={number} transform={number === 1 ? "translate(0 0)" : "translate(99 0)"}>
             <g data-merge-leaf={number}>
-              <use href={number === 1 ? "#pdf-markup" : "#pdf-signature"} width="98" height="126" />
+              <use href={number === 1 ? "#pdf-markup" : "#pdf-approval"} width="98" height="126" />
+              {number === 2 && (
+                <path
+                  className="pdf-scan-corners"
+                  d="M3 14V3h12m67 0h13v11m0 98v11H83m-67 0H3v-11"
+                  fill="none"
+                  stroke="var(--pdf-print)"
+                  strokeWidth="1.5"
+                />
+              )}
             </g>
           </g>
         ))}

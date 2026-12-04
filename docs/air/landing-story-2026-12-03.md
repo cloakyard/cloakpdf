@@ -2,24 +2,31 @@
 
 4 December 2026 · Local production build · Air 1.8.11
 
-Two documents follow the reader through CloakPDF. An edited report and a signed page emerge from a five-leaf stack beside the real file picker. At **Combine & convert**, they align under one binding. The signed page slips into a translucent sleeve as the reader reaches the privacy chapter.
+A field report dated **18 May** and its approval page follow the reader from the file picker to the privacy section. The opening illustration fans four leaves and a cover behind the real picker. At the end, the signed approval slides into the same blue corner sleeve. The paper stays warm and matte. A fine etched texture, a polished lip and a slight diffusion of the ink underneath distinguish the frosted pocket.
 
-The finish uses the registered logo as its reference. The printed sheets are opaque, warm paper. The cover and sleeve carry the fine glass texture and blue edge. The frosted sleeve softens the portion of the signed page inside it. Rounded blue rules, a selected line and its two handles, and a single pen stroke distinguish the sample documents.
+![The field report in its corner sleeve, the bound pair of pages and the filed approval, in light and dark.](evidence/landing-story-2026-12-03.jpg)
 
-![CloakPDF’s paper report, open binding and frosted filing sleeve in light and dark.](evidence/landing-story-2026-12-03.jpg)
+## Toolkit artwork
 
-## Landing coverage
+| Chapter           | What scroll reveals                                                                                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Combine & convert | The scan brackets fade from the loose approval sheet. It meets the report as page 02, then two stitches close over their shared spine.                        |
+| Secure & sign     | A pen stroke fills the empty signature line on that approval. A pressed-glass certificate seal settles beside it.                                             |
+| On-device AI      | The printed date is underlined first. A laptop then answers “When was the visit?” with “18 May” and cites page 1. The illustration uses fixed sample content. |
 
-| Surface                       | Verified behaviour                                                                                                                                                                                                                                                                                                                                                                |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| First screen                  | The file picker is visible at default text size in all 17 artwork viewports, including 320 × 568 portrait and short landscape. Enter opens the native chooser. A real PDF opens in the editor during the fan animation. A replay finishes with the original sheet order.                                                                                                          |
-| Toolkit                       | Redact, Compress and OCR populate the same search index as typing and return focus to the field. Keyboard search, clear, no results, and the standalone Merge and editor export routes were exercised. A real merge produced a two-page PDF in Chromium and WebKit.                                                                                                               |
-| Scroll and privacy            | The binding engages after the leaves meet. The signed page finishes sliding into its sleeve once the illustration is fully visible, including on a 1440 × 1000 screen that reaches the footer early. Reversing to the same scroll offset restores its position. The privacy link opens the policy, and the return link focuses the native file input.                             |
-| Appearance and accessibility  | Phone, tablet, laptop and desktop were reviewed in both themes. The lowest settled text contrast measured 5.19:1 in light and 7.64:1 in dark. The 68 Chromium artwork cases combine 17 viewports, two themes and normal or doubled root text. The artwork regression compares the matte sheet and its blue printed heading with paper and cobalt samples from each official logo. |
-| Static and constrained states | Reduced motion, forced colours, Save-Data, constrained memory and unavailable animation support leave a complete static illustration. The artwork remains decorative in the accessibility tree.                                                                                                                                                                                   |
-| Installed and offline         | The cached landing reopened and rendered a local PDF offline in Chromium and WebKit. On a fresh 320px-wide phone the four-second offline-ready notice temporarily overlaps the illustration. The file picker remains clear at normal and doubled text size.                                                                                                                       |
-| Social preview                | The shared renderer captures the actual settled fan from the build. Two independent renders produced identical 1200 × 630 PNGs. The landing and recovery documents use the same versioned image and alternative text.                                                                                                                                                             |
+![The bound report, signed approval and locally cited answer in both appearances.](evidence/landing-toolkit-chapters.jpg)
 
-The shared reveal suite exercised 44 layouts per engine in Chromium and WebKit, including reading-line jumps, fragments, focus and privacy navigation. The checks used software browsers and emulated touch. Physical devices and spoken screen-reader output remain untested in this pass.
+The artwork is decorative. Each chapter keeps its real heading, description and tool actions. Search temporarily replaces the chapters with ranked tools. On phones, the AI example accompanies a desktop availability note. At narrow widths the artwork sits below the introduction so the source and answer remain legible.
 
-Run `pnpm run build`, serve the output, and set `E2E_URL` to the preview origin for `pnpm run test:e2e:artwork`.
+## Verification
+
+- Inspected the five illustrations in Chromium and WebKit at 390 × 844, 768 × 1024, 1280 × 720 and 1440 × 900, in light and dark. The phone check used a mobile user agent and touch emulation.
+- The artwork regression covers 68 combinations of viewport, theme and normal or doubled root text. It samples the exposed paper, the blue cast of the pocket and the cobalt dog-ear against the official marks.
+- Forward and reverse scroll checks cover the binding, signature, seal, source underline, answer and filing motion. Reduced motion, forced colours, Save-Data, constrained memory and unavailable animation retain the completed poses.
+- Opened a real PDF during the initial fan, returned to the landing and opened Merge. Checked search, clear, toolkit restoration and the file handoff to the editor.
+- The shared reveal suite passed 44 layouts in each engine, including fragment navigation, focus and reduced motion. Both engines returned every toolkit scene to its previous pose after reversing scroll. The illustrated chapters made no external network requests.
+- Regenerated the 1200 × 630 social image from the settled opening illustration and checked its built metadata on the landing and recovery pages.
+
+The review used software browsers. Physical devices and spoken screen-reader output remain untested.
+
+Run `pnpm build`, serve the output and set `E2E_URL` to the preview origin for `pnpm test:e2e:artwork`.

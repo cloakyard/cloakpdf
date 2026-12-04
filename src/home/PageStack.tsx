@@ -14,7 +14,7 @@ const sheets = [
     closed: "translate(10px, 9px) rotate(3deg)",
     open: "translate(92px, 9px) rotate(12deg)",
     delay: 180,
-    subject: "#pdf-signature",
+    subject: "#pdf-approval",
   },
   {
     closed: "translate(-4px, 1px) rotate(-2deg)",
@@ -72,7 +72,17 @@ export function PageStack() {
         ))}
         <div className="pdf-page-stack-sheet pdf-page-stack-front">
           <svg className="pdf-leaf-face" viewBox="0 0 176 224" preserveAspectRatio="none">
+            <use href="#pdf-sleeve-back" />
             <use href="#pdf-markup" width="176" height="224" />
+            <g clipPath="url(#pdf-inside-sleeve)">
+              <use
+                href="#pdf-markup"
+                width="176"
+                height="224"
+                filter="url(#pdf-pocket-diffusion)"
+              />
+            </g>
+            <use href="#pdf-sleeve-front" />
           </svg>
         </div>
       </div>

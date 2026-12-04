@@ -385,15 +385,47 @@ textarea.editor-inline-text {
   font-size: var(--air-text-body);
   max-inline-size: 30ch;
 }
-.pdf-merge-study {
+.pdf-chapter-study {
   display: block;
-  inline-size: min(100%, 15rem);
+  inline-size: min(100%, 16.5rem);
   block-size: auto;
   margin-block-start: var(--air-space-16);
-  overflow: visible;
   pointer-events: none;
   forced-color-adjust: none;
-  view-timeline-name: --pdf-merge;
+  view-timeline-name: --pdf-study;
+}
+.pdf-report-title,
+.pdf-device-answer {
+  fill: var(--pdf-pen);
+  font:
+    26px Georgia,
+    serif;
+  letter-spacing: -0.8px;
+}
+.pdf-report-title {
+  fill: var(--pdf-print);
+}
+.pdf-report-label,
+.pdf-device-question,
+.pdf-device-source {
+  fill: var(--pdf-pen);
+  font: 500 13px var(--air-font);
+}
+.pdf-report-date {
+  fill: var(--pdf-pen);
+  font: 600 17px var(--air-font);
+}
+.pdf-device-source {
+  fill: var(--pdf-print);
+  font-size: 12px;
+}
+.pdf-scan-corners {
+  opacity: 0;
+}
+.pdf-desktop-tool-note {
+  margin-block: var(--air-space-16);
+  color: var(--air-ink-secondary);
+  font-size: var(--air-text-body);
 }
 .pdf-page-folio {
   fill: var(--pdf-pen);
@@ -402,11 +434,31 @@ textarea.editor-inline-text {
 }
 @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    [data-chapter-motion] :is(.pdf-sign-ink, .pdf-sign-seal, .pdf-source-rule, .pdf-cited-answer) {
+      animation: pdf-reveal-ink linear both;
+      animation-timeline: --pdf-study;
+      animation-range: cover 12% cover 36%;
+    }
+    [data-chapter-motion] .pdf-sign-seal {
+      animation-name: pdf-press-seal;
+      animation-range: cover 29% cover 43%;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    [data-chapter-motion] .pdf-cited-answer {
+      animation-name: pdf-set-answer;
+      animation-range: cover 27% cover 43%;
+    }
+    [data-chapter-motion] .pdf-scan-corners {
+      animation: pdf-bind-cover linear both reverse;
+      animation-timeline: --pdf-study;
+      animation-range: cover 17% cover 34%;
+    }
     [data-chapter-motion] [data-merge-leaf],
     [data-chapter-motion] [data-merge-cover],
     [data-chapter-motion] [data-merge-binding] {
       animation: pdf-bind-leaves linear both;
-      animation-timeline: --pdf-merge;
+      animation-timeline: --pdf-study;
       animation-range: cover 17% cover 45%;
       transform-origin: center;
       transform-box: fill-box;
@@ -423,6 +475,34 @@ textarea.editor-inline-text {
     [data-chapter-motion] [data-merge-binding] {
       animation-name: pdf-sew-spine;
     }
+  }
+}
+@keyframes pdf-reveal-ink {
+  from {
+    clip-path: inset(-5% 105% -5% -5%) fill-box;
+  }
+  to {
+    clip-path: inset(-5%) fill-box;
+  }
+}
+@keyframes pdf-press-seal {
+  from {
+    opacity: 0;
+    transform: translate(4px, -9px) scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pdf-set-answer {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 @keyframes pdf-bind-leaves {
@@ -670,18 +750,15 @@ textarea.editor-inline-text {
   .pdf-category-intro h3 {
     margin-block-start: 0;
   }
-  .pdf-category-heading:has(.pdf-merge-study) {
-    display: flex;
-    flex-wrap: wrap;
+  .pdf-category-heading {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
     align-items: center;
     gap: var(--air-space-8);
   }
-  .pdf-category-heading:has(.pdf-merge-study) .pdf-category-intro {
-    flex: 1 1 9rem;
-  }
-  .pdf-merge-study {
-    inline-size: min(43%, 11rem);
-    min-inline-size: min(100%, 7rem);
+  .pdf-chapter-study {
+    inline-size: min(100%, 16rem);
+    justify-self: center;
     margin: 0;
   }
   .pdf-privacy-summary {

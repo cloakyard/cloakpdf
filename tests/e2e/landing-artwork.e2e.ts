@@ -68,6 +68,9 @@ try {
             animations: root.getAnimations({ subtree: true }).length,
             input: Boolean(document.querySelector("input[type=file]:not(:disabled)")),
             browseVisible: browse.top >= 0 && browse.bottom <= innerHeight,
+            finishedChapters: [".pdf-sign-seal", ".pdf-cited-answer"].every(
+              (s) => getComputedStyle(document.querySelector(s)!).opacity === "1",
+            ),
             bound: getComputedStyle(document.querySelector("[data-merge-cover]")!).opacity,
           };
         }, text);
@@ -81,6 +84,7 @@ try {
         assert.equal(state.input, true);
         if (text === 16) assert.ok(state.browseVisible, `Browse files at ${width}×${height}`);
         assert.equal(state.bound, "1");
+        assert.ok(state.finishedChapters);
         if (width === 1440 && text === 16) {
           const front = await page.$(".pdf-page-stack-front");
           assert.ok(front);
@@ -113,27 +117,27 @@ try {
             "The reference sample must be inside the blue fold",
           );
           const lightFace = referenceAt(49, 28);
-          const face = sample(data, info.width, info.width * 0.55, info.height * 0.29);
+          const face = sample(data, info.width, info.width * 0.54, info.height * 0.16);
           faceColours[theme] = face;
           assert.ok(
             face.every((v, c) => Math.abs(v - lightFace[c]) <= 37),
             `Matte ${theme} page ${face.join(", ")} against registered mark ${lightFace.join(", ")}`,
           );
-          const lowerFace = sample(data, info.width, info.width * 0.63, info.height * 0.65);
+          const pocket = sample(data, info.width, info.width * 0.55, info.height * 0.85);
           assert.ok(
-            Math.max(...lowerFace) - Math.min(...lowerFace) < 32,
-            `The printed page has a neutral body: ${lowerFace.join(", ")}`,
+            pocket[2] - pocket[0] > 12 && pocket[0] < face[0] - 10,
+            `The frosted pocket has a visible blue cast against the exposed paper: ${pocket.join(", ")}`,
           );
-          let headingPixels = 0;
-          for (let y = Math.floor(info.height * 0.16); y < info.height * 0.27; y++) {
-            for (let x = Math.floor(info.width * 0.15); x < info.width * 0.53; x++) {
+          let foldPixels = 0;
+          for (let y = Math.floor(info.height * 0.025); y < info.height * 0.165; y++) {
+            for (let x = Math.floor(info.width * 0.77); x < info.width * 0.96; x++) {
               if (sample(data, info.width, x, y).every((v, c) => Math.abs(v - cobalt[c]) <= 10))
-                headingPixels++;
+                foldPixels++;
             }
           }
           assert.ok(
-            headingPixels > info.width * info.height * 0.001,
-            `The ${theme} printed heading carries the mark's cobalt (${cobalt.join(", ")}): ${headingPixels} painted pixels`,
+            foldPixels > info.width * info.height * 0.0005,
+            `The ${theme} dog-ear carries the mark's cobalt: ${foldPixels} painted pixels`,
           );
         }
         layouts.push({ width, height, theme, text, ...state });
@@ -231,6 +235,7 @@ try {
             return {
               cover: Number(getComputedStyle(art.querySelector("[data-merge-cover]")!).opacity),
               binding: Number(getComputedStyle(art.querySelector("[data-merge-binding]")!).opacity),
+              scan: Number(getComputedStyle(art.querySelector(".pdf-scan-corners")!).opacity),
               spread:
                 art.querySelector('[data-merge-leaf="2"]')!.getBoundingClientRect().right -
                 art.querySelector('[data-merge-leaf="1"]')!.getBoundingClientRect().left,
@@ -246,6 +251,8 @@ try {
         const loose = await mergePose(0.95);
         const mid = await mergePose(0.68);
         const bound = await mergePose(0.34);
+        assert.equal(loose.scan, 1);
+        assert.equal(bound.scan, 0);
         assert.equal(loose.cover, 0);
         assert.ok(mid.cover > loose.cover && mid.cover < bound.cover);
         assert.equal(bound.cover, 1);
@@ -255,6 +262,41 @@ try {
         assert.equal(bound.binding, 1, "The completed document is bound");
         assert.deepEqual(await mergePose(0.68), mid, "Reversing scroll restores the same pose");
         assert.deepEqual(await mergePose(0.95), loose);
+
+        for (const [scene, ink, finish] of [
+          [".pdf-sign-study", ".pdf-sign-ink", ".pdf-sign-seal"],
+          [".pdf-answer-study", ".pdf-source-rule", ".pdf-cited-answer"],
+        ]) {
+          const pose = (fraction: number) =>
+            p.$eval(
+              scene,
+              async (art, fraction, ink, finish) => {
+                scrollTo({
+                  top: scrollY + art.getBoundingClientRect().top - innerHeight * fraction,
+                  behavior: "instant",
+                });
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+                return {
+                  ink: getComputedStyle(art.querySelector(ink)!).clipPath,
+                  finish: Number(getComputedStyle(art.querySelector(finish)!).opacity),
+                };
+              },
+              fraction,
+              ink,
+              finish,
+            );
+          const start = await pose(0.97);
+          const writing = await pose(0.74);
+          const confirming = await pose(0.6);
+          const settled = await pose(0.34);
+          assert.notEqual(start.ink, writing.ink, scene + " reveals ink first");
+          assert.equal(writing.finish, 0);
+          assert.ok(confirming.finish > 0 && confirming.finish < 1);
+          assert.equal(settled.finish, 1);
+          assert.deepEqual(await pose(0.6), confirming, scene + " reverses at the same offset");
+          assert.deepEqual(await pose(0.97), start);
+        }
 
         // A tall screen can reach the footer before the chapter reaches the reading line.
         const filedAt = (visible: number) =>
@@ -312,8 +354,10 @@ try {
         0,
       );
       assert.equal(
-        await p.$eval(".pdf-merge-study", (e) => e.getAnimations({ subtree: true }).length),
-        0,
+        await p.$$eval(".pdf-chapter-study", (scenes) =>
+          scenes.every((scene) => scene.getAnimations({ subtree: true }).length === 0),
+        ),
+        true,
       );
       assert.equal(
         await p.$eval(".pdf-filed-document", (e) => e.getAnimations({ subtree: true }).length),

@@ -55,6 +55,7 @@ async function main() {
           document.body.innerText.includes("No tools found"),
         { timeout: 5_000 },
       );
+      if (await page.$(".pdf-chapter-study")) fail("Search results should occupy the toolkit.");
       const after = await searchGeometry(page);
 
       if (after.top < 0 || after.bottom > after.viewportHeight) {
@@ -75,6 +76,8 @@ async function main() {
 
       await page.keyboard.press("Escape");
       const value = await page.$eval(selector, (input) => (input as HTMLInputElement).value);
+      if ((await page.$$(".pdf-chapter-study")).length !== 3)
+        fail("Clearing search lost a chapter.");
       if (value !== "") fail(`${width}px: Escape did not clear search.`);
       console.log(`  ✓ ${width}px search stays anchored, ranked, and overflow-free`);
     }

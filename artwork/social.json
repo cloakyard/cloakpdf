@@ -7,7 +7,7 @@
   "artwork": ".pdf-page-stack-sheet",
   "headline": ["Your PDF.", "Your space."],
   "description": ["Edit, organise and sign PDFs.", "Your files stay on your device."],
-  "artAlt": "Matte report pages fan out of a frosted file cover. Blue selection handles mark an edit on the first page.",
-  "imageAlt": "CloakPDF — Your PDF. Your space. Matte report pages fan out of a frosted file cover. Blue selection handles mark an edit on the first page.",
-  "imagePath": "/icons/og-image.png?v=73dd2c481c32"
+  "artAlt": "A field report dated 18 May sits in a blue frosted corner sleeve, with loose pages fanned behind it.",
+  "imageAlt": "CloakPDF — Your PDF. Your space. A field report dated 18 May sits in a blue frosted corner sleeve, with loose pages fanned behind it.",
+  "imagePath": "/icons/og-image.png?v=371a149f9b7e"
 }
