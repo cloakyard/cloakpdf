@@ -1,4 +1,4 @@
-/** Reusable paper, printed content and etched glass for the landing illustrations. */
+/** Paper, signature and frosted sleeve for the closing privacy illustration. */
 export function PdfGlassDefinitions() {
   return (
     <svg width="0" height="0" className="pdf-glass-defs" aria-hidden="true" focusable="false">
@@ -7,18 +7,12 @@ export function PdfGlassDefinitions() {
           .pdf-home {
             --pdf-binding: light-dark(#327de5, #285c9a);
             --pdf-binding-light: light-dark(#83c8ff, #78a9ce);
-            --pdf-binding-dark: light-dark(#194d94, #244574);
             --pdf-paper: light-dark(#fcfaf5, #edece6);
             --pdf-print: light-dark(#345a83, #304f72);
             --pdf-pen: #203853;
             --pdf-glass-rim: #6785a0;
           }
         `}</style>
-        <linearGradient id="pdf-blue-glass" x2=".68" y2="1">
-          <stop stopColor="var(--pdf-binding-light)" />
-          <stop offset=".42" stopColor="var(--pdf-binding)" />
-          <stop offset="1" stopColor="var(--pdf-binding-dark)" />
-        </linearGradient>
         <linearGradient id="pdf-frost" x1=".12" y1="0" x2=".8" y2="1">
           <stop stopColor="#ffffff" stopOpacity=".68" />
           <stop offset=".48" stopColor="var(--pdf-binding-light)" stopOpacity=".37" />
@@ -53,28 +47,6 @@ export function PdfGlassDefinitions() {
         <filter id="pdf-pocket-diffusion" x="-.06" y="-.08" width="1.12" height="1.16">
           <feGaussianBlur stdDeviation="1.1" />
         </filter>
-        <symbol id="pdf-file-cover" viewBox="0 0 176 224" preserveAspectRatio="none">
-          <rect
-            x="6"
-            y="5"
-            width="162"
-            height="213"
-            rx="6"
-            fill="url(#pdf-frost)"
-            stroke="var(--pdf-glass-rim)"
-          />
-          <rect
-            x="6"
-            y="5"
-            width="162"
-            height="213"
-            rx="6"
-            fill="url(#pdf-surface-grain)"
-            opacity=".1"
-          />
-          <path d="M12 5h7v213h-7q-6 0-6-6V11q0-6 6-6Z" fill="url(#pdf-blue-glass)" />
-          <path d="M19 7h140q7 0 7 7" fill="none" stroke="white" strokeOpacity=".85" />
-        </symbol>
         <symbol id="pdf-paper-leaf" viewBox="0 0 176 224" preserveAspectRatio="none">
           <rect
             x="9"
@@ -85,49 +57,6 @@ export function PdfGlassDefinitions() {
             fill="var(--pdf-paper)"
             stroke="#b4bab9"
           />
-        </symbol>
-        <symbol id="pdf-markup" viewBox="0 0 176 224" preserveAspectRatio="none">
-          <path
-            d="M12 7h130l25 25v181q0 3-3 3H12q-3 0-3-3V10q0-3 3-3Z"
-            fill="var(--pdf-paper)"
-            stroke="#b4bab9"
-          />
-          <path d="m142 7 25 25-21 1q-4 0-4-4Z" fill="#cbd0cf" />
-          <path d="m142 7 25 25-21-2q-3 0-3-3Z" fill="url(#pdf-blue-glass)" />
-          <text x="24" y="54" className="pdf-report-title">
-            Field notes
-          </text>
-          <path d="M24 65h123" stroke="#aab8be" />
-          <text x="24" y="85" className="pdf-report-label">
-            Site visit
-          </text>
-          <rect
-            x="22"
-            y="92"
-            width="61"
-            height="23"
-            rx="2"
-            fill="var(--pdf-binding-light)"
-            fillOpacity=".5"
-          />
-          <text x="26" y="109" className="pdf-report-date">
-            18 May
-          </text>
-          <g fill="none" stroke="#8fa6a6" strokeWidth="1">
-            <path d="M25 148c15-2 22-19 39-17s21 17 34 15 21-15 48-13m-121 26c18-3 25-23 41-21s20 17 36 15 23-14 44-13m-121 30c22-5 26-28 44-24s20 18 36 14 21-12 41-12" />
-          </g>
-          <path
-            d="m39 164 15-13 15 3 22-20 14 4 20-13"
-            fill="none"
-            stroke="var(--pdf-print)"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2.4"
-          />
-          <circle cx="125" cy="125" r="3.5" fill="var(--pdf-binding)" />
-          <text className="pdf-page-folio" x="148" y="198" textAnchor="end">
-            01
-          </text>
         </symbol>
         <symbol id="pdf-approval" viewBox="0 0 176 224" preserveAspectRatio="none">
           <use href="#pdf-paper-leaf" width="176" height="224" />

@@ -4,10 +4,10 @@
   "dist": "dist",
   "logo": "public/cloakpdf-mark.svg",
   "output": "public/icons/og-image.png",
-  "artwork": ".pdf-page-stack-sheet",
+  "artwork": ".pdf-page-stack-board svg",
   "headline": ["Your PDF.", "Your space."],
   "description": ["Edit, organise and sign PDFs.", "Your files stay on your device."],
-  "artAlt": "A field report dated 18 May sits in a blue frosted corner sleeve, with loose pages fanned behind it.",
-  "imageAlt": "CloakPDF — Your PDF. Your space. A field report dated 18 May sits in a blue frosted corner sleeve, with loose pages fanned behind it.",
-  "imagePath": "/icons/og-image.png?v=371a149f9b7e"
+  "artAlt": "A printed field report and coastal photograph share a blue frosted document sleeve.",
+  "imageAlt": "CloakPDF — Your PDF. Your space. A printed field report and coastal photograph share a blue frosted document sleeve.",
+  "imagePath": "/icons/og-image.png?v=a2b15a6fb43f"
 }

@@ -170,49 +170,27 @@ textarea.editor-inline-text {
 .pdf-page-stack {
   position: relative;
   inline-size: 100%;
-  block-size: 240px;
-  container-type: inline-size;
+  block-size: clamp(16rem, 29vw, 22rem);
+  forced-color-adjust: none;
 }
 .pdf-page-stack-board {
-  position: absolute;
-  inline-size: 480px;
-  block-size: 240px;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
+  height: 100%;
+  max-width: 30rem;
+  margin-inline: auto;
 }
-.pdf-glass-defs {
-  position: absolute;
-  pointer-events: none;
-}
-.pdf-page-stack-sheet {
-  position: absolute;
-  inline-size: 146px;
-  block-size: 196px;
-  left: 167px;
-  top: 22px;
-  color: var(--air-paper-ink);
-  transform-origin: 50% 85%;
-  text-align: left;
-  filter: drop-shadow(0 3px 3px color-mix(in srgb, var(--air-paper-ink) 16%, transparent));
-}
-.pdf-leaf-face {
+.pdf-page-stack-board svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.pdf-page-stack-front {
-  inline-size: 160px;
-  block-size: 216px;
-  left: 160px;
-  top: 8px;
-  z-index: 5;
-  transform: rotate(-1deg);
+.pdf-photo,
+.pdf-loose-sheet {
+  transform-box: fill-box;
+  transform-origin: center bottom;
 }
-@container (max-width: 420px) {
-  .pdf-page-stack-board {
-    transform: translate(-50%, -50%) scale(0.68);
-  }
+.pdf-glass-defs {
+  position: absolute;
+  pointer-events: none;
 }
 
 .pdf-entry {
@@ -394,33 +372,50 @@ textarea.editor-inline-text {
   forced-color-adjust: none;
   view-timeline-name: --pdf-study;
 }
-.pdf-report-title,
-.pdf-device-answer {
-  fill: var(--pdf-pen);
+.pdf-chapter-study > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pdf-answer-example {
+  margin: 0;
+}
+.pdf-answer-study {
+  max-width: 11.5rem;
+}
+.pdf-sign-study {
+  max-width: 14.5rem;
+}
+.pdf-answer-example [data-answer] {
+  display: none;
+}
+.pdf-answer-example[data-question="date"] [data-answer="date"],
+.pdf-answer-example[data-question="location"] [data-answer="location"] {
+  display: inline;
+}
+.pdf-answer-example figcaption {
+  display: grid;
+  justify-items: start;
+  color: var(--air-ink-secondary);
+  font-size: var(--air-text-label);
+}
+.pdf-answer-example button {
+  min-height: 44px;
+  color: var(--air-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.pdf-report-title {
+  fill: var(--pdf-print);
   font:
     26px Georgia,
     serif;
   letter-spacing: -0.8px;
 }
-.pdf-report-title {
-  fill: var(--pdf-print);
-}
-.pdf-report-label,
-.pdf-device-question,
-.pdf-device-source {
+.pdf-report-label {
   fill: var(--pdf-pen);
   font: 500 13px var(--air-font);
-}
-.pdf-report-date {
-  fill: var(--pdf-pen);
-  font: 600 17px var(--air-font);
-}
-.pdf-device-source {
-  fill: var(--pdf-print);
-  font-size: 12px;
-}
-.pdf-scan-corners {
-  opacity: 0;
 }
 .pdf-desktop-tool-note {
   margin-block: var(--air-space-16);
@@ -448,11 +443,6 @@ textarea.editor-inline-text {
     [data-chapter-motion] .pdf-cited-answer {
       animation-name: pdf-set-answer;
       animation-range: cover 27% cover 43%;
-    }
-    [data-chapter-motion] .pdf-scan-corners {
-      animation: pdf-bind-cover linear both reverse;
-      animation-timeline: --pdf-study;
-      animation-range: cover 17% cover 34%;
     }
     [data-chapter-motion] [data-merge-leaf],
     [data-chapter-motion] [data-merge-cover],
@@ -735,7 +725,7 @@ textarea.editor-inline-text {
     padding-block: var(--air-space-32) var(--air-space-32);
   }
   .pdf-page-stack {
-    block-size: 168px;
+    block-size: clamp(12rem, 56vw, 17rem);
   }
   .pdf-toolkit-head {
     gap: var(--air-space-20);
@@ -827,9 +817,6 @@ textarea.editor-inline-text {
     grid-area: paper;
     block-size: 140px;
   }
-  .pdf-page-stack-board {
-    transform: translate(-50%, -50%) scale(0.5);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pdf-file-icon {
@@ -838,9 +825,6 @@ textarea.editor-inline-text {
   }
 }
 @media (forced-colors: active) {
-  .pdf-page-stack-sheet {
-    forced-color-adjust: none;
-  }
   .pdf-file-drop:has(input:focus-visible) {
     outline-color: Highlight;
   }

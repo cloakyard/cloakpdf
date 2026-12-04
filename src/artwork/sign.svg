@@ -1,0 +1,101 @@
+<svg viewBox="119 16 323 300" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sign-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef9" stop-opacity="1" />
+      <stop offset="48%" stop-color="#faf8f1" stop-opacity="1" />
+      <stop offset="100%" stop-color="#e9e6d9" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="sign-satin" x1="2%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.43" />
+      <stop offset="28%" stop-color="#c1ddf0" stop-opacity="0.38" class="sign-tone-1" />
+      <stop offset="61%" stop-color="#e7eff1" stop-opacity="0.26" />
+      <stop offset="84%" stop-color="#c1ddf0" stop-opacity="0.39" class="sign-tone-1" />
+      <stop offset="100%" stop-color="#367cc8" stop-opacity="0.37" class="sign-tone-2" />
+    </linearGradient>
+    <linearGradient id="sign-bodyedge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcffff" stop-opacity="0.98" />
+      <stop offset="23%" stop-color="#c1ddf0" stop-opacity="0.83" class="sign-tone-1" />
+      <stop offset="46%" stop-color="#234d83" stop-opacity="0.56" class="sign-tone-3" />
+      <stop offset="70%" stop-color="#367cc8" stop-opacity="0.84" class="sign-tone-2" />
+      <stop offset="100%" stop-color="#234d83" stop-opacity="0.89" class="sign-tone-3" />
+    </linearGradient>
+    <linearGradient id="sign-glasskey" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c1ddf0" stop-opacity="0.1" class="sign-tone-1" />
+      <stop offset="18%" stop-color="#ffffff" stop-opacity="0.86" />
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="71%" stop-color="#ffffff" stop-opacity="0.73" />
+      <stop offset="100%" stop-color="#c1ddf0" stop-opacity="0.13" class="sign-tone-1" />
+    </linearGradient>
+    <linearGradient id="sign-grainfall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.08" />
+      <stop offset="27%" stop-color="#fff" stop-opacity="0.2" />
+      <stop offset="37%" stop-color="#fff" stop-opacity="0.92" />
+      <stop offset="58%" stop-color="#fff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.13" />
+    </linearGradient>
+    <filter id="sign-etch" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".71" numOctaves="2" seed="8" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <pattern id="sign-texture" width="48" height="48" patternUnits="userSpaceOnUse">
+      <rect width="48" height="48" filter="url(#sign-etch)" />
+    </pattern>
+    <filter id="sign-soft" x="-12%" y="-14%" width="124%" height="128%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.1" />
+    </filter>
+    <filter id="sign-contact" x="-18%" y="-20%" width="142%" height="154%">
+      <feGaussianBlur stdDeviation="3.4" />
+    </filter>
+    <clipPath id="sign-glass-cut">
+      <path d="M348 178h64q9 0 9 9v55q0 9-9 9h-64q-9 0-9-9v-55q0-9 9-9Z" fill="white" />
+    </clipPath>
+    <mask id="sign-glass-texture" maskContentUnits="objectBoundingBox" x="0" y="0" width="100%" height="100%">
+      <rect x="0" y="0" width="1" height="1" rx="0" fill="url(#sign-grainfall)" />
+    </mask>
+    <mask id="sign-glass-lip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1000">
+      <path d="M349 180h62" fill="none" stroke="white" stroke-width="4.784999999999999" stroke-linecap="round" stroke-linejoin="round" />
+    </mask>
+    <style>
+@media (prefers-color-scheme: dark) {
+  .sign-tone-1 { stop-color: #c4e3f2; }
+  .sign-tone-2 { stop-color: #4d91cf; }
+  .sign-tone-3 { stop-color: #28486d; }
+  .sign-tone-4 { stroke: #28486d; }
+}
+</style>
+  </defs>
+  <g id="sign-signed">
+    <g transform="rotate(-6 270 164)">
+      <g transform="translate(2.3 3)">
+        <path d="M156 49h218q4 0 4 4v238q0 4-4 4h-218q-4 0-4-4v-238q0-4 4-4Z" fill="#182b35" opacity="0.2" filter="url(#sign-contact)" />
+      </g>
+      <path d="M156 49h218q4 0 4 4v238q0 4-4 4h-218q-4 0-4-4v-238q0-4 4-4Z" fill="url(#sign-paper)" stroke="#a2ada9" stroke-width=".84" />
+      <text x="177" y="101" fill="#263f5a" font-family="Georgia, serif" font-size="31" font-weight="400">Approval</text>
+      <text x="178" y="134" fill="#263f5a" font-family="Arial, sans-serif" font-size="14" font-weight="400">Tide study</text>
+      <path d="M178 148h145m-145 9h88" fill="none" stroke="#adc0c2" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M178 233h150" fill="none" stroke="#263f5a" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M183 218c19-6 38-49 44-44 7 5-19 47-14 47 7 1 30-28 28-17-1 6-4 13 4 8s16-15 14-6c-2 6 21-5 53-7" fill="none" stroke="#263f5a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" class="pdf-sign-ink" />
+      <text x="178" y="267" fill="#263f5a" font-family="Arial, sans-serif" font-size="11" font-weight="400">02</text>
+    </g>
+    <g transform="translate(1 3)">
+      <path d="M348 178h64q9 0 9 9v55q0 9-9 9h-64q-9 0-9-9v-55q0-9 9-9Z" fill="#182b35" opacity="0.2" filter="url(#sign-contact)" />
+    </g>
+  </g>
+  <g class="pdf-sign-seal">
+    <g clip-path="url(#sign-glass-cut)">
+      <use href="#sign-signed" transform="translate(0.6525 1.595)" filter="url(#sign-soft)" />
+    </g>
+    <g clip-path="url(#sign-glass-cut)">
+      <g mask="url(#sign-glass-lip)">
+        <use href="#sign-signed" transform="translate(2.3924999999999996 -1.305)" opacity=".77" />
+      </g>
+    </g>
+    <path d="M348 178h64q9 0 9 9v55q0 9-9 9h-64q-9 0-9-9v-55q0-9 9-9Z" fill="url(#sign-satin)" />
+    <path d="M348 178h64q9 0 9 9v55q0 9-9 9h-64q-9 0-9-9v-55q0-9 9-9Z" fill="url(#sign-texture)" opacity=".13" mask="url(#sign-glass-texture)" />
+    <path d="M348 178h64q9 0 9 9v55q0 9-9 9h-64q-9 0-9-9v-55q0-9 9-9Z" fill="none" stroke="url(#sign-bodyedge)" stroke-width="1.2615" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M349 180h62" fill="none" stroke="#234d83" stroke-width="2.32" stroke-linecap="round" stroke-linejoin="round" opacity=".27" transform="translate(0 1.595)" class="sign-tone-4" />
+    <path d="M349 180h62" fill="none" stroke="url(#sign-glasskey)" stroke-width="2.175" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="m363 214 10 8 22-24" fill="none" stroke="#f7fcfc" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(.8 1.1)" />
+    <path d="m363 214 10 8 22-24" fill="none" stroke="#234d83" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" class="sign-tone-4" />
+  </g>
+</svg>

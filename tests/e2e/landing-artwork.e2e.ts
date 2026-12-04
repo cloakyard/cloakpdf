@@ -16,7 +16,7 @@ const browser = await launch({
 const layouts: unknown[] = [];
 const lifecycle: string[] = [];
 const errors: string[] = [];
-const faceColours: Record<string, number[]> = {};
+const materials: Record<string, { paper: number; blue: number }> = {};
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -53,7 +53,9 @@ try {
           await document.fonts.ready;
           await new Promise(requestAnimationFrame);
           const root = document.querySelector<HTMLElement>(".pdf-page-stack")!;
-          const sheets = [...root.querySelectorAll<HTMLElement>(".pdf-page-stack-sheet")];
+          const sheets = [
+            ...root.querySelectorAll<HTMLElement>(".pdf-report, .pdf-photo, .pdf-loose-sheet"),
+          ];
           const browse = document.querySelector(".pdf-file-browse")!.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
@@ -76,7 +78,7 @@ try {
         }, text);
         assert.equal(state.overflow, false, JSON.stringify({ width, height, theme, text, state }));
         assert.equal(state.contained, true);
-        assert.equal(state.count, 5);
+        assert.equal(state.count, 3);
         assert.equal(state.state, "reduced");
         assert.equal(state.hidden, "true");
         assert.equal(state.replayHidden, true);
@@ -86,58 +88,23 @@ try {
         assert.equal(state.bound, "1");
         assert.ok(state.finishedChapters);
         if (width === 1440 && text === 16) {
-          const front = await page.$(".pdf-page-stack-front");
-          assert.ok(front);
-          const { data, info } = await sharp(await front.screenshot())
+          const artwork = await page.$(".pdf-page-stack-board svg");
+          assert.ok(artwork);
+          const { data, info } = await sharp(await artwork.screenshot())
             .removeAlpha()
             .raw()
             .toBuffer({ resolveWithObject: true });
-          const logo = await sharp(
-            resolve(import.meta.dirname, `../../public/cloakpdf-mark-${theme}.svg`),
-          )
-            .removeAlpha()
-            .raw()
-            .toBuffer({ resolveWithObject: true });
-          const sample = (bytes: Uint8Array, width: number, x: number, y: number) => {
-            const start = (Math.floor(y) * width + Math.floor(x)) * 3;
-            return Array.from(bytes.subarray(start, start + 3));
-          };
-          // The registered mark is drawn in a 128-unit viewBox. These are inside its
-          // solid dog-ear and its illuminated face, clear of the rules and rim.
-          const referenceAt = (x: number, y: number) =>
-            sample(
-              logo.data,
-              logo.info.width,
-              (logo.info.width * x) / 128,
-              (logo.info.height * y) / 128,
-            );
-          const cobalt = referenceAt(76, 24);
-          assert.ok(
-            cobalt[2] - cobalt[0] > 70,
-            "The reference sample must be inside the blue fold",
-          );
-          const lightFace = referenceAt(49, 28);
-          const face = sample(data, info.width, info.width * 0.54, info.height * 0.16);
-          faceColours[theme] = face;
-          assert.ok(
-            face.every((v, c) => Math.abs(v - lightFace[c]) <= 37),
-            `Matte ${theme} page ${face.join(", ")} against registered mark ${lightFace.join(", ")}`,
-          );
-          const pocket = sample(data, info.width, info.width * 0.55, info.height * 0.85);
-          assert.ok(
-            pocket[2] - pocket[0] > 12 && pocket[0] < face[0] - 10,
-            `The frosted pocket has a visible blue cast against the exposed paper: ${pocket.join(", ")}`,
-          );
-          let foldPixels = 0;
-          for (let y = Math.floor(info.height * 0.025); y < info.height * 0.165; y++) {
-            for (let x = Math.floor(info.width * 0.77); x < info.width * 0.96; x++) {
-              if (sample(data, info.width, x, y).every((v, c) => Math.abs(v - cobalt[c]) <= 10))
-                foldPixels++;
-            }
+          let blue = 0;
+          let paper = 0;
+          for (let i = 0; i < data.length; i += info.channels) {
+            const [r, g, b] = data.subarray(i, i + 3);
+            if (b > r + 24 && g > r + 10) blue++;
+            if (r > 190 && g > 185 && r > b + 7) paper++;
           }
+          materials[theme] = { paper, blue };
           assert.ok(
-            foldPixels > info.width * info.height * 0.0005,
-            `The ${theme} dog-ear carries the mark's cobalt: ${foldPixels} painted pixels`,
+            Math.min(paper, blue) > info.width * info.height * 0.01,
+            `Both the printed sheet and blue sleeve must remain visible in ${theme}`,
           );
         }
         layouts.push({ width, height, theme, text, ...state });
@@ -149,6 +116,15 @@ try {
       }
     }
   }
+  await page.click(".pdf-answer-example button");
+  assert.equal(
+    await page.$eval(".pdf-answer-example [aria-live]", (e) => e.textContent),
+    "Where? North inlet · p. 1",
+  );
+  assert.equal(
+    await page.$eval('[data-answer="location"]', (e) => getComputedStyle(e).display),
+    "inline",
+  );
   await page.close();
   for (const mode of ["normal", "unsupported", "constrained", "save-data", "forced"] as const) {
     const ctx = await browser.createBrowserContext();
@@ -189,7 +165,7 @@ try {
       );
       const geometry = () =>
         p.evaluate(() =>
-          [".pdf-page-stack-front", "#workbench"].map((s) => {
+          [".pdf-report", "#workbench"].map((s) => {
             const b = document.querySelector(s)!.getBoundingClientRect();
             return { x: b.x, y: b.y, width: b.width, height: b.height };
           }),
@@ -235,7 +211,6 @@ try {
             return {
               cover: Number(getComputedStyle(art.querySelector("[data-merge-cover]")!).opacity),
               binding: Number(getComputedStyle(art.querySelector("[data-merge-binding]")!).opacity),
-              scan: Number(getComputedStyle(art.querySelector(".pdf-scan-corners")!).opacity),
               spread:
                 art.querySelector('[data-merge-leaf="2"]')!.getBoundingClientRect().right -
                 art.querySelector('[data-merge-leaf="1"]')!.getBoundingClientRect().left,
@@ -251,8 +226,6 @@ try {
         const loose = await mergePose(0.95);
         const mid = await mergePose(0.68);
         const bound = await mergePose(0.34);
-        assert.equal(loose.scan, 1);
-        assert.equal(bound.scan, 0);
         assert.equal(loose.cover, 0);
         assert.ok(mid.cover > loose.cover && mid.cover < bound.cover);
         assert.equal(bound.cover, 1);
@@ -371,7 +344,7 @@ try {
   assert.deepEqual(errors, []);
   await writeFile(
     resolve(output, "results.json"),
-    JSON.stringify({ layouts, lifecycle, faceColours, errors }, null, 2),
+    JSON.stringify({ layouts, lifecycle, materials, errors }, null, 2),
   );
   console.log(
     `PASS: ${layouts.length} layouts, finite unveiling, lifecycle/fallbacks and real file entry.`,

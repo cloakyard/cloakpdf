@@ -15,8 +15,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileDropZone } from "../components/FileDropZone.tsx";
 import { PageStack } from "./PageStack.tsx";
 import { FiledDocument } from "./FiledDocument.tsx";
-import { MergeStudy } from "./MergeStudy.tsx";
-import { SignatureStudy } from "./SignatureStudy.tsx";
+import combine from "../artwork/combine.svg?raw";
+import sign from "../artwork/sign.svg?raw";
 import { LocalAnswerStudy } from "./LocalAnswerStudy.tsx";
 import { ToolEntry } from "./ToolEntry.tsx";
 import { categories, HOME_CARD_TOOLS, type ToolId } from "../config/tool-registry.ts";
@@ -421,8 +421,20 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
                       <p>{category.description}</p>
                       <span className="air-reveal-veil" aria-hidden="true" />
                     </div>
-                    {category.key === "combine" && <MergeStudy />}
-                    {category.key === "security" && <SignatureStudy />}
+                    {category.key === "combine" && (
+                      <div
+                        className="pdf-chapter-study pdf-merge-study"
+                        aria-hidden="true"
+                        dangerouslySetInnerHTML={{ __html: combine }}
+                      />
+                    )}
+                    {category.key === "security" && (
+                      <div
+                        className="pdf-chapter-study pdf-sign-study"
+                        aria-hidden="true"
+                        dangerouslySetInnerHTML={{ __html: sign }}
+                      />
+                    )}
                     {category.key === "ai" && <LocalAnswerStudy />}
                   </div>
                   <div>
