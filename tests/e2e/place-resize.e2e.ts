@@ -169,7 +169,7 @@ async function main() {
     const pageAspect = bb.width / bb.height;
 
     // ── Signature ──────────────────────────────────────────────────────────
-    await page.click('button[aria-label="Signature"]');
+    await page.click('button[aria-label="Sign"]');
     await page.waitForSelector('canvas[aria-label^="Signature drawing area"]');
 
     // No Size slider any more — the audit's core change.
@@ -220,7 +220,7 @@ async function main() {
     console.log("  ✓ signature apply (embedded, object dropped)");
 
     // ── QR / barcode ─────────────────────────────────────────────────────────
-    await page.click('button[aria-label="QR / barcode"]');
+    await page.click('button[aria-label="QR code"]');
     await waitText(page, /Enter content to place|Tap the page to place the code/i);
     await page.type('input[placeholder^="https://example"]', "https://cloakpdf.app/verify/42");
     await waitText(page, /Tap the page to place the code/i);

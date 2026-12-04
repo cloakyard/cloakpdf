@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { launch } from "puppeteer-core";
+import sharp from "sharp";
 import { createEvidenceDirectory } from "./helpers/evidence-directory.ts";
 
 const output = createEvidenceDirectory("cloakpdf-air-artwork");
@@ -15,6 +16,7 @@ const browser = await launch({
 const layouts: unknown[] = [];
 const lifecycle: string[] = [];
 const errors: string[] = [];
+const materials: Record<string, { paper: number; blue: number }> = {};
 try {
   const page = await browser.newPage();
   page.on("pageerror", (e) => errors.push(String(e)));
@@ -51,7 +53,10 @@ try {
           await document.fonts.ready;
           await new Promise(requestAnimationFrame);
           const root = document.querySelector<HTMLElement>(".pdf-page-stack")!;
-          const sheets = [...root.querySelectorAll<HTMLElement>(".pdf-page-stack-sheet")];
+          const sheets = [
+            ...root.querySelectorAll<HTMLElement>(".pdf-report, .pdf-photo, .pdf-loose-sheet"),
+          ];
+          const browse = document.querySelector(".pdf-file-browse")!.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
             contained: sheets.every((sheet) => {
@@ -63,23 +68,45 @@ try {
             hidden: root.querySelector(".pdf-page-stack-board")!.getAttribute("aria-hidden"),
             replayHidden: root.querySelector<HTMLButtonElement>(".air-artwork-replay")!.hidden,
             animations: root.getAnimations({ subtree: true }).length,
-            paperInk: getComputedStyle(root.querySelector(".pdf-page-stack-front")!).color,
             input: Boolean(document.querySelector("input[type=file]:not(:disabled)")),
+            browseVisible: browse.top >= 0 && browse.bottom <= innerHeight,
+            finishedChapters: [".pdf-sign-seal", ".pdf-cited-answer"].every(
+              (s) => getComputedStyle(document.querySelector(s)!).opacity === "1",
+            ),
+            bound: getComputedStyle(document.querySelector("[data-merge-cover]")!).opacity,
           };
         }, text);
         assert.equal(state.overflow, false, JSON.stringify({ width, height, theme, text, state }));
         assert.equal(state.contained, true);
-        assert.equal(state.count, 5);
+        assert.equal(state.count, 3);
         assert.equal(state.state, "reduced");
         assert.equal(state.hidden, "true");
         assert.equal(state.replayHidden, true);
         assert.equal(state.animations, 0);
-        assert.equal(
-          state.paperInk,
-          "rgb(32, 35, 41)",
-          "White paper keeps readable dark ink in both themes",
-        );
         assert.equal(state.input, true);
+        if (text === 16) assert.ok(state.browseVisible, `Browse files at ${width}×${height}`);
+        assert.equal(state.bound, "1");
+        assert.ok(state.finishedChapters);
+        if (width === 1440 && text === 16) {
+          const artwork = await page.$(".pdf-page-stack-board svg");
+          assert.ok(artwork);
+          const { data, info } = await sharp(await artwork.screenshot())
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          let blue = 0;
+          let paper = 0;
+          for (let i = 0; i < data.length; i += info.channels) {
+            const [r, g, b] = data.subarray(i, i + 3);
+            if (b > r + 24 && g > r + 10) blue++;
+            if (r > 190 && g > 185 && r > b + 7) paper++;
+          }
+          materials[theme] = { paper, blue };
+          assert.ok(
+            Math.min(paper, blue) > info.width * info.height * 0.01,
+            `Both the printed sheet and blue sleeve must remain visible in ${theme}`,
+          );
+        }
         layouts.push({ width, height, theme, text, ...state });
         if (text === 16 && [320, 390, 1280, 1440].includes(width))
           await page.screenshot({
@@ -89,6 +116,15 @@ try {
       }
     }
   }
+  await page.click(".pdf-answer-example button");
+  assert.equal(
+    await page.$eval(".pdf-answer-example [aria-live]", (e) => e.textContent),
+    "Where? North inlet · p. 1",
+  );
+  assert.equal(
+    await page.$eval('[data-answer="location"]', (e) => getComputedStyle(e).display),
+    "inline",
+  );
   await page.close();
   for (const mode of ["normal", "unsupported", "constrained", "save-data", "forced"] as const) {
     const ctx = await browser.createBrowserContext();
@@ -129,7 +165,7 @@ try {
       );
       const geometry = () =>
         p.evaluate(() =>
-          [".pdf-page-stack-front", "#workbench"].map((s) => {
+          [".pdf-report", "#workbench"].map((s) => {
             const b = document.querySelector(s)!.getBoundingClientRect();
             return { x: b.x, y: b.y, width: b.width, height: b.height };
           }),
@@ -162,6 +198,102 @@ try {
           document.querySelector<HTMLElement>(".pdf-page-stack")!.dataset.artState === "complete",
       );
       assert.deepEqual(await geometry(), before, "Front sheet and real entry must remain anchored");
+      const mergePose = (fraction: number) =>
+        p.$eval(
+          ".pdf-merge-study",
+          async (art, viewportFraction) => {
+            scrollTo({
+              top: scrollY + art.getBoundingClientRect().top - innerHeight * viewportFraction,
+              behavior: "instant",
+            });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
+            return {
+              cover: Number(getComputedStyle(art.querySelector("[data-merge-cover]")!).opacity),
+              binding: Number(getComputedStyle(art.querySelector("[data-merge-binding]")!).opacity),
+              spread:
+                art.querySelector('[data-merge-leaf="2"]')!.getBoundingClientRect().right -
+                art.querySelector('[data-merge-leaf="1"]')!.getBoundingClientRect().left,
+            };
+          },
+          fraction,
+        );
+      if (
+        await p.evaluate(() =>
+          CSS.supports("(animation-timeline: view()) and (animation-range: entry)"),
+        )
+      ) {
+        const loose = await mergePose(0.95);
+        const mid = await mergePose(0.68);
+        const bound = await mergePose(0.34);
+        assert.equal(loose.cover, 0);
+        assert.ok(mid.cover > loose.cover && mid.cover < bound.cover);
+        assert.equal(bound.cover, 1);
+        assert.ok(bound.spread < mid.spread && mid.spread < loose.spread);
+        assert.equal(loose.binding, 0, "Loose sheets have no shared spine");
+        assert.ok(mid.binding < mid.cover, "The two leaves align before the stitching engages");
+        assert.equal(bound.binding, 1, "The completed document is bound");
+        assert.deepEqual(await mergePose(0.68), mid, "Reversing scroll restores the same pose");
+        assert.deepEqual(await mergePose(0.95), loose);
+
+        for (const [scene, ink, finish] of [
+          [".pdf-sign-study", ".pdf-sign-ink", ".pdf-sign-seal"],
+          [".pdf-answer-study", ".pdf-source-rule", ".pdf-cited-answer"],
+        ]) {
+          const pose = (fraction: number) =>
+            p.$eval(
+              scene,
+              async (art, fraction, ink, finish) => {
+                scrollTo({
+                  top: scrollY + art.getBoundingClientRect().top - innerHeight * fraction,
+                  behavior: "instant",
+                });
+                await new Promise(requestAnimationFrame);
+                await new Promise(requestAnimationFrame);
+                return {
+                  ink: getComputedStyle(art.querySelector(ink)!).clipPath,
+                  finish: Number(getComputedStyle(art.querySelector(finish)!).opacity),
+                };
+              },
+              fraction,
+              ink,
+              finish,
+            );
+          const start = await pose(0.97);
+          const writing = await pose(0.74);
+          const confirming = await pose(0.6);
+          const settled = await pose(0.34);
+          assert.notEqual(start.ink, writing.ink, scene + " reveals ink first");
+          assert.equal(writing.finish, 0);
+          assert.ok(confirming.finish > 0 && confirming.finish < 1);
+          assert.equal(settled.finish, 1);
+          assert.deepEqual(await pose(0.6), confirming, scene + " reverses at the same offset");
+          assert.deepEqual(await pose(0.97), start);
+        }
+
+        // A tall screen can reach the footer before the chapter reaches the reading line.
+        const filedAt = (visible: number) =>
+          p.$eval(
+            ".pdf-filed-document",
+            async (art, visible) => {
+              const box = art.getBoundingClientRect();
+              scrollTo({
+                top: scrollY + box.top - innerHeight + box.height * visible,
+                behavior: "instant",
+              });
+              await new Promise(requestAnimationFrame);
+              await new Promise(requestAnimationFrame);
+              const leaf = art.querySelector(".pdf-filed-leaf")!;
+              return new DOMMatrix(getComputedStyle(leaf).transform).m42;
+            },
+            visible,
+          );
+        const raised = await filedAt(0.05);
+        const halfway = await filedAt(0.55);
+        assert.ok(raised < halfway && halfway < 0, "The page slides into the sleeve as it enters");
+        assert.equal(await filedAt(1.1), 0, "The page settles before the footer");
+        assert.equal(await filedAt(0.55), halfway, "Reversing scroll restores the filing position");
+      }
       assert.equal(
         await p.$eval(".pdf-page-stack", (e) => e.getAnimations({ subtree: true }).length),
         0,
@@ -194,6 +326,17 @@ try {
         await p.$eval(".pdf-page-stack", (e) => e.getAnimations({ subtree: true }).length),
         0,
       );
+      assert.equal(
+        await p.$$eval(".pdf-chapter-study", (scenes) =>
+          scenes.every((scene) => scene.getAnimations({ subtree: true }).length === 0),
+        ),
+        true,
+      );
+      assert.equal(
+        await p.$eval(".pdf-filed-document", (e) => e.getAnimations({ subtree: true }).length),
+        0,
+      );
+      assert.equal(await p.$$eval('[data-air-reveal="pending"]', (blocks) => blocks.length), 0);
       lifecycle.push(mode);
     }
     await ctx.close();
@@ -201,7 +344,7 @@ try {
   assert.deepEqual(errors, []);
   await writeFile(
     resolve(output, "results.json"),
-    JSON.stringify({ layouts, lifecycle, errors }, null, 2),
+    JSON.stringify({ layouts, lifecycle, materials, errors }, null, 2),
   );
   console.log(
     `PASS: ${layouts.length} layouts, finite unveiling, lifecycle/fallbacks and real file entry.`,

@@ -99,13 +99,40 @@ for (const engine of ["chromium", "webkit"]) {
         }
       await p.setViewportSize({ width: 768, height: 1024 });
       await p.evaluate(() => (document.documentElement.style.fontSize = "16px"));
-      for (const name of ["Signature", "Bookmarks"]) {
+      for (const [label, name] of [
+        ["Sign", "Signature"],
+        ["Outline", "Bookmarks"],
+      ]) {
         await p
           .getByRole("navigation", { name: "Editor tools" })
-          .getByRole("button", { name, exact: true })
+          .getByRole("button", { name: label, exact: true })
           .click();
         await p.getByRole("heading", { name, exact: true }).waitFor();
       }
+      await p.getByRole("button", { name: "Header & footer", exact: true }).click();
+      const field = p.getByRole("spinbutton", { name: "Size (pt)", exact: true, disabled: false });
+      await field.waitFor();
+      await p.keyboard.press("Tab");
+      const bounds = await field.evaluate(async (input) => {
+        const panel = input.closest(".editor-properties__body");
+        const bottom = () =>
+          input.getBoundingClientRect().bottom - panel.getBoundingClientRect().bottom;
+        panel.scrollTop += bottom() - 8;
+        const clippedBy = bottom();
+        input.focus({ preventScroll: true });
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return {
+          clippedBy,
+          afterFocus: bottom(),
+          focused: input === document.activeElement,
+          focusVisible: input.matches(":focus-visible"),
+        };
+      });
+      assert.ok(bounds.clippedBy > 1, "fixture places the number field across the panel edge");
+      assert.ok(
+        bounds.focused && bounds.afterFocus <= 0,
+        `focused number field is fully visible in ${engine}: ${JSON.stringify(bounds)}`,
+      );
       await p.close();
     }
   } finally {

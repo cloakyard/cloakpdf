@@ -119,7 +119,7 @@ async function auditHome(page: Page, viewport: ViewportCase) {
   await openHome(page);
   const state = await page.evaluate(() => {
     const status = getComputedStyle(
-      document.querySelector('.pdf-entry-note [role="status"]') as Element,
+      document.querySelector('.pdf-entry-status[role="status"]') as Element,
     );
     const card = getComputedStyle(document.querySelector(".pdf-tool-entry") as Element);
     return {
@@ -201,7 +201,7 @@ async function auditHome(page: Page, viewport: ViewportCase) {
     });
     await page.waitForSelector(".pdf-file-drop[data-dragging]");
     assert.equal(
-      await page.$eval(".pdf-file-drop .air-file-invitation", (el) => el.textContent),
+      await page.$eval(".pdf-file-drop--hero .air-file-invitation", (el) => el.textContent?.trim()),
       "Release to open",
     );
     await page.$eval(".pdf-file-drop", (el) =>
@@ -386,7 +386,7 @@ async function auditReducedMotion(page: Page) {
   await openHome(page);
   const home = await page.evaluate(() => {
     const status = getComputedStyle(
-      document.querySelector('.pdf-entry-note [role="status"]') as Element,
+      document.querySelector('.pdf-entry-status[role="status"]') as Element,
     );
     const artwork = document.querySelector(".pdf-page-stack") as HTMLElement;
     return {

@@ -729,7 +729,7 @@ async function main(): Promise<void> {
 
     // The custom colour field is a non-modal disclosure with two independent
     // native values, so keyboard/screen-reader users can adjust both axes.
-    await page.click('button[aria-label="Signature"]');
+    await page.click('button[aria-label="Sign"]');
     await page.waitForSelector('canvas[aria-label^="Signature drawing area"]');
     const colorTrigger = 'button[aria-label^="Custom color"]';
     await page.click(colorTrigger);

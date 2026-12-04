@@ -55,6 +55,7 @@ async function main() {
           document.body.innerText.includes("No tools found"),
         { timeout: 5_000 },
       );
+      if (await page.$(".pdf-chapter-study")) fail("Search results should occupy the toolkit.");
       const after = await searchGeometry(page);
 
       if (after.top < 0 || after.bottom > after.viewportHeight) {
@@ -75,8 +76,30 @@ async function main() {
 
       await page.keyboard.press("Escape");
       const value = await page.$eval(selector, (input) => (input as HTMLInputElement).value);
+      if ((await page.$$(".pdf-chapter-study")).length !== 3)
+        fail("Clearing search lost a chapter.");
       if (value !== "") fail(`${width}px: Escape did not clear search.`);
       console.log(`  ✓ ${width}px search stays anchored, ranked, and overflow-free`);
+    }
+
+    for (const term of ["Redact", "Compress", "OCR"]) {
+      const example = await page.$(`button::-p-text(${term})`);
+      if (!example) fail(`Missing suggested search for ${term}.`);
+      await example.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(
+        (term) => {
+          const input = document.querySelector<HTMLInputElement>("#home-tool-search");
+          return (
+            input?.value === term &&
+            document.activeElement === input &&
+            Boolean(document.querySelector('[aria-label="Matching PDF tools"] button'))
+          );
+        },
+        {},
+        term,
+      );
+      await page.keyboard.press("Escape");
     }
 
     // Shortcut, singular grammar, and explicit clear target.
@@ -159,7 +182,7 @@ async function main() {
     await page.waitForSelector('[aria-label="Matching PDF tools"] > li:first-child > button');
     await page.click('[aria-label="Matching PDF tools"] > li:first-child > button');
     await page.waitForFunction(() => document.body.innerText.includes("Open a PDF to continue"));
-    const editorDropInput = await page.$('input[aria-label="Drop a PDF here"]');
+    const editorDropInput = await page.$('input[aria-label="Browse files · Drop a PDF here"]');
     if (!editorDropInput) fail("Editor result did not expose the local PDF dropzone.");
     await editorDropInput.uploadFile(resolve("tests/fixtures/sample.pdf"));
     await page.waitForFunction(

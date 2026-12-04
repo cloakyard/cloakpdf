@@ -1,10 +1,10 @@
-import { readFile, writeFile, copyFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { generateFavicon } from "@vite-pwa/assets-generator/api";
 import sharp from "sharp";
 
 const dir = new URL("../public/icons/", import.meta.url);
 const source = await readFile(new URL("cloakpdf-app-icon.svg", dir), "utf8");
-const round = new URL("../cloakpdf-mark.svg", dir);
+const round = new URL("favicon.svg", dir);
 const field = "#F0F2F6";
 
 // The OS applies its own launcher mask. Use the master’s neutral field edge to edge.
@@ -17,7 +17,10 @@ if (launcher === source || launcher.includes('class="air-icon-contour')) {
 
 async function exportLauncher(name, size, maskable = false) {
   const svg = maskable
-    ? launcher.replace('<g id="motif">', '<g id="motif" transform="translate(3.2 3.2) scale(.95)">')
+    ? launcher.replace(
+        '<g id="motif">',
+        '<g id="motif" transform="translate(64 64) scale(.88) translate(-64 -64)">',
+      )
     : launcher;
   const png = await sharp(Buffer.from(svg), { density: 576 })
     .resize(size, size)
@@ -31,7 +34,6 @@ await Promise.all([
   ...[64, 192, 512].map((size) => exportLauncher(`pwa-${size}x${size}.png`, size)),
   exportLauncher("maskable-icon-512x512.png", 512, true),
   exportLauncher("apple-touch-icon.png", 180),
-  copyFile(round, new URL("favicon.svg", dir)),
 ]);
 const tab = await sharp(await readFile(round), { density: 288 })
   .resize(48, 48)

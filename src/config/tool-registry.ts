@@ -156,7 +156,7 @@ export const categories = [
   {
     key: "ai",
     label: "On-device AI",
-    description: "Chat with your PDF, right in your browser",
+    description: "Find an answer and check its source page",
   },
 ];
 

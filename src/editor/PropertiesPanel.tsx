@@ -8,6 +8,7 @@ import { useEffect, useId, useRef } from "react";
 import { useActiveTool, useEditorActions, useEditorRead } from "./EditorContext.tsx";
 import { ToolCompletion } from "./ToolCompletion.tsx";
 import { ToolControls } from "./ToolControls.tsx";
+import { revealInspectorFocus } from "./revealInspectorFocus.ts";
 import { findEditorTool } from "./tools.ts";
 
 export function PropertiesPanel({ collapsed = false }: { collapsed?: boolean }) {
@@ -73,7 +74,7 @@ export function PropertiesPanel({ collapsed = false }: { collapsed?: boolean }) 
         )}
       </div>
 
-      <div className="editor-properties__body air-scroll">
+      <div className="editor-properties__body air-scroll" onFocusCapture={revealInspectorFocus}>
         <div key={tool?.id ?? "document"}>
           {tool && collapsed && <p className="air-help">{tool.description}</p>}
           {tool ? (

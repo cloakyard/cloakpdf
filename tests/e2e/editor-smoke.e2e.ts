@@ -210,7 +210,7 @@ async function main() {
     // 1c. Trim headers & footers: scan the pristine doc for repeating headers / footers /
     //     page numbers; if any are found, trim them by cropping (non-destructive,
     //     page count unchanged — so the 40→39 organize assertion below still holds).
-    const stripBtn = await page.$('button[aria-label="Trim headers & footers"]');
+    const stripBtn = await page.$('button[aria-label="Trim"]');
     if (!stripBtn) fail("Trim headers & footers rail tool not found.");
     await stripBtn.click(); // focus mode
     await page.waitForSelector(".pdf-furniture-panel", { timeout: 5_000 });
@@ -350,7 +350,7 @@ async function main() {
     console.log("  ✓ crop drag + apply");
 
     // 3c. Signature (canvas placement): draw on pad → tap page → embed.
-    const sigBtn = await page.$('button[aria-label="Signature"]');
+    const sigBtn = await page.$('button[aria-label="Sign"]');
     if (!sigBtn) fail("Signature rail tool not found.");
     await sigBtn.click(); // focus mode
     await page.waitForSelector('[aria-label="Signature source"]', { timeout: 5_000 });
@@ -470,7 +470,7 @@ async function main() {
     console.log("  ✓ merged organize (reverse/extract/blank quick actions)");
 
     // 10. Stamp-family option tool: page numbers applies via the option panel.
-    const pnBtn = await page.$('button[aria-label="Page numbers"]');
+    const pnBtn = await page.$('button[aria-label="Numbers"]');
     if (!pnBtn) fail("Page numbers rail tool not found.");
     await pnBtn.click();
     await waitForText(page, /Add page numbers/i, 5_000);
@@ -497,7 +497,7 @@ async function main() {
     console.log("  ✓ fill-form reads fields (empty)");
 
     // 12. Bookmarks: add one row + apply, page count unchanged.
-    const bmBtn = await page.$('button[aria-label="Bookmarks"]');
+    const bmBtn = await page.$('button[aria-label="Outline"]');
     if (!bmBtn) fail("Bookmarks rail tool not found.");
     await bmBtn.click();
     await waitForText(page, /show in the viewer's outline/i, 5_000);

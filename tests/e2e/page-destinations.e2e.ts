@@ -55,7 +55,7 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(process.env.E2E_URL ?? "http://localhost:5173");
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(fixture);
-  const jump = 'button[aria-label="Go to page"]',
+  const jump = 'button[aria-label^="Go to page, "]',
     dialog = ".pdf-page-jump-dialog",
     field = dialog + ' input[name="page"]';
   const options = dialog + " .pdf-page-destinations button";
@@ -72,7 +72,7 @@ try {
     await page.waitForSelector(`img[alt="Page ${ordinal}"]`);
     await page.waitForFunction((sel) => document.activeElement?.matches(sel), {}, jump);
   };
-  await page.locator('[aria-label="Page numbers"]').click();
+  await page.locator('[aria-label="Numbers"]').click();
   await page.locator("#number-startNumber").fill("17");
   await open();
   await fill("IV");
@@ -141,7 +141,7 @@ try {
   await page.keyboard.press("Escape");
   await at(7);
   // Rewriting the outline changes the bytes in-place. The picker must read the new revision.
-  await page.locator('button[aria-label="Bookmarks"]').click();
+  await page.locator('button[aria-label="Outline"]').click();
   const title = 'input[aria-label="Bookmark title"]';
   await page.waitForFunction(
     (sel) => (document.querySelector(sel) as HTMLInputElement)?.value === "Overview",

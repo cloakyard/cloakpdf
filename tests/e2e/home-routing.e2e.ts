@@ -35,7 +35,7 @@ async function clickByText(page: Page, label: string): Promise<boolean> {
   return page.evaluate((text) => {
     const els = Array.from(document.querySelectorAll("button, a, [role=button]"));
     const el = els.find((e) => {
-      const head = e.querySelector("h3")?.textContent ?? e.textContent ?? "";
+      const head = e.querySelector(".pdf-tool-entry-title")?.textContent ?? e.textContent ?? "";
       return head.trim().toLowerCase() === text.toLowerCase();
     });
     if (!el) return false;
@@ -75,7 +75,30 @@ async function main() {
 
     console.log(`→ Loading ${DEV_URL}`);
     await page.goto(DEV_URL, { waitUntil: "domcontentloaded" });
-    await page.waitForSelector("h3");
+    await page.waitForSelector(".pdf-tool-entry-title");
+
+    const input = ".pdf-file-drop--hero input[type=file]";
+    await page.focus(input);
+    const chooser = page.waitForFileChooser();
+    await page.keyboard.press("Enter");
+    await (await chooser).cancel();
+    await page.$eval(".pdf-file-drop--hero", (zone) => {
+      const files = new DataTransfer();
+      files.items.add(new File(["hello"], "notes.txt", { type: "text/plain" }));
+      zone.dispatchEvent(
+        new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: files }),
+      );
+    });
+    await page.waitForSelector(".pdf-file-drop--hero [role=alert]");
+    if (
+      !(await page.$eval(".pdf-file-drop--hero [role=alert]", (el) =>
+        el.textContent?.includes("Choose a PDF"),
+      ))
+    )
+      throw new Error("Wrong file did not produce a recoverable PDF error.");
+    console.log(
+      "  ✓ Native keyboard browse, cancellation and invalid drop keep the home available",
+    );
 
     // A slow tool import must leave navigation usable and its completion must
     // never replace a newer selection. Exercise both dev and built chunk names.
@@ -93,17 +116,17 @@ async function main() {
         .querySelector('.pdf-utility-workspace [role="status"]')
         ?.textContent?.includes("Opening Merge PDFs"),
     );
-    await page.click('button[aria-label="CloakPDF home"]');
+    await page.click('a[aria-label="CloakPDF home"]');
     await clickByText(page, "Images to PDF");
-    await page.waitForSelector('input[aria-label="Drop images here"]');
+    await page.waitForSelector('input[aria-label="Browse files · Drop images here"]');
     const finished = page.waitForResponse((response) => isMergeChunk(response.url()));
     await chunk.continue();
     await finished;
-    if (!(await page.$('input[aria-label="Drop images here"]')))
+    if (!(await page.$('input[aria-label="Browse files · Drop images here"]')))
       throw new Error("A stale tool import replaced the active tool.");
     await page.setRequestInterception(false);
     page.removeAllListeners("request");
-    await page.click('button[aria-label="CloakPDF home"]');
+    await page.click('a[aria-label="CloakPDF home"]');
     console.log("  ✓ pending standalone import reports status and respects newer navigation");
 
     // 1. Editor-first entry: dropping a PDF on the home drop zone opens the

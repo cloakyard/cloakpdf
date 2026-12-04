@@ -346,7 +346,7 @@ try {
   );
   await send("A question before leaving");
   await page.waitForFunction(() => window.airChatTest.answers.length === 6);
-  await page.click('button[aria-label="CloakPDF home"]');
+  await page.click('a[aria-label="CloakPDF home"]');
   await page.waitForSelector("#home-title");
   await page.evaluate(() => {
     window.airChatTest.answers[5].token("Obsolete token after navigation");

@@ -1,0 +1,146 @@
+<svg viewBox="28 8 187 222" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="local-answer-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fffef9" stop-opacity="1" />
+      <stop offset="48%" stop-color="#faf8f1" stop-opacity="1" />
+      <stop offset="100%" stop-color="#e9e6d9" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="local-answer-satin" x1="2%" y1="0%" x2="88%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.43" />
+      <stop offset="28%" stop-color="#c1ddf0" stop-opacity="0.38" class="ai-tone-1" />
+      <stop offset="61%" stop-color="#e7eff1" stop-opacity="0.26" />
+      <stop offset="84%" stop-color="#c1ddf0" stop-opacity="0.39" class="ai-tone-1" />
+      <stop offset="100%" stop-color="#367cc8" stop-opacity="0.37" class="ai-tone-2" />
+    </linearGradient>
+    <linearGradient id="local-answer-bodyedge" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fcffff" stop-opacity="0.98" />
+      <stop offset="23%" stop-color="#c1ddf0" stop-opacity="0.83" class="ai-tone-1" />
+      <stop offset="46%" stop-color="#234d83" stop-opacity="0.56" class="ai-tone-3" />
+      <stop offset="70%" stop-color="#367cc8" stop-opacity="0.84" class="ai-tone-2" />
+      <stop offset="100%" stop-color="#234d83" stop-opacity="0.89" class="ai-tone-3" />
+    </linearGradient>
+    <linearGradient id="local-answer-glasskey" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c1ddf0" stop-opacity="0.1" class="ai-tone-1" />
+      <stop offset="18%" stop-color="#ffffff" stop-opacity="0.86" />
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="1" />
+      <stop offset="71%" stop-color="#ffffff" stop-opacity="0.73" />
+      <stop offset="100%" stop-color="#c1ddf0" stop-opacity="0.13" class="ai-tone-1" />
+    </linearGradient>
+    <linearGradient id="local-answer-grainfall" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff" stop-opacity="0.08" />
+      <stop offset="27%" stop-color="#fff" stop-opacity="0.2" />
+      <stop offset="37%" stop-color="#fff" stop-opacity="0.92" />
+      <stop offset="58%" stop-color="#fff" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#fff" stop-opacity="0.13" />
+    </linearGradient>
+    <filter id="local-answer-etch" filterUnits="userSpaceOnUse" x="0" y="0" width="48" height="48" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".71" numOctaves="2" seed="8" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <pattern id="local-answer-texture" width="48" height="48" patternUnits="userSpaceOnUse">
+      <rect width="48" height="48" filter="url(#local-answer-etch)" />
+    </pattern>
+    <filter id="local-answer-contact" x="-18%" y="-20%" width="142%" height="154%">
+      <feGaussianBlur stdDeviation="1.65" />
+    </filter>
+    <linearGradient id="local-answer-nickel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4e6678" stop-opacity="1" />
+      <stop offset="33%" stop-color="#cfdae0" stop-opacity="1" />
+      <stop offset="59%" stop-color="#9aafbc" stop-opacity="1" />
+      <stop offset="100%" stop-color="#657c8d" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="local-answer-silicon" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5b90bd" stop-opacity="1" />
+      <stop offset="49%" stop-color="#336ca5" stop-opacity="1" />
+      <stop offset="100%" stop-color="#214976" stop-opacity="1" />
+    </linearGradient>
+    <linearGradient id="local-answer-blue-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d5edff" stop-opacity="1" />
+      <stop offset="40%" stop-color="#86b2d3" stop-opacity="1" />
+      <stop offset="100%" stop-color="#426f96" stop-opacity="1" />
+    </linearGradient>
+    <g id="local-answer-mounted-die">
+      <g transform="translate(2.5 3.8)">
+        <path d="M154 164h38q8 0 8 8v38q0 8-8 8h-38q-8 0-8-8v-38q0-8 8-8Z" fill="#182b35" opacity="0.27" filter="url(#local-answer-contact)" />
+      </g>
+      <rect x="158.0" y="159" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="158.0" y="216" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="141" y="176.0" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="198" y="176.0" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="171.5" y="159" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="171.5" y="216" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="141" y="189.5" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="198" y="189.5" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="185.0" y="159" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="185.0" y="216" width="3.2" height="7" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="141" y="203.0" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <rect x="198" y="203.0" width="7" height="3.2" rx="1.15" fill="url(#local-answer-nickel)" />
+      <path d="M154 164h38q8 0 8 8v38q0 8-8 8h-38q-8 0-8-8v-38q0-8 8-8Z" fill="url(#local-answer-blue-rim)" stroke="#486c89" stroke-width="1" />
+      <path d="M155 167h36q6 0 6 6v36q0 6-6 6h-36q-6 0-6-6v-36q0-6 6-6Z" fill="url(#local-answer-silicon)" />
+      <rect x="153" y="171" width="40" height="40" rx="4" fill="none" stroke="#b5d8eb" stroke-width=".9" opacity=".66" />
+    </g>
+    <clipPath id="local-answer-glass-cut">
+      <path d="M154.5 165h37q7 0 7 7v37q0 7-7 7h-37q-7 0-7-7v-37q0-7 7-7Z" fill="white" />
+    </clipPath>
+    <mask id="local-answer-glass-texture" maskContentUnits="objectBoundingBox" x="0" y="0" width="100%" height="100%">
+      <rect x="0" y="0" width="1" height="1" rx="0" fill="url(#local-answer-grainfall)" />
+    </mask>
+    <mask id="local-answer-glass-lip" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1000" height="1000">
+      <path d="M149 172q0-6 6-6h36" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" />
+    </mask>
+    <filter id="local-answer-near-frost" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation=".7" />
+    </filter>
+    <style>
+@media (prefers-color-scheme: dark) {
+  .ai-tone-1 { stop-color: #c4e3f2; }
+  .ai-tone-2 { stop-color: #4d91cf; }
+  .ai-tone-3 { stop-color: #28486d; }
+  .ai-tone-4 { fill: #28486d; }
+  .ai-tone-5 { stroke: #4d91cf; }
+  .ai-tone-6 { stroke: #28486d; }
+}
+</style>
+  </defs>
+  <g transform="rotate(-5 117 118)">
+    <g transform="translate(2.3 3)">
+      <path d="M49 23h93l27 28v150q0 5-5 5H49q-5 0-5-5V28q0-5 5-5Z" fill="#182b35" opacity="0.2" filter="url(#local-answer-contact)" />
+    </g>
+    <path d="M49 23h93l27 28v150q0 5-5 5H49q-5 0-5-5V28q0-5 5-5Z" fill="url(#local-answer-paper)" stroke="#a2ada9" stroke-width=".84" />
+    <path d="M142 23l27 28-21-2q-6-.5-6-6Z" fill="#d3e4ee" stroke="#a5bdcd" stroke-width=".65" />
+    <text x="59" y="61" fill="#263f5a" font-family="Georgia, serif" font-size="21" font-weight="400">Field notes</text>
+    <path d="M60 71h75" fill="none" stroke="#acb9bf" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="60" y="91" fill="#566772" font-family="Arial, sans-serif" font-size="10.7" font-weight="400">Site visit</text>
+    <text x="59" y="112" fill="#234d83" font-family="Georgia, serif" font-size="19" font-weight="400" class="ai-tone-4">18 May</text>
+    <text x="60" y="138" fill="#566772" font-family="Arial, sans-serif" font-size="10.7" font-weight="400">Location</text>
+    <text x="59" y="159" fill="#263f5a" font-family="Georgia, serif" font-size="17.4" font-weight="400">North inlet</text>
+    <g class="pdf-source-rule">
+      <g data-answer="date">
+        <path d="M60 119H116" fill="none" stroke="#367cc8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ai-tone-5" />
+        <path d="M116 119H152.5q7 0 7 7V164" fill="none" stroke="#367cc8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" class="ai-tone-5" />
+      </g>
+      <g data-answer="location">
+        <path d="M60 166H136" fill="none" stroke="#367cc8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="ai-tone-5" />
+        <path d="M136 166H135q3 0 3 3V174.5q0 3 3 3h5" fill="none" stroke="#367cc8" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" class="ai-tone-5" />
+      </g>
+    </g>
+    <text x="60" y="190" fill="#667887" font-family="Arial, sans-serif" font-size="10" font-weight="400">p. 1</text>
+    <g class="pdf-cited-answer">
+      <use href="#local-answer-mounted-die" />
+      <g clip-path="url(#local-answer-glass-cut)">
+        <use href="#local-answer-mounted-die" transform="translate(0.45 1.1)" filter="url(#local-answer-near-frost)" />
+      </g>
+      <g clip-path="url(#local-answer-glass-cut)">
+        <g mask="url(#local-answer-glass-lip)">
+          <use href="#local-answer-mounted-die" transform="translate(1.65 -0.9)" opacity=".77" />
+        </g>
+      </g>
+      <path d="M154.5 165h37q7 0 7 7v37q0 7-7 7h-37q-7 0-7-7v-37q0-7 7-7Z" fill="url(#local-answer-satin)" />
+      <path d="M154.5 165h37q7 0 7 7v37q0 7-7 7h-37q-7 0-7-7v-37q0-7 7-7Z" fill="url(#local-answer-texture)" opacity=".13" mask="url(#local-answer-glass-texture)" />
+      <path d="M154.5 165h37q7 0 7 7v37q0 7-7 7h-37q-7 0-7-7v-37q0-7 7-7Z" fill="none" stroke="url(#local-answer-bodyedge)" stroke-width="0.87" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M149 172q0-6 6-6h36" fill="none" stroke="#234d83" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity=".27" transform="translate(0 1.1)" class="ai-tone-6" />
+      <path d="M149 172q0-6 6-6h36" fill="none" stroke="url(#local-answer-glasskey)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="173.0" y="199.532" fill="#173c60" font-family="Arial, sans-serif" font-size="24.84" font-weight="650" text-anchor="middle">AI</text>
+    </g>
+  </g>
+</svg>

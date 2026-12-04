@@ -73,7 +73,7 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(url);
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(file);
-  await page.locator('button[aria-label="Select text"]').click();
+  await page.locator('button[aria-label="Select"]').click();
   await page.locator('[aria-label="Selection mode"] button::-p-text(Figure)').click();
   await message("its caption");
   const start = await point(0.125, 0.2),

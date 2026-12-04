@@ -174,7 +174,7 @@ async function main() {
     await (input as { uploadFile: (...p: string[]) => Promise<void> }).uploadFile(FIXTURE_PATH);
     await page.waitForSelector('img[alt="Page 1"]', { timeout: 20_000 });
 
-    await page.click('button[aria-label="Signature"]');
+    await page.click('button[aria-label="Sign"]');
     await page.waitForSelector('canvas[aria-label^="Signature drawing area"]', { timeout: 5_000 });
 
     // Enable Realistic ink so pressure actually drives stroke weight.

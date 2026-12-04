@@ -395,8 +395,8 @@ async function main() {
     await page.goto(DEV_URL, { waitUntil: "networkidle2" });
     const homeOverflow = await page.evaluate(() => document.body.style.overflow);
     const askOpened = await page.evaluate(() => {
-      const heading = Array.from(document.querySelectorAll("h3")).find((candidate) =>
-        candidate.textContent?.includes("Ask your PDF"),
+      const heading = Array.from(document.querySelectorAll(".pdf-tool-entry-title")).find(
+        (candidate) => candidate.textContent?.includes("Ask your PDF"),
       );
       const button = heading?.closest("button");
       if (!(button instanceof HTMLButtonElement)) return false;
@@ -499,7 +499,7 @@ async function main() {
     await page.reload({ waitUntil: "networkidle2" });
     console.log("  · Reloaded test page");
     await page.evaluate(() => {
-      Array.from(document.querySelectorAll("h3"))
+      Array.from(document.querySelectorAll(".pdf-tool-entry-title"))
         .find((node) => node.textContent === "Ask your PDF")
         ?.closest("button")
         ?.click();
@@ -537,7 +537,7 @@ async function main() {
     });
     await page.goto(DEV_URL, { waitUntil: "networkidle2" });
     await page.evaluate(() => {
-      const heading = Array.from(document.querySelectorAll("h3")).find(
+      const heading = Array.from(document.querySelectorAll(".pdf-tool-entry-title")).find(
         (node) => node.textContent === "Merge PDFs",
       );
       heading?.closest("button")?.click();

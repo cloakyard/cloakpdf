@@ -110,9 +110,9 @@ async function matrix(scope: string, state: string) {
 }
 try {
   await page.goto(home);
-  await page.waitForSelector("h3");
+  await page.waitForSelector(".pdf-tool-entry-title");
   await page.evaluate(() => {
-    const heading = [...document.querySelectorAll("h3")].find(
+    const heading = [...document.querySelectorAll(".pdf-tool-entry-title")].find(
       (el) => el.textContent === "Merge PDFs",
     );
     heading!.closest("button")!.click();

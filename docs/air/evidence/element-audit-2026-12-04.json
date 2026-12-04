@@ -1,0 +1,110 @@
+{
+  "product": "CloakPDF",
+  "date": "2026-12-04",
+  "airVersion": "1.8.13",
+  "viewports": [
+    [390, 844],
+    [768, 1024],
+    [1280, 720],
+    [1440, 900]
+  ],
+  "appearances": ["light", "dark"],
+  "coverage": {
+    "publicRoutes": {
+      "/": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 220,
+        "obscuredFocusStops": 0
+      },
+      "/404.html": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 96,
+        "obscuredFocusStops": 0
+      },
+      "/privacy/": {
+        "axeScans": 8,
+        "unresolvedAutomatedViolations": 0,
+        "keyboardStopsChecked": 166,
+        "obscuredFocusStops": 0
+      }
+    },
+    "artwork": {
+      "File sleeve": 8,
+      "Combine": 8,
+      "Sign": 8,
+      "Local answer": 8,
+      "Filed page": 8
+    },
+    "editorViews": {
+      "Annotate": 8,
+      "Attach": 8,
+      "Auto-fill": 8,
+      "Bates": 8,
+      "Bookmarks": 8,
+      "Crop": 8,
+      "Erase": 8,
+      "Export": 8,
+      "Fill form": 8,
+      "Find & Act": 8,
+      "Header & footer": 8,
+      "Metadata": 8,
+      "N-up": 8,
+      "OCR": 8,
+      "Organize": 8,
+      "Page numbers": 8,
+      "QR / barcode": 8,
+      "Redact": 8,
+      "Scrub": 8,
+      "Select text": 8,
+      "Signature": 8,
+      "Stamp": 8,
+      "Trim headers & footers": 8,
+      "Workspace": 8
+    },
+    "dialogLayouts": 88,
+    "standalone": [
+      "Merge PDFs",
+      "Images to PDF",
+      "Extract images",
+      "PDF password",
+      "Compare PDFs",
+      "Digital signature"
+    ],
+    "askPdf": {
+      "indexing": 64,
+      "index-error": 64,
+      "no-text": 64,
+      "empty": 64,
+      "answer-error": 64,
+      "answer": 64,
+      "long-content": 64
+    },
+    "railAndPagePicker": {
+      "railLayouts": 104,
+      "pickerLayouts": 48,
+      "navigationLayouts": 176
+    },
+    "overlayKeyboardByView": {
+      "Header & footer": 16,
+      "Stamp": 16
+    }
+  },
+  "observations": [
+    "A partially exposed numeric control at the edge of the inspector now scrolls fully into view when focused.",
+    "Six abbreviated rail buttons expose their displayed captions with the full tool name available as a title. The page picker includes its displayed fraction."
+  ],
+  "artworkLifecycle": "Movement, settled frame, replay, reduced motion and fallbacks were exercised in Chromium and WebKit.",
+  "build": {
+    "app": "cloakpdf",
+    "entrySHA256": "a3684ffc9596cb913514b9fb42eaf872011a0dd83f80eddb00f6142aed8c9774",
+    "socialImageSHA256": "a2b15a6fb43f0a071d0cd803b29dbb767e2fff5e375a1f72c62a75c402536b4e",
+    "policySHA256": "c2d394b51ce52ea198628e9bbdb6a40236076aa47522947129fc412dc53ea85b"
+  },
+  "limits": [
+    "Physical devices, spoken assistive technology and voice control",
+    "Production routing, native Mac app interiors and external downloads",
+    "Live model inference; consent was declined and Ask PDF responses used controlled fixtures"
+  ]
+}

@@ -1,3 +1,4 @@
+import { privacyPage } from "./scripts/privacy-build";
 import { readFileSync, readdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
@@ -69,6 +70,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: {
+        privacy: fileURLToPath(new URL("./privacy/index.html", import.meta.url)),
         app: fileURLToPath(new URL("./index.html", import.meta.url)),
         notFound: fileURLToPath(new URL("./404.html", import.meta.url)),
       },
@@ -92,6 +94,7 @@ export default defineConfig({
   plugins: [
     pdfjsWasmAssets(),
     react(),
+    privacyPage(),
     tailwindcss(),
     VitePWA({
       registerType: "prompt",

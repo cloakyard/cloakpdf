@@ -631,7 +631,7 @@ try {
   assert.ok(await page.$(".pdf-ocr-preview"));
   await page.locator("button::-p-text(Make searchable)").click();
   await page.waitForFunction(() => document.body.innerText.includes("Searchable text added"));
-  await page.click('[aria-label="Select text"]');
+  await page.click('[aria-label="Select"]');
   await page.locator("button::-p-text(Select page text)").click();
   assert.match(
     await page.$eval("#selected-page-text", (el) => (el as HTMLTextAreaElement).value),

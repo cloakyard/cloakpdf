@@ -83,20 +83,20 @@ async function readGlyphRadiusFraction(): Promise<number> {
 }
 
 describe("Cloakyard family logo contract", () => {
-  it("ships the circular folded report on the web and in browser tabs", () => {
+  it("ships the corner-sleeve report on the web and in browser tabs", () => {
     const mark = read("public/cloakpdf-mark.svg");
-    expect(read("public/icons/favicon.svg")).toBe(mark);
-    expect(mark).toContain('id="fold"');
-    expect(mark).toContain('id="motif"');
+    expect(read("public/icons/favicon.svg")).toContain('id="glass-cut"');
+    expect(mark).toContain('id="insert"');
+    expect(mark).toContain('id="glass-cut"');
     expect(mark).toContain("prefers-color-scheme: dark");
     for (const [appearance, field, primary] of [
-      ["light", "#F0F2F6", "#327DE5"],
-      ["dark", "#232830", "#285C9A"],
+      ["light", "#f1f3f6", "#367cc8"],
+      ["dark", "#22272f", "#4d91cf"],
     ]) {
       const source = read(`public/cloakpdf-mark-${appearance}.svg`);
       expect(source).toContain(field);
       expect(source).toContain(primary);
-      expect(source).toMatch(/<circle[^>]+r="64"/);
+      expect(source).toMatch(/<circle[^>]+r="78\.8"/);
     }
     expect(read("index.html")).toContain('href="/icons/favicon.svg"');
   });
@@ -106,7 +106,7 @@ describe("Cloakyard family logo contract", () => {
     expect(source).toContain('viewBox="0 0 128 128"');
     expect(source).toContain("air-icon-contour");
     expect(source).toContain('id="motif"');
-    expect(source).toContain('id="fold"');
+    expect(source).toContain('id="insert"');
   });
 
   it("keeps the complete installed launcher glyph inside the maskable safe circle", async () => {

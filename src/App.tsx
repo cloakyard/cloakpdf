@@ -169,6 +169,19 @@ type View =
  * state (e.g. search) doesn't bubble up unnecessarily.
  */
 export function App() {
+  useEffect(() => {
+    // Missing the acquisition target must not replace the app with a dropped
+    // file. Text/link dragging keeps its normal browser behaviour.
+    const preventFileNavigation = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    document.addEventListener("dragover", preventFileNavigation);
+    document.addEventListener("drop", preventFileNavigation);
+    return () => {
+      document.removeEventListener("dragover", preventFileNavigation);
+      document.removeEventListener("drop", preventFileNavigation);
+    };
+  }, []);
   const [view, setView] = useState<View>(() => ({
     kind: new URLSearchParams(location.search).get("view") === "privacy" ? "privacy" : "home",
   }));
@@ -254,7 +267,7 @@ export function App() {
 
   return (
     <div className="pdf-app">
-      <Layout onHome={goHome} view={view.kind}>
+      <Layout view={view.kind} onToolHome={view.kind === "tool" ? goHome : undefined}>
         <div key={viewKey}>
           <ViewContent view={view} onSelectTool={handleSelectTool} onOpenEditor={openEditor} />
         </div>

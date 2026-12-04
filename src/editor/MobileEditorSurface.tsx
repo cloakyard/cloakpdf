@@ -13,6 +13,7 @@ import {
   useOpenToolEntry,
 } from "./tool-search.tsx";
 import { ToolControls } from "./ToolControls.tsx";
+import { revealInspectorFocus } from "./revealInspectorFocus.ts";
 import { type EditorTool, EDITOR_TOOLS, editorToolGroups, findEditorTool } from "./tools.ts";
 
 const toolGroups = editorToolGroups();
@@ -383,6 +384,7 @@ export function MobileEditorSurface() {
         inert={!open ? true : undefined}
         aria-hidden={!open}
         className="editor-mobile-sheet__body air-scroll"
+        onFocusCapture={revealInspectorFocus}
         aria-label={visibleTool ? "Tool controls" : "Tools"}
       >
         {visibleTool ? (

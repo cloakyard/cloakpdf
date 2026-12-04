@@ -2,7 +2,10 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cloakpdf",
   "compatibility_date": "2026-04-25",
+  "main": "./scripts/privacy-worker.js",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/", "/index.html"],
     "directory": "./dist",
     "not_found_handling": "404-page",
   },

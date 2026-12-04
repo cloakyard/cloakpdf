@@ -1,0 +1,137 @@
+{
+  "surface": "Public privacy page",
+  "build": "Local production build served by Wrangler",
+  "date": "2026-12-04",
+  "air": "1.8.12",
+  "scriptFreeVisits": [
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "light",
+      "path": "/privacy/",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "light",
+      "path": "/?view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "light",
+      "path": "/index.html?ref=bookmark&view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "dark",
+      "path": "/privacy/",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "dark",
+      "path": "/?view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "theme": "dark",
+      "path": "/index.html?ref=bookmark&view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "light",
+      "path": "/privacy/",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "light",
+      "path": "/?view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "light",
+      "path": "/index.html?ref=bookmark&view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "dark",
+      "path": "/privacy/",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "dark",
+      "path": "/?view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "theme": "dark",
+      "path": "/index.html?ref=bookmark&view=privacy",
+      "sections": 12,
+      "contents": true,
+      "fragment": "#rights-revisions"
+    }
+  ],
+  "brandNavigation": [
+    {
+      "name": "cloakpdf",
+      "engine": "chromium",
+      "align": "start",
+      "restored": "/privacy/"
+    },
+    {
+      "name": "cloakpdf",
+      "engine": "webkit",
+      "align": "start",
+      "restored": "/privacy/"
+    }
+  ],
+  "policyLayouts": 68,
+  "layoutThemes": ["light", "dark"],
+  "baseFontSizes": [16, 32],
+  "viewportWidths": [
+    320, 375, 390, 430, 844, 768, 1024, 1280, 1366, 1440, 1920, 639, 640, 641, 959, 960, 961
+  ],
+  "hardwareCoverage": "Browser emulation"
+}
