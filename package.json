@@ -39,7 +39,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
-    "@langchain/core": "^1.5.1",
+    "@langchain/core": "^1.5.2",
     "@langchain/langgraph": "^1.7.6",
     "@llamaindex/liteparse-wasm": "^2.21.5",
     "@pdf-lib/fontkit": "^1.1.1",
