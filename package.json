@@ -46,7 +46,7 @@
     "@pdfme/pdf-lib": "^6.2.8",
     "@zxing/library": "0.23.0",
     "lucide-react": "^1.86.0",
-    "motion": "^14.14.0",
+    "motion": "^15.0.1",
     "node-forge": "^1.4.4",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
