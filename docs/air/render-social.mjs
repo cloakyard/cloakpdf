@@ -18,6 +18,7 @@ const types = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".svg": "image/svg+xml",
+  ".webp": "image/webp",
   ".png": "image/png",
   ".woff2": "font/woff2",
   ".json": "application/json",
@@ -102,7 +103,7 @@ try {
     DESCRIPTION: config.description.map(escape).join("<br />"),
     ART_ALT: escape(config.artAlt),
     AIR_CSS: stylesheet,
-    LOGO: `data:image/svg+xml;base64,${logo.toString("base64")}`,
+    LOGO: `data:${types[extname(config.logo)]};base64,${logo.toString("base64")}`,
     ARTWORK: `data:image/png;base64,${artwork.toString("base64")}`,
   };
   const html = (await readFile(resolve(bundle, "social.html"), "utf8")).replace(

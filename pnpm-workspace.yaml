@@ -1,3 +1,10 @@
+# Transformers imports the Web backend's shared API without declaring it.
+# Keep the module identical to the one resolved by its pinned onnxruntime-web.
+packageExtensions:
+  "@huggingface/transformers@4.3.2":
+    dependencies:
+      onnxruntime-common: 1.31.0-dev.20260911-2a43ec07e
+
 allowBuilds:
   # Node-only backends and funding hooks are not needed by this browser app.
   onnxruntime-node: false
@@ -37,13 +44,13 @@ overrides:
   vite@*: "catalog:"
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
-  vite-plus: 1.8.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
 patchedDependencies:
   "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch
   tesseract.js@7.0.0: patches/tesseract.js@7.0.0.patch
 minimumReleaseAgeExclude:
-  - "@langchain/langgraph@1.7.6"
-  - "knip@6.50.0"
-  - "lucide-react@1.86.0"
+  - "@langchain/langgraph@1.7.7"
+  - "knip@6.53.0"
+  - "lucide-react@1.88.0"
   - globster@1.0.0

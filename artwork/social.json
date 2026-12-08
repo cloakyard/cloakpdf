@@ -2,12 +2,12 @@
   "name": "CloakPDF",
   "url": "https://pdf.cloakyard.com/",
   "dist": "dist",
-  "logo": "public/cloakpdf-mark.svg",
+  "logo": "public/composer/cloakpdf-light.webp",
   "output": "public/icons/og-image.png",
-  "artwork": ".pdf-page-stack-board svg",
+  "artwork": ".air-composer > picture",
   "headline": ["Your PDF.", "Your space."],
   "description": ["Edit, organise and sign PDFs.", "Your files stay on your device."],
   "artAlt": "A printed field report and coastal photograph share a blue frosted document sleeve.",
   "imageAlt": "CloakPDF — Your PDF. Your space. A printed field report and coastal photograph share a blue frosted document sleeve.",
-  "imagePath": "/icons/og-image.png?v=a2b15a6fb43f"
+  "imagePath": "/icons/og-image.png?v=b5cb5d22df16"
 }

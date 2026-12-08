@@ -1,5 +1,5 @@
-/* Air light / Shaders 5.0.0. Generated; see THIRD_PARTY_LICENSES.txt. */
-// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/rolldown-runtime-D8jQpDG7.js
+/* Air light / Shaders 5.0.1. Generated; see THIRD_PARTY_LICENSES.txt. */
+// node_modules/.pnpm/shaders@5.0.1_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_eb9139956cbb4bd05eadcb7cbd3b9220/node_modules/shaders/dist/core/rolldown-runtime-D8jQpDG7.js
 var e = Object.defineProperty, t = (t, n) => {
 	let r = {};
 	for (var i in t) e(r, i, {
@@ -8,7 +8,7 @@ var e = Object.defineProperty, t = (t, n) => {
 	});
 	return n || e(r, Symbol.toStringTag, { value: "Module" }), r;
 };
-// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/library-B40-fiN_.js
+// node_modules/.pnpm/shaders@5.0.1_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_eb9139956cbb4bd05eadcb7cbd3b9220/node_modules/shaders/dist/core/library-BY4C-u3w.js
 function n(e) {
 	Symbol[e] === void 0 && Object.defineProperty(Symbol, e, {
 		value: Symbol.for(`Symbol.${e}`),
@@ -913,7 +913,7 @@ function tr(e, t) {
 	if (n) return n = Lt(n), j(Ln`${e}.${t}`, n, e.origin, e.possibleSideEffects);
 }
 var nr = {
-	rank: Infinity,
+	rank: 1e400,
 	action: "none"
 };
 function rr(e, t) {
@@ -967,11 +967,11 @@ function rr(e, t) {
 }
 function ir(e, t) {
 	let n = Lt(e), r = Lt(t);
-	if (Ce(n) && n.implicit && rr(n.inner, r).rank < Infinity) return {
+	if (Ce(n) && n.implicit && rr(n.inner, r).rank < 1e400) return {
 		rank: 0,
 		action: "deref"
 	};
-	if (Ce(r) && rr(n, r.inner).rank < Infinity) return {
+	if (Ce(r) && rr(n, r.inner).rank < 1e400) return {
 		rank: 1,
 		action: "ref"
 	};
@@ -1021,7 +1021,7 @@ function sr(e, t, n) {
 }
 function cr(e, t, n) {
 	let r = rr(e, t);
-	return r.rank < Infinity ? r : n ? ir(e, t) : nr;
+	return r.rank < 1e400 ? r : n ? ir(e, t) : nr;
 }
 function lr(e, t, n) {
 	let r;
@@ -1029,10 +1029,10 @@ function lr(e, t, n) {
 		let t = i, a = [], o = 0;
 		for (let r of e) {
 			let e = sr(r, i, n);
-			if (o += e.rank, e.rank === Infinity) break;
+			if (o += e.rank, e.rank === 1e400) break;
 			a.push(e), (e.action === "cast" || e.action === "abstract-cast") && (t = e.targetType);
 		}
-		o < (r?.sum ?? Infinity) && (r = {
+		o < (r?.sum ?? 1e400) && (r = {
 			type: t,
 			details: a,
 			sum: o
@@ -1073,8 +1073,8 @@ function dr(e, t, n, r, i) {
 					let s = mr(e, [o], [a]);
 					if (!s || !s[0]) throw Error(`Cannot auto-convert struct '${n}' to '${i}' because type '${A(o.dataType) ?? "<unnamed>"}' is not convertible to '${A(Lt(a)) ?? "<unnamed>"}'.`);
 					return s[0];
-				}), o = e.resolve(r).value;
-				return j(`${o}(${a.map((e) => e.value).join(", ")})`, r, "runtime", !1);
+				});
+				return j(`${e.resolve(r).value}(${a.map((e) => e.value).join(", ")})`, r, "runtime", !1);
 			}
 			return $n(e, r, t);
 		default: er(n.action, "applyActionToSnippet");
@@ -1173,9 +1173,9 @@ var vr = _r({
 		if (!Number.isFinite(e)) throw new Ft(e, M);
 		if (!Number.isInteger(e)) {
 			let t = Math.trunc(e);
-			return t < 0 ? 0 : t > 4294967295 ? 4294967295 : t;
+			return t < 0 ? 0 : t > 0xffffffff ? 0xffffffff : t;
 		}
-		return (e | 0) >>> 0;
+		return e >>> 0;
 	},
 	codegenImpl: (e, [t]) => e.gen.typeInstantiation(M, t ? [t] : [])
 }), M = Object.assign(br, {
@@ -1225,7 +1225,7 @@ function Er(e) {
 }
 function Dr(e) {
 	let t = e & 32768 ? -1 : 1, n = e >> 10 & 31, r = e & 1023;
-	return n === 0 ? r ? t * r * 2 ** -24 : t * 0 : n === 31 ? r ? NaN : t === 1 ? Infinity : -Infinity : t * (1 + r / 1024) * 2 ** (n - 15);
+	return n === 0 ? r ? t * r * 2 ** -24 : t * 0 : n === 31 ? r ? NaN : t === 1 ? 1e400 : -1e400 : t * (1 + r / 1024) * 2 ** (n - 15);
 }
 function Or(e) {
 	return Dr(Er(e));
@@ -2486,15 +2486,7 @@ function Pa(...e) {
 }
 function Fa(e) {
 	let [t, n] = e;
-	if (typeof t == "number" && ie(n)) {
-		let e = ha[n.kind];
-		return [e(t), n];
-	}
-	if (ie(t) && typeof n == "number") {
-		let e = ha[t.kind];
-		return [t, e(n)];
-	}
-	return [t, n];
+	return typeof t == "number" && ie(n) ? [(0, ha[n.kind])(t), n] : ie(t) && typeof n == "number" ? [t, (0, ha[t.kind])(n)] : [t, n];
 }
 var Ia = (e) => "primitive" in e ? e.primitive : e, La = (e) => (t, n) => {
 	let { restrict: r } = e ?? {}, i = (e) => {
@@ -3012,19 +3004,19 @@ function No(e) {
 	};
 }
 function Po(e) {
-	let t = e.elementType, n = Io(t), r = n.size, i = zo(e), a = !(i > r) && n.isContiguous, o = e.elementCount === 0 ? NaN : e.elementCount * i, s;
-	return s = a ? o : n.longestContiguousPrefix, {
-		size: o,
-		isContiguous: a,
-		longestContiguousPrefix: s
+	let t = Io(e.elementType), n = t.size, r = zo(e), i = !(r > n) && t.isContiguous, a = e.elementCount === 0 ? NaN : e.elementCount * r, o;
+	return o = i ? a : t.longestContiguousPrefix, {
+		size: a,
+		isContiguous: i,
+		longestContiguousPrefix: o
 	};
 }
 function Fo(e) {
-	let t = e.elementType, n = Io(t), r = n.size, i = zo(e), a = !(i > r) && n.isContiguous, o = e.elementCount * i, s;
-	return s = a ? o : n.longestContiguousPrefix, {
-		size: o,
-		isContiguous: a,
-		longestContiguousPrefix: s
+	let t = Io(e.elementType), n = t.size, r = zo(e), i = !(r > n) && t.isContiguous, a = e.elementCount * r, o;
+	return o = i ? a : t.longestContiguousPrefix, {
+		size: a,
+		isContiguous: i,
+		longestContiguousPrefix: o
 	};
 }
 function Io(e) {
@@ -4116,7 +4108,8 @@ function tl(e) {
 				params: s,
 				ret: d,
 				body: e.slice(c, f + 1),
-				text: e.slice(a, f + 1)
+				text: e.slice(a, f + 1),
+				bodyLine: Zc(t, c)
 			}), a = f + 1;
 			continue;
 		}
@@ -4512,8 +4505,8 @@ var Pl = /* @__PURE__ */ B({
 	name: "hash11",
 	family: "noise",
 	signature: "hash11(p: f32) -> f32  // 0..1",
-	doc: "A random number from one value, the same every frame for the same input. Use whole numbers (a floor()-ed cell or an index) for one value per cell.",
-	code: "\nfn _hash11_pcg(v: u32) -> u32 {\n    let state = v * 747796405u + 2891336453u;\n    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;\n    return (word >> 22u) ^ word;\n}\nfn hash11(p: f32) -> f32 {\n    let bits = bitcast<u32>(select(p, 0.0, p == 0.0));\n    return f32(_hash11_pcg(bits) >> 8u) * (1.0 / 16777216.0);\n}\n"
+	doc: "A random number from one value, the same every frame for the same input. Whole numbers (a floor()-ed cell or an index) give one independent value per cell; hash11(i) and hash11(i + 7.0) are two unrelated numbers for element i.",
+	code: "\nfn _hash11_mix(v: u32) -> u32 {\n    var x = (v ^ (v >> 16u)) * 0x7feb352du;\n    x = (x ^ (x >> 15u)) * 0x846ca68bu;\n    return x ^ (x >> 16u);\n}\nfn _hash11_pcg(v: u32) -> u32 {\n    let state = v * 747796405u + 2891336453u;\n    let word = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;\n    return (word >> 22u) ^ word;\n}\nfn hash11(p: f32) -> f32 {\n    let bits = bitcast<u32>(select(p, 0.0, p == 0.0));\n    return f32(_hash11_pcg(_hash11_mix(bits)) >> 8u) * (1.0 / 16777216.0);\n}\n"
 }), Hl = /* @__PURE__ */ B({
 	name: "hash21",
 	family: "noise",
@@ -5219,7 +5212,7 @@ function Fd(e) {
 function Id() {
 	return Pd;
 }
-// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/transformations-BJOGLXXG.js
+// node_modules/.pnpm/shaders@5.0.1_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_eb9139956cbb4bd05eadcb7cbd3b9220/node_modules/shaders/dist/core/transformations-BJOGLXXG.js
 function Ld(e, t) {
 	let n = e.length, r, i, a = !1, o = !1;
 	Array.isArray(e[0]) ? r = e : (r = [e], n = r.length, a = !0), Array.isArray(t[0]) ? i = t : (i = t.length > 0 ? t.map((e) => [e]) : [[]], o = !0);
@@ -5618,7 +5611,7 @@ function yf(e, t) {
 			coords: s,
 			alpha: l
 		};
-	} else spaceloop: for (let e of Ef.all) for (let t in e.formats) {
+	} else e: for (let e of Ef.all) for (let t in e.formats) {
 		let a = e.formats[t];
 		if (a.type !== "custom" || a.test && !a.test(n.str)) continue;
 		let o = e.getFormat(a), s = o.parse(n.str);
@@ -5627,7 +5620,7 @@ function yf(e, t) {
 				format: o,
 				formatId: t
 			}), r = s;
-			break spaceloop;
+			break e;
 		}
 	}
 	if (!r) throw TypeError(`Could not parse ${e} as a color. Missing a plugin?`);
@@ -6255,7 +6248,7 @@ var sp = 203, cp = new Ef({
 	toBase(e) {
 		return e.map((e) => e / sp);
 	}
-}), lp = 1.15, up = .66, dp = 2610 / 2 ** 14, fp = 2 ** 14 / 2610, pp = 3424 / 4096, mp = 2413 / 128, hp = 2392 / 128, gp = 1.7 * 2523 / 32, _p = 32 / (1.7 * 2523), vp = -.56, yp = 16295499532821565e-27, bp = {
+}), lp = 1.15, up = .66, dp = 2610 / 2 ** 14, fp = 2 ** 14 / 2610, pp = .8359375, mp = 2413 / 128, hp = 18.6875, gp = 1.7 * 2523 / 32, _p = 32 / (1.7 * 2523), vp = -.56, yp = 16295499532821565e-27, bp = {
 	XYZtoCone: [
 		[
 			.41478972,
@@ -6404,7 +6397,7 @@ function Cp(e, t) {
 	let u = i - s, d = 2 * Math.sqrt(r * o) * Math.sin(u / 2 * (Math.PI / 180));
 	return Math.sqrt(c ** 2 + l ** 2 + d ** 2);
 }
-var wp = 3424 / 4096, Tp = 2413 / 128, Ep = 2392 / 128, Dp = 2610 / 16384, Op = 2523 / 32, kp = 16384 / 2610, Ap = 32 / 2523, jp = {
+var wp = .8359375, Tp = 2413 / 128, Ep = 18.6875, Dp = 2610 / 16384, Op = 2523 / 32, kp = 16384 / 2610, Ap = 32 / 2523, jp = {
 	XYZtoLMS: [
 		[
 			.3592832590121217,
@@ -6424,8 +6417,8 @@ var wp = 3424 / 4096, Tp = 2413 / 128, Ep = 2392 / 128, Dp = 2610 / 16384, Op = 
 	],
 	LMStoIPT: [
 		[
-			2048 / 4096,
-			2048 / 4096,
+			.5,
+			.5,
 			0
 		],
 		[
@@ -6667,7 +6660,7 @@ function Qp(e, t) {
 	let n = 0;
 	n = e.h === void 0 ? Yp(e.H) * Gp : If(e.h) * Gp;
 	let r = Math.cos(n), i = Math.sin(n), a = 0;
-	e.J === void 0 ? e.Q !== void 0 && (a = .25 * t.c * e.Q / ((t.aW + 4) * t.flRoot)) : a = Qd(e.J, 1 / 2) * .1;
+	e.J === void 0 ? e.Q !== void 0 && (a = .25 * t.c * e.Q / ((t.aW + 4) * t.flRoot)) : a = Qd(e.J, .5) * .1;
 	let o = 0;
 	e.C === void 0 ? e.M === void 0 ? e.s !== void 0 && (o = 4e-4 * e.s ** 2 * (t.aW + 4) / t.c) : o = e.M / t.flRoot / a : o = e.C / a;
 	let s = Qd(o * (1.64 - .29 ** t.n) ** -.73, 10 / 9), c = .25 * (Math.cos(n + 2) + 3.8), l = t.aW * Qd(a, 2 / t.c / t.z), u = 5e4 / 13 * t.nc * t.ncb * c, d = l / t.nbb, f = 23 * (d + .305) * $d(s, 23 * u + s * (11 * r + 108 * i));
@@ -6675,7 +6668,7 @@ function Qp(e, t) {
 		d,
 		f * r,
 		f * i
-	], Vp.m1).map((e) => e * 1 / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), Vp.cat16Inv).map((e) => e / 100);
+	], Vp.m1).map((e) => e / 1403), t.fl).map((e, n) => e * t.dRgbInv[n]), Vp.cat16Inv).map((e) => e / 100);
 }
 function $p(e, t) {
 	let n = Kp(zd(e.map((e) => e * 100), Vp.cat16).map((e, n) => e * t.dRgb[n]), t.fl), r = n[0] + (-12 * n[1] + n[2]) / 11, i = (n[0] + n[1] - 2 * n[2]) / 9, a = (Math.atan2(i, r) % Bp + Bp) % Bp, o = .25 * (Math.cos(a + 2) + 3.8), s = Qd(5e4 / 13 * t.nc * t.ncb * $d(o * Math.sqrt(r ** 2 + i ** 2), n[0] + n[1] + 1.05 * n[2] + .305), .9) * (1.64 - .29 ** t.n) ** .73, c = Qd(t.nbb * (2 * n[0] + n[1] + .05 * n[2]) / t.aW, .5 * t.c * t.z), l = 100 * Qd(c, 2), u = 4 / t.c * c * (t.aW + 4) * t.flRoot, d = s * c, f = d * t.flRoot, p = If(a * Wp), m = Jp(p);
@@ -6683,7 +6676,7 @@ function $p(e, t) {
 		J: l,
 		C: d,
 		h: p,
-		s: 50 * Qd(t.c * s / (t.aW + 4), 1 / 2),
+		s: 50 * Qd(t.c * s / (t.aW + 4), .5),
 		Q: u,
 		M: f,
 		H: m
@@ -6742,7 +6735,7 @@ function om(e, t) {
 	];
 	let s = am(i);
 	o = i > 0 ? .00379058511492914 * i ** 2 + .608983189401032 * i + .9155088574762233 : 9514440756550361e-21 * i ** 2 + .08693057439788597 * i - 21.928975842194614;
-	let c = 0, l = Infinity, u = [
+	let c = 0, l = 1e400, u = [
 		0,
 		0,
 		0
@@ -7230,7 +7223,7 @@ function Yh(e, t, n = [
 	1,
 	1
 ]) {
-	let i = Infinity, a = -Infinity, o = [];
+	let i = 1e400, a = -1e400, o = [];
 	for (let s = 0; s < 3; s++) {
 		let c = e[s], l = t[s] - c, u = n[s], d = r[s];
 		if (o.push(l), Math.abs(l) > 1e-12) {
@@ -7724,9 +7717,9 @@ var eg = {
 		0
 	],
 	darkorchid: [
-		153 / 255,
+		.6,
 		50 / 255,
-		204 / 255
+		.8
 	],
 	darkred: [
 		139 / 255,
@@ -7961,12 +7954,12 @@ var eg = {
 	lightslategray: [
 		119 / 255,
 		136 / 255,
-		153 / 255
+		.6
 	],
 	lightslategrey: [
 		119 / 255,
 		136 / 255,
-		153 / 255
+		.6
 	],
 	lightsteelblue: [
 		176 / 255,
@@ -8004,7 +7997,7 @@ var eg = {
 		0
 	],
 	mediumaquamarine: [
-		102 / 255,
+		.4,
 		205 / 255,
 		170 / 255
 	],
@@ -8041,7 +8034,7 @@ var eg = {
 	mediumturquoise: [
 		72 / 255,
 		209 / 255,
-		204 / 255
+		.8
 	],
 	mediumvioletred: [
 		199 / 255,
@@ -8164,9 +8157,9 @@ var eg = {
 		128 / 255
 	],
 	rebeccapurple: [
-		102 / 255,
-		51 / 255,
-		153 / 255
+		.4,
+		.2,
+		.6
 	],
 	red: [
 		1,
@@ -8677,10 +8670,7 @@ function a_(e, t, n = {}) {
 	}
 	return Wd(e.alpha) && !Wd(t.alpha) ? e.alpha = t.alpha : Wd(t.alpha) && !Wd(e.alpha) && (t.alpha = e.alpha), o && (e.coords = o_(e.coords, e.alpha, l), t.coords = o_(t.coords, t.alpha, l)), Object.assign((n) => {
 		n = a ? a(n) : n;
-		let s = e.coords.map((e, r) => {
-			let i = t.coords[r];
-			return qd(e, i, n);
-		}), c = qd(e.alpha, t.alpha, n), u = {
+		let s = e.coords.map((e, r) => qd(e, t.coords[r], n)), c = qd(e.alpha, t.alpha, n), u = {
 			space: r,
 			coords: s,
 			alpha: c
@@ -9022,7 +9012,7 @@ var l_ = new Ef({
 			]
 		]
 	}
-}), __ = 1 / 512, v_ = 16 / 512, y_ = new kf({
+}), __ = 1 / 512, v_ = .03125, y_ = new kf({
 	id: "prophoto",
 	cssId: "prophoto-rgb",
 	name: "ProPhoto",
@@ -9432,7 +9422,7 @@ function $_(e, t, n) {
 		a
 	];
 }
-var ev = new Ef({
+var e1 = new Ef({
 	id: "okhsv",
 	name: "Okhsv",
 	coords: {
@@ -9468,11 +9458,11 @@ var ev = new Ef({
 		]
 	} }
 });
-ev.rgbGamut = new kf({
+e1.rgbGamut = new kf({
 	id: "okhsv-prism",
 	cssId: "--okhsv-prism",
 	name: "Okhsv Prism",
-	base: ev,
+	base: e1,
 	fromBase(e) {
 		return l_.toBase([
 			e[0],
@@ -9485,10 +9475,10 @@ ev.rgbGamut = new kf({
 		return t[1] /= 100, t[2] /= 100, t;
 	}
 });
-var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
+var t1 = gf.D65, n1 = 216 / 24389, r1 = 24389 / 27, [i1, a1] = Yg({
 	space: Of,
-	coords: tv
-}), ov = new Ef({
+	coords: t1
+}), o1 = new Ef({
 	id: "luv",
 	name: "Luv",
 	coords: {
@@ -9499,7 +9489,7 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 		u: { refRange: [-215, 215] },
 		v: { refRange: [-215, 215] }
 	},
-	white: tv,
+	white: t1,
 	base: Of,
 	fromBase(e) {
 		let t = [
@@ -9515,11 +9505,11 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 			0,
 			0
 		];
-		let a = n <= nv ? rv * n : 116 * Math.cbrt(n) - 16;
+		let a = n <= n1 ? r1 * n : 116 * Math.cbrt(n) - 16;
 		return [
 			a,
-			13 * a * (r - iv),
-			13 * a * (i - av)
+			13 * a * (r - i1),
+			13 * a * (i - a1)
 		];
 	},
 	toBase(e) {
@@ -9530,7 +9520,7 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 			0
 		];
 		n = Gd(n), r = Gd(r);
-		let i = n / (13 * t) + iv, a = r / (13 * t) + av, o = t <= 8 ? t / rv : ((t + 16) / 116) ** 3;
+		let i = n / (13 * t) + i1, a = r / (13 * t) + a1, o = t <= 8 ? t / r1 : ((t + 16) / 116) ** 3;
 		return [
 			o * (9 * i / (4 * a)),
 			o,
@@ -9545,7 +9535,7 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 			"<number> | <percentage>"
 		]
 	} }
-}), sv = new Ef({
+}), s1 = new Ef({
 	id: "lchuv",
 	name: "LChuv",
 	coords: {
@@ -9563,7 +9553,7 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 			name: "Hue"
 		}
 	},
-	base: ov,
+	base: o1,
 	fromBase: Rf.fromBase,
 	toBase: Rf.toBase,
 	formats: { color: {
@@ -9574,13 +9564,13 @@ var tv = gf.D65, nv = 216 / 24389, rv = 24389 / 27, [iv, av] = Yg({
 			"<number> | <angle>"
 		]
 	} }
-}), cv = 216 / 24389, lv = 24389 / 27, uv = ig.fromXYZ, dv = uv[0][0], fv = uv[0][1], pv = uv[0][2], mv = uv[1][0], hv = uv[1][1], gv = uv[1][2], _v = uv[2][0], vv = uv[2][1], yv = uv[2][2];
-function bv(e, t, n) {
+}), c1 = 216 / 24389, l1 = 24389 / 27, u1 = ig.fromXYZ, d1 = u1[0][0], f1 = u1[0][1], p1 = u1[0][2], m1 = u1[1][0], h1 = u1[1][1], g1 = u1[1][2], _1 = u1[2][0], v1 = u1[2][1], y1 = u1[2][2];
+function b1(e, t, n) {
 	let r = t / (Math.sin(n) - e * Math.cos(n));
-	return r < 0 ? Infinity : r;
+	return r < 0 ? 1e400 : r;
 }
-function xv(e) {
-	let t = (e + 16) ** 3 / 1560896, n = t > cv ? t : e / lv, r = n * (284517 * dv - 94839 * pv), i = n * (838422 * pv + 769860 * fv + 731718 * dv), a = n * (632260 * pv - 126452 * fv), o = n * (284517 * mv - 94839 * gv), s = n * (838422 * gv + 769860 * hv + 731718 * mv), c = n * (632260 * gv - 126452 * hv), l = n * (284517 * _v - 94839 * yv), u = n * (838422 * yv + 769860 * vv + 731718 * _v), d = n * (632260 * yv - 126452 * vv);
+function x1(e) {
+	let t = (e + 16) ** 3 / 1560896, n = t > c1 ? t : e / l1, r = n * (284517 * d1 - 94839 * p1), i = n * (838422 * p1 + 769860 * f1 + 731718 * d1), a = n * (632260 * p1 - 126452 * f1), o = n * (284517 * m1 - 94839 * g1), s = n * (838422 * g1 + 769860 * h1 + 731718 * m1), c = n * (632260 * g1 - 126452 * h1), l = n * (284517 * _1 - 94839 * y1), u = n * (838422 * y1 + 769860 * v1 + 731718 * _1), d = n * (632260 * y1 - 126452 * v1);
 	return {
 		r0s: r / a,
 		r0i: i * e / a,
@@ -9596,11 +9586,11 @@ function xv(e) {
 		b1i: (u - 769860) * e / (d + 126452)
 	};
 }
-function Sv(e, t) {
-	let n = t / 360 * Math.PI * 2, r = bv(e.r0s, e.r0i, n), i = bv(e.r1s, e.r1i, n), a = bv(e.g0s, e.g0i, n), o = bv(e.g1s, e.g1i, n), s = bv(e.b0s, e.b0i, n), c = bv(e.b1s, e.b1i, n);
+function S1(e, t) {
+	let n = t / 360 * Math.PI * 2, r = b1(e.r0s, e.r0i, n), i = b1(e.r1s, e.r1i, n), a = b1(e.g0s, e.g0i, n), o = b1(e.g1s, e.g1i, n), s = b1(e.b0s, e.b0i, n), c = b1(e.b1s, e.b1i, n);
 	return Math.min(r, i, a, o, s, c);
 }
-var Cv = new Ef({
+var C1 = new Ef({
 	id: "hsluv",
 	name: "HSLuv",
 	coords: {
@@ -9618,7 +9608,7 @@ var Cv = new Ef({
 			name: "Lightness"
 		}
 	},
-	base: sv,
+	base: s1,
 	gamutSpace: lg,
 	rgbGamut: lg,
 	fromBase(e) {
@@ -9627,7 +9617,7 @@ var Cv = new Ef({
 			Gd(e[1]),
 			Gd(e[2])
 		], i;
-		return t > 99.9999999 ? (i = 0, t = 100) : t < 1e-8 ? (i = 0, t = 0) : i = n / Sv(xv(t), r) * 100, [
+		return t > 99.9999999 ? (i = 0, t = 100) : t < 1e-8 ? (i = 0, t = 0) : i = n / S1(x1(t), r) * 100, [
 			r,
 			i,
 			t
@@ -9639,7 +9629,7 @@ var Cv = new Ef({
 			Gd(e[1]),
 			Gd(e[2])
 		], i;
-		return r > 99.9999999 ? (r = 100, i = 0) : r < 1e-8 ? (r = 0, i = 0) : i = Sv(xv(r), t) / 100 * n, [
+		return r > 99.9999999 ? (r = 100, i = 0) : r < 1e-8 ? (r = 0, i = 0) : i = S1(x1(r), t) / 100 * n, [
 			r,
 			i,
 			t
@@ -9653,16 +9643,16 @@ var Cv = new Ef({
 			"<percentage> | <number>"
 		]
 	} }
-}), wv = ig.fromXYZ;
-wv[0][0], wv[0][1], wv[0][2], wv[1][0], wv[1][1], wv[1][2], wv[2][0], wv[2][1], wv[2][2];
-function Tv(e, t) {
+}), w1 = ig.fromXYZ;
+w1[0][0], w1[0][1], w1[0][2], w1[1][0], w1[1][1], w1[1][2], w1[2][0], w1[2][1], w1[2][2];
+function T1(e, t) {
 	return Math.abs(t) / Math.sqrt(e ** 2 + 1);
 }
-function Ev(e) {
-	let t = Tv(e.r0s, e.r0i), n = Tv(e.r1s, e.r1i), r = Tv(e.g0s, e.g0i), i = Tv(e.g1s, e.g1i), a = Tv(e.b0s, e.b0i), o = Tv(e.b1s, e.b1i);
+function E1(e) {
+	let t = T1(e.r0s, e.r0i), n = T1(e.r1s, e.r1i), r = T1(e.g0s, e.g0i), i = T1(e.g1s, e.g1i), a = T1(e.b0s, e.b0i), o = T1(e.b1s, e.b1i);
 	return Math.min(t, n, r, i, a, o);
 }
-var Dv = new Ef({
+var D1 = new Ef({
 	id: "hpluv",
 	name: "HPLuv",
 	coords: {
@@ -9680,7 +9670,7 @@ var Dv = new Ef({
 			name: "Lightness"
 		}
 	},
-	base: sv,
+	base: s1,
 	gamutSpace: "self",
 	fromBase(e) {
 		let [t, n, r] = [
@@ -9688,7 +9678,7 @@ var Dv = new Ef({
 			Gd(e[1]),
 			Gd(e[2])
 		], i;
-		return t > 99.9999999 ? (i = 0, t = 100) : t < 1e-8 ? (i = 0, t = 0) : i = n / Ev(xv(t)) * 100, [
+		return t > 99.9999999 ? (i = 0, t = 100) : t < 1e-8 ? (i = 0, t = 0) : i = n / E1(x1(t)) * 100, [
 			r,
 			i,
 			t
@@ -9700,7 +9690,7 @@ var Dv = new Ef({
 			Gd(e[1]),
 			Gd(e[2])
 		], i;
-		return r > 99.9999999 ? (r = 100, i = 0) : r < 1e-8 ? (r = 0, i = 0) : i = Ev(xv(r)) / 100 * n, [
+		return r > 99.9999999 ? (r = 100, i = 0) : r < 1e-8 ? (r = 0, i = 0) : i = E1(x1(r)) / 100 * n, [
 			r,
 			i,
 			t
@@ -9715,11 +9705,11 @@ var Dv = new Ef({
 		]
 	} }
 });
-Dv.rgbGamut = new kf({
+D1.rgbGamut = new kf({
 	id: "hpluv-prism",
 	cssId: "--hpluv-prism",
 	name: "HPLuv Prism",
-	base: Dv,
+	base: D1,
 	fromBase(e) {
 		return l_.toBase(e);
 	},
@@ -9727,7 +9717,7 @@ Dv.rgbGamut = new kf({
 		return l_.fromBase(e);
 	}
 });
-var Ov = .021, kv = Math.sqrt(Ov / 3), Av = kv * kv * kv, jv = .978, Mv = .058, Nv = 264.5 * Math.PI / 180, Pv = .7, Fv = .37, Iv = {
+var O1 = .021, k1 = Math.sqrt(O1 / 3), A1 = k1 * k1 * k1, j1 = .978, M1 = .058, N1 = 264.5 * Math.PI / 180, P1 = .7, F1 = .37, I1 = {
 	M1: [
 		[
 			.8154832155941288,
@@ -9796,7 +9786,7 @@ var Ov = .021, kv = Math.sqrt(Ov / 3), Av = kv * kv * kv, jv = .978, Mv = .058, 
 			-.8351991365871061
 		]
 	]
-}, Lv = [
+}, L1 = [
 	0,
 	.05,
 	.1,
@@ -9818,7 +9808,7 @@ var Ov = .021, kv = Math.sqrt(Ov / 3), Av = kv * kv * kv, jv = .978, Mv = .058, 
 	.9,
 	.95,
 	1
-], Rv = [
+], R1 = [
 	0,
 	.009494013522189627,
 	.02564569838030986,
@@ -9840,63 +9830,63 @@ var Ov = .021, kv = Math.sqrt(Ov / 3), Av = kv * kv * kv, jv = .978, Mv = .058, 
 	.889406386197059,
 	.9462829573474728,
 	1
-], zv = Lv.length;
-function Bv(e) {
-	let t = e / (2 * Av), n = 2 * kv * Math.sinh(Math.asinh(t) / 3), r = n * n * n + Ov * n - e, i = 3 * n * n + Ov, a = 6 * n, o = 2 * i * i - r * a;
+], z1 = L1.length;
+function B1(e) {
+	let t = e / (2 * A1), n = 2 * k1 * Math.sinh(Math.asinh(t) / 3), r = n * n * n + O1 * n - e, i = 3 * n * n + O1, a = 6 * n, o = 2 * i * i - r * a;
 	return Math.abs(o) > 1e-30 && (n -= 2 * r * i / o), n;
 }
-function Vv(e) {
-	return e * e * e + Ov * e;
+function V1(e) {
+	return e * e * e + O1 * e;
 }
-function Hv(e) {
-	let t = Math.max(0, Math.min(1, (e - Fv) / .63));
+function H1(e) {
+	let t = Math.max(0, Math.min(1, (e - F1) / .63));
 	return Math.sin(Math.PI * t) ** 2;
 }
-function Uv(e, t, n) {
+function U1(e, t, n) {
 	let r = Math.sqrt(t * t + n * n);
 	if (r < 1e-12) return [t, n];
-	let i = Hv(e);
+	let i = H1(e);
 	if (i < 1e-12) return [t, n];
-	let a = Math.atan2(n, t), o = a - Nv;
+	let a = Math.atan2(n, t), o = a - N1;
 	o -= Math.round(o / (2 * Math.PI)) * 2 * Math.PI;
-	let s = Math.exp(-.5 * (o / Pv) ** 2), c = a + Mv * i * s;
+	let s = Math.exp(-.5 * (o / P1) ** 2), c = a + M1 * i * s;
 	return [r * Math.cos(c), r * Math.sin(c)];
 }
-function Wv(e, t, n) {
+function W1(e, t, n) {
 	let r = Math.sqrt(t * t + n * n);
 	if (r < 1e-12) return [t, n];
-	let i = Hv(e);
+	let i = H1(e);
 	if (i < 1e-12) return [t, n];
-	let a = Math.atan2(n, t), o = Pv * Pv, s = Mv * i, c = a;
+	let a = Math.atan2(n, t), o = P1 * P1, s = M1 * i, c = a;
 	for (let e = 0; e < 8; e++) {
-		let e = c - Nv;
+		let e = c - N1;
 		e -= Math.round(e / (2 * Math.PI)) * 2 * Math.PI;
 		let t = Math.exp(-.5 * e * e / o), n = c + s * t - a, r = 1 + s * t * (-e / o), i = s * t * (-1 / o + e * e / (o * o)), l = 2 * r * r - n * i;
 		Math.abs(l) > 1e-30 && (c -= 2 * n * r / l);
 	}
 	return [r * Math.cos(c), r * Math.sin(c)];
 }
-function Gv(e) {
+function G1(e) {
 	if (e <= 0 || e >= 1) return e;
-	let t = 0, n = zv - 1;
+	let t = 0, n = z1 - 1;
 	for (; n - t > 1;) {
 		let r = t + n >> 1;
-		Lv[r] <= e ? t = r : n = r;
+		L1[r] <= e ? t = r : n = r;
 	}
-	let r = (e - Lv[t]) / (Lv[n] - Lv[t]);
-	return Rv[t] + r * (Rv[n] - Rv[t]);
+	let r = (e - L1[t]) / (L1[n] - L1[t]);
+	return R1[t] + r * (R1[n] - R1[t]);
 }
-function Kv(e) {
-	if (e <= Rv[0] || e >= Rv[zv - 1]) return e;
-	let t = 0, n = zv - 1;
+function K1(e) {
+	if (e <= R1[0] || e >= R1[z1 - 1]) return e;
+	let t = 0, n = z1 - 1;
 	for (; n - t > 1;) {
 		let r = t + n >> 1;
-		Rv[r] <= e ? t = r : n = r;
+		R1[r] <= e ? t = r : n = r;
 	}
-	let r = (e - Rv[t]) / (Rv[n] - Rv[t]);
-	return Lv[t] + r * (Lv[n] - Lv[t]);
+	let r = (e - R1[t]) / (R1[n] - R1[t]);
+	return L1[t] + r * (L1[n] - L1[t]);
 }
-var qv = new Ef({
+var q1 = new Ef({
 	id: "helmgen",
 	name: "HelmGen",
 	cssId: "--helmgen",
@@ -9910,9 +9900,9 @@ var qv = new Ef({
 	},
 	white: "D65",
 	base: Of,
-	M: Iv,
+	M: I1,
 	fromBase(e) {
-		let t = zd(e, Iv.M1), n = Bv(Math.max(t[0], 0)), r = Bv(Math.max(t[1], 0)), i = Bv(Math.max(t[2], 0));
+		let t = zd(e, I1.M1), n = B1(Math.max(t[0], 0)), r = B1(Math.max(t[1], 0)), i = B1(Math.max(t[2], 0));
 		{
 			let e = (n + r + i) / 3, t = (Math.max(n, r, i) - Math.min(n, r, i)) / Math.max(Math.abs(e), 1e-30), a = Math.exp(-((t / 1e-5) ** 2));
 			n += a * (e - n), r += a * (e - r), i += a * (e - i);
@@ -9921,15 +9911,15 @@ var qv = new Ef({
 			n,
 			r,
 			i
-		], Iv.M2);
+		], I1.M2);
 		{
 			let e = Math.sqrt(o * o + s * s);
 			if (e > 1e-12) {
-				let t = e ** +jv / e;
+				let t = e ** +j1 / e;
 				o *= t, s *= t;
 			}
 		}
-		return a = Gv(a), [o, s] = Uv(a, o, s), [
+		return a = G1(a), [o, s] = U1(a, o, s), [
 			a,
 			o,
 			s
@@ -9937,11 +9927,11 @@ var qv = new Ef({
 	},
 	toBase(e) {
 		let [t, n, r] = e;
-		[n, r] = Wv(t, n, r), t = Kv(t);
+		[n, r] = W1(t, n, r), t = K1(t);
 		{
 			let e = Math.sqrt(n * n + r * r);
 			if (e > 1e-12) {
-				let t = e ** (1 / jv) / e;
+				let t = e ** (1 / j1) / e;
 				n *= t, r *= t;
 			}
 		}
@@ -9949,18 +9939,18 @@ var qv = new Ef({
 			t,
 			n,
 			r
-		], Iv.M2_INV);
+		], I1.M2_INV);
 		{
 			let e = (i + a + o) / 3, t = (Math.max(i, a, o) - Math.min(i, a, o)) / Math.max(Math.abs(e), 1e-30), n = Math.exp(-((t / 1e-5) ** 2));
 			i += n * (e - i), a += n * (e - a), o += n * (e - o);
 		}
 		return zd([
-			Vv(i),
-			Vv(a),
-			Vv(o)
-		], Iv.M1_INV);
+			V1(i),
+			V1(a),
+			V1(o)
+		], I1.M1_INV);
 	}
-}), Jv = new Ef({
+}), J1 = new Ef({
 	id: "helmgenlch",
 	name: "HelmGenLCh",
 	cssId: "--helmgenlch",
@@ -9980,59 +9970,59 @@ var qv = new Ef({
 		}
 	},
 	white: "D65",
-	base: qv,
+	base: q1,
 	fromBase: Rf.fromBase,
 	toBase: Rf.toBase
-}), Yv = new kf({
+}), Y1 = new kf({
 	id: "rec2100-linear",
 	name: "Linear REC.2100",
 	white: "D65",
 	M: eg
-}), Xv = 203, Zv = 2610 / 2 ** 14, Qv = 2 ** 14 / 2610, $v = 2523 / 32, ey = 32 / 2523, ty = 3424 / 4096, ny = 2413 / 128, ry = 2392 / 128, iy = new kf({
+}), X1 = 203, Z1 = 2610 / 2 ** 14, Q1 = 2 ** 14 / 2610, $1 = 2523 / 32, e0 = 32 / 2523, t0 = .8359375, n0 = 2413 / 128, r0 = 18.6875, i0 = new kf({
 	id: "rec2100pq",
 	cssId: "rec2100-pq",
 	name: "REC.2100-PQ",
-	base: Yv,
-	linearGamut: Yv,
+	base: Y1,
+	linearGamut: Y1,
 	toBase(e) {
 		return e.map(function(e) {
-			return (Math.max(e ** ey - ty, 0) / (ny - ry * e ** ey)) ** Qv * 1e4 / Xv;
+			return (Math.max(e ** e0 - t0, 0) / (n0 - r0 * e ** e0)) ** Q1 * 1e4 / X1;
 		});
 	},
 	fromBase(e) {
 		return e.map(function(e) {
-			let t = Math.max(e * Xv / 1e4, 0);
-			return ((ty + ny * t ** Zv) / (1 + ry * t ** Zv)) ** $v;
+			let t = Math.max(e * X1 / 1e4, 0);
+			return ((t0 + n0 * t ** Z1) / (1 + r0 * t ** Z1)) ** $1;
 		});
 	}
-}), ay = .17883277, oy = .28466892, sy = .55991073, cy = 3.7743, ly = new kf({
+}), a0 = .17883277, o0 = .28466892, s0 = .55991073, c0 = 3.7743, l0 = new kf({
 	id: "rec2100hlg",
 	cssId: "rec2100-hlg",
 	name: "REC.2100-HLG",
 	referred: "scene",
-	base: Yv,
-	linearGamut: Yv,
+	base: Y1,
+	linearGamut: Y1,
 	toBase(e) {
 		return e.map(function(e) {
-			return e <= .5 ? e ** 2 / 3 * cy : (Math.exp((e - sy) / ay) + oy) / 12 * cy;
+			return e <= .5 ? e ** 2 / 3 * c0 : (Math.exp((e - s0) / a0) + o0) / 12 * c0;
 		});
 	},
 	fromBase(e) {
 		return e.map(function(e) {
-			return e /= cy, e <= 1 / 12 ? Qd(3 * e, .5) : ay * Math.log(12 * e - oy) + sy;
+			return e /= c0, e <= 1 / 12 ? Qd(3 * e, .5) : a0 * Math.log(12 * e - o0) + s0;
 		});
 	}
-}), uy = {};
+}), u0 = {};
 df.add("chromatic-adaptation-start", (e) => {
-	e.options.method && (e.M = fy(e.W1, e.W2, e.options.method));
+	e.options.method && (e.M = f0(e.W1, e.W2, e.options.method));
 }), df.add("chromatic-adaptation-end", (e) => {
-	e.M ||= fy(e.W1, e.W2, e.options.method);
+	e.M ||= f0(e.W1, e.W2, e.options.method);
 });
-function dy({ id: e, toCone_M: t, fromCone_M: n }) {
-	uy[e] = arguments[0];
+function d0({ id: e, toCone_M: t, fromCone_M: n }) {
+	u0[e] = arguments[0];
 }
-function fy(e, t, n = "Bradford") {
-	let r = uy[n], [i, a, o] = Ld(r.toCone_M, e), [s, c, l] = Ld(r.toCone_M, t), u = Ld([
+function f0(e, t, n = "Bradford") {
+	let r = u0[n], [i, a, o] = Ld(r.toCone_M, e), [s, c, l] = Ld(r.toCone_M, t), u = Ld([
 		[
 			s / i,
 			0,
@@ -10051,7 +10041,7 @@ function fy(e, t, n = "Bradford") {
 	], r.toCone_M);
 	return Ld(r.fromCone_M, u);
 }
-dy({
+d0({
 	id: "von Kries",
 	toCone_M: [
 		[
@@ -10087,7 +10077,7 @@ dy({
 			1.0890636230968613
 		]
 	]
-}), dy({
+}), d0({
 	id: "Bradford",
 	toCone_M: [
 		[
@@ -10123,7 +10113,7 @@ dy({
 			.96848669578755
 		]
 	]
-}), dy({
+}), d0({
 	id: "CAT02",
 	toCone_M: [
 		[
@@ -10159,7 +10149,7 @@ dy({
 			1.0153256399545427
 		]
 	]
-}), dy({
+}), d0({
 	id: "CAT16",
 	toCone_M: [
 		[
@@ -10241,7 +10231,7 @@ dy({
 	1,
 	.34065 / .33767
 ];
-var py = new kf({
+var p0 = new kf({
 	id: "acescg",
 	cssId: "--acescg",
 	name: "ACEScg",
@@ -10297,53 +10287,53 @@ var py = new kf({
 			]
 		]
 	}
-}), my = 2 ** -16, hy = -.35828683, gy = (Math.log2(65504) + 9.72) / 17.52, _y = new kf({
+}), m0 = 2 ** -16, h0 = -.35828683, g0 = (Math.log2(65504) + 9.72) / 17.52, _0 = new kf({
 	id: "acescc",
 	cssId: "--acescc",
 	name: "ACEScc",
 	coords: {
 		r: {
-			range: [hy, gy],
+			range: [h0, g0],
 			name: "Red"
 		},
 		g: {
-			range: [hy, gy],
+			range: [h0, g0],
 			name: "Green"
 		},
 		b: {
-			range: [hy, gy],
+			range: [h0, g0],
 			name: "Blue"
 		}
 	},
 	referred: "scene",
-	base: py,
-	linearGamut: py,
+	base: p0,
+	linearGamut: p0,
 	toBase(e) {
 		return e.map(function(e) {
-			return e <= -.3013698630136986 ? (2 ** (e * 17.52 - 9.72) - my) * 2 : e < gy ? 2 ** (e * 17.52 - 9.72) : 65504;
+			return e <= -.3013698630136986 ? (2 ** (e * 17.52 - 9.72) - m0) * 2 : e < g0 ? 2 ** (e * 17.52 - 9.72) : 65504;
 		});
 	},
 	fromBase(e) {
 		return e.map(function(e) {
-			return e <= 0 ? (Math.log2(my) + 9.72) / 17.52 : e < my ? (Math.log2(my + e * .5) + 9.72) / 17.52 : (Math.log2(e) + 9.72) / 17.52;
+			return e <= 0 ? (Math.log2(m0) + 9.72) / 17.52 : e < m0 ? (Math.log2(m0 + e * .5) + 9.72) / 17.52 : (Math.log2(e) + 9.72) / 17.52;
 		});
 	}
-}), vy = /* @__PURE__ */ t({
+}), v0 = /* @__PURE__ */ t({
 	A98RGB: () => h_,
 	A98RGB_Linear: () => m_,
-	ACEScc: () => _y,
-	ACEScg: () => py,
+	ACEScc: () => _0,
+	ACEScg: () => p0,
 	CAM16_JMh: () => em,
 	HCT: () => lm,
-	HPLuv: () => Dv,
+	HPLuv: () => D1,
 	HSL: () => l_,
 	HSL_P3: () => u_,
 	HSL_REC2020: () => d_,
-	HSLuv: () => Cv,
+	HSLuv: () => C1,
 	HSV: () => f_,
 	HWB: () => p_,
-	HelmGen: () => qv,
-	HelmGenLCh: () => Jv,
+	HelmGen: () => q1,
+	HelmGenLCh: () => J1,
 	Helmlab: () => Fh,
 	ICTCP: () => Mp,
 	JzCzHz: () => Sp,
@@ -10352,10 +10342,10 @@ var py = new kf({
 	LCH_P3: () => E_,
 	LCH_REC_2020: () => O_,
 	LCH_sRGB: () => D_,
-	LCHuv: () => sv,
+	LCHuv: () => s1,
 	Lab: () => Ff,
 	Lab_D65: () => Ug,
-	Luv: () => ov,
+	Luv: () => o1,
 	OKLCH: () => $f,
 	OKLCH_P3: () => C_,
 	OKLCH_REC_2020: () => T_,
@@ -10364,7 +10354,7 @@ var py = new kf({
 	OKLrCH: () => X_,
 	OKLrab: () => Y_,
 	Okhsl: () => J_,
-	Okhsv: () => ev,
+	Okhsv: () => e1,
 	P3: () => ug,
 	P3_Linear: () => rg,
 	ProPhoto: () => y_,
@@ -10372,15 +10362,15 @@ var py = new kf({
 	REC_2020: () => ng,
 	REC_2020_Linear: () => tg,
 	REC_2020_Scene_Referred: () => S_,
-	REC_2100_HLG: () => ly,
-	REC_2100_Linear: () => Yv,
-	REC_2100_PQ: () => iy,
+	REC_2100_HLG: () => l0,
+	REC_2100_Linear: () => Y1,
+	REC_2100_PQ: () => i0,
 	XYZ_ABS_D65: () => cp,
 	XYZ_D50: () => Af,
 	XYZ_D65: () => Of,
 	sRGB: () => lg,
 	sRGB_Linear: () => ag
-}), yy = class e {
+}), y0 = class e {
 	constructor(...e) {
 		let t;
 		if (e.length === 1) {
@@ -10453,7 +10443,7 @@ var py = new kf({
 		else for (let n in t) e.defineFunction(n, t[n]);
 	}
 };
-yy.defineFunctions({
+y0.defineFunctions({
 	get: Qf,
 	getAll: Zf,
 	set: tp,
@@ -10465,7 +10455,7 @@ yy.defineFunctions({
 	distance: rp,
 	deltas: pg,
 	toString: $h
-}), Object.assign(yy, {
+}), Object.assign(y0, {
 	util: Bd,
 	hooks: df,
 	WHITES: gf,
@@ -10474,16 +10464,16 @@ yy.defineFunctions({
 	parse: yf,
 	defaults: ff
 });
-for (let e of Object.keys(vy)) Ef.register(vy[e]);
-for (let e in Ef.registry) by(e, Ef.registry[e]);
+for (let e of Object.keys(v0)) Ef.register(v0[e]);
+for (let e in Ef.registry) b0(e, Ef.registry[e]);
 df.add("colorspace-init-end", (e) => {
-	by(e.id, e), e.aliases?.forEach((t) => {
-		by(t, e);
+	b0(e.id, e), e.aliases?.forEach((t) => {
+		b0(t, e);
 	});
 });
-function by(e, t) {
+function b0(e, t) {
 	let n = e.replace(/-/g, "_");
-	Object.defineProperty(yy.prototype, n, {
+	Object.defineProperty(y0.prototype, n, {
 		get() {
 			let n = this.getAll(e);
 			if (typeof Proxy > "u") return n;
@@ -10518,20 +10508,20 @@ function by(e, t) {
 		enumerable: !0
 	});
 }
-yy.extend(Uh), yy.extend({ deltaE: Qg }), Object.assign(yy, { deltaEMethods: Uh }), yy.extend($g), yy.extend({ contrast: qg }), yy.extend(Jg), yy.extend(gg), yy.extend(n_), yy.extend(Kg);
-var xy = yy, Sy = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, Cy = "p3-linear", wy = (e) => {
-	Cy = e;
-}, Ty = (e) => +!!e;
-function Ey(e) {
+y0.extend(Uh), y0.extend({ deltaE: Qg }), Object.assign(y0, { deltaEMethods: Uh }), y0.extend($g), y0.extend({ contrast: qg }), y0.extend(Jg), y0.extend(gg), y0.extend(n_), y0.extend(Kg);
+var x0 = y0, S0 = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, C0 = "p3-linear", w0 = (e) => {
+	C0 = e;
+}, T0 = (e) => +!!e;
+function E0(e) {
 	return (t) => Math.max(0, e.indexOf(String(t)));
 }
-function Dy(e) {
+function D0(e) {
 	try {
-		let t = new xy(e), n = Cy === "srgb" ? "srgb-linear" : "p3-linear", r = t.to(n).coords, i = Number(t.alpha);
+		let t = new x0(e), n = C0 === "srgb" ? "srgb-linear" : "p3-linear", r = t.to(n).coords, i = Number(t.alpha);
 		return {
-			r: Sy(r?.[0]),
-			g: Sy(r?.[1]),
-			b: Sy(r?.[2]),
+			r: S0(r?.[0]),
+			g: S0(r?.[1]),
+			b: S0(r?.[2]),
 			a: Number.isFinite(i) ? i : 1
 		};
 	} catch {
@@ -10543,7 +10533,7 @@ function Dy(e) {
 		};
 	}
 }
-var Oy = (e) => Dy(e), ky = (e) => {
+var O0 = (e) => D0(e), k0 = (e) => {
 	let t = .5, n = .5, r = (e, t = !1) => {
 		if (typeof e == "number") return e;
 		if (typeof e == "object" && e) return e.value;
@@ -10568,11 +10558,11 @@ var Oy = (e) => Dy(e), ky = (e) => {
 		x: t,
 		y: i
 	};
-}, Ay = (e) => ({
+}, A0 = (e) => ({
 	outside: 0,
 	center: 1,
 	inside: 2
-})[e?.toLowerCase()] ?? 1, jy = [
+})[e?.toLowerCase()] ?? 1, j0 = [
 	{
 		label: "Linear RGB",
 		value: "linear"
@@ -10597,7 +10587,7 @@ var Oy = (e) => Dy(e), ky = (e) => {
 		label: "LCH",
 		value: "lch"
 	}
-], My = (e) => {
+], M0 = (e) => {
 	let t = {
 		linear: 0,
 		oklch: 1,
@@ -10608,11 +10598,11 @@ var Oy = (e) => Dy(e), ky = (e) => {
 	}[e.toLowerCase()];
 	return t === void 0 ? (console.warn(`Invalid color space mode: ${e}. Defaulting to 'linear'.`), 0) : t;
 };
-// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/source-NuViLsYo.js
-function Ny(e) {
+// node_modules/.pnpm/shaders@5.0.1_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_eb9139956cbb4bd05eadcb7cbd3b9220/node_modules/shaders/dist/core/source-CwJEK91l.js
+function N0(e) {
 	return e?.[x];
 }
-var Py = class {
+var P0 = class {
 	matrix;
 	constructor(e) {
 		this.matrix = e;
@@ -10625,8 +10615,8 @@ var Py = class {
 		} : { comptime: !1 };
 	}
 };
-function Fy(e, t = {}, n = !1) {
-	let r = 0, i = /* @__PURE__ */ new Set([...Object.values(t), ...Object.values(e ?? {}).map(Kt).filter((e) => e !== void 0)]), a = Object.entries(e ?? {}).map(([e, t]) => [e, n ? By(t) : t]).map(([e, n]) => {
+function F0(e, t = {}, n = !1) {
+	let r = 0, i = /* @__PURE__ */ new Set([...Object.values(t), ...Object.values(e ?? {}).map(Kt).filter((e) => e !== void 0)]), a = Object.entries(e ?? {}).map(([e, t]) => [e, n ? B0(t) : t]).map(([e, n]) => {
 		if (Ds(n) || Kt(n) !== void 0) return [e, n];
 		if (t[e] !== void 0) return [e, Ts(t[e], n)];
 		for (; i.has(r);) r++;
@@ -10640,19 +10630,19 @@ function Fy(e, t = {}, n = !1) {
 		}
 	}), Object.fromEntries(a);
 }
-function Iy(e, t = {}) {
+function I0(e, t = {}) {
 	let n = [], r = {};
 	for (let [t, i] of Object.entries(e)) Ds(i) ? n.push({
 		schemaKey: t,
 		type: i
 	}) : r[t] = i;
 	return {
-		dataSchema: Object.keys(r).length > 0 ? _o(Fy(r, t), !1) : void 0,
+		dataSchema: Object.keys(r).length > 0 ? _o(F0(r, t), !1) : void 0,
 		positionalArgs: n
 	};
 }
-function Ly(e) {
-	let t = Fy(e);
+function L0(e) {
+	let t = F0(e);
 	return {
 		dataSchema: void 0,
 		positionalArgs: Object.entries(t).map(([e, t]) => ({
@@ -10661,23 +10651,23 @@ function Ly(e) {
 		}))
 	};
 }
-function Ry(e, t = {}, n = !1) {
-	return qt(e) ? je(e) || Ds(e) ? e : Kt(e) === void 0 ? Ts(0, e) : e : _o(Fy(e, t, n), !1);
+function R0(e, t = {}, n = !1) {
+	return qt(e) ? je(e) || Ds(e) ? e : Kt(e) === void 0 ? Ts(0, e) : e : _o(F0(e, t, n), !1);
 }
-function zy(e) {
+function z0(e) {
 	if (Ds(e) || Ae(e) && e.attribs.some(Oe)) return !1;
 	let t = Ae(e) ? e.inner : e;
 	return he(t) || ge(t);
 }
-function By(e) {
-	return zy(e) ? Es("flat", e) : e;
+function B0(e) {
+	return z0(e) ? Es("flat", e) : e;
 }
-function Vy(e, t) {
+function V0(e, t) {
 	if (!(e === void 0 || qt(e))) {
-		for (let [n, r] of Object.entries(e)) if (zy(r)) throw Error(`Integer value "${n}" in ${t} requires flat interpolation. Wrap its schema in d.interpolate('flat', ...) or d.interpolate('flat, either', ...).`);
+		for (let [n, r] of Object.entries(e)) if (z0(r)) throw Error(`Integer value "${n}" in ${t} requires flat interpolation. Wrap its schema in d.interpolate('flat', ...) or d.interpolate('flat, either', ...).`);
 	}
 }
-var Hy = class e {
+var H0 = class e {
 	#e;
 	#t;
 	#n;
@@ -10711,7 +10701,7 @@ var Hy = class e {
 	}
 	get completeStruct() {
 		if (!this.#i) {
-			this.#i = Ry(Object.fromEntries(Object.values(this.#t).map((e) => [e.prop, e.type])), this.#r, this.#o);
+			this.#i = R0(Object.fromEntries(Object.values(this.#t).map((e) => [e.prop, e.type])), this.#r, this.#o);
 			let e = A(this);
 			e && Qe(this.#i, e);
 		}
@@ -10723,7 +10713,7 @@ var Hy = class e {
 	toString() {
 		return `auto-struct:${A(this) ?? "<unnamed>"}`;
 	}
-}, Uy = class {
+}, U0 = class {
 	[y] = {};
 	type = "entry-input-router";
 	structArg;
@@ -10743,14 +10733,14 @@ var Hy = class e {
 			prop: e
 		};
 	}
-}, Wy = class {
+}, W0 = class {
 	[y] = !0;
 	base;
 	components;
 	dataType;
 	origin;
 	constructor(e, t) {
-		this.base = e, this.components = Gy(t), this.dataType = qy(e, this.components.length), this.origin = this.components.length === 1 ? e.origin : e.origin === "constant" || e.origin === "constant-immutable-def" ? "constant" : "runtime";
+		this.base = e, this.components = G0(t), this.dataType = q0(e, this.components.length), this.origin = this.components.length === 1 ? e.origin : e.origin === "constant" || e.origin === "constant-immutable-def" ? "constant" : "runtime";
 	}
 	toString() {
 		return "swizzle";
@@ -10767,9 +10757,9 @@ var Hy = class e {
 		return t.comptime ? e.resolveSnippet(j(t.value, this.dataType, this.origin, this.base.possibleSideEffects)) : e.resolveSnippet(j(Ln`${this.base}.${this.components}`, this.dataType, this.origin, this.base.possibleSideEffects));
 	}
 };
-function Gy(e) {
+function G0(e) {
 	if (typeof e == "string") {
-		if (!Jy(e)) throw Error(`The swizzle '${e}' is invalid.`);
+		if (!J0(e)) throw Error(`The swizzle '${e}' is invalid.`);
 		return e;
 	}
 	{
@@ -10778,7 +10768,7 @@ function Gy(e) {
 		return t;
 	}
 }
-var Ky = {
+var K0 = {
 	f: {
 		1: P,
 		2: li,
@@ -10810,14 +10800,14 @@ var Ky = {
 		4: Ci
 	}
 };
-function qy(e, t) {
+function q0(e, t) {
 	let n = e.dataType;
-	return St(ce(n)), Ky[n.type.includes("bool") ? "b" : n.type[4]][t];
+	return St(ce(n)), K0[n.type.includes("bool") ? "b" : n.type[4]][t];
 }
-function Jy(e) {
+function J0(e) {
 	return e.length >= 1 && e.length <= 4 && /^[xyzw]+$|^[rgba]+$/.test(e);
 }
-var Yy = [
+var Y0 = [
 	"vec2f",
 	"vec3f",
 	"vec4f",
@@ -10834,29 +10824,26 @@ var Yy = [
 	"mat3x3f",
 	"mat4x4f"
 ];
-function Xy(e, t) {
-	if (Yy.includes(e.dataType.type) && t in ro) {
-		let n = ro[t];
-		return j(new io(e, n), Jt, e.origin, e.possibleSideEffects);
-	}
+function X0(e, t) {
+	if (Y0.includes(e.dataType.type) && t in ro) return j(new io(e, ro[t]), Jt, e.origin, e.possibleSideEffects);
 	if (xe(e.dataType) && t === "length") return e.dataType.elementCount === 0 ? j(Ln`arrayLength(&${e})`, M, "runtime", e.possibleSideEffects) : Nr(e.dataType.elementCount);
-	if (me(e.dataType) && t === "columns") return j(new Py(e), Jt, e.origin, e.possibleSideEffects);
+	if (me(e.dataType) && t === "columns") return j(new P0(e), Jt, e.origin, e.possibleSideEffects);
 	if (Se(e.dataType) || Ht(e.dataType)) return tr(e, t);
-	if (e.dataType instanceof Hy) {
+	if (e.dataType instanceof H0) {
 		let n = e.dataType.accessProp(t);
 		return n ? j(Ln`${e}.${n.prop}`, n.type, "argument", e.possibleSideEffects) : void 0;
 	}
-	if (e.dataType instanceof Uy) {
+	if (e.dataType instanceof U0) {
 		let n = e.dataType.accessProp(t);
-		return tn(n) ? n : n ? Xy(n.target, n.prop) : void 0;
+		return tn(n) ? n : n ? X0(n.target, n.prop) : void 0;
 	}
 	if (Ce(e.dataType)) {
 		let n = Zn(e);
-		return t === "$" ? n : Xy(n, t);
+		return t === "$" ? n : X0(n, t);
 	}
 	if (ce(e.dataType) && t === "kind") return j(e.dataType.type, Jt, "constant", !1);
-	if (ce(e.dataType) && Jy(t)) {
-		let n = new Wy(e, t);
+	if (ce(e.dataType) && J0(t)) {
+		let n = new W0(e, t);
 		return j(n, n.dataType, n.origin, e.possibleSideEffects);
 	}
 	let n = bn(e);
@@ -10865,74 +10852,74 @@ function Xy(e, t) {
 		return Ye(e) && A(e) === void 0 && Qe(e, t), Ir(e);
 	}
 }
-var Zy = {
+var Z0 = {
 	mat2x2f: li,
 	mat3x3f: mi,
 	mat4x4f: yi
 };
-function Qy(e, t) {
+function Q0(e, t) {
 	return e === "constant-immutable-def" ? t === "constant" || t === "constant-immutable-def" ? "constant-immutable-def" : "runtime-immutable-def" : e === "constant" ? t === "constant" || t === "constant-immutable-def" ? "constant" : "runtime" : e;
 }
-function $y(e, t) {
+function $0(e, t) {
 	let n = typeof t == "number" ? Ir(t) : t, r = bn(n), i = e.possibleSideEffects || n.possibleSideEffects;
 	if (xe(e.dataType) || Vt(e.dataType)) {
 		let t = e.dataType.elementType;
 		if (e.value instanceof Lr && r) return e.value.elements[r.value];
-		let a = Qy(e.origin, n.origin), o = r && bn(e);
+		let a = Q0(e.origin, n.origin), o = r && bn(e);
 		return j(o && r ? o.value[r.value] : Ln`${e}[${n}]`, t, a, i);
 	}
 	if (ce(e.dataType)) {
 		let t = r?.value;
 		if (typeof t == "number" || typeof t == "string") {
-			let n = new Wy(e, t);
+			let n = new W0(e, t);
 			return j(n, n.dataType, n.origin, i);
 		}
-		return j(Ln`${e}[${n}]`, e.dataType.primitive, Qy(e.origin, n.origin), i);
+		return j(Ln`${e}[${n}]`, e.dataType.primitive, Q0(e.origin, n.origin), i);
 	}
-	if (Ce(e.dataType)) return $y(Zn(e), n);
-	if (e.value instanceof Py) {
-		let t = Zy[e.value.matrix.dataType.type];
-		return j(Ln`${e.value.matrix}[${n}]`, t, Qy(e.origin, n.origin), i);
+	if (Ce(e.dataType)) return $0(Zn(e), n);
+	if (e.value instanceof P0) {
+		let t = Z0[e.value.matrix.dataType.type];
+		return j(Ln`${e.value.matrix}[${n}]`, t, Q0(e.origin, n.origin), i);
 	}
-	if (e.dataType.type in Zy) throw Error("The only way of accessing matrix elements in TypeGPU functions is through the 'columns' property.");
+	if (e.dataType.type in Z0) throw Error("The only way of accessing matrix elements in TypeGPU functions is through the 'columns' property.");
 	let a = r && bn(e);
 	if (a && r) return Ir(a.value[r.value]);
-	if (typeof r?.value == "string") return Xy(e, r.value);
+	if (typeof r?.value == "string") return X0(e, r.value);
 }
-var eb = { get(e, t) {
+var ev = { get(e, t) {
 	if (t in e) return Reflect.get(e, t);
 	if (t === "toString" || t === Symbol.toStringTag || t === Symbol.toPrimitive) return () => e.toString();
 	if (typeof t == "symbol") return;
 	let n = gn(e), r = Number(t);
 	if (!Number.isNaN(r)) {
-		let i = $y(n, r);
+		let i = $0(n, r);
 		return i ? new Proxy({
 			[y]: !0,
 			[E]: (e) => e.resolveSnippet(i),
 			[w]: i,
 			[T]: _n,
 			toString: () => `${String(e)}[${t}]`
-		}, eb) : void 0;
+		}, ev) : void 0;
 	}
-	let i = Xy(n, String(t));
+	let i = X0(n, String(t));
 	if (i) return new Proxy({
 		[y]: !0,
 		[E]: (e) => e.resolveSnippet(i),
 		[w]: i,
 		[T]: _n,
 		toString: () => `${String(e)}.${t}`
-	}, eb);
+	}, ev);
 } };
-function tb(e) {
+function tv(e) {
 	let t = e;
 	for (;;) {
-		let e = Ny(t);
+		let e = N0(t);
 		if (!e) break;
 		t = e;
 	}
 	return t;
 }
-function nb(e, t) {
+function nv(e, t) {
 	return Object.defineProperty(e, x, { get() {
 		if ("get" in t.codegenMode) return t.codegenMode.get.apply(this);
 		let e = this;
@@ -10945,7 +10932,7 @@ function nb(e, t) {
 			[T]: _n,
 			[E]: (t) => t.resolve(e),
 			toString: () => `${e.toString()}.$`
-		}, eb);
+		}, ev);
 	} }), Object.defineProperty(e, "$", {
 		get() {
 			let e = Pn();
@@ -10967,7 +10954,7 @@ function nb(e, t) {
 		}
 	}), e;
 }
-function rb(e, t) {
+function rv(e, t) {
 	return k(e) || Object.defineProperty(e, y, {
 		value: !0,
 		writable: !0
@@ -10977,25 +10964,25 @@ function rb(e, t) {
 		return t.resolve.apply(this, [e]);
 	} }), e;
 }
-function ib(e, t) {
+function iv(e, t) {
 	if (!qt(e)) {
 		if (!Array.isArray(t)) throw Error(`Expected an array value for a partially-applied array schema, but received: ${typeof t}.`);
-		return new ob(e(t.length), t);
+		return new ov(e(t.length), t);
 	}
-	return new ob(e, t);
+	return new ov(e, t);
 }
-function ab(e) {
+function av(e) {
 	let t = Reflect.ownKeys(e);
 	for (let n of t) {
 		let t = e[n];
-		(t && typeof t == "object" || typeof t == "function") && ab(t);
+		(t && typeof t == "object" || typeof t == "function") && av(t);
 	}
 	return Object.freeze(e);
 }
-var ob = class e {
+var ov = class e {
 	[b];
 	static {
-		e.prototype[y] = {}, e.prototype.resourceType = "const", nb(rb(e.prototype, {
+		e.prototype[y] = {}, e.prototype.resourceType = "const", nv(rv(e.prototype, {
 			asString() {
 				return `const:${A(this) ?? "<unnamed>"}`;
 			},
@@ -11020,7 +11007,7 @@ var ob = class e {
 		this[b] = {
 			type: "const",
 			dataType: e,
-			value: t && typeof t == "object" ? ab(t) : t,
+			value: t && typeof t == "object" ? av(t) : t,
 			label: void 0
 		};
 	}
@@ -11030,10 +11017,10 @@ var ob = class e {
 	$name(e) {
 		return Qe(this, e), this;
 	}
-}, sb = (e) => ({
+}, sv = (e) => ({
 	argTypes: [e],
 	returnType: e
-}), cb = (...e) => {
+}), cv = (...e) => {
 	let t = fr(e) ?? e;
 	return {
 		argTypes: t,
@@ -11041,7 +11028,7 @@ var ob = class e {
 	};
 };
 /*#__NO_SIDE_EFFECTS__*/
-function lb(e) {
+function lv(e) {
 	return (...t) => {
 		let n = fr(t, e);
 		if (!n) throw new Pt(t, e);
@@ -11051,130 +11038,130 @@ function lb(e) {
 		};
 	};
 }
-function ub(e) {
+function uv(e) {
 	return (t, ...n) => {
 		let r = t;
 		for (let t of n) r = e(r, t);
 		return r;
 	};
 }
-function db(e) {
+function dv(e) {
 	return (t, [n, ...r]) => {
 		let i = Ln`${n}`;
 		for (let t of r) i = Ln`${e}(${i}, ${t})`;
 		return i;
 	};
 }
-var fb = [
+var fv = [
 	P,
 	Ar,
 	Mr
-], pb = [
+], pv = [
 	li,
 	mi,
 	yi,
 	ui,
 	hi,
 	bi
-], mb = [...fb, ...pb], hb = [N, M], gb = [
+], mv = [...fv, ...pv], hv = [N, M], gv = [
 	di,
 	gi,
 	xi,
 	fi,
 	_i,
 	Si
-], _b = [...hb, ...gb];
-function vb(e) {
+], _v = [...hv, ...gv];
+function vv(e) {
 	return Na(e, Aa), ya(Math.abs, [e]);
 }
 var V = /* @__PURE__ */ Vr({
 	name: "abs",
-	signature: sb,
-	normalImpl: vb,
+	signature: sv,
+	normalImpl: vv,
 	codegenImpl: (e, [t]) => Ln`abs(${t})`,
 	sideEffects: !1
 });
-function yb(e) {
+function yv(e) {
 	return Na(e, Oa), ya(Math.acos, [e]);
 }
-var bb = /* @__PURE__ */ Vr({
+var bv = /* @__PURE__ */ Vr({
 	name: "acos",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: yb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: yv,
 	codegenImpl: (e, [t]) => Ln`acos(${t})`,
 	sideEffects: !1
 });
-function xb(e) {
+function xv(e) {
 	return Na(e, Oa), ya(Math.acosh, [e]);
 }
-var Sb = /* @__PURE__ */ Vr({
+var Sv = /* @__PURE__ */ Vr({
 	name: "acosh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: xb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: xv,
 	codegenImpl: (e, [t]) => Ln`acosh(${t})`,
 	sideEffects: !1
 });
-function Cb(e) {
+function Cv(e) {
 	return Na(e, Oa), ya(Math.asin, [e]);
 }
-var wb = /* @__PURE__ */ Vr({
+var wv = /* @__PURE__ */ Vr({
 	name: "asin",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Cb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Cv,
 	codegenImpl: (e, [t]) => Ln`asin(${t})`,
 	sideEffects: !1
 });
-function Tb(e) {
+function Tv(e) {
 	return Na(e, Oa), ya(Math.asinh, [e]);
 }
-var Eb = /* @__PURE__ */ Vr({
+var Ev = /* @__PURE__ */ Vr({
 	name: "asinh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Tb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Tv,
 	codegenImpl: (e, [t]) => Ln`asinh(${t})`,
 	sideEffects: !1
 });
-function Db(e) {
+function Dv(e) {
 	return Na(e, Oa), ya(Math.atan, [e]);
 }
-var Ob = /* @__PURE__ */ Vr({
+var Ov = /* @__PURE__ */ Vr({
 	name: "atan",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Db,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Dv,
 	codegenImpl: (e, [t]) => Ln`atan(${t})`,
 	sideEffects: !1
 });
-function kb(e) {
+function kv(e) {
 	return Na(e, Oa), ya(Math.atanh, [e]);
 }
-var Ab = /* @__PURE__ */ Vr({
+var Av = /* @__PURE__ */ Vr({
 	name: "atanh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: kb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: kv,
 	codegenImpl: (e, [t]) => Ln`atanh(${t})`,
 	sideEffects: !1
 });
-function jb(e, t) {
+function jv(e, t) {
 	return Na([e, t], Oa), Pa(e, t), ya(Math.atan2, [e, t]);
 }
-var Mb = /* @__PURE__ */ Vr({
+var Mv = /* @__PURE__ */ Vr({
 	name: "atan2",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: jb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: jv,
 	codegenImpl: (e, [t, n]) => Ln`atan2(${t}, ${n})`,
 	sideEffects: !1
 });
-function Nb(e) {
+function Nv(e) {
 	return Na(e, Oa), ya(Math.ceil, [e]);
 }
-var Pb = /* @__PURE__ */ Vr({
+var Pv = /* @__PURE__ */ Vr({
 	name: "ceil",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Nb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Nv,
 	codegenImpl: (e, [t]) => Ln`ceil(${t})`,
 	sideEffects: !1
 });
-function Fb(e, t, n) {
+function Fv(e, t, n) {
 	return Na([
 		e,
 		t,
@@ -11187,37 +11174,37 @@ function Fb(e, t, n) {
 }
 var H = /* @__PURE__ */ Vr({
 	name: "clamp",
-	signature: cb,
-	normalImpl: Fb,
+	signature: cv,
+	normalImpl: Fv,
 	codegenImpl: (e, [t, n, r]) => Ln`clamp(${t}, ${n}, ${r})`,
 	sideEffects: !1
 });
-function Ib(e) {
+function Iv(e) {
 	return Na(e, Oa), ya(Math.cos, [e]);
 }
 var U = /* @__PURE__ */ Vr({
 	name: "cos",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Ib,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Iv,
 	codegenImpl: (e, [t]) => Ln`cos(${t})`,
 	sideEffects: !1
 });
-function Lb(e) {
+function Lv(e) {
 	return Na(e, Oa), ya(Math.cosh, [e]);
 }
-var Rb = /* @__PURE__ */ Vr({
+var Rv = /* @__PURE__ */ Vr({
 	name: "cosh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Lb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Lv,
 	codegenImpl: (e, [t]) => Ln`cosh(${t})`,
 	sideEffects: !1
-}), zb = /* @__PURE__ */ Vr({
+}), zv = /* @__PURE__ */ Vr({
 	name: "countLeadingZeros",
-	signature: /* @__PURE__ */ lb(_b),
+	signature: /* @__PURE__ */ lv(_v),
 	normalImpl: "CPU implementation for countLeadingZeros not implemented yet. Please submit an issue at https://github.com/software-mansion/TypeGPU/issues",
 	codegenImpl: (e, [t]) => Ln`countLeadingZeros(${t})`,
 	sideEffects: !1
-}), Bb = /* @__PURE__ */ Vr({
+}), Bv = /* @__PURE__ */ Vr({
 	name: "dot",
 	signature: (...e) => ({
 		argTypes: e,
@@ -11227,104 +11214,104 @@ var Rb = /* @__PURE__ */ Vr({
 	codegenImpl: (e, [t, n]) => Ln`dot(${t}, ${n})`,
 	sideEffects: !1
 });
-function Vb(e) {
+function Vv(e) {
 	return Na(e, Oa), ya(Math.exp, [e]);
 }
-var Hb = /* @__PURE__ */ Vr({
+var Hv = /* @__PURE__ */ Vr({
 	name: "exp",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Vb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Vv,
 	codegenImpl: (e, [t]) => Ln`exp(${t})`,
 	sideEffects: !1
 });
-function Ub(e) {
+function Uv(e) {
 	return Na(e, Oa), ya((e) => 2 ** e, [e]);
 }
-var Wb = /* @__PURE__ */ Vr({
+var Wv = /* @__PURE__ */ Vr({
 	name: "exp2",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Ub,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Uv,
 	codegenImpl: (e, [t]) => Ln`exp2(${t})`,
 	sideEffects: !1
 });
-function Gb(e) {
+function Gv(e) {
 	return Na(e, Oa), ya(Math.floor, [e]);
 }
 var W = /* @__PURE__ */ Vr({
 	name: "floor",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Gb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Gv,
 	codegenImpl: (e, [t]) => Ln`floor(${t})`,
 	sideEffects: !1
 });
-function Kb(e) {
+function Kv(e) {
 	return Na(e, Oa), ya((e) => e - Math.floor(e), [e]);
 }
-var qb = /* @__PURE__ */ Vr({
+var qv = /* @__PURE__ */ Vr({
 	name: "fract",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Kb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Kv,
 	codegenImpl: (e, [t]) => Ln`fract(${t})`,
 	sideEffects: !1
 });
-function Jb(e) {
+function Jv(e) {
 	return Na(e, Oa), typeof e == "number" ? Math.abs(e) : pa.length[e.kind](e);
 }
 var G = /* @__PURE__ */ Vr({
 	name: "length",
 	signature: (e) => {
-		let t = fr([e], mb);
-		if (!t) throw new Pt([e], mb);
+		let t = fr([e], mv);
+		if (!t) throw new Pt([e], mv);
 		return {
 			argTypes: t,
 			returnType: Pe(t[0]) ? Ar : P
 		};
 	},
-	normalImpl: Jb,
+	normalImpl: Jv,
 	codegenImpl: (e, [t]) => Ln`length(${t})`,
 	sideEffects: !1
 });
-function Yb(e) {
+function Yv(e) {
 	return Na(e, Oa), ya(Math.log, [e]);
 }
-var Xb = /* @__PURE__ */ Vr({
+var Xv = /* @__PURE__ */ Vr({
 	name: "log",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Yb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Yv,
 	codegenImpl: (e, [t]) => Ln`log(${t})`,
 	sideEffects: !1
 });
-function Zb(e) {
+function Zv(e) {
 	return Na(e, Oa), ya(Math.log2, [e]);
 }
-var Qb = /* @__PURE__ */ Vr({
+var Qv = /* @__PURE__ */ Vr({
 	name: "log2",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: Zb,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: Zv,
 	codegenImpl: (e, [t]) => Ln`log2(${t})`,
 	sideEffects: !1
 });
-function $b(e, t) {
+function $v(e, t) {
 	return Na([e, t], Aa), Pa(e, t), ya(Math.max, [e, t]);
 }
 var K = /* @__PURE__ */ Vr({
 	name: "max",
-	signature: cb,
-	normalImpl: ub($b),
-	codegenImpl: db("max"),
+	signature: cv,
+	normalImpl: uv($v),
+	codegenImpl: dv("max"),
 	sideEffects: !1
 });
-function ex(e, t) {
+function ey(e, t) {
 	return Na([e, t], Aa), Pa(e, t), ya(Math.min, [e, t]);
 }
 var q = /* @__PURE__ */ Vr({
 	name: "min",
-	signature: cb,
-	normalImpl: ub(ex),
-	codegenImpl: db("min"),
+	signature: cv,
+	normalImpl: uv(ey),
+	codegenImpl: dv("min"),
 	sideEffects: !1
 });
-function tx(e, t, n) {
+function ty(e, t, n) {
 	return Na([
 		e,
 		t,
@@ -11350,23 +11337,23 @@ var J = /* @__PURE__ */ Vr({
 			e,
 			t,
 			n
-		], mb);
+		], mv);
 		if (!r) throw new Pt([
 			e,
 			t,
 			n
-		], mb);
+		], mv);
 		return {
 			argTypes: r,
 			returnType: r[0]
 		};
 	},
-	normalImpl: tx,
+	normalImpl: ty,
 	codegenImpl: (e, [t, n, r]) => Ln`mix(${t}, ${n}, ${r})`,
 	sideEffects: !1
-}), nx = /* @__PURE__ */ Vr({
+}), ny = /* @__PURE__ */ Vr({
 	name: "normalize",
-	signature: /* @__PURE__ */ lb(pb),
+	signature: /* @__PURE__ */ lv(pv),
 	normalImpl: (e) => {
 		Na(e, Oa);
 		let t = G(e);
@@ -11375,19 +11362,19 @@ var J = /* @__PURE__ */ Vr({
 	codegenImpl: (e, [t]) => Ln`normalize(${t})`,
 	sideEffects: !1
 });
-function rx(e, t) {
+function ry(e, t) {
 	return Na([e, t], Oa), Pa(e, t), ya((e, t) => e ** t, [e, t]);
 }
-var ix = /* @__PURE__ */ Vr({
+var iy = /* @__PURE__ */ Vr({
 	name: "pow",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: rx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: ry,
 	codegenImpl: (e, [t, n]) => Ln`pow(${t}, ${n})`,
 	sideEffects: !1
-}), ax = /* @__PURE__ */ Vr({
+}), ay = /* @__PURE__ */ Vr({
 	name: "pow",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: rx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: ry,
 	codegenImpl: (e, [t, n], r) => {
 		let i = (t, ...n) => j(e.gen.emitCall(t, [], n), r, "runtime", n.some((e) => e.possibleSideEffects)), a = bn(n)?.value ?? NaN, o = ie(a) && a.every((e) => e === a[0]) ? a[0] : a;
 		if (typeof o != "number" || !Number.isInteger(o)) return e.gen.emitCall("pow", [], [t, n]);
@@ -11400,28 +11387,28 @@ var ix = /* @__PURE__ */ Vr({
 	},
 	sideEffects: !1
 });
-function ox(e) {
+function oy(e) {
 	if (Na(e, Oa), typeof e == "number") {
 		let t = Math.floor(e);
 		return e === t + .5 ? t % 2 == 0 ? t : t + 1 : Math.round(e);
 	}
 	throw new Br("CPU implementation for round on vectors not implemented yet. Please submit an issue at https://github.com/software-mansion/TypeGPU/issues");
 }
-var sx = /* @__PURE__ */ Vr({
+var sy = /* @__PURE__ */ Vr({
 	name: "round",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: ox,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: oy,
 	codegenImpl: (e, [t]) => Ln`round(${t})`,
 	sideEffects: !1
 });
-function cx(e) {
+function cy(e) {
 	return Na(e, ka), ya(Math.sign, [e]);
 }
-var lx = /* @__PURE__ */ Vr({
+var ly = /* @__PURE__ */ Vr({
 	name: "sign",
 	signature: (e) => {
 		let t = [
-			...mb,
+			...mv,
 			N,
 			di,
 			gi,
@@ -11433,31 +11420,31 @@ var lx = /* @__PURE__ */ Vr({
 			returnType: n
 		};
 	},
-	normalImpl: cx,
+	normalImpl: cy,
 	codegenImpl: (e, [t]) => Ln`sign(${t})`,
 	sideEffects: !1
 });
-function ux(e) {
+function uy(e) {
 	return Na(e, Oa), ya(Math.sin, [e]);
 }
 var Y = /* @__PURE__ */ Vr({
 	name: "sin",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: ux,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: uy,
 	codegenImpl: (e, [t]) => Ln`sin(${t})`,
 	sideEffects: !1
 });
-function dx(e) {
+function dy(e) {
 	return Na(e, Oa), ya(Math.sinh, [e]);
 }
-var fx = /* @__PURE__ */ Vr({
+var fy = /* @__PURE__ */ Vr({
 	name: "sinh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: dx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: dy,
 	codegenImpl: (e, [t]) => Ln`sinh(${t})`,
 	sideEffects: !1
 });
-function px(e, t, n) {
+function py(e, t, n) {
 	return Na([
 		e,
 		t,
@@ -11470,133 +11457,133 @@ function px(e, t, n) {
 }
 var X = /* @__PURE__ */ Vr({
 	name: "smoothstep",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: px,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: py,
 	codegenImpl: (e, [t, n, r]) => Ln`smoothstep(${t}, ${n}, ${r})`,
 	sideEffects: !1
 });
-function mx(e) {
+function my(e) {
 	return Na(e, Oa), ya(Math.sqrt, [e]);
 }
 var Z = /* @__PURE__ */ Vr({
 	name: "sqrt",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: mx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: my,
 	codegenImpl: (e, [t]) => Ln`sqrt(${t})`,
 	sideEffects: !1
 });
-function hx(e, t) {
+function hy(e, t) {
 	if (Na([e, t], Oa), Pa(e, t), typeof e == "number") return +(e <= t);
 	throw new Br("CPU implementation for step on vectors not implemented yet. Please submit an issue at https://github.com/software-mansion/TypeGPU/issues");
 }
-var gx = /* @__PURE__ */ Vr({
+var gy = /* @__PURE__ */ Vr({
 	name: "step",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: hx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: hy,
 	codegenImpl: (e, [t, n]) => Ln`step(${t}, ${n})`,
 	sideEffects: !1
 });
-function _x(e) {
+function _y(e) {
 	if (Na(e, Oa), typeof e == "number") return Math.tan(e);
 	throw new Br("CPU implementation for tan on vectors not implemented yet. Please submit an issue at https://github.com/software-mansion/TypeGPU/issues");
 }
-var vx = /* @__PURE__ */ Vr({
+var vy = /* @__PURE__ */ Vr({
 	name: "tan",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: _x,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: _y,
 	codegenImpl: (e, [t]) => Ln`tan(${t})`,
 	sideEffects: !1
 });
-function yx(e) {
+function yy(e) {
 	return Na(e, Oa), ya(Math.tanh, [e]);
 }
-var bx = /* @__PURE__ */ Vr({
+var by = /* @__PURE__ */ Vr({
 	name: "tanh",
-	signature: /* @__PURE__ */ lb(mb),
-	normalImpl: yx,
+	signature: /* @__PURE__ */ lv(mv),
+	normalImpl: yy,
 	codegenImpl: (e, [t]) => Ln`tanh(${t})`,
 	sideEffects: !1
-}), xx = /* @__PURE__ */ Vr({
+}), xy = /* @__PURE__ */ Vr({
 	name: "trunc",
-	signature: /* @__PURE__ */ lb(mb),
+	signature: /* @__PURE__ */ lv(mv),
 	normalImpl: "CPU implementation for trunc not implemented yet. Please submit an issue at https://github.com/software-mansion/TypeGPU/issues",
 	codegenImpl: (e, [t]) => Ln`trunc(${t})`,
 	sideEffects: !1
 });
-function Sx(e) {
-	return ie(e) || ue(e) ? Le(e)(e) : Array.isArray(e) ? e.map(Sx) : typeof e == "object" && e ? Object.fromEntries(Object.entries(e).map(([e, t]) => [e, Sx(t)])) : e;
+function Sy(e) {
+	return ie(e) || ue(e) ? Le(e)(e) : Array.isArray(e) ? e.map(Sy) : typeof e == "object" && e ? Object.fromEntries(Object.entries(e).map(([e, t]) => [e, Sy(t)])) : e;
 }
-function Cx(e) {
+function Cy(e) {
 	return e.type.includes("2") ? pi : e.type.includes("3") ? vi : Ci;
 }
-var wx = /* @__PURE__ */ Vr({
+var wy = /* @__PURE__ */ Vr({
 	name: "allEq",
 	signature: (...e) => ({
 		argTypes: e,
 		returnType: yr
 	}),
-	normalImpl: (e, t) => Lx(Tx(e, t)),
+	normalImpl: (e, t) => Ly(Ty(e, t)),
 	codegenImpl: (e, [t, n]) => Ln`all(${e.gen.emitBinaryOp(t, "==", n)})`,
 	sideEffects: !1
-}), Tx = (e, t) => (Na([e, t], ja), Pa(e, t), ba((e, t) => e === t, [e, t])), Ex = /* @__PURE__ */ Vr({
+}), Ty = (e, t) => (Na([e, t], ja), Pa(e, t), ba((e, t) => e === t, [e, t])), Ey = /* @__PURE__ */ Vr({
 	name: "eq",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: Tx,
+	normalImpl: Ty,
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, "==", n),
 	sideEffects: !1
-}), Dx = /* @__PURE__ */ Vr({
+}), Dy = /* @__PURE__ */ Vr({
 	name: "ne",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: (e, t) => Nx(Tx(e, t)),
+	normalImpl: (e, t) => Ny(Ty(e, t)),
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, "!=", n),
 	sideEffects: !1
-}), Ox = (e, t) => (Na([e, t], Aa), Pa(e, t), ba((e, t) => e < t, [e, t])), kx = /* @__PURE__ */ Vr({
+}), Oy = (e, t) => (Na([e, t], Aa), Pa(e, t), ba((e, t) => e < t, [e, t])), ky = /* @__PURE__ */ Vr({
 	name: "lt",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: Ox,
+	normalImpl: Oy,
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, "<", n),
 	sideEffects: !1
-}), Ax = /* @__PURE__ */ Vr({
+}), Ay = /* @__PURE__ */ Vr({
 	name: "le",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: (e, t) => Fx(Ox(e, t), Tx(e, t)),
+	normalImpl: (e, t) => Fy(Oy(e, t), Ty(e, t)),
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, "<=", n),
 	sideEffects: !1
-}), jx = /* @__PURE__ */ Vr({
+}), jy = /* @__PURE__ */ Vr({
 	name: "gt",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: (e, t) => Ix(Nx(Ox(e, t)), Nx(Tx(e, t))),
+	normalImpl: (e, t) => Iy(Ny(Oy(e, t)), Ny(Ty(e, t))),
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, ">", n),
 	sideEffects: !1
-}), Mx = /* @__PURE__ */ Vr({
+}), My = /* @__PURE__ */ Vr({
 	name: "ge",
 	signature: (...e) => ({
 		argTypes: e,
-		returnType: Cx(e[0])
+		returnType: Cy(e[0])
 	}),
-	normalImpl: (e, t) => Nx(Ox(e, t)),
+	normalImpl: (e, t) => Ny(Oy(e, t)),
 	codegenImpl: (e, [t, n]) => e.gen.emitBinaryOp(t, ">=", n),
 	sideEffects: !1
 });
-function Nx(e) {
+function Ny(e) {
 	return Na(e, Da), ba((e) => !e, [e]);
 }
-var Px = /* @__PURE__ */ Vr({
+var Py = /* @__PURE__ */ Vr({
 	name: "not",
 	signature: (e) => {
 		if (!Me(e) && !le(e)) throw new Pt([e], [
@@ -11610,12 +11597,12 @@ var Px = /* @__PURE__ */ Vr({
 			returnType: e
 		};
 	},
-	normalImpl: Nx,
+	normalImpl: Ny,
 	codegenImpl: (e, [t]) => Ln`!(${t})`,
 	sideEffects: !1
-}), Fx = (e, t) => (Na([e, t], Da), Pa(e, t), ba((e, t) => e || t, [e, t])), Ix = (e, t) => Nx(Fx(Nx(e), Nx(t))), Lx = (e) => (Na(e, Da), typeof e == "boolean" ? e : pa.all[e.kind](e));
-function Rx(e, t, n) {
-	if (Na([e, t], ja), Pa(e, t), Na(n, Da), typeof n == "boolean") return Sx(n ? t : e);
+}), Fy = (e, t) => (Na([e, t], Da), Pa(e, t), ba((e, t) => e || t, [e, t])), Iy = (e, t) => Ny(Fy(Ny(e), Ny(t))), Ly = (e) => (Na(e, Da), typeof e == "boolean" ? e : pa.all[e.kind](e));
+function Ry(e, t, n) {
+	if (Na([e, t], ja), Pa(e, t), Na(n, Da), typeof n == "boolean") return Sy(n ? t : e);
 	if (!ie(e) || e.length !== n.length) throw new Mt(`Select shape '(${xa(e)}, ${xa(t)}, ${xa(n)})' is invalid.`);
 	return ya((e, t, n) => n ? t : e, [
 		e,
@@ -11623,7 +11610,7 @@ function Rx(e, t, n) {
 		n
 	]);
 }
-var zx = [
+var zy = [
 	P,
 	Ar,
 	N,
@@ -11647,7 +11634,7 @@ var zx = [
 ], Q = /* @__PURE__ */ Vr({
 	name: "select",
 	signature: (e, t, n) => {
-		let [r, i] = fr([e, t], zx) ?? [e, t];
+		let [r, i] = fr([e, t], zy) ?? [e, t];
 		return {
 			argTypes: [
 				r,
@@ -11657,14 +11644,14 @@ var zx = [
 			returnType: r
 		};
 	},
-	normalImpl: Rx,
+	normalImpl: Ry,
 	codegenImpl: (e, [t, n, r]) => {
 		let i = e.gen.emitCall("select", [], [
 			t,
 			n,
 			r
 		]);
-		if (!zx.includes(t.dataType) || !zx.includes(n.dataType)) throw Error(`'${i}' is invalid, std.select requires both branches to be either scalars or vectors.`);
+		if (!zy.includes(t.dataType) || !zy.includes(n.dataType)) throw Error(`'${i}' is invalid, std.select requires both branches to be either scalars or vectors.`);
 		if (t.dataType !== n.dataType) {
 			let r = e.resolve(t.dataType), a = e.resolve(n.dataType);
 			throw Error(`'${i}' is invalid, std.select requires both branches to be the same type, got [${r.value}, ${a.value}].`);
@@ -11673,13 +11660,13 @@ var zx = [
 	},
 	sideEffects: !1
 });
-function Bx(e) {
+function By(e) {
 	return typeof e?.format == "string";
 }
-function Vx(e, t) {
+function Vy(e, t) {
 	let n = [];
 	if (qt(e)) {
-		if (!Bx(t)) throw Error("Shader expected a single attribute, not a record of attributes to be passed in.");
+		if (!By(t)) throw Error("Shader expected a single attribute, not a record of attributes to be passed in.");
 		return n.push(t._layout), {
 			usedVertexLayouts: n,
 			bufferDefinitions: [{
@@ -11714,7 +11701,7 @@ function Vx(e, t) {
 		bufferDefinitions: r
 	};
 }
-var Hx = [
+var Hy = [
 	"bool",
 	"f32",
 	"f16",
@@ -11740,41 +11727,41 @@ var Hx = [
 	"mat4x4f",
 	"texture_external"
 ];
-function Ux(e) {
-	return Hx.includes(e.type);
+function Uy(e) {
+	return Hy.includes(e.type);
 }
-function Wx(e, [t, n]) {
+function Wy(e, [t, n]) {
 	return `  ${Os(n)}${t}: ${e.resolve(n).value},\n`;
 }
-function Gx(e, t) {
+function Gy(e, t) {
 	if (t[y].isAbstruct) throw Error("Cannot resolve abstract struct types to WGSL.");
 	let n = e.makeUniqueIdentifier(A(t), "global");
 	return e.addDeclaration(`\
 struct ${n} {
-${Object.entries(t.propTypes).map((t) => Wx(e, t)).join("")}\
+${Object.entries(t.propTypes).map((t) => Wy(e, t)).join("")}\
 }`, n), n;
 }
-function Kx(e, t) {
+function Ky(e, t) {
 	let n = e.makeUniqueIdentifier(A(t), "global");
 	return e.addDeclaration(`\
 struct ${n} {
-${Object.entries(t.propTypes).map((t) => Bx(t[1]) ? Wx(e, [t[0], xo[t[1].format]]) : Wx(e, t)).join("")}
+${Object.entries(t.propTypes).map((t) => By(t[1]) ? Wy(e, [t[0], xo[t[1].format]]) : Wy(e, t)).join("")}
 }`, n), n;
 }
-function qx(e, t) {
+function qy(e, t) {
 	let n = e.resolve(t.elementType).value;
 	return t.elementCount === 0 ? `array<${n}>` : `array<${n}, ${t.elementCount}>`;
 }
-function Jx(e, t) {
-	let n = e.resolve(Bx(t.elementType) ? xo[t.elementType.format] : t.elementType).value;
+function Jy(e, t) {
+	let n = e.resolve(By(t.elementType) ? xo[t.elementType.format] : t.elementType).value;
 	return t.elementCount === 0 ? `array<${n}>` : `array<${n}, ${t.elementCount}>`;
 }
-function Yx(e, t) {
-	if (Bt(t)) return t.type === "unstruct" ? Kx(e, t) : t.type === "disarray" ? Jx(e, t) : t.type === "loose-decorated" ? e.resolve(Bx(t.inner) ? xo[t.inner.format] : t.inner).value : e.resolve(xo[t.type]).value;
-	if (Ux(t)) return t.type;
-	if (t.type === "struct") return Gx(e, t);
-	if (t.type === "array") return qx(e, t);
-	if (t.type === "atomic") return `atomic<${Yx(e, t.inner)}>`;
+function Yy(e, t) {
+	if (Bt(t)) return t.type === "unstruct" ? Ky(e, t) : t.type === "disarray" ? Jy(e, t) : t.type === "loose-decorated" ? e.resolve(By(t.inner) ? xo[t.inner.format] : t.inner).value : e.resolve(xo[t.type]).value;
+	if (Uy(t)) return t.type;
+	if (t.type === "struct") return Gy(e, t);
+	if (t.type === "array") return qy(e, t);
+	if (t.type === "atomic") return `atomic<${Yy(e, t.inner)}>`;
 	if (t.type === "decorated") return e.resolve(t.inner).value;
 	if (t.type === "ptr") return t.addressSpace === "storage" ? `ptr<storage, ${e.resolve(t.inner).value}, ${t.access === "read-write" ? "read_write" : t.access}>` : `ptr<${t.addressSpace}, ${e.resolve(t.inner).value}>`;
 	if (t.type === "abstractInt" || t.type === "abstractFloat" || t.type === "void" || t.type === "u16") throw Error(`${t.type} has no representation in WGSL`);
@@ -11783,7 +11770,7 @@ function Yx(e, t) {
 	if (gs(t) || hs(t)) return t.type;
 	er(t, "resolveData");
 }
-var Xx = class {
+var Xy = class {
 	[y] = !0;
 	snippet;
 	constructor(e) {
@@ -11799,59 +11786,59 @@ var Xx = class {
 	[E](e) {
 		return e.resolveSnippet(this.snippet);
 	}
-}, Zx = (() => {
+}, Zy = (() => {
 	function e(e) {
 		return e;
 	}
 	let t = e;
-	return Qe(t, "unroll"), t.toString = () => "unroll", t[y] = !0, t[D] = (e, [t]) => an(new Xx(t), t), t;
-})(), Qx = /* @__PURE__ */ new Map([
+	return Qe(t, "unroll"), t.toString = () => "unroll", t[y] = !0, t[D] = (e, [t]) => an(new Xy(t), t), t;
+})(), Qy = /* @__PURE__ */ new Map([
 	[Math.abs, V],
-	[Math.acos, bb],
-	[Math.acosh, Sb],
-	[Math.asin, wb],
-	[Math.asinh, Eb],
-	[Math.atan, Ob],
-	[Math.atan2, Mb],
-	[Math.atanh, Ab],
-	[Math.ceil, Pb],
+	[Math.acos, bv],
+	[Math.acosh, Sv],
+	[Math.asin, wv],
+	[Math.asinh, Ev],
+	[Math.atan, Ov],
+	[Math.atan2, Mv],
+	[Math.atanh, Av],
+	[Math.ceil, Pv],
 	[Math.cos, U],
-	[Math.cosh, Rb],
-	[Math.exp, Hb],
+	[Math.cosh, Rv],
+	[Math.exp, Hv],
 	[Math.floor, W],
 	[Math.fround, P],
-	[Math.clz32, zb],
-	[Math.trunc, xx],
-	[Math.log, Xb],
-	[Math.log2, Qb],
-	[Math.pow, ix],
-	[Math.sign, lx],
+	[Math.clz32, zv],
+	[Math.trunc, xy],
+	[Math.log, Xv],
+	[Math.log2, Qv],
+	[Math.pow, iy],
+	[Math.sign, ly],
 	[Math.sin, Y],
-	[Math.sinh, fx],
+	[Math.sinh, fy],
 	[Math.sqrt, Z],
-	[Math.tan, vx],
-	[Math.tanh, bx],
+	[Math.tan, vy],
+	[Math.tanh, by],
 	[Math.max, K],
 	[Math.min, q]
-]), $x = () => [
+]), $y = () => [
 	console.log,
 	console.debug,
 	console.info,
 	console.warn,
 	console.error,
 	console.clear
-], eS = (e) => Ce(e) && xe(e.inner) ? e.inner.elementCount : 0, tS = /* @__PURE__ */ Vr({
+], e2 = (e) => Ce(e) && xe(e.inner) ? e.inner.elementCount : 0, t2 = /* @__PURE__ */ Vr({
 	name: "arrayLength",
 	signature: (e) => {
 		let t = Ce(e) ? e : Hn(e);
 		return {
 			argTypes: [t],
-			returnType: eS(t) > 0 ? jr : M
+			returnType: e2(t) > 0 ? jr : M
 		};
 	},
 	normalImpl: (e) => Jn(e) ? e.$.length : e.length,
 	codegenImpl(e, [t]) {
-		let n = eS(t.dataType);
+		let n = e2(t.dataType);
 		return n > 0 ? `${n}` : e.gen.emitCall("arrayLength", [], [t]);
 	},
 	sideEffects: !1
@@ -11866,18 +11853,18 @@ Rr((e, t, n = 1) => {
 	if (n < 0) for (let i = e; i > t; i += n) r.push(i);
 	return r;
 });
-function nS(e) {
+function n2(e) {
 	return Array.isArray(e) && "start" in e && "end" in e && "step" in e;
 }
-function rS(e) {
+function r2(e) {
 	return e.origin === "constant-immutable-def" ? "const" : "let";
 }
-function iS(e, t) {
-	let n = $y(e, t);
+function i2(e, t) {
+	let n = $0(e, t);
 	if (!n) throw new Mt("`for ... of ...` loops only support array or vector iterables");
 	return n;
 }
-function aS(e, t) {
+function a2(e, t) {
 	let n = e.dataType;
 	if (n === Jt) throw new Mt(`The elements in iterable '${Vn(t)}' are of unknown type`);
 	if (Ie(e.dataType) || !Qt(e.origin)) return n;
@@ -11887,9 +11874,9 @@ function aS(e, t) {
 	}
 	return Gn(n);
 }
-function oS(e, t, n = !1) {
+function o2(e, t, n = !1) {
 	let { value: r, dataType: i } = t;
-	if (nS(r)) {
+	if (n2(r)) {
 		let { start: e, end: t, step: n } = r, i = [
 			e,
 			t,
@@ -11911,7 +11898,7 @@ function oS(e, t, n = !1) {
 	};
 	if (xe(i)) return {
 		...a,
-		end: i.elementCount > 0 ? j(i.elementCount, M, "constant", !1) : tS[D](e, [t])
+		end: i.elementCount > 0 ? j(i.elementCount, M, "constant", !1) : t2[D](e, [t])
 	};
 	if (ce(i)) return {
 		...a,
@@ -11929,14 +11916,14 @@ function oS(e, t, n = !1) {
 	}
 	throw new Mt("`for ... of ...` loops only support array or vector iterables");
 }
-var sS = class e {
+var s2 = class e {
 	#e;
 	#t;
 	constructor(e) {
 		this.#t = e;
 	}
 	static {
-		e.prototype[y] = !0, nb(rb(e.prototype, {
+		e.prototype[y] = !0, nv(rv(e.prototype, {
 			asString() {
 				return `declare: ${this.#t}`;
 			},
@@ -11955,7 +11942,7 @@ var sS = class e {
 		if (this.#e !== void 0) throw Error("Cannot call '$uses' multiple times. If you wish to override dependencies, use slots or accessors instead.");
 		return this.#e = e, this;
 	}
-}, { NodeTypeCatalog: cS } = lt, lS = [
+}, { NodeTypeCatalog: c2 } = lt, l2 = [
 	"==",
 	"!=",
 	"===",
@@ -11975,7 +11962,7 @@ var sS = class e {
 	"|",
 	"^",
 	"&"
-], uS = [
+], u2 = [
 	"&&",
 	"||",
 	"==",
@@ -11986,21 +11973,21 @@ var sS = class e {
 	"<=",
 	">",
 	">="
-], dS = {
-	"===": Ex.toString(),
-	"!==": Dx.toString(),
-	"<": kx.toString(),
-	"<=": Ax.toString(),
-	">": jx.toString(),
-	">=": Mx.toString()
-}, fS = [
+], d2 = {
+	"===": Ey.toString(),
+	"!==": Dy.toString(),
+	"<": ky.toString(),
+	"<=": Ay.toString(),
+	">": jy.toString(),
+	">=": My.toString()
+}, f2 = [
 	"<<",
 	">>",
 	"<<=",
 	">>=",
 	">>>",
 	">>>="
-], pS = {
+], p2 = {
 	"===": "==",
 	"!==": "!=",
 	">>>": ">>",
@@ -12030,10 +12017,10 @@ var sS = class e {
 		throw Error("The `||=` operator is unsupported in TypeGPU functions.");
 	}
 };
-function mS(e, t, n) {
-	return n ? uS.includes(t) ? yr : t === "=" ? n : e : t === "!" ? yr : e;
+function m2(e, t, n) {
+	return n ? u2.includes(t) ? yr : t === "=" ? n : e : t === "!" ? yr : e;
 }
-var hS = {
+var h2 = {
 	"-": Za[D].bind(Za),
 	void: () => j(void 0, ne, "constant", !1),
 	"!": (e, [t]) => {
@@ -12041,33 +12028,33 @@ var hS = {
 		let n = bn(t);
 		if (n) return j(!n.value, yr, "constant", !1);
 		let r = e.resolveSnippet(t).value;
-		if (!Me(t.dataType)) throw new Mt(`Unary operator ! requires boolean operand. Got '${Vn(t)}' of type ${String(t.dataType)}.${le(t.dataType) ? ` For component-wise negation, use 'std.${Px.toString()}'.` : ""}`);
+		if (!Me(t.dataType)) throw new Mt(`Unary operator ! requires boolean operand. Got '${Vn(t)}' of type ${String(t.dataType)}.${le(t.dataType) ? ` For component-wise negation, use 'std.${Py.toString()}'.` : ""}`);
 		return j(`!(${r})`, yr, "runtime", t.possibleSideEffects);
 	}
-}, gS = {
+}, g2 = {
 	"+": Ha[D].bind(Ha),
 	"-": Wa[D].bind(Wa),
 	"*": Ka[D].bind(Ka),
 	"/": Ja[D].bind(Ja),
-	"**": ax[D].bind(ax)
-}, _S = {
+	"**": ay[D].bind(ay)
+}, _2 = {
 	private: "private",
 	workgroup: "workgroup",
 	uniform: "uniform",
 	mutable: "storage, read_write",
 	readonly: "storage, read",
 	immediate: "immediate"
-}, vS = 2, yS = j("default", Jt, "constant");
-function bS(e, t, n) {
+}, v2 = 2, y2 = j("default", Jt, "constant");
+function b2(e, t, n) {
 	return n == null || typeof n == "string" ? "" : `
 -----
 - Try using or defining a schema that matches your desired value the most, and wrap the value with it: '${e} = Schema(${t})'
 -----`;
 }
-function xS(e) {
+function x2(e) {
 	return us(e) || ds(e) || fs(e) || hs(e) || gs(e);
 }
-var SS = class e {
+var S2 = class e {
 	#e = void 0;
 	#t = [];
 	static {
@@ -12099,7 +12086,7 @@ var SS = class e {
 			}
 			this.ctx.dedent();
 			let o = n && !i;
-			return this.ctx.blockDepth === vS && (e = e.replace(/[ ]*return\s*;\s*$/u, "")), e === "" ? {
+			return this.ctx.blockDepth === v2 && (e = e.replace(/[ ]*return\s*;\s*$/u, "")), e === "" ? {
 				code: "",
 				endsWithControlFlow: a,
 				definesInNearestScope: !1
@@ -12148,12 +12135,12 @@ var SS = class e {
 				resolvedConsequent: t.map((e) => e.code).join("\n")
 			};
 		});
-		n.flatMap(({ tests: e }) => e).every((e) => e !== yS) && n.push({
-			tests: [yS],
+		n.flatMap(({ tests: e }) => e).every((e) => e !== y2) && n.push({
+			tests: [y2],
 			resolvedConsequent: ""
 		});
 		let r = n.length === 1 ? n.at(0) : void 0;
-		if (bn(e) !== void 0 && r && r.tests.length === 1 && r.tests.at(0) === yS) {
+		if (bn(e) !== void 0 && r && r.tests.length === 1 && r.tests.at(0) === y2) {
 			let { resolvedConsequent: e } = r;
 			if (!/\bbreak\b/.test(e)) return `${this.ctx.pre}{\n${this.ctx.getDedented(e)}\n${this.ctx.pre}}`;
 		}
@@ -12192,12 +12179,12 @@ var SS = class e {
 	}
 	_expressionWithTypeConversion(e, t) {
 		let n = this._expressionWithTypeSuggestion(e, t);
-		return t instanceof Hy ? n : zn(hr(this.ctx, n, t), e);
+		return t instanceof H0 ? n : zn(hr(this.ctx, n, t), e);
 	}
 	call(e, t, n) {
-		let r = Qx.get(e) ?? e;
-		if ($x().includes(r)) return this.ctx.generateLog(r, t);
-		if (r === ib) throw Error("Constants cannot be defined within TypeGPU function scope. To address this, move the constant definition outside the function scope.");
+		let r = Qy.get(e) ?? e;
+		if ($y().includes(r)) return this.ctx.generateLog(r, t);
+		if (r === iv) throw Error("Constants cannot be defined within TypeGPU function scope. To address this, move the constant definition outside the function scope.");
 		if (ao(r)) {
 			if (!t[0]) throw new Mt(`An infix operator '${A(r.operator)}' was called without any arguments`);
 			let e = Ir(r.lhs), n = t[0];
@@ -12230,9 +12217,9 @@ var SS = class e {
 		return zn(this._expressionImpl(e), e);
 	}
 	_expressionImpl(e) {
-		if (kS(e)) return this._identifier(AS(e));
-		if (jS(e)) return j(MS(e), yr, "constant", !1);
-		if (e[0] === cS.logicalExpr) {
+		if (k2(e)) return this._identifier(A2(e));
+		if (j2(e)) return j(M2(e), yr, "constant", !1);
+		if (e[0] === c2.logicalExpr) {
 			let [t, n, r, i] = e, a = this._expression(n), o = bn(a);
 			if (o) {
 				let e = Me(this.ctx.expectedType);
@@ -12249,35 +12236,34 @@ var SS = class e {
 			if (a.dataType === Jt) throw new Mt(`Left-hand side '${Vn(a)}' of '${r}' is of unknown type.`);
 			if (!bn(s) && s.dataType === Jt) throw new Mt(`Right-hand side '${Vn(s)}' of '${r}' is of unknown type.`);
 			if (!Me(a.dataType) || !Me(s.dataType)) throw new Mt(`Logical expression '${dt(e)}' requires boolean operands. Got '${String(a.dataType)}' and '${String(s.dataType)}'.`);
-			let c = this.ctx.resolveSnippet(a).value, l = this.ctx.resolveSnippet(s).value;
-			return j(`(${c} ${r} ${l})`, yr, "runtime", a.possibleSideEffects || s.possibleSideEffects);
+			return j(`(${this.ctx.resolveSnippet(a).value} ${r} ${this.ctx.resolveSnippet(s).value})`, yr, "runtime", a.possibleSideEffects || s.possibleSideEffects);
 		}
-		if (e[0] === cS.binaryExpr) return this._binaryOrAssignmentExpression(e);
-		if (e[0] === cS.assignmentExpr) throw Error(`'${dt(e)}' is invalid because assignment is only allowed as a standalone statement.`);
-		if (e[0] === cS.postUpdate) throw Error(`'${dt(e)}' is invalid because update is only allowed as a statement.`);
-		if (e[0] === cS.unaryExpr) {
-			let [t, n, r] = e, i = this._expression(r), a = hS[n];
+		if (e[0] === c2.binaryExpr) return this._binaryOrAssignmentExpression(e);
+		if (e[0] === c2.assignmentExpr) throw Error(`'${dt(e)}' is invalid because assignment is only allowed as a standalone statement.`);
+		if (e[0] === c2.postUpdate) throw Error(`'${dt(e)}' is invalid because update is only allowed as a statement.`);
+		if (e[0] === c2.unaryExpr) {
+			let [t, n, r] = e, i = this._expression(r), a = h2[n];
 			if (a) return a(this.ctx, [i]);
-			let o = this.ctx.resolveSnippet(i).value, s = mS(i.dataType, n);
+			let o = this.ctx.resolveSnippet(i).value, s = m2(i.dataType, n);
 			return j(`${n}${o}`, s, "runtime", i.possibleSideEffects);
 		}
-		if (e[0] === cS.memberAccess) {
-			let [t, n, r] = e, i = this._expression(n), a = AS(r), o = Xy(i, a);
+		if (e[0] === c2.memberAccess) {
+			let [t, n, r] = e, i = this._expression(n), a = A2(r), o = X0(i, a);
 			if (!o) throw Error(`Property '${a}' not found on '${dt(n)}'`);
 			return o;
 		}
-		if (e[0] === cS.indexAccess) {
-			let [t, n, r] = e, i = this._expression(n), a = this._expression(r), o = $y(i, mr(this.ctx, [a], [M, N], !1)?.[0] ?? a);
+		if (e[0] === c2.indexAccess) {
+			let [t, n, r] = e, i = this._expression(n), a = this._expression(r), o = $0(i, mr(this.ctx, [a], [M, N], !1)?.[0] ?? a);
 			if (!o) throw Error(`Index access '${dt(e)}' is invalid. If the value is an array, to address this, consider one of the following approaches: (1) declare the array using 'tgpu.const', (2) store the array in a buffer, or (3) define the array within the GPU function scope.`);
 			return o;
 		}
-		if (e[0] === cS.numericLiteral) {
-			let t = typeof e[1] == "string" ? Nr(ES(e[1])) : Nr(e[1]);
+		if (e[0] === c2.numericLiteral) {
+			let t = typeof e[1] == "string" ? Nr(E2(e[1])) : Nr(e[1]);
 			return St(t, () => `Expected ${dt(e)} to be valid numeric literal`), t;
 		}
-		if (e[0] === cS.call) {
-			let [t, n, r] = e, i = this._expression(n), a = Qx.get(i.value) ?? i.value;
-			(a === qn || a === Zx) && r[0] && this.tryMarkModified(r[0]);
+		if (e[0] === c2.call) {
+			let [t, n, r] = e, i = this._expression(n), a = Qy.get(i.value) ?? i.value;
+			(a === qn || a === Zy) && r[0] && this.tryMarkModified(r[0]);
 			let o;
 			if (vn(a) && a[te]) {
 				let t = a[te];
@@ -12292,7 +12278,7 @@ var SS = class e {
 			} else o = r.map((e) => this._expression(e));
 			return this.call(a, o, i);
 		}
-		if (e[0] === cS.objectExpr) {
+		if (e[0] === c2.objectExpr) {
 			let t = Array.isArray(e[1]) ? e[1] : Object.entries(e[1]).map(([e, t]) => [
 				e,
 				t,
@@ -12302,7 +12288,7 @@ var SS = class e {
 				if (r) throw new Mt(`Duplicate object property key found: '${ht(r)}' and '${ht(e)}'.`);
 				return n.set(t, e), t;
 			}, i = this.ctx.expectedType;
-			if (i instanceof Hy) {
+			if (i instanceof H0) {
 				let e = t.map((e) => {
 					let t = r(e), n = e[1], a = i.accessProp(t), o;
 					if (a) o = this._expressionWithTypeConversion(n, a.type);
@@ -12333,7 +12319,7 @@ var SS = class e {
 			}
 			throw new Mt(`No target type could be inferred for object '${dt(e)}', please wrap the object in the corresponding schema.`);
 		}
-		if (e[0] === cS.arrayExpr) {
+		if (e[0] === c2.arrayExpr) {
 			let [t, n] = e, r = this.ctx.expectedType, i, a;
 			if (xe(r)) {
 				if (i = r.elementType, a = n.map((e) => this._expressionWithTypeConversion(e, i)), a.length !== r.elementCount) throw new Mt(`Cannot create value of type '${r}' from an array of length: ${a.length}`);
@@ -12347,19 +12333,19 @@ var SS = class e {
 			let o = Uo(i, a.length), s = a.every((e) => e.origin === "constant");
 			return j(new Lr(o, a), o, s ? "constant" : "runtime", a.some((e) => e.possibleSideEffects));
 		}
-		if (e[0] === cS.conditionalExpr) {
+		if (e[0] === c2.conditionalExpr) {
 			let [t, n, r, i] = e, a = this._expression(n), o = bn(a);
 			if (o) return o.value ? this._expression(r) : this._expression(i);
 			{
-				let t = hr(this.ctx, a, yr, !1), n = this._expression(r), o = this._expression(i), [s, c] = mr(this.ctx, [n, o], zx) ?? [];
+				let t = hr(this.ctx, a, yr, !1), n = this._expression(r), o = this._expression(i), [s, c] = mr(this.ctx, [n, o], zy) ?? [];
 				if (!s || !c || n.possibleSideEffects || o.possibleSideEffects || Xt(n) && !Ie(n.dataType) || Xt(o) && !Ie(o.dataType)) throw Error(`Ternary operator '${dt(e)}' is invalid. For more complex branching, please use 'std.select' or if/else statements.`);
 				return j(Ln`select(${c}, ${s}, ${t})`, s.dataType, "runtime", a.possibleSideEffects);
 			}
 		}
-		if (e[0] === cS.stringLiteral) return j(e[1], Jt, "constant", !1);
-		if (e[0] === cS.preUpdate) throw Error("Cannot use pre-updates in TypeGPU functions.");
-		if (e[0] === cS.nullLiteral) return j(null, Jt, "constant", !1);
-		TS(e);
+		if (e[0] === c2.stringLiteral) return j(e[1], Jt, "constant", !1);
+		if (e[0] === c2.preUpdate) throw Error("Cannot use pre-updates in TypeGPU functions.");
+		if (e[0] === c2.nullLiteral) return j(null, Jt, "constant", !1);
+		T2(e);
 	}
 	declareGlobalConst(e) {
 		let t = this.ctx.resolve(e.dataType).value, n = this.ctx.resolveSnippet(e.init).value;
@@ -12367,7 +12353,7 @@ var SS = class e {
 	}
 	declareGlobalVar(e) {
 		let t = "";
-		return e.group !== void 0 && (t += `@group(${e.group}) `), e.binding !== void 0 && (t += `@binding(${e.binding}) `), e.scope in _S ? t += `var<${_S[e.scope]}> ` : t += "var ", t += `${e.id}: ${this.ctx.resolve(e.dataType).value}`, this.ctx.addDeclaration(e.init ? `${t} = ${this.ctx.resolveSnippet(e.init).value};` : `${t};`, e.id), j(e.id, e.dataType, e.scope);
+		return e.group !== void 0 && (t += `@group(${e.group}) `), e.binding !== void 0 && (t += `@binding(${e.binding}) `), e.scope in _2 ? t += `var<${_2[e.scope]}> ` : t += "var ", t += `${e.id}: ${this.ctx.resolve(e.dataType).value}`, this.ctx.addDeclaration(e.init ? `${t} = ${this.ctx.resolveSnippet(e.init).value};` : `${t};`, e.id), j(e.id, e.dataType, e.scope);
 	}
 	functionDefinition(e) {
 		St(this.ctx.blockDepth === 1, "Expecting exactly 1 block(s) before going into the first function block scope");
@@ -12385,7 +12371,7 @@ var SS = class e {
 		return `${o}fn ${e.name}${a}${t.code || "{}"}`;
 	}
 	emitTypeAnnotation(e) {
-		return Yx(this.ctx, e);
+		return Yy(this.ctx, e);
 	}
 	typeInstantiation(e, t) {
 		return t.length === 1 && t[0]?.dataType === e ? j(Ln`${t[0]}`, e, Yt(t[0].origin), t[0].possibleSideEffects) : j(Ln`${this.ctx.resolve(e).value}(${t})`, e, t.every((e) => e.origin === "constant") ? "constant" : "runtime", t.some((e) => e.possibleSideEffects));
@@ -12407,7 +12393,7 @@ var SS = class e {
 		if (o.value instanceof Xn) throw new Mt(`Cannot assign a ref to an existing variable '${dt(n)}', define a new variable instead.`);
 		if (r === "==") throw Error("Please use the === operator instead of ==");
 		if (r === "!=") throw Error("Please use the !== operator instead of !=");
-		let s = dS[r], c = s && bn(a), l = c && bn(o);
+		let s = d2[r], c = s && bn(a), l = c && bn(o);
 		if (s && c && l) {
 			let t = c.value, n = l.value;
 			switch (r) {
@@ -12427,10 +12413,10 @@ var SS = class e {
 		}
 		if (a.dataType === Jt) throw new Mt(`Left-hand side '${Vn(a)}' of '${r}' is of unknown type.`);
 		if (o.dataType === Jt) throw new Mt(`Right-hand side '${Vn(o)}' of '${r}' is of unknown type.`);
-		let u = gS[r];
+		let u = g2[r];
 		if (u) return u(this.ctx, [a, o]);
 		let d, f;
-		if (fS.includes(r)) {
+		if (f2.includes(r)) {
 			let t = a.dataType;
 			if (!he(t) && !ge(t)) throw new Mt(`Expression: ${dt(e)}\nLeft-hand side of '${r}' must be an integer or vector of integers.\nGot ${this.ctx.resolve(t).value}.`);
 			let n = ce(t) ? t.primitive : t;
@@ -12442,11 +12428,11 @@ var SS = class e {
 			} else i = M;
 			f = hr(this.ctx, o, i, !1), d = a;
 		} else {
-			let e = t === cS.assignmentExpr ? [a.dataType] : void 0;
+			let e = t === c2.assignmentExpr ? [a.dataType] : void 0;
 			[d, f] = mr(this.ctx, [a, o], e) ?? [a, o];
 		}
-		let p = mS(d.dataType, r, f.dataType);
-		if (t === cS.assignmentExpr && (this.validateSnippetMutation(d, e), this.tryMarkModified(n), r === "=" && Xt(o) && !Ie(o.dataType))) throw new Mt(`'${dt(e)}' is invalid, because references cannot be assigned.\n-----\nTry '${dt(n)} = ${this.ctx.resolve(Rt(o.dataType)).value}(${dt(i)})' to copy the value instead.\n-----`);
+		let p = m2(d.dataType, r, f.dataType);
+		if (t === c2.assignmentExpr && (this.validateSnippetMutation(d, e), this.tryMarkModified(n), r === "=" && Xt(o) && !Ie(o.dataType))) throw new Mt(`'${dt(e)}' is invalid, because references cannot be assigned.\n-----\nTry '${dt(n)} = ${this.ctx.resolve(Rt(o.dataType)).value}(${dt(i)})' to copy the value instead.\n-----`);
 		if (s) {
 			let t = ["===", "!=="].includes(r);
 			if (!(Ne(d.dataType) && Ne(f.dataType) || t && Me(d.dataType) && Me(f.dataType))) {
@@ -12454,11 +12440,11 @@ var SS = class e {
 				throw new Mt(`Comparison '${dt(e)}' requires numeric${t ? " or boolean" : ""} operands. Got '${String(d.dataType)}' and '${String(f.dataType)}'.${n ? ` For component-wise comparison, use 'std.${s}'.` : ""}`);
 			}
 		}
-		return j(this.emitBinaryOp(d, pS[r] ?? r, f), p, "runtime", t === cS.assignmentExpr || a.possibleSideEffects || o.possibleSideEffects);
+		return j(this.emitBinaryOp(d, p2[r] ?? r, f), p, "runtime", t === c2.assignmentExpr || a.possibleSideEffects || o.possibleSideEffects);
 	}
 	emitBinaryOp(e, t, n) {
 		let r = this.ctx.resolveSnippet(e).value, i = this.ctx.resolveSnippet(n).value;
-		return lS.includes(t) ? `(${r} ${t} ${i})` : `${r} ${t} ${i}`;
+		return l2.includes(t) ? `(${r} ${t} ${i})` : `${r} ${t} ${i}`;
 	}
 	_return(e) {
 		let t = e[1];
@@ -12468,10 +12454,10 @@ var SS = class e {
 			if (r.value instanceof Xn) throw new Mt(`Cannot return '${dt(t)}' because it is a d.ref`);
 			if (r.origin === "argument" && !Ie(r.dataType) && this.ctx.topFunctionScope?.functionType === "normal") throw new Mt(`'${dt(e)}' is invalid, cannot return references to arguments. Copy the argument before returning it.`);
 			if (!n && Xt(r) && !Ie(r.dataType) && r.origin !== "local-def") {
-				let e = dt(t), n = this.ctx.resolve(Rt(r.dataType)).value;
+				let e = dt(t);
 				throw new Mt(`'return ${e};' is invalid, cannot return references.
 -----
-Try 'return ${n}(${e});' instead.
+Try 'return ${this.ctx.resolve(Rt(r.dataType)).value}(${e});' instead.
 -----`);
 			}
 			return r = hr(this.ctx, r, Rt(r.dataType), !1), St(r.dataType !== Jt, "Return type should be known"), this.ctx.reportReturnType(r.dataType), Ln`${this.ctx.pre}return ${r};`;
@@ -12479,7 +12465,7 @@ Try 'return ${n}(${e});' instead.
 		return this.ctx.reportReturnType(ne), `${this.ctx.pre}return;`;
 	}
 	_letStatement(e) {
-		let [t, n, r] = e, i = AS(n);
+		let [t, n, r] = e, i = A2(n);
 		if (r === void 0) throw Error(`'${dt(e)}' is invalid because all variables need initializers.`);
 		let a = this._expression(r);
 		if (a.value instanceof Xn) {
@@ -12492,9 +12478,9 @@ Try 'return ${n}(${e});' instead.
 		let o = a.dataType;
 		if (o === Jt || je(o)) {
 			let e = dt(r), t = `let ${i}`;
-			throw new Mt(`'${t} = ${e}' is invalid, cannot determine WGSL type of '${e}'${bS(t, e, a.value)}`);
+			throw new Mt(`'${t} = ${e}' is invalid, cannot determine WGSL type of '${e}'${b2(t, e, a.value)}`);
 		}
-		if (xS(o)) {
+		if (x2(o)) {
 			let e = dt(r);
 			throw new Mt(`'let ${i} = ${e}' is invalid, because textures and samplers cannot be assigned to 'let' variable declarations.
 -----
@@ -12502,10 +12488,10 @@ Try 'return ${n}(${e});' instead.
 -----`);
 		}
 		if (Xt(a) && !Ie(a.dataType)) {
-			let e = dt(r), t = this.ctx.resolve(Rt(a.dataType)).value;
+			let e = dt(r);
 			throw new Mt(`'let ${i} = ${e}' is invalid, because references cannot be assigned to 'let' variable declarations.
 -----
-- Try 'let ${i} = ${t}(${e})' if you need to reassign '${i}' later
+- Try 'let ${i} = ${this.ctx.resolve(Rt(a.dataType)).value}(${e})' if you need to reassign '${i}' later
 - Try 'const ${i} = ${e}' if you won't reassign '${i}' later.
 -----`);
 		}
@@ -12520,7 +12506,7 @@ Try 'return ${n}(${e});' instead.
 		};
 	}
 	_constStatement(e) {
-		let [t, n, r] = e, i = AS(n);
+		let [t, n, r] = e, i = A2(n);
 		if (r === void 0) throw Error(`'${dt(e)}' is invalid because all variables need initializers.`);
 		let a = this._expression(r);
 		if (a.value instanceof Xn) {
@@ -12537,9 +12523,9 @@ Try 'return ${n}(${e});' instead.
 		let o = Ie(a.dataType), s = "local-def", c = "<deferred>", l = a.dataType;
 		if (l === Jt || je(l)) {
 			let e = dt(r), t = `const ${i}`;
-			throw new Mt(`'${t} = ${e}' is invalid, cannot determine WGSL type of '${e}'${bS(t, e, a.value)}`);
+			throw new Mt(`'${t} = ${e}' is invalid, cannot determine WGSL type of '${e}'${b2(t, e, a.value)}`);
 		}
-		if (xS(l)) return this._aliasHandleStatement(i, a);
+		if (x2(l)) return this._aliasHandleStatement(i, a);
 		if (a.origin === "argument") c = "let", s = o ? "local-def" : "argument";
 		else if (a.origin === "constant-immutable-def") c = "const", s = "constant-immutable-def";
 		else if (a.origin === "runtime-immutable-def") c = "let", s = "runtime-immutable-def";
@@ -12580,29 +12566,29 @@ Try 'return ${n}(${e});' instead.
 		};
 	}
 	_statement(e) {
-		if (kS(e)) {
-			let t = this.ctx.getById(AS(e));
-			if (t?.value instanceof sS) return this.ctx.resolveSnippet(t), {
+		if (k2(e)) {
+			let t = this.ctx.getById(A2(e));
+			if (t?.value instanceof s2) return this.ctx.resolveSnippet(t), {
 				code: "",
 				definesInNearestScope: !1
 			};
 		}
-		if (kS(e) || jS(e)) throw new Nt(e);
-		if (e[0] === cS.return) return {
+		if (k2(e) || j2(e)) throw new Nt(e);
+		if (e[0] === c2.return) return {
 			code: this._return(e),
 			endsWithControlFlow: "return",
 			definesInNearestScope: !1
 		};
-		if (e[0] === cS.if) {
+		if (e[0] === c2.if) {
 			let [t, n, r, i] = e, a = this._expressionWithTypeConversion(n, yr), o = bn(a);
 			if (typeof o?.value == "boolean") {
 				let e = o.value ? r : i;
 				return e === void 0 ? {
 					code: "",
 					definesInNearestScope: !1
-				} : (Array.isArray(e) || (e = DS(e)), e[0] === cS.block && e[1].length === 1 && e[1][0][0] === cS.if ? this._statement(e[1][0]) : e[0] === cS.if ? this._statement(e) : this._blockStatement(DS(e)));
+				} : (Array.isArray(e) || (e = D2(e)), e[0] === c2.block && e[1].length === 1 && e[1][0][0] === c2.if ? this._statement(e[1][0]) : e[0] === c2.if ? this._statement(e) : this._blockStatement(D2(e)));
 			}
-			let s = this._block(DS(r), !1), c = i ? this._block(DS(i), !1).code : void 0;
+			let s = this._block(D2(r), !1), c = i ? this._block(D2(i), !1).code : void 0;
 			return c ? {
 				code: Ln`\
 ${this.ctx.pre}if (${a}) ${s.code || "{}"}
@@ -12613,10 +12599,10 @@ ${this.ctx.pre}else ${c}`,
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.let) return this._letStatement(e);
-		if (e[0] === cS.const) return this._constStatement(e);
-		if (e[0] === cS.block) return this._blockStatement(e);
-		if (e[0] === cS.for) {
+		if (e[0] === c2.let) return this._letStatement(e);
+		if (e[0] === c2.const) return this._constStatement(e);
+		if (e[0] === c2.block) return this._blockStatement(e);
+		if (e[0] === c2.for) {
 			let [t, n, r, i, a] = e, o = this.#t;
 			this.#t = [];
 			try {
@@ -12625,7 +12611,7 @@ ${this.ctx.pre}else ${c}`,
 					n ? this._statement(n).code : void 0,
 					r ? this._expressionWithTypeConversion(r, yr) : void 0,
 					i ? this._statement(i).code : void 0
-				]), s = e ? e.slice(0, -1) : "", c = o ? o.slice(0, -1) : "", l = this._block(DS(a), !1).code;
+				]), s = e ? e.slice(0, -1) : "", c = o ? o.slice(0, -1) : "", l = this._block(D2(a), !1).code;
 				return {
 					code: Ln`${this.ctx.pre}for (${s}; ${t}; ${c}) ${l || "{}"}`,
 					definesInNearestScope: !1
@@ -12634,11 +12620,11 @@ ${this.ctx.pre}else ${c}`,
 				this.#t = o, this.ctx.popBlockScope();
 			}
 		}
-		if (e[0] === cS.while) {
+		if (e[0] === c2.while) {
 			let t = this.#t;
 			this.#t = [];
 			try {
-				let [t, n, r] = e, i = this._expressionWithTypeConversion(n, yr), a = this.ctx.resolveSnippet(i).value, o = this._block(DS(r), !1).code;
+				let [t, n, r] = e, i = this._expressionWithTypeConversion(n, yr), a = this.ctx.resolveSnippet(i).value, o = this._block(D2(r), !1).code;
 				return {
 					code: `${this.ctx.pre}while (${a}) ${o || "{}"}`,
 					definesInNearestScope: !1
@@ -12647,18 +12633,18 @@ ${this.ctx.pre}else ${c}`,
 				this.#t = t;
 			}
 		}
-		if (e[0] === cS.forOf) {
+		if (e[0] === c2.forOf) {
 			let [t, n, r, i] = e;
-			if (n[0] !== cS.const) throw new Mt("Only `for (const ... of ... )` loops are supported");
+			if (n[0] !== c2.const) throw new Mt("Only `for (const ... of ... )` loops are supported");
 			this.tryMarkModified(r);
 			let a = !1, o = this.#t;
 			try {
 				this.ctx.pushBlockScope();
-				let e = this._expression(r), t = e.value instanceof Xx, s = t ? e.value.snippet : e, c = oS(this.ctx, s, t), l = AS(n[1]), u = DS(i);
+				let e = this._expression(r), t = e.value instanceof Xy, s = t ? e.value.snippet : e, c = o2(this.ctx, s, t), l = A2(n[1]), u = D2(i);
 				if (t) {
 					let e = bn(c.end);
 					if (!e) throw Error("Cannot unroll loop. Length of iterable is unknown at comptime.");
-					let { value: t } = s, n = nS(t) ? t.map((e) => Ir(e)) : t instanceof Lr ? t.elements : Array.from({ length: e.value }, (e, t) => iS(s, j(t, M, "constant", !1)));
+					let { value: t } = s, n = n2(t) ? t.map((e) => Ir(e)) : t instanceof Lr ? t.elements : Array.from({ length: e.value }, (e, t) => i2(s, j(t, M, "constant", !1)));
 					if (n.length === 0) return {
 						code: "",
 						definesInNearestScope: !1
@@ -12682,10 +12668,10 @@ ${this.ctx.pre}else ${c}`,
 				}
 				this.#t = [];
 				let d = this.ctx.makeUniqueIdentifier("i", "block"), f = Ln`${this.ctx.pre}for (var ${d} = ${c.start}; ${d} ${c.comparison} ${c.end}; ${d} += ${c.step})`, p = "";
-				if (nS(s.value)) p = this._block(u, !1, { [l]: j(d, c.start.dataType, "runtime", !1) }).code;
+				if (n2(s.value)) p = this._block(u, !1, { [l]: j(d, c.start.dataType, "runtime", !1) }).code;
 				else {
 					this.ctx.indent(), a = !0;
-					let e = this.ctx.makeUniqueIdentifier(l, "block"), t = iS(s, j(d, M, "runtime")), n = rS(t), r = aS(t, s);
+					let e = this.ctx.makeUniqueIdentifier(l, "block"), t = i2(s, j(d, M, "runtime")), n = r2(t), r = a2(t, s);
 					p = `{\n${Ln`${this.ctx.pre}${n} ${e} = ${hr(this.ctx, t, r, !1)};`}\n${this._blockStatement(u, { [l]: j(e, r, t.origin, !1) }).code}\n`, this.ctx.dedent(), p += `${this.ctx.pre}}`, a = !1;
 				}
 				return {
@@ -12696,11 +12682,11 @@ ${this.ctx.pre}else ${c}`,
 				a && this.ctx.dedent(), this.#t = o, this.ctx.popBlockScope();
 			}
 		}
-		if (e[0] === cS.switch) {
-			let [t, n, r] = e, i = this._expression(n), a = r.map(([e, t]) => [e === null ? yS : this._expression(e), t]), o = !1, s = bn(i), c = s && a.map(([e]) => bn(e));
+		if (e[0] === c2.switch) {
+			let [t, n, r] = e, i = this._expression(n), a = r.map(([e, t]) => [e === null ? y2 : this._expression(e), t]), o = !1, s = bn(i), c = s && a.map(([e]) => bn(e));
 			if (s && c?.every((e) => e !== void 0)) {
-				let e = c.findIndex((e) => e !== yS && e?.value === s.value);
-				if (e === -1 && (e = a.findIndex(([e]) => e === yS)), e === -1) return {
+				let e = c.findIndex((e) => e !== y2 && e?.value === s.value);
+				if (e === -1 && (e = a.findIndex(([e]) => e === y2)), e === -1) return {
 					code: "",
 					definesInNearestScope: !1
 				};
@@ -12709,13 +12695,13 @@ ${this.ctx.pre}else ${c}`,
 					code: "",
 					definesInNearestScope: !1
 				};
-				t !== a.at(-1)?.[1] && (o = !0), i = j(0, M, "constant", !1), a = [[yS, t]];
+				t !== a.at(-1)?.[1] && (o = !0), i = j(0, M, "constant", !1), a = [[y2, t]];
 			}
 			i = hr(this.ctx, i, [N, M]);
 			let l = i.dataType;
 			St(l !== Jt), a = a.map(([e, t]) => {
-				if (e !== yS && e.dataType === Jt) throw Error(`Failed to convert one of the switch tests to '${l.type}'`);
-				return [e === yS ? e : hr(this.ctx, e, [l]), t];
+				if (e !== y2 && e.dataType === Jt) throw Error(`Failed to convert one of the switch tests to '${l.type}'`);
+				return [e === y2 ? e : hr(this.ctx, e, [l]), t];
 			});
 			let u = a.map(([e, t]) => {
 				this.ctx.pushBlockScope(), this.ctx.indent(), this.ctx.indent();
@@ -12744,21 +12730,21 @@ ${dt(e)}`);
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.assignmentExpr) {
+		if (e[0] === c2.assignmentExpr) {
 			let t = zn(this._binaryOrAssignmentExpression(e), e), n = this.ctx.resolveSnippet(t).value;
 			return {
 				code: `${this.ctx.pre}${n};`,
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.postUpdate) {
+		if (e[0] === c2.postUpdate) {
 			let [t, n, r] = e, i = this._expression(r), a = this.ctx.resolveSnippet(i).value;
 			return this.validateSnippetMutation(i, e), this.tryMarkModified(r), {
 				code: `${this.ctx.pre}${a}${n};`,
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.continue) {
+		if (e[0] === c2.continue) {
 			if (this.#t.length > 0) throw new Mt("Cannot unroll loop containing `continue`");
 			return {
 				code: `${this.ctx.pre}continue;`,
@@ -12766,7 +12752,7 @@ ${dt(e)}`);
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.break) {
+		if (e[0] === c2.break) {
 			if (this.#t.length > 0) throw new Mt("Cannot unroll loop containing `break`");
 			return {
 				code: `${this.ctx.pre}break;`,
@@ -12774,7 +12760,7 @@ ${dt(e)}`);
 				definesInNearestScope: !1
 			};
 		}
-		if (e[0] === cS.numericLiteral || e[0] === cS.binaryExpr || e[0] === cS.unaryExpr || e[0] === cS.logicalExpr || e[0] === cS.arrayExpr || e[0] === cS.objectExpr || e[0] === cS.nullLiteral) throw new Nt(e);
+		if (e[0] === c2.numericLiteral || e[0] === c2.binaryExpr || e[0] === c2.unaryExpr || e[0] === c2.logicalExpr || e[0] === c2.arrayExpr || e[0] === c2.objectExpr || e[0] === c2.nullLiteral) throw new Nt(e);
 		let t = this._expression(e), n = t.value !== void 0 && t.value !== null ? this.ctx.resolveSnippet(t).value : "";
 		return {
 			code: n ? `${this.ctx.pre}${n};` : "",
@@ -12790,19 +12776,19 @@ ${dt(e)}`);
 	}
 	tryMarkModified(e) {
 		if (!e) return;
-		let t = OS(e);
+		let t = O2(e);
 		if (t !== void 0) {
 			let e = this.ctx.getById(t), n = this.ctx.topFunctionScope;
 			e && n && n.placeholderForVariable.has(e) && n.modifiedVariables.add(e);
 		}
 	}
 	validateSnippetMutation(e, t) {
-		if (e.value instanceof Wy) {
-			if (e.value.base.value instanceof Wy) throw Error(`'${dt(t)}' is invalid. Nested swizzle mutation is disallowed for JS consistency.`);
-			wS(e.value.base.origin, t, bn(e.value.base) !== void 0);
-		} else wS(e.origin, t, bn(e) !== void 0);
+		if (e.value instanceof W0) {
+			if (e.value.base.value instanceof W0) throw Error(`'${dt(t)}' is invalid. Nested swizzle mutation is disallowed for JS consistency.`);
+			w2(e.value.base.origin, t, bn(e.value.base) !== void 0);
+		} else w2(e.origin, t, bn(e) !== void 0);
 	}
-}, CS = {
+}, C2 = {
 	constant: "the left side is a constant",
 	"constant-immutable-def": "the left side is a constant",
 	"runtime-immutable-def": "the left side is immutable",
@@ -12812,60 +12798,60 @@ ${dt(e)}`);
 	argument: "non-pointer arguments cannot be mutated",
 	handle: "textures and samplers cannot be mutated"
 };
-function wS(e, t, n) {
+function w2(e, t, n) {
 	if ($t(e)) return;
-	let r = n ? "the left side is immutable during shader execution. Try using tgpu.privateVar or buffers" : CS[e] ?? "the left side is not a reference to an existing value";
+	let r = n ? "the left side is immutable during shader execution. Try using tgpu.privateVar or buffers" : C2[e] ?? "the left side is not a reference to an existing value";
 	throw new Mt(`'${dt(t)}' is invalid, because ${r}.`);
 }
-function TS(e) {
+function T2(e) {
 	throw Error(`'${He(e)}' was not handled by the WGSL generator.`);
 }
-function ES(e) {
+function E2(e) {
 	return /^0x[0-9a-f]+$/i.test(e) ? Number.parseInt(e) : /^0b[01]+$/i.test(e) ? Number.parseInt(e.slice(2), 2) : Number.parseFloat(e);
 }
-function DS(e) {
-	return typeof e != "object" || e[0] !== cS.block ? [cS.block, [e]] : e;
+function D2(e) {
+	return typeof e != "object" || e[0] !== c2.block ? [c2.block, [e]] : e;
 }
-function OS(e) {
+function O2(e) {
 	let t = e;
-	for (; Array.isArray(t) && (t[0] === cS.memberAccess || t[0] === cS.indexAccess);) t = t[1];
-	if (kS(t)) return AS(t);
+	for (; Array.isArray(t) && (t[0] === c2.memberAccess || t[0] === c2.indexAccess);) t = t[1];
+	if (k2(t)) return A2(t);
 }
-function kS(e) {
-	return typeof e == "string" || Array.isArray(e) && e[0] === cS.identifier;
+function k2(e) {
+	return typeof e == "string" || Array.isArray(e) && e[0] === c2.identifier;
 }
-function AS(e) {
+function A2(e) {
 	return typeof e == "string" ? e : e[1];
 }
-function jS(e) {
-	return typeof e == "boolean" || Array.isArray(e) && e[0] === cS.booleanLiteral;
+function j2(e) {
+	return typeof e == "boolean" || Array.isArray(e) && e[0] === c2.booleanLiteral;
 }
-function MS(e) {
+function M2(e) {
 	return typeof e == "boolean" ? e : e[1];
 }
-var NS = class e extends Error {
+var N2 = class e extends Error {
 	constructor(t) {
 		super(`Resource '${A(t) ?? "<unnamed>"}' cannot be bound as 'storage'. Use .$usage('storage') to allow it.`), Object.setPrototypeOf(this, e.prototype);
 	}
 };
-function PS(e) {
-	return e instanceof RS;
+function P2(e) {
+	return e instanceof R2;
 }
-function FS(e) {
-	return PS(e) && e.resourceType === "uniform";
+function F2(e) {
+	return P2(e) && e.resourceType === "uniform";
 }
-function IS(e) {
-	return PS(e) && e.resourceType === "mutable";
+function I2(e) {
+	return P2(e) && e.resourceType === "mutable";
 }
-function LS(e) {
-	return PS(e) && e.resourceType === "readonly";
+function L2(e) {
+	return P2(e) && e.resourceType === "readonly";
 }
-var RS = class e {
+var R2 = class e {
 	[b];
 	[S];
 	resourceType;
 	static {
-		e.prototype[y] = !0, nb(rb(e.prototype, {
+		e.prototype[y] = !0, nv(rv(e.prototype, {
 			asString() {
 				return `${this.resourceType}BufferBinding:${A(this) ?? "<unnamed>"}`;
 			},
@@ -12930,45 +12916,45 @@ var RS = class e {
 	read() {
 		return this.buffer.read();
 	}
-}, zS = /* @__PURE__ */ new WeakMap();
-function BS(e) {
+}, z2 = /* @__PURE__ */ new WeakMap();
+function B2(e) {
 	if (!En(e)) throw Error(`Cannot call as('mutable') on ${e}, as it is not allowed to be used as storage. To allow it, call .$usage('storage') when creating the buffer.`);
-	let t = zS.get(e);
-	return t || (t = new RS("mutable", e), zS.set(e, t)), t;
+	let t = z2.get(e);
+	return t || (t = new R2("mutable", e), z2.set(e, t)), t;
 }
-var VS = /* @__PURE__ */ new WeakMap();
-function HS(e) {
+var V2 = /* @__PURE__ */ new WeakMap();
+function H2(e) {
 	if (!En(e)) throw Error(`Cannot call as('readonly') on ${e}, as it is not allowed to be used as storage. To allow it, call .$usage('storage') when creating the buffer.`);
-	let t = VS.get(e);
-	return t || (t = new RS("readonly", e), VS.set(e, t)), t;
+	let t = V2.get(e);
+	return t || (t = new R2("readonly", e), V2.set(e, t)), t;
 }
-var US = /* @__PURE__ */ new WeakMap();
-function WS(e) {
+var U2 = /* @__PURE__ */ new WeakMap();
+function W2(e) {
 	if (!Tn(e)) throw Error(`Cannot call as('uniform') on ${e}, as it is not allowed to be used as a uniform. To allow it, call .$usage('uniform') when creating the buffer.`);
-	let t = US.get(e);
-	return t || (t = new RS("uniform", e), US.set(e, t)), t;
+	let t = U2.get(e);
+	return t || (t = new R2("uniform", e), U2.set(e, t)), t;
 }
-function GS(e, t) {
-	return new XS(ps(), e, t);
+function G2(e, t) {
+	return new X2(ps(), e, t);
 }
-function KS(e, t) {
-	return new XS(ms(), e, t);
+function K2(e, t) {
+	return new X2(ms(), e, t);
 }
-function qS(e) {
+function q2(e) {
 	let t = e;
 	return t?.resourceType === "sampler" && !!t[y];
 }
-function JS(e) {
+function J2(e) {
 	let t = e;
 	return t?.resourceType === "sampler-comparison" && !!t[y];
 }
-var YS = class e {
+var Y2 = class e {
 	[y] = { materialize: void 0 };
 	resourceType;
 	schema;
 	#e;
 	static {
-		nb(rb(e.prototype, {
+		nv(rv(e.prototype, {
 			asString() {
 				return `${this.resourceType}:${A(this) ?? "<unnamed>"}`;
 			},
@@ -12988,14 +12974,14 @@ var YS = class e {
 	constructor(e, t) {
 		this.schema = e, this.#e = t, this.resourceType = e.type === "sampler_comparison" ? "sampler-comparison" : "sampler", Qe(this, t.key);
 	}
-}, XS = class e {
+}, X2 = class e {
 	[y];
 	[b];
 	resourceType;
 	schema;
 	#e;
 	static {
-		nb(rb(e.prototype, {
+		nv(rv(e.prototype, {
 			asString() {
 				return `${this.resourceType}:${A(this) ?? "<unnamed>"}`;
 			},
@@ -13033,7 +13019,7 @@ var YS = class e {
 	$name(e) {
 		return Qe(this, e), this;
 	}
-}, ZS = class {
+}, Z2 = class {
 	resourceType = "external-texture";
 	[y] = !0;
 	schema;
@@ -13055,7 +13041,7 @@ var YS = class e {
 			[T]: _n,
 			[E]: (e) => e.resolve(this),
 			toString: () => `textureExternal:${A(this) ?? "<unnamed>"}.$`
-		}, eb);
+		}, ev);
 	}
 	get $() {
 		if (Fn()) return this[x];
@@ -13064,82 +13050,82 @@ var YS = class e {
 	toString() {
 		return `textureExternal:${A(this) ?? "<unnamed>"}`;
 	}
-}, QS = {
+}, Q2 = {
 	channelType: P,
 	vectorType: yi,
 	sampleTypes: ["depth", "unfilterable-float"],
 	texelBlockSize: "non-copyable"
-}, $S = {
+}, $2 = {
 	channelType: P,
 	vectorType: yi,
 	sampleTypes: ["depth", "unfilterable-float"],
 	texelBlockSize: 2
-}, eC = {
+}, e4 = {
 	channelType: P,
 	vectorType: yi,
 	sampleTypes: ["depth", "unfilterable-float"],
 	texelBlockSize: 4
-}, tC = {
+}, t4 = {
 	channelType: M,
 	vectorType: Si,
 	sampleTypes: ["uint"],
 	texelBlockSize: 1
-}, nC = /* @__PURE__ */ new Map();
-function rC(e) {
-	let t = nC.get(e);
-	return t === void 0 && (t = iC(e), nC.set(e, t)), t;
+}, n4 = /* @__PURE__ */ new Map();
+function r4(e) {
+	let t = n4.get(e);
+	return t === void 0 && (t = i4(e), n4.set(e, t)), t;
 }
-function iC(e) {
-	let t = sC(e), n = aC(e), r = e.includes("stencil");
+function i4(e) {
+	let t = s4(e), n = a4(e), r = e.includes("stencil");
 	return {
 		channelType: t,
 		vectorType: t === M ? Si : t === N ? xi : yi,
-		texelBlockSize: cC(e),
-		blockDimensions: lC(e),
-		sampleTypes: uC(e),
-		canRenderAttachment: oC(e),
+		texelBlockSize: c4(e),
+		blockDimensions: l4(e),
+		sampleTypes: u4(e),
+		canRenderAttachment: o4(e),
 		...n && { depthAspect: n },
-		...r && { stencilAspect: tC }
+		...r && { stencilAspect: t4 }
 	};
 }
-function aC(e) {
-	if (e === "depth16unorm") return $S;
-	if (e === "depth32float" || e === "depth32float-stencil8") return eC;
-	if (e === "depth24plus" || e === "depth24plus-stencil8") return QS;
+function a4(e) {
+	if (e === "depth16unorm") return $2;
+	if (e === "depth32float" || e === "depth32float-stencil8") return e4;
+	if (e === "depth24plus" || e === "depth24plus-stencil8") return Q2;
 }
-function oC(e) {
+function o4(e) {
 	return !(e.startsWith("bc") || e.startsWith("etc2") || e.startsWith("eac") || e.startsWith("astc") || e === "rgb9e5ufloat");
 }
-function sC(e) {
+function s4(e) {
 	return e === "stencil8" || e.includes("uint") ? M : e.includes("sint") ? N : P;
 }
-function cC(e) {
+function c4(e) {
 	let [, t, n] = e.match(/^(rgba|bgra|rg|r)(8|16|32)/) ?? [];
 	return t && n ? t.length * Number(n) / 8 : e === "stencil8" ? 1 : e === "depth16unorm" ? 2 : e === "depth32float" ? 4 : e === "depth32float-stencil8" ? 5 : e === "depth24plus" || e === "depth24plus-stencil8" ? "non-copyable" : /^(bc[14]-|etc2-rgb8|eac-r11)/.test(e) ? 8 : /^(bc|astc-|etc2-rgba|eac-rg)/.test(e) ? 16 : 4;
 }
-function lC(e) {
+function l4(e) {
 	let t = /^astc-(\d+)x(\d+)-/.exec(e);
 	return t ? [Number(t[1]), Number(t[2])] : e.startsWith("bc") || e.startsWith("etc2-") || e.startsWith("eac-") ? [4, 4] : [1, 1];
 }
-function uC(e) {
+function u4(e) {
 	return e === "stencil8" || e.includes("uint") ? ["uint"] : e.includes("sint") ? ["sint"] : e.includes("depth") ? ["depth", "unfilterable-float"] : /^(r|rg|rgba)16(u|s)norm$/.test(e) ? ["unfilterable-float"] : ["float", "unfilterable-float"];
 }
-var dC = /* @__PURE__ */ new Set([
+var d4 = /* @__PURE__ */ new Set([
 	"r32float",
 	"rg32float",
 	"rgba32float"
 ]);
-function fC(e, t) {
-	return dC.has(t) && !e.features.has("float32-filterable") ? ["unfilterable-float"] : rC(t).sampleTypes;
+function f4(e, t) {
+	return d4.has(t) && !e.features.has("float32-filterable") ? ["unfilterable-float"] : r4(t).sampleTypes;
 }
-function pC([e = 0, t = 0, n = 0] = []) {
+function p4([e = 0, t = 0, n = 0] = []) {
 	return {
 		x: e,
 		y: t,
 		z: n
 	};
 }
-function mC({ size: e, dimension: t }, n) {
+function m4({ size: e, dimension: t }, n) {
 	let r = (e = 1) => Math.max(1, e >> n);
 	return [
 		r(e[0]),
@@ -13147,7 +13133,7 @@ function mC({ size: e, dimension: t }, n) {
 		t === "3d" ? r(e[2]) : e[2] ?? 1
 	];
 }
-function hC([e, t, n], { blockDimensions: [r, i], texelBlockSize: a }) {
+function h4([e, t, n], { blockDimensions: [r, i], texelBlockSize: a }) {
 	let o = Math.ceil(e / r), s = Math.ceil(t / i), c = [
 		o * r,
 		s * i,
@@ -13167,11 +13153,11 @@ function hC([e, t, n], { blockDimensions: [r, i], texelBlockSize: a }) {
 		}
 	};
 }
-function gC(e, t) {
-	let [n, r] = mC(e, t.mipLevel ?? 0), [i = 0, a = 0] = t.origin ?? [], [o = n - i, s = r - a] = t.size ?? [];
+function g4(e, t) {
+	let [n, r] = m4(e, t.mipLevel ?? 0), [i = 0, a = 0] = t.origin ?? [], [o = n - i, s = r - a] = t.size ?? [];
 	return [o, s];
 }
-function _C(e) {
+function _4(e) {
 	let { videoWidth: t, videoHeight: n } = e;
 	if (t && n) return [t, n];
 	let { naturalWidth: r, naturalHeight: i } = e;
@@ -13182,13 +13168,13 @@ function _C(e) {
 	if (s && c) return [s, c];
 	throw Error("Cannot determine dimensions of the provided image source.");
 }
-function vC(e, t) {
+function v4(e, t) {
 	return e[0] === t[0] && e[1] === t[1];
 }
-function yC(e, t, n, r = n.origin?.[2] ?? 0) {
-	let [i = 0, a = 0] = n.origin ?? [], [o = 0, s = 0] = n.sourceOrigin ?? [], [c, l] = _C(t), [u = c - o, d = l - s] = n.sourceSize ?? [], f = [u, d], p = gC(e, n);
+function y4(e, t, n, r = n.origin?.[2] ?? 0) {
+	let [i = 0, a = 0] = n.origin ?? [], [o = 0, s = 0] = n.sourceOrigin ?? [], [c, l] = _4(t), [u = c - o, d = l - s] = n.sourceSize ?? [], f = [u, d], p = g4(e, n);
 	if (n.fit === "clip") f = p = [Math.min(f[0], p[0]), Math.min(f[1], p[1])];
-	else if (n.fit !== "stretch" && !vC(f, p)) throw Error(`Texture write source size ${f.join("x")} does not match target size ${p.join("x")}. Pass fit: 'stretch' to scale the source or fit: 'clip' to copy the overlapping region.`);
+	else if (n.fit !== "stretch" && !v4(f, p)) throw Error(`Texture write source size ${f.join("x")} does not match target size ${p.join("x")}. Pass fit: 'stretch' to scale the source or fit: 'clip' to copy the overlapping region.`);
 	return {
 		source: t,
 		sourceOrigin: {
@@ -13206,28 +13192,28 @@ function yC(e, t, n, r = n.origin?.[2] ?? 0) {
 		options: n
 	};
 }
-var bC = "\nstruct VertexOutput {\n  @builtin(position) pos: vec4f,\n  @location(0) uv: vec2f,\n}\n\n@vertex\nfn vs_main(@builtin(vertex_index) i: u32) -> VertexOutput {\n  const pos = array(vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3));\n  const uv = array(vec2f(0, 1), vec2f(2, 1), vec2f(0, -1));\n  return VertexOutput(vec4f(pos[i], 0, 1), uv[i]);\n}", xC = (e) => `
+var b4 = "\nstruct VertexOutput {\n  @builtin(position) pos: vec4f,\n  @location(0) uv: vec2f,\n}\n\n@vertex\nfn vs_main(@builtin(vertex_index) i: u32) -> VertexOutput {\n  const pos = array(vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3));\n  const uv = array(vec2f(0, 1), vec2f(2, 1), vec2f(0, -1));\n  return VertexOutput(vec4f(pos[i], 0, 1), uv[i]);\n}", x4 = (e) => `
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var samp: sampler;
 
 @fragment
 fn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {
   return textureSample(src, samp, uv)${e ? `.${e.repeat(4)}` : ""};
-}`, SC = "\n@group(0) @binding(0) var src: texture_2d<f32>;\n@group(0) @binding(1) var samp: sampler;\n\n@fragment\nfn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {\n  let r = textureGather(0, src, samp, uv);\n  let g = textureGather(1, src, samp, uv);\n  let b = textureGather(2, src, samp, uv);\n  let a = textureGather(3, src, samp, uv);\n  return vec4f(dot(r, vec4f(0.25)), dot(g, vec4f(0.25)), dot(b, vec4f(0.25)), dot(a, vec4f(0.25)));\n}", CC = {
+}`, S4 = "\n@group(0) @binding(0) var src: texture_2d<f32>;\n@group(0) @binding(1) var samp: sampler;\n\n@fragment\nfn fs_main(@location(0) uv: vec2f) -> @location(0) vec4f {\n  let r = textureGather(0, src, samp, uv);\n  let g = textureGather(1, src, samp, uv);\n  let b = textureGather(2, src, samp, uv);\n  let a = textureGather(3, src, samp, uv);\n  return vec4f(dot(r, vec4f(0.25)), dot(g, vec4f(0.25)), dot(b, vec4f(0.25)), dot(a, vec4f(0.25)));\n}", C4 = {
 	r: 1,
 	g: 2,
 	b: 4,
 	a: 8
-}, wC = /* @__PURE__ */ new WeakMap();
-function TC(e, t, n) {
-	let r = wC.get(e);
-	return r || (r = /* @__PURE__ */ new Map(), wC.set(e, r)), r.has(t) || r.set(t, n()), r.get(t);
+}, w4 = /* @__PURE__ */ new WeakMap();
+function T4(e, t, n) {
+	let r = w4.get(e);
+	return r || (r = /* @__PURE__ */ new Map(), w4.set(e, r)), r.has(t) || r.set(t, n()), r.get(t);
 }
-function EC(e) {
-	wC.delete(e);
+function E4(e) {
+	w4.delete(e);
 }
-function DC(e, t, { format: n, filterable: r, filter: i = "linear", channel: a }, o, s, c) {
-	let l = r ? "float" : "unfilterable-float", u = TC(e, `layout:${l}`, () => e.createBindGroupLayout({ entries: [{
+function D4(e, t, { format: n, filterable: r, filter: i = "linear", channel: a }, o, s, c) {
+	let l = r ? "float" : "unfilterable-float", u = T4(e, `layout:${l}`, () => e.createBindGroupLayout({ entries: [{
 		binding: 0,
 		visibility: GPUShaderStage.FRAGMENT,
 		texture: { sampleType: l }
@@ -13235,17 +13221,17 @@ function DC(e, t, { format: n, filterable: r, filter: i = "linear", channel: a }
 		binding: 1,
 		visibility: GPUShaderStage.FRAGMENT,
 		sampler: { type: r ? "filtering" : "non-filtering" }
-	}] })), d = TC(e, `pipeline:${n}:${l}:${a ? `${a.from}${a.to}` : ""}`, () => e.createRenderPipeline({
-		layout: TC(e, `pipelineLayout:${l}`, () => e.createPipelineLayout({ bindGroupLayouts: [u] })),
-		vertex: { module: TC(e, "vertex", () => e.createShaderModule({ code: bC })) },
+	}] })), d = T4(e, `pipeline:${n}:${l}:${a ? `${a.from}${a.to}` : ""}`, () => e.createRenderPipeline({
+		layout: T4(e, `pipelineLayout:${l}`, () => e.createPipelineLayout({ bindGroupLayouts: [u] })),
+		vertex: { module: T4(e, "vertex", () => e.createShaderModule({ code: b4 })) },
 		fragment: {
-			module: TC(e, `fragment:${l}:${a?.from ?? ""}`, () => e.createShaderModule({ code: r ? xC(a?.from) : SC })),
+			module: T4(e, `fragment:${l}:${a?.from ?? ""}`, () => e.createShaderModule({ code: r ? x4(a?.from) : S4 })),
 			targets: [a ? {
 				format: n,
-				writeMask: CC[a.to]
+				writeMask: C4[a.to]
 			} : { format: n }]
 		}
-	})), f = TC(e, `sampler:${r && i}`, () => e.createSampler(r ? {
+	})), f = T4(e, `sampler:${r && i}`, () => e.createSampler(r ? {
 		magFilter: i,
 		minFilter: i
 	} : {})), p = e.createBindGroup({
@@ -13260,7 +13246,7 @@ function DC(e, t, { format: n, filterable: r, filter: i = "linear", channel: a }
 	}), m = t.beginRenderPass({ colorAttachments: [s] });
 	c && (m.setViewport(...c, 0, 1), m.setScissorRect(...c)), m.setPipeline(d), m.setBindGroup(0, p), m.draw(3), m.end();
 }
-function OC(e, t, n) {
+function O4(e, t, n) {
 	let r = e.dimension === "3d";
 	return e.createView({
 		dimension: r ? "3d" : "2d",
@@ -13270,38 +13256,38 @@ function OC(e, t, n) {
 		arrayLayerCount: 1
 	});
 }
-function kC(e, t, n, r) {
+function k4(e, t, n, r) {
 	return {
-		view: OC(e, t, n),
+		view: O4(e, t, n),
 		...e.dimension === "3d" && { depthSlice: n },
 		loadOp: r,
 		storeOp: "store"
 	};
 }
-function AC(e, t, n = 0, r) {
+function A4(e, t, n = 0, r) {
 	if (t.dimension !== "2d") throw Error("Mipmap generation only supports 2D textures.");
-	let { format: i } = t, a = fC(e, i), o = a.includes("float");
+	let { format: i } = t, a = f4(e, i), o = a.includes("float");
 	if (!o && !a.includes("unfilterable-float")) throw Error(`Cannot generate mipmaps for format '${i}': only float formats are supported.`);
-	if (!rC(i).canRenderAttachment) throw Error(`Cannot generate mipmaps for format '${i}': format does not support render attachments.`);
+	if (!r4(i).canRenderAttachment) throw Error(`Cannot generate mipmaps for format '${i}': format does not support render attachments.`);
 	let s = r ?? t.mipLevelCount - n, c = e.createCommandEncoder();
-	for (let r = 0; r < t.depthOrArrayLayers; r++) for (let a = n; a < n + s - 1; a++) DC(e, c, {
+	for (let r = 0; r < t.depthOrArrayLayers; r++) for (let a = n; a < n + s - 1; a++) D4(e, c, {
 		format: i,
 		filterable: o
-	}, OC(t, a, r), kC(t, a + 1, r, "clear"));
+	}, O4(t, a, r), k4(t, a + 1, r, "clear"));
 	e.queue.submit([c.finish()]);
 }
-function jC(e, t, n, r) {
+function j4(e, t, n, r) {
 	let i = e.createCommandEncoder();
 	for (let e of r) {
 		let r = t.dimension === "3d" ? Math.max(1, t.depthOrArrayLayers >> e) : t.depthOrArrayLayers;
 		for (let a = 0; a < r; a++) i.beginRenderPass({ colorAttachments: [{
-			...kC(t, e, a, "clear"),
+			...k4(t, e, a, "clear"),
 			clearValue: [...n]
 		}] }).end();
 	}
 	e.queue.submit([i.finish()]);
 }
-function MC(e, t, n, r) {
+function M4(e, t, n, r) {
 	let { flipY: i = !1, premultipliedAlpha: a = !1, colorSpace: o = "srgb" } = t.options;
 	e.queue.copyExternalImageToTexture({
 		source: t.source,
@@ -13313,36 +13299,36 @@ function MC(e, t, n, r) {
 		colorSpace: o
 	}, r);
 }
-function NC(e, t, n) {
+function N4(e, t, n) {
 	let r = e.createTexture({
 		size: t.sourceSize,
 		format: n,
 		usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST | GPUTextureUsage.RENDER_ATTACHMENT
 	});
-	return MC(e, t, { texture: r }, t.sourceSize), r;
+	return M4(e, t, { texture: r }, t.sourceSize), r;
 }
-function PC(e) {
+function P4(e) {
 	return e.endsWith("-srgb") ? e : e.endsWith("8unorm") ? "rgba8unorm" : "rgba16float";
 }
-function FC(e, t, n) {
-	let r = (e) => !e.channel && vC(e.sourceSize, e.size), i = /* @__PURE__ */ new Map();
-	for (let a of n) r(a) && t.dimension === "2d" ? MC(e, a, {
+function F4(e, t, n) {
+	let r = (e) => !e.channel && v4(e.sourceSize, e.size), i = /* @__PURE__ */ new Map();
+	for (let a of n) r(a) && t.dimension === "2d" ? M4(e, a, {
 		texture: t,
 		mipLevel: a.mipLevel,
 		origin: a.origin
 	}, a.size) : i.set(a.source, [...i.get(a.source) ?? [], a]);
 	for (let n of i.values()) {
 		let i = e.createCommandEncoder(), a;
-		for (let o of n) r(o) ? (a ??= NC(e, o, t.format), i.copyTextureToTexture({ texture: a }, {
+		for (let o of n) r(o) ? (a ??= N4(e, o, t.format), i.copyTextureToTexture({ texture: a }, {
 			texture: t,
 			mipLevel: o.mipLevel,
 			origin: o.origin
-		}, [...o.size, 1])) : (a ??= NC(e, o, PC(t.format)), DC(e, i, {
+		}, [...o.size, 1])) : (a ??= N4(e, o, P4(t.format)), D4(e, i, {
 			format: t.format,
 			filterable: !0,
 			filter: o.options.filter,
 			channel: o.channel
-		}, a.createView(), kC(t, o.mipLevel, o.origin.z, "load"), [
+		}, a.createView(), k4(t, o.mipLevel, o.origin.z, "load"), [
 			o.origin.x,
 			o.origin.y,
 			...o.size
@@ -13350,23 +13336,23 @@ function FC(e, t, n) {
 		e.queue.submit([i.finish()]), a?.destroy();
 	}
 }
-function IC(e) {
+function I4(e) {
 	return {
 		dimension: e.dimension ?? "2d",
-		sampleType: rC(e.format).channelType,
+		sampleType: r4(e.format).channelType,
 		multisampled: (e.sampleCount ?? 1) !== 1
 	};
 }
-function LC(e, t, n) {
-	return new BC(e, t, n);
+function L4(e, t, n) {
+	return new B4(e, t, n);
 }
-function RC(e) {
+function R4(e) {
 	return e?.resourceType === "texture" && !!e[y];
 }
-function zC(e) {
+function z4(e) {
 	return e?.resourceType === "texture-view" && !!e[y];
 }
-var BC = class {
+var B4 = class {
 	[y];
 	[b];
 	resourceType = "texture";
@@ -13386,7 +13372,7 @@ var BC = class {
 			usages: [],
 			raw: n,
 			label: void 0
-		}, this.#e = rC(e.format), this[y] = {
+		}, this.#e = r4(e.format), this[y] = {
 			root: t,
 			materialize: () => {
 				if (this.#t) throw Error("This texture has been destroyed");
@@ -13433,16 +13419,16 @@ var BC = class {
 			texture: this,
 			descriptor: n
 		};
-		return e === "render" ? new UC({
+		return e === "render" ? new U4({
 			...r,
 			schema: e
-		}) : new VC({
+		}) : new V4({
 			...r,
-			schema: e ?? Ko(IC(this.props))
+			schema: e ?? Ko(I4(this.props))
 		});
 	}
 	#r(e = 0) {
-		let { extent: t, dataLayout: n } = hC(mC(this.props, e), this.#e);
+		let { extent: t, dataLayout: n } = h4(m4(this.props, e), this.#e);
 		if (!n) throw Error(`Cannot clear texture with format '${this.props.format}': this format has no defined byte layout.`);
 		let { bytesPerRow: r, rowsPerImage: i, byteSize: a } = n;
 		this[b].device.queue.writeTexture({
@@ -13458,7 +13444,7 @@ var BC = class {
 		if (typeof e != "object") for (let t of n(e)) this.#r(t);
 		else {
 			if (!this.usableAsRender) throw Error("texture.clear(color) requires 'render' usage. Add it via the $usage('render') method.");
-			jC(this[b].device, this[y].materialize(), e, n(t));
+			j4(this[b].device, this[y].materialize(), e, n(t));
 		}
 	}
 	generateMipmaps(e = 0, t) {
@@ -13466,7 +13452,7 @@ var BC = class {
 		let n = t ?? (this.props.mipLevelCount ?? 1) - e;
 		if (!(n <= 1)) {
 			if (e >= (this.props.mipLevelCount ?? 1)) throw Error(`Base mip level ${e} is out of range. Texture has ${this.props.mipLevelCount ?? 1} mip levels.`);
-			AC(this[b].device, this[y].materialize(), e, n);
+			A4(this[b].device, this[y].materialize(), e, n);
 		}
 	}
 	write(e, t = {}) {
@@ -13475,11 +13461,11 @@ var BC = class {
 			return;
 		}
 		if (!this.usableAsRender) throw Error("texture.write(...) with image sources requires 'render' usage. Add it via the $usage('render') method.");
-		let n = t, r = Array.isArray(e) ? e : [e], i = n.origin?.[2] ?? 0, a = mC(this.props, n.mipLevel ?? 0)[2];
-		FC(this[b].device, this[y].materialize(), r.slice(0, a - i).map((e, t) => yC(this.props, e, n, i + t)));
+		let n = t, r = Array.isArray(e) ? e : [e], i = n.origin?.[2] ?? 0, a = m4(this.props, n.mipLevel ?? 0)[2];
+		F4(this[b].device, this[y].materialize(), r.slice(0, a - i).map((e, t) => y4(this.props, e, n, i + t)));
 	}
 	async writeAsync(e, t = {}) {
-		let [n, r] = gC(this.props, t), i = await createImageBitmap(e, t.fit === "stretch" ? {
+		let [n, r] = g4(this.props, t), i = await createImageBitmap(e, t.fit === "stretch" ? {
 			resizeWidth: n,
 			resizeHeight: r,
 			resizeQuality: t.filter === "nearest" ? "pixelated" : "high"
@@ -13491,7 +13477,7 @@ var BC = class {
 		}
 	}
 	#i(e, t) {
-		let n = t.mipLevel ?? 0, [r, i, a] = mC(this.props, n), o = pC(t.origin), s = t.size?.[0] ?? r - o.x, c = t.size?.[1] ?? i - o.y, l = t.size?.[2] ?? a - o.z, { extent: u, dataLayout: d } = hC([
+		let n = t.mipLevel ?? 0, [r, i, a] = m4(this.props, n), o = p4(t.origin), s = t.size?.[0] ?? r - o.x, c = t.size?.[1] ?? i - o.y, l = t.size?.[2] ?? a - o.z, { extent: u, dataLayout: d } = h4([
 			s,
 			c,
 			l
@@ -13517,7 +13503,7 @@ var BC = class {
 	copyFrom(e, t) {
 		if (e.props.format !== this.props.format) throw Error(`Texture format mismatch. Source texture has format ${e.props.format}, target texture has format ${this.props.format}`);
 		if (!t && (e.props.size[0] !== this.props.size[0] || (e.props.size[1] ?? 1) !== (this.props.size[1] ?? 1) || (e.props.size[2] ?? 1) !== (this.props.size[2] ?? 1))) throw Error(`Texture size mismatch. Source texture has size ${e.props.size.join("x")}, target texture has size ${this.props.size.join("x")}. Pass copy options to copy a region.`);
-		let n = t?.sourceMipLevel ?? 0, r = pC(t?.sourceOrigin), { extent: i } = hC(mC(e.props, n), this.#e), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(this[b].device.createCommandEncoder(), "commandEncoder");
+		let n = t?.sourceMipLevel ?? 0, r = p4(t?.sourceOrigin), { extent: i } = h4(m4(e.props, n), this.#e), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(this[b].device.createCommandEncoder(), "commandEncoder");
 		a.copyTextureToTexture({
 			texture: e[y].materialize(),
 			mipLevel: n,
@@ -13525,7 +13511,7 @@ var BC = class {
 		}, {
 			texture: this[y].materialize(),
 			mipLevel: t?.mipLevel ?? 0,
-			origin: pC(t?.origin)
+			origin: p4(t?.origin)
 		}, [
 			t?.size?.[0] ?? i[0] - r.x,
 			t?.size?.[1] ?? i[1] - r.y,
@@ -13541,7 +13527,7 @@ var BC = class {
 	destroy() {
 		this.#t || (this.#t = !0, this.#n && this[b].raw?.destroy());
 	}
-}, VC = class {
+}, V4 = class {
 	[y];
 	[b];
 	resourceType = "texture-view";
@@ -13584,7 +13570,7 @@ var BC = class {
 			[T]: _n,
 			[E]: (e) => e.resolve(this),
 			toString: () => `${this.toString()}.$`
-		}, eb), this.#e;
+		}, ev), this.#e;
 	}
 	get $() {
 		if (Fn()) return this[x];
@@ -13610,7 +13596,7 @@ var BC = class {
 			init: void 0
 		});
 	}
-}, HC = class {
+}, H4 = class {
 	[y] = { unwrap: void 0 };
 	resourceType = "texture-view";
 	#e;
@@ -13637,7 +13623,7 @@ var BC = class {
 			[T]: _n,
 			[E]: (e) => e.resolve(this),
 			toString: () => `${this.toString()}.$`
-		}, eb), this.#t;
+		}, ev), this.#t;
 	}
 	get $() {
 		if (Fn()) return this[x];
@@ -13646,7 +13632,7 @@ var BC = class {
 	$name(e) {
 		return Qe(this, e), this;
 	}
-}, UC = class {
+}, U4 = class {
 	[y];
 	[b];
 	resourceType = "texture-view";
@@ -13669,20 +13655,20 @@ var BC = class {
 		return this[b].descriptor ?? {};
 	}
 };
-function WC(e) {
+function W4(e) {
 	return !!e?.usableAsSampled;
 }
-var GC = class e extends Error {
+var G4 = class e extends Error {
 	constructor(t) {
 		super(`Resource '${A(t) ?? "<unnamed>"}' cannot be bound as 'sampled'. Use .$usage('sampled') to allow it.`), Object.setPrototypeOf(this, e.prototype);
 	}
-}, KC = class e {
+}, K4 = class e {
 	[y];
 	usage;
 	dataType;
 	#e;
 	static {
-		e.prototype.resourceType = "laid-out-buffer", nb(rb(e.prototype, {
+		e.prototype.resourceType = "laid-out-buffer", nv(rv(e.prototype, {
 			asString() {
 				return `${this.usage}:${A(this) ?? "<unnamed>"}`;
 			},
@@ -13710,28 +13696,28 @@ var GC = class e extends Error {
 		this[y] = { dataType: t }, this.usage = e, this.dataType = t, this.#e = n, Qe(this, n.key);
 	}
 };
-function qC(e) {
-	return new ew({ ...e });
+function q4(e) {
+	return new e3({ ...e });
 }
-function JC(e) {
+function J4(e) {
 	return !!e && e.resourceType === "bind-group-layout";
 }
-function YC(e) {
+function Y4(e) {
 	return !!e && e.resourceType === "bind-group";
 }
-var XC = class e extends Error {
+var X4 = class e extends Error {
 	constructor(t, n) {
 		super(`Bind group '${t ?? "<unnamed>"}' is missing a required binding '${n}'`), Object.setPrototypeOf(this, e.prototype);
 	}
-}, ZC = ["compute", "fragment"], QC = [
+}, Z4 = ["compute", "fragment"], Q4 = [
 	"compute",
 	"vertex",
 	"fragment"
 ];
-function $C(e) {
-	return e.visibility ? e.visibility : "storage" in e && e.access === "mutable" || "storageTexture" in e && e.storageTexture.access !== "read-only" ? ZC : QC;
+function $4(e) {
+	return e.visibility ? e.visibility : "storage" in e && e.access === "mutable" || "storageTexture" in e && e.storageTexture.access !== "read-only" ? Z4 : Q4;
 }
-var ew = class {
+var e3 = class {
 	[y];
 	[b];
 	resourceType = "bind-group-layout";
@@ -13760,14 +13746,14 @@ var ew = class {
 				key: r,
 				idx: n
 			}, a;
-			if (t[r] = i, "uniform" in i && (a = new KC("uniform", i.uniform, e)), "storage" in i) {
+			if (t[r] = i, "uniform" in i && (a = new K4("uniform", i.uniform, e)), "storage" in i) {
 				let n = "type" in i.storage ? i.storage : i.storage(0);
-				a = new KC(i.access ?? "readonly", n, e), t[r] = {
+				a = new K4(i.access ?? "readonly", n, e), t[r] = {
 					...i,
 					storage: n
 				};
 			}
-			"texture" in i && (a = new HC(i.texture, e)), "storageTexture" in i && (a = new HC(i.storageTexture, e)), "externalTexture" in i && (a = new ZS(i.externalTexture, e)), "sampler" in i && (a = new YS(i.sampler === "comparison" ? ms() : ps(), e)), St(a !== void 0, "Internal error, expected item to be defined"), Object.defineProperty(this.$, r, { get: () => a.$ }), this[y].push(a), n++;
+			"texture" in i && (a = new H4(i.texture, e)), "storageTexture" in i && (a = new H4(i.storageTexture, e)), "externalTexture" in i && (a = new Z2(i.externalTexture, e)), "sampler" in i && (a = new Y2(i.sampler === "comparison" ? ms() : ps(), e)), St(a !== void 0, "Internal error, expected item to be defined"), Object.defineProperty(this.$, r, { get: () => a.$ }), this[y].push(a), n++;
 		}
 	}
 	toString() {
@@ -13787,7 +13773,7 @@ var ew = class {
 			label: A(this) ?? "<unnamed>",
 			entries: Object.values(this.entries).map((e, t) => {
 				if (e === null) return null;
-				let n = $C(e), r = {
+				let n = $4(e), r = {
 					binding: t,
 					visibility: 0
 				};
@@ -13813,7 +13799,7 @@ var ew = class {
 			}).filter((e) => e !== null)
 		});
 	}
-}, tw = class {
+}, t3 = class {
 	[y];
 	[b];
 	resourceType = "bind-group";
@@ -13829,7 +13815,7 @@ var ew = class {
 			let t = this[b];
 			return t.raw ||= (St(e, "Cannot unwrap a bind group created outside of a root."), e.unwrap(this)), t.raw;
 		} }, !r) {
-			for (let e of Object.keys(t.entries)) if (t.entries[e] !== null && !(e in n)) throw new XC(A(t), e);
+			for (let e of Object.keys(t.entries)) if (t.entries[e] !== null && !(e in n)) throw new X4(A(t), e);
 		}
 	}
 	get layout() {
@@ -13851,7 +13837,7 @@ var ew = class {
 					if (wn(i)) {
 						if (!Tn(i)) throw new Et(i);
 						t = { buffer: e.unwrap(i) };
-					} else t = FS(i) ? { buffer: e.unwrap(i) } : { buffer: i };
+					} else t = F2(i) ? { buffer: e.unwrap(i) } : { buffer: i };
 					return {
 						binding: r,
 						resource: t
@@ -13860,9 +13846,9 @@ var ew = class {
 				if ("storage" in n) {
 					let t;
 					if (wn(i)) {
-						if (!En(i)) throw new NS(i);
+						if (!En(i)) throw new N2(i);
 						t = { buffer: e.unwrap(i) };
-					} else IS(i) || LS(i) ? (St(n.access === "mutable" == (i.resourceType === "mutable"), "Invalid buffer access mode."), t = { buffer: e.unwrap(i) }) : t = { buffer: i };
+					} else I2(i) || L2(i) ? (St(n.access === "mutable" == (i.resourceType === "mutable"), "Invalid buffer access mode."), t = { buffer: e.unwrap(i) }) : t = { buffer: i };
 					return {
 						binding: r,
 						resource: t
@@ -13870,10 +13856,10 @@ var ew = class {
 				}
 				if ("texture" in n) {
 					let t;
-					if (RC(i)) {
-						if (!WC(i)) throw new GC(i);
+					if (R4(i)) {
+						if (!W4(i)) throw new G4(i);
 						t = e.unwrap(i.createView(n.texture));
-					} else t = zC(i) ? e.unwrap(i) : i;
+					} else t = z4(i) ? e.unwrap(i) : i;
 					return {
 						binding: r,
 						resource: t
@@ -13881,16 +13867,16 @@ var ew = class {
 				}
 				if ("storageTexture" in n) {
 					let t;
-					if (RC(i)) {
-						if (!En(i)) throw new NS(i);
+					if (R4(i)) {
+						if (!En(i)) throw new N2(i);
 						t = e.unwrap(i.createView(n.storageTexture));
-					} else t = zC(i) ? e.unwrap(i) : i;
+					} else t = z4(i) ? e.unwrap(i) : i;
 					return {
 						binding: r,
 						resource: t
 					};
 				}
-				if ("sampler" in n) return JS(i) || qS(i) ? {
+				if ("sampler" in n) return J2(i) || q2(i) ? {
 					binding: r,
 					resource: e.unwrap(i)
 				} : {
@@ -13899,10 +13885,10 @@ var ew = class {
 				};
 				if ("externalTexture" in n) {
 					let t;
-					if (RC(i)) {
-						if (!WC(i)) throw new GC(i);
+					if (R4(i)) {
+						if (!W4(i)) throw new G4(i);
 						t = e.unwrap(i.createView($o(), { mipLevelCount: 1 }));
-					} else t = zC(i) ? e.unwrap(i) : i;
+					} else t = z4(i) ? e.unwrap(i) : i;
 					return {
 						binding: r,
 						resource: t
@@ -13912,25 +13898,25 @@ var ew = class {
 			}).filter((e) => e !== null)
 		});
 	}
-}, nw = [
+}, n3 = [
 	"compute",
 	"vertex",
 	"fragment"
 ];
-function rw(e, t) {
-	let n = Object.values(e).flatMap((e) => Object.values(e.entries)).filter((e) => e !== null), r = (e) => nw.map((t) => ({
+function r3(e, t) {
+	let n = Object.values(e).flatMap((e) => Object.values(e.entries)).filter((e) => e !== null), r = (e) => n3.map((t) => ({
 		stage: t,
-		count: n.filter((n) => e in n && $C(n).includes(t)).length
+		count: n.filter((n) => e in n && $4(n).includes(t)).length
 	})).reduce((e, t) => t.count > e.count ? t : e), i = r("uniform"), a = r("storage");
 	i.count > t.maxUniformBuffersPerShaderStage && Be.warn("webgpu-limits-exceeded", `Number of uniform buffers visible to the ${i.stage} stage (${i.count}) exceeds maxUniformBuffersPerShaderStage (${t.maxUniformBuffersPerShaderStage}). Consider:
 1. Grouping some of the uniforms into one using 'd.struct',
 2. Increasing the limit when requesting a device or creating a root.`), a.count > t.maxStorageBuffersPerShaderStage && Be.warn("webgpu-limits-exceeded", `Number of storage buffers visible to the ${a.stage} stage (${a.count}) exceeds maxStorageBuffersPerShaderStage (${t.maxStorageBuffersPerShaderStage}).`);
 }
-var iw = class {}, aw = /* @__PURE__ */ new Set(), ow = class {
+var i3 = class {}, a3 = /* @__PURE__ */ new Set(), o3 = class {
 	#e = /* @__PURE__ */ new Map();
 	#t = /* @__PURE__ */ new Map();
 	get(e) {
-		return this.#e.get(e) ?? aw;
+		return this.#e.get(e) ?? a3;
 	}
 	entries() {
 		return this.#e.entries();
@@ -13951,18 +13937,18 @@ var iw = class {}, aw = /* @__PURE__ */ new Set(), ow = class {
 			this.#t.set(e, r);
 		}
 	}
-}, sw = new iw();
-function cw(e, t) {
+}, s3 = new i3();
+function c3(e, t) {
 	let n = t.filter((t) => t.binding === e).map((e) => e.entryStage);
 	return n.length === 0 || n.includes("none") ? e.layoutEntry : {
 		...e.layoutEntry,
-		visibility: nw.filter((e) => n.includes(e))
+		visibility: n3.filter((e) => n.includes(e))
 	};
 }
-function lw(e) {
-	return new uw(e);
+function l3(e) {
+	return new u3(e);
 }
-var uw = class {
+var u3 = class {
 	[y] = !0;
 	[b];
 	resourceType = "slot";
@@ -13988,24 +13974,24 @@ var uw = class {
 	get [x]() {
 		let e = Mn();
 		if (!e) throw Error("Cannot access tgpu.slot's value outside of resolution.");
-		return tb(e.unwrap(this));
+		return tv(e.unwrap(this));
 	}
 	get $() {
 		return this[x];
 	}
-}, dw = lw(null);
-function* fw(e) {
+}, d3 = l3(null);
+function* f3(e) {
 	let t = 0;
 	for (;;) e.has(t) || (yield t), t++;
 }
-function pw(e, t) {
-	return new mw("private", e, t);
+function p3(e, t) {
+	return new m3("private", e, t);
 }
-var mw = class e {
+var m3 = class e {
 	[b];
 	static {
 		let t = e.prototype;
-		t.resourceType = "var", t[y] = {}, nb(rb(t, {
+		t.resourceType = "var", t[y] = {}, nv(rv(t, {
 			asString() {
 				return `var:${A(this) ?? "<unnamed>"}`;
 			},
@@ -14053,8 +14039,8 @@ var mw = class e {
 		return Qe(this, e), this;
 	}
 };
-function hw() {
-	let e = pw(M, 0).$name("dataBlockIndex"), t = pw(M, 0).$name("dataByteIndex"), n = lw().$name("dataBuffer"), r = z([], M)`() {
+function h3() {
+	let e = p3(M, 0).$name("dataBlockIndex"), t = p3(M, 0).$name("dataByteIndex"), n = l3().$name("dataBuffer"), r = z([], M)`() {
   let i = dataByteIndex;
   dataByteIndex = dataByteIndex + 1u;
   return i;
@@ -14196,34 +14182,34 @@ function hw() {
 		serializerMap: a
 	};
 }
-var gw;
-function _w() {
-	return gw ||= hw(), gw;
+var g3;
+function _3() {
+	return g3 ||= h3(), g3;
 }
-function vw(e) {
+function v3(e) {
 	return `(${e.map((e, t) => `_arg_${t}`).join(", ")})`;
 }
-function yw(e, t) {
-	let { serializerMap: n, dataBufferSlot: r } = _w(), i = n[e.type];
+function y3(e, t) {
+	let { serializerMap: n, dataBufferSlot: r } = _3(), i = n[e.type];
 	if (i) return i.with(r, t);
 	if (Se(e)) {
-		let n = Object.keys(e.propTypes), r = bw(Object.values(e.propTypes), t);
+		let n = Object.keys(e.propTypes), r = b3(Object.values(e.propTypes), t);
 		return z([e])`(arg) {\n  propsSerializer(${n.map((e) => `arg.${e}`).join(", ")});\n}`.$uses({ propsSerializer: r }).$name(`${A(e) ?? "struct"}Serializer`);
 	}
 	if (xe(e)) {
-		let n = e.elementType, r = e.elementCount, i = yw(n, t);
+		let n = e.elementType, r = e.elementCount, i = y3(n, t);
 		return z([e])`(arg) {\n${Array.from({ length: r }, (e, t) => `  elementSerializer(arg[${t}]);`).join("\n")}\n}`.$uses({ elementSerializer: i }).$name("arraySerializer");
 	}
 	throw Error(`Cannot serialize data of type ${e.type}`);
 }
-function bw(e, t) {
+function b3(e, t) {
 	let n = {};
-	return (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z(e), "shell"))`${vw(e)} {\n${e.map((e, r) => (n[`serializer${r}`] = yw(e, t), `  serializer${r}(_arg_${r});`)).join("\n")}\n}`.$uses(n).$name("compoundSerializer");
+	return (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z(e), "shell"))`${v3(e)} {\n${e.map((e, r) => (n[`serializer${r}`] = y3(e, t), `  serializer${r}(_arg_${r});`)).join("\n")}\n}`.$uses(n).$name("compoundSerializer");
 }
-function xw(e, t, n, r, i) {
+function x3(e, t, n, r, i) {
 	let a = t.map(Vo).reduce((e, t) => e + t, 0);
 	if (a > i.logSizeLimit) throw Error(`Logged data needs to fit in ${i.logSizeLimit} bytes (one of the logs requires ${a} bytes). Consider increasing the limit by passing appropriate options to tgpu.init().`);
-	let { dataBlockIndex: o, dataByteIndex: s } = _w(), c = bw(t, n).$name(`log${e}serializer`), l = vw(t);
+	let { dataBlockIndex: o, dataByteIndex: s } = _3(), c = b3(t, n).$name(`log${e}serializer`), l = v3(t);
 	return z(t)`${l} {
   dataBlockIndex = atomicAdd(&indexBuffer, 1);
   if (dataBlockIndex >= ${i.logCountLimit}) {
@@ -14241,16 +14227,16 @@ function xw(e, t, n, r, i) {
 		compoundSerializer: c
 	}).$name(`log${e}`);
 }
-var Sw = {
+var S3 = {
 	logCountLimit: 64,
 	logSizeLimit: 252,
 	messagePrefix: " GPU "
-}, Cw = j("/* console.log() */", ne, "runtime"), ww = class {
+}, C3 = j("/* console.log() */", ne, "runtime"), w3 = class {
 	get logResources() {}
 	generateLog() {
-		return Cw;
+		return C3;
 	}
-}, Tw = class {
+}, T3 = class {
 	#e;
 	#t;
 	#n = 1;
@@ -14258,7 +14244,7 @@ var Sw = {
 	#i;
 	constructor(e) {
 		this.#e = {
-			...Sw,
+			...S3,
 			...e[y].logOptions
 		}, this.#t = /* @__PURE__ */ new Map();
 		let t = (/* @__PURE__ */ go({
@@ -14268,12 +14254,12 @@ var Sw = {
 		this.#i = e.createMutable(Uo(t, this.#e.logCountLimit)).$name("dataBuffer"), this.#r = e.createMutable(ys(M)).$name("indexBuffer");
 	}
 	generateLog(e, t, n) {
-		if (dw.$ === "vertex") return Cw;
+		if (d3.$ === "vertex") return C3;
 		let r = this.#n++, i = n.map((t) => {
 			if (t.dataType === Jt) return t;
 			let n = mr(e, [t], [Rt(t.dataType)])?.[0];
 			return St(n, `Internal error. Expected type ${t.dataType} to be convertible to ${Rt(t.dataType)}`), n;
-		}).map(Fr), a = i.filter((e) => e.dataType !== Jt), o = xw(r, a.map((e) => e.dataType), this.#i, this.#r, this.#e), s = j(Ln`${e.resolve(o).value}(${a})`, ne, "runtime");
+		}).map(Fr), a = i.filter((e) => e.dataType !== Jt), o = x3(r, a.map((e) => e.dataType), this.#i, this.#r, this.#e), s = j(Ln`${e.resolve(o).value}(${a})`, ne, "runtime");
 		return this.#t.set(r, {
 			op: t,
 			argTypes: i.map((e) => e?.dataType === Jt ? e?.value : e?.dataType)
@@ -14288,10 +14274,10 @@ var Sw = {
 		};
 	}
 };
-function Ew(e) {
+function E3(e) {
 	return e?.resourceType === "shellless-impl";
 }
-function Dw(e, t) {
+function D3(e, t) {
 	let n = Fc(t, "normal");
 	return {
 		[y]: !0,
@@ -14306,25 +14292,25 @@ function Dw(e, t) {
 		}
 	};
 }
-var Ow = RegExp(`[${[...wc].join("")}]+`, "ug"), kw = /[.\p{XID_Continue}]/u;
-function Aw(e) {
-	let t = Mw(e).split(Ow).filter((e) => e !== ""), n = "";
+var O3 = RegExp(`[${[...wc].join("")}]+`, "ug"), k3 = /[.\p{XID_Continue}]/u;
+function A3(e) {
+	let t = M3(e).split(O3).filter((e) => e !== ""), n = "";
 	for (let e = 0; e < t.length; e++) {
 		let r = t[e], i = t[e + 1];
-		St(r), n += r, jw(r, i) && (n += " ");
+		St(r), n += r, j3(r, i) && (n += " ");
 	}
 	return n;
 }
-function jw(e, t) {
+function j3(e, t) {
 	if (t === void 0) return !1;
 	let n = e.at(-1), r = t.at(0);
-	return St(n?.length === 1 && r?.length === 1, "Expected tokens during minification to not be empty."), !!(kw.test(n) && kw.test(r) || [
+	return St(n?.length === 1 && r?.length === 1, "Expected tokens during minification to not be empty."), !!(k3.test(n) && k3.test(r) || [
 		"//",
 		"/*",
 		"*/"
 	].includes(`${n}${r}`));
 }
-function Mw(e) {
+function M3(e) {
 	let t = "", n = 0, r = 0;
 	for (; r < e.length;) if (e.startsWith("//", r)) {
 		for (t += `${e.slice(n, r)} `, r += 2; r < e.length && !Cc.has(e.charAt(r));) r += 1;
@@ -14341,7 +14327,7 @@ function Mw(e) {
 	}
 	return t + e.slice(n);
 }
-var Nw = "#CATCHALL#", Pw = class {
+var N3 = "#CATCHALL#", P3 = class {
 	_stack = [];
 	_itemDepth = 0;
 	get itemDepth() {
@@ -14488,7 +14474,7 @@ var Nw = "#CATCHALL#", Pw = class {
 		}
 		throw Error("No block scope found to clear externals in.");
 	}
-}, Fw = [
+}, F3 = [
 	"",
 	"  ",
 	"    ",
@@ -14498,10 +14484,10 @@ var Nw = "#CATCHALL#", Pw = class {
 	"            ",
 	"              ",
 	"                "
-], Iw = Fw.length - 1, Lw = class {
+], I3 = F3.length - 1, L3 = class {
 	identLevel = 0;
 	get pre() {
-		return Fw[this.identLevel] ?? Fw[Iw].repeat(this.identLevel / Iw) + Fw[this.identLevel % Iw];
+		return F3[this.identLevel] ?? F3[I3].repeat(this.identLevel / I3) + F3[this.identLevel % I3];
 	}
 	indent() {
 		let e = this.pre;
@@ -14520,7 +14506,7 @@ var Nw = "#CATCHALL#", Pw = class {
 		}
 	}
 };
-function Rw(e, t, n = "argument") {
+function R3(e, t, n = "argument") {
 	let r = !1;
 	return {
 		name: e,
@@ -14531,16 +14517,16 @@ function Rw(e, t, n = "argument") {
 		}
 	};
 }
-function zw(e, t) {
+function z3(e, t) {
 	return () => {
 		let n = e();
-		if (n) return Xy(n, t);
+		if (n) return X0(n, t);
 	};
 }
-var Bw = class {
+var B3 = class {
 	#e;
-	_indentController = new Lw();
-	_itemStateStack = new Pw();
+	_indentController = new L3();
+	_itemStateStack = new P3();
 	#t = [];
 	_declarations = [];
 	_varyingLocations;
@@ -14554,13 +14540,13 @@ var Bw = class {
 	bindGroupLayoutsToPlaceholderMap = /* @__PURE__ */ new Map();
 	_nextFreeLayoutPlaceholderIdx = 0;
 	fixedBindings = [];
-	#i = new ow();
+	#i = new o3();
 	enableExtensions;
 	expectedType;
 	#a;
 	#o = 0;
 	constructor(e) {
-		this.enableExtensions = e.enableExtensions, this.#r = e.root ? new Tw(e.root) : new ww(), this.#e = e.namespace[y], this.gen = e.shaderGenerator ?? new SS(), this.gen.initGenerator(this);
+		this.enableExtensions = e.enableExtensions, this.#r = e.root ? new T3(e.root) : new w3(), this.#e = e.namespace[y], this.gen = e.shaderGenerator ?? new S2(), this.gen.initGenerator(this);
 	}
 	registerImmediate(e) {
 		if (this.#a !== void 0 && this.#a !== e) throw Error(`Cannot use both immediate variables '${A(this.#a) ?? "<unnamed>"}' and '${A(e) ?? "<unnamed>"}' in a single shader. At most one immediate variable is allowed per resolution.`);
@@ -14614,7 +14600,7 @@ var Bw = class {
 		return this._indentController.dedent();
 	}
 	getDedented(e) {
-		return e.replaceAll(`\n${Fw[1]}`, "\n").replaceAll(RegExp(`^${Fw[1]}`, "g"), "");
+		return e.replaceAll(`\n${F3[1]}`, "\n").replaceAll(RegExp(`^${F3[1]}`, "g"), "");
 	}
 	withResetIndentLevel(e) {
 		return this._indentController.withResetLevel(e);
@@ -14654,44 +14640,44 @@ var Bw = class {
 			this._itemStateStack.pushBlockScope();
 			let n = [];
 			if (e.entryInput) {
-				let { dataSchema: r, positionalArgs: i } = e.entryInput, a = e.params[0], o = r ? Rw(this.makeUniqueIdentifier("_arg_0", "block"), r) : void 0;
+				let { dataSchema: r, positionalArgs: i } = e.entryInput, a = e.params[0], o = r ? R3(this.makeUniqueIdentifier("_arg_0", "block"), r) : void 0;
 				if (o && n.push(o), a?.type === it.destructuredObject) for (let { name: e, alias: r } of a.props) {
 					let a = i.find((t) => t.schemaKey === e);
 					if (a) {
-						let e = Rw(this.makeUniqueIdentifier(r, "block"), a.type);
+						let e = R3(this.makeUniqueIdentifier(r, "block"), a.type);
 						n.push(e), t.argAccess[r] = e.access;
-					} else o && (t.argAccess[r] = zw(o.access, e));
+					} else o && (t.argAccess[r] = z3(o.access, e));
 				}
 				else if (a?.type === it.identifier) {
 					let e = [];
 					for (let t of i) {
-						let r = Rw(this.makeUniqueIdentifier(t.schemaKey, "block"), t.type);
+						let r = R3(this.makeUniqueIdentifier(t.schemaKey, "block"), t.type);
 						n.push(r), e.push({
 							schemaKey: t.schemaKey,
 							arg: r.access
 						});
 					}
-					let r = new Uy(o?.access, e);
+					let r = new U0(o?.access, e);
 					t.argAccess[a.name] = () => j("N/A", r, "argument");
 				} else for (let e of i) {
-					let r = this.makeUniqueIdentifier(`_arg_${e.schemaKey}`, "block"), i = Rw(r, e.type);
+					let r = this.makeUniqueIdentifier(`_arg_${e.schemaKey}`, "block"), i = R3(r, e.type);
 					n.push(i), t.argAccess[r] = i.access;
 				}
 			} else for (let [r, i] of e.argTypes.entries()) {
 				let a = e.params[r], o = Ce(i) ? i.addressSpace === "storage" ? i.access === "read" ? "readonly" : "mutable" : i.addressSpace : "argument";
 				switch (a?.type) {
 					case it.identifier: {
-						let e = Rw(this.makeUniqueIdentifier(a.name, "block"), i, o);
+						let e = R3(this.makeUniqueIdentifier(a.name, "block"), i, o);
 						n.push(e), t.argAccess[a.name] = e.access;
 						break;
 					}
 					case it.destructuredObject: {
-						let e = Rw(this.makeUniqueIdentifier(`_arg_${r}`, "block"), i, o);
+						let e = R3(this.makeUniqueIdentifier(`_arg_${r}`, "block"), i, o);
 						n.push(e);
-						for (let { name: n, alias: r } of a.props) t.argAccess[r] = zw(e.access, n);
+						for (let { name: n, alias: r } of a.props) t.argAccess[r] = z3(e.access, n);
 						break;
 					}
-					case void 0: i instanceof Hy || n.push({
+					case void 0: i instanceof H0 || n.push({
 						name: this.makeUniqueIdentifier(`_arg_${r}`, "block"),
 						access: () => {
 							throw Error("Unreachable: Accessing an argument that wasn't named in the function signature");
@@ -14709,7 +14695,7 @@ var Bw = class {
 				body: e.body,
 				determineReturnType: () => {
 					if (r) return r;
-					if (r = e.returnType, r instanceof Hy && (r = Se(t.reportedReturnTypes.values().next().value) ? r.completeStruct : void 0), !r) {
+					if (r = e.returnType, r instanceof H0 && (r = Se(t.reportedReturnTypes.values().next().value) ? r.completeStruct : void 0), !r) {
 						let n = [...t.reportedReturnTypes];
 						if (n.length === 0) r = ne;
 						else {
@@ -14717,7 +14703,7 @@ var Bw = class {
 							e && !e.hasImplicitConversions && (r = e.targetType);
 						}
 						if (!r) throw Error(`Expected function to have a single return type, got [${n.join(", ")}]. Cast explicitly to the desired type.`);
-						r = Pr(r), (e.functionType === "vertex" || e.functionType === "fragment") && (r = Ry(r));
+						r = Pr(r), (e.functionType === "vertex" || e.functionType === "fragment") && (r = R0(r));
 					}
 					return r;
 				}
@@ -14749,11 +14735,11 @@ var Bw = class {
 			layoutEntry: e,
 			resource: t
 		};
-		return this.fixedBindings.push(r), this.report(sw, {
+		return this.fixedBindings.push(r), this.report(s3, {
 			binding: r,
 			entryStage: "none"
 		}), {
-			group: Nw,
+			group: N3,
 			binding: n
 		};
 	}
@@ -14771,7 +14757,7 @@ var Bw = class {
 			...t,
 			entryStage: e
 		} : t;
-		return this.withSlots([[dw, e]], () => this.withProbeTransform(sw, n, t));
+		return this.withSlots([[d3, e]], () => this.withProbeTransform(s3, n, t));
 	}
 	#s(e) {
 		for (let [t, n] of e.entries()) for (let e of n) this.report(t, e);
@@ -14848,7 +14834,7 @@ var Bw = class {
 		this._itemStateStack.pushItem();
 		try {
 			for (let e of t) if (this.#c(e.slotToValueMap)) return e.probes && this.#s(e.probes), e.result;
-			let n = new ow(), r = this.#i;
+			let n = new o3(), r = this.#i;
 			this.#i = n;
 			let i;
 			try {
@@ -14881,7 +14867,7 @@ var Bw = class {
 			if (!t || t === Jt) throw Error(`Strings cannot be injected into WGSL directly (tried to inject '${e}'). Look for TypeGPU APIs that cover your use-case, or resort to using tgpu['~unstable'].rawCodeSnippet for raw code injection.`);
 			return j(e, t, "runtime");
 		}
-		if ((Hc(e) || Ew(e)) && !un(e)) {
+		if ((Hc(e) || E3(e)) && !un(e)) {
 			if (this.#n.has(e) && !this.#e.memoizedResolves.has(e)) throw Error(`Recursive function ${e} detected. Recursion is not allowed on the GPU.`);
 			this.#n.add(e);
 		}
@@ -14923,10 +14909,10 @@ var Bw = class {
 		return this.#t[this.#t.length - 1] ?? Nn;
 	}
 };
-function Vw(e, t) {
-	let n = new Bw(t), r = (t.config ? n.withSlots(t.config(new Vc([])).bindings, () => n.resolve(e)) : n.resolve(e)).value, i = n.bindGroupLayoutsToPlaceholderMap, a = [], o = fw(new Set([...i.keys()].map((e) => e.index).filter((e) => e !== void 0))), s = [...n.rootProbes.get(sw)], c = n.fixedBindings.map((e, t) => [String(t), cw(e, s)]), l = [], u = c.length > 0 ? (() => {
-		let e = o.next().value, i = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC(Object.fromEntries(c)), "catchallLayout");
-		return a[e] = i, r = r.replaceAll(Nw, String(e)), l.push([Nw, String(e)]), [e, new tw(t.root, i, Object.fromEntries(n.fixedBindings.map((e, t) => [String(t), e.resource])))];
+function V3(e, t) {
+	let n = new B3(t), r = (t.config ? n.withSlots(t.config(new Vc([])).bindings, () => n.resolve(e)) : n.resolve(e)).value, i = n.bindGroupLayoutsToPlaceholderMap, a = [], o = f3(new Set([...i.keys()].map((e) => e.index).filter((e) => e !== void 0))), s = [...n.rootProbes.get(s3)], c = n.fixedBindings.map((e, t) => [String(t), c3(e, s)]), l = [], u = c.length > 0 ? (() => {
+		let e = o.next().value, i = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4(Object.fromEntries(c)), "catchallLayout");
+		return a[e] = i, r = r.replaceAll(N3, String(e)), l.push([N3, String(e)]), [e, new t3(t.root, i, Object.fromEntries(n.fixedBindings.map((e, t) => [String(t), e.resource])))];
 	})() : void 0;
 	for (let [e, t] of i.entries()) {
 		let n = e.index ?? o.next().value;
@@ -14937,9 +14923,9 @@ function Vw(e, t) {
 		name: e,
 		code: l.reduce((e, [t, n]) => e.replaceAll(t, n), t)
 	}));
-	return t.minify && (r = Aw(r), d = d.map((e) => ({
+	return t.minify && (r = A3(r), d = d.map((e) => ({
 		...e,
-		code: Aw(e.code)
+		code: A3(e.code)
 	}))), {
 		code: r,
 		declarations: d,
@@ -14949,38 +14935,49 @@ function Vw(e, t) {
 		usedImmediate: n.usedImmediate
 	};
 }
-function Hw(e) {
+function H3(e) {
+	let t = e;
+	return t?.resourceType === "compute-pipeline" && k(t);
+}
+function U3(e) {
+	let t = e;
+	return t?.resourceType === "render-pipeline" && k(t);
+}
+function W3(e) {
+	return U3(e) || H3(e);
+}
+function G3(e) {
 	let t = e;
 	return t?.resourceType === "command-encoder" && k(t);
 }
-function Uw(e) {
+function K3(e) {
 	let t = e;
 	return (t?.resourceType === "render-pass" || t?.resourceType === "render-bundle-encoder") && k(t);
 }
-function Ww(e) {
+function q3(e) {
 	let t = e;
 	return t?.resourceType === "compute-pass" && k(t);
 }
-function Gw(e) {
+function J3(e) {
 	return typeof e?.getCurrentTexture == "function";
 }
-function Kw(e) {
+function Y3(e) {
 	let t = e;
 	return !k(t) && typeof t?.beginRenderPass == "function" && typeof t?.beginComputePass == "function";
 }
-function qw(e) {
+function X3(e) {
 	let t = e;
 	return !k(t) && typeof t?.dispatchWorkgroups == "function" && t?.beginRenderPass === void 0;
 }
-function Jw(e) {
+function Z3(e) {
 	let t = e;
 	return !k(t) && typeof t?.executeBundles == "function" && typeof t?.draw == "function";
 }
-function Yw(e) {
+function Q3(e) {
 	let t = e;
 	return !k(t) && typeof t?.draw == "function" && typeof t?.finish == "function" && t?.executeBundles === void 0 && t?.beginRenderPass === void 0 && t?.dispatchWorkgroups === void 0;
 }
-var Xw = class {
+var $3 = class {
 	cache = /* @__PURE__ */ new Map();
 	get(e, t) {
 		let n = et(e);
@@ -14998,35 +14995,97 @@ var Xw = class {
 			let e = i.find((e) => e.argTypes.length === r.length && e.argTypes.every((e, t) => tc(e, r[t])));
 			if (e) return e;
 		} else i = [], this.cache.set(e, i);
-		let a = Dw(r, e);
+		let a = D3(r, e);
 		return i.push(a), a;
 	}
-}, Zw = class {
+}, e6 = class {
 	[y];
 	constructor(e) {
 		this[y] = {
 			strategy: e,
 			takenGlobalIdentifiers: /* @__PURE__ */ new Set(),
-			shelllessRepo: new Xw(),
+			shelllessRepo: new $3(),
 			memoizedResolves: /* @__PURE__ */ new WeakMap(),
 			memoizedLazy: /* @__PURE__ */ new WeakMap()
 		};
 	}
 };
-function Qw(e) {
+function t6(e) {
 	let { names: t = "strict" } = e ?? {};
-	return new Zw(t);
+	return new e6(t);
 }
-function $w(e) {
+function n6(e, t) {
+	return Array.isArray(e) ? a6(e, t) : i6(e);
+}
+function r6(e, t) {
+	return Array.isArray(e) ? n6(e, t).code : n6(e).code;
+}
+function i6(e) {
+	let { template: t, externals: n, unstable_shaderGenerator: r, names: i = "strict", unstable_minify: a, config: o, enableExtensions: s } = e, c = {
+		[y]: !0,
+		[E](e) {
+			return j(xc(e, n, t ?? ""), ne, "runtime");
+		},
+		toString: () => "<root>"
+	}, l = o6(Object.values(n));
+	return V3(c, {
+		namespace: typeof i == "string" ? t6({ names: i }) : i,
+		minify: a ?? l?.minify ?? !1,
+		enableExtensions: s,
+		shaderGenerator: r,
+		config: o,
+		root: l
+	});
+}
+function a6(e, t) {
+	let { unstable_shaderGenerator: n, names: r = "strict", unstable_minify: i, config: a, enableExtensions: o } = t ?? {}, s = {
+		[y]: !0,
+		[E](t) {
+			for (let n of e) if (J4(n)) for (let e of Object.values(n[y])) t.resolve(e);
+			else t.resolve(n);
+			return j("", ne, "runtime");
+		},
+		toString: () => "<root>"
+	}, c = o6(e);
+	return V3(s, {
+		namespace: typeof r == "string" ? t6({ names: r }) : r,
+		minify: i ?? c?.minify ?? !1,
+		enableExtensions: o,
+		shaderGenerator: n,
+		config: a,
+		root: c
+	});
+}
+function o6(e) {
+	let t = /* @__PURE__ */ new Map();
+	for (let n of e) {
+		let e = s6(n);
+		if (e) {
+			let r = t.get(e) ?? /* @__PURE__ */ new Set();
+			t.set(e, r), r.add(n);
+		}
+	}
+	if (t.size > 1) {
+		let e = [...t.values()].map((e, t) => `root ${t + 1}: ${[...e].map((e) => A(e) ?? "<unnamed>").join(", ")}`).join("; ");
+		throw Error(`Found resources originating from different roots in a single resolve (${e}).`);
+	}
+	return [...t.keys()][0];
+}
+function s6(e) {
+	if (W3(e) || wn(e) || R4(e) || q2(e) || J2(e)) return e[y].root;
+	if (P2(e)) return s6(e.buffer);
+	if (z4(e)) return s6(e?.[b]?.texture);
+}
+function c6(e) {
 	let t = {
 		in: e.in,
 		out: e.out,
-		returnType: Ry(e.out),
+		returnType: R0(e.out),
 		entryPoint: "fragment"
 	};
-	return Object.assign((e, ...n) => eT(t, Rc(e, ...n)), t);
+	return Object.assign((e, ...n) => l6(t, Rc(e, ...n)), t);
 }
-function eT(e, t) {
+function l6(e, t) {
 	let n = Fc(t, "fragment"), r = e.returnType;
 	return typeof t == "string" && _c(t, r, n), {
 		shell: e,
@@ -15040,8 +15099,8 @@ function eT(e, t) {
 			return Qe(this, e), Ye(r) && r.$name(`${e}_Output`), this;
 		},
 		[E](i) {
-			Vy(e.in, `fragmentFn (${A(this) ?? "<unnamed>"}) input`);
-			let a = Iy(e.in ?? {}, i.varyingLocations ?? {});
+			V0(e.in, `fragmentFn (${A(this) ?? "<unnamed>"}) input`);
+			let a = I0(e.in ?? {}, i.varyingLocations ?? {});
 			return a.dataSchema && Ye(a.dataSchema) && a.dataSchema.$name(`${A(this) ?? ""}_Input`), typeof t == "string" && n.setExternals("out", { Out: r }), i.withShaderStage("fragment", () => n.resolve(i, [], e.returnType, a));
 		},
 		toString() {
@@ -15049,40 +15108,40 @@ function eT(e, t) {
 		}
 	};
 }
-var tT = "Derivative builtins are not allowed on the CPU", nT = /* @__PURE__ */ lb([
+var u6 = "Derivative builtins are not allowed on the CPU", d6 = /* @__PURE__ */ lv([
 	P,
 	li,
 	mi,
 	yi
-]), rT = /* @__PURE__ */ Vr({
+]), f6 = /* @__PURE__ */ Vr({
 	name: "dpdx",
-	normalImpl: tT,
-	signature: nT,
+	normalImpl: u6,
+	signature: d6,
 	codegenImpl: (e, [t]) => e.gen.emitCall("dpdx", [], [t]),
 	sideEffects: !1
-}), iT = /* @__PURE__ */ Vr({
+}), p6 = /* @__PURE__ */ Vr({
 	name: "dpdy",
-	normalImpl: tT,
-	signature: nT,
+	normalImpl: u6,
+	signature: d6,
 	codegenImpl: (e, [t]) => e.gen.emitCall("dpdy", [], [t]),
 	sideEffects: !1
-}), aT = /* @__PURE__ */ Vr({
+}), m6 = /* @__PURE__ */ Vr({
 	name: "fwidth",
-	normalImpl: tT,
-	signature: nT,
+	normalImpl: u6,
+	signature: d6,
 	codegenImpl: (e, [t]) => e.gen.emitCall("fwidth", [], [t]),
 	sideEffects: !1
 });
-function oT(e) {
+function h6(e) {
 	return e.filter((e) => e !== void 0);
 }
-function sT(e, t, n) {
+function g6(e, t, n) {
 	throw new Br("`textureLoad` relies on GPU resources and cannot be executed outside of a draw call");
 }
 var $ = /* @__PURE__ */ Vr({
 	name: "textureLoad",
-	normalImpl: sT,
-	codegenImpl: (e, t) => e.gen.emitCall("textureLoad", [], oT(t)),
+	normalImpl: g6,
+	codegenImpl: (e, t) => e.gen.emitCall("textureLoad", [], h6(t)),
 	signature: (...e) => {
 		let t = e[0];
 		if (us(t)) {
@@ -15092,24 +15151,22 @@ var $ = /* @__PURE__ */ Vr({
 				returnType: n ? P : r.type === "f32" ? yi : r.type === "u32" ? Si : xi
 			};
 		}
-		if (fs(t)) return {
+		return fs(t) ? {
 			argTypes: e,
 			returnType: yi
-		};
-		let n = t.format;
-		return {
+		} : {
 			argTypes: e,
-			returnType: rC(n).vectorType
+			returnType: r4(t.format).vectorType
 		};
 	},
 	sideEffects: !1
 });
-function cT(e, t, n, r) {
+function _6(e, t, n, r) {
 	throw new Br("`textureStore` relies on GPU resources and cannot be executed outside of a draw call");
 }
-var lT = /* @__PURE__ */ Vr({
+var v6 = /* @__PURE__ */ Vr({
 	name: "textureStore",
-	normalImpl: cT,
+	normalImpl: _6,
 	codegenImpl: (e, t) => Ln`textureStore(${t})`,
 	signature: (...e) => ({
 		argTypes: e,
@@ -15117,13 +15174,13 @@ var lT = /* @__PURE__ */ Vr({
 	}),
 	sideEffects: !0
 });
-function uT(e, t) {
+function y6(e, t) {
 	throw new Br("`textureDimensions` relies on GPU resources and cannot be executed outside of a draw call");
 }
-var dT = /* @__PURE__ */ Vr({
+var b6 = /* @__PURE__ */ Vr({
 	name: "textureDimensions",
-	normalImpl: uT,
-	codegenImpl: (e, t) => e.gen.emitCall("textureDimensions", [], oT(t)),
+	normalImpl: y6,
+	codegenImpl: (e, t) => e.gen.emitCall("textureDimensions", [], h6(t)),
 	signature: (...e) => {
 		let t = e[0].dimension;
 		return t === "1d" ? {
@@ -15138,16 +15195,16 @@ var dT = /* @__PURE__ */ Vr({
 		};
 	},
 	sideEffects: !1
-}), fT = "uniforms";
-function pT(e) {
+}), x6 = "uniforms";
+function S6(e) {
 	return e.replace(/[^a-zA-Z0-9_]/g, "_");
 }
-var mT = /* @__PURE__ */ new Set(/* @__PURE__ */ "alias.break.case.const.const_assert.continue.continuing.default.diagnostic.discard.else.enable.false.fn.for.if.let.loop.override.requires.return.struct.switch.true.var.while.NULL.Self.abstract.active.alignas.alignof.as.asm.asm_fragment.async.attribute.auto.await.become.cast.catch.class.co_await.co_return.co_yield.coherent.column_major.common.compile.compile_fragment.concept.const_cast.consteval.constexpr.constinit.crate.debugger.decltype.delete.demote.demote_to_helper.do.dynamic_cast.enum.explicit.export.extends.extern.external.fallthrough.filter.final.finally.friend.from.fxgroup.get.goto.groupshared.highp.impl.implements.import.inline.instanceof.interface.layout.lowp.macro.macro_rules.match.mediump.meta.mod.module.move.mut.mutable.namespace.new.nil.noexcept.noinline.nointerpolation.non_coherent.noncoherent.noperspective.null.nullptr.of.operator.package.packoffset.partition.pass.patch.pixelfragment.precise.precision.premerge.priv.protected.pub.public.readonly.ref.regardless.register.reinterpret_cast.require.resource.restrict.self.set.shared.sizeof.smooth.snorm.static.static_assert.static_cast.std.subroutine.super.target.template.this.thread_local.throw.trait.try.type.typedef.typeid.typename.typeof.union.unless.unorm.unsafe.unsized.use.using.varying.virtual.volatile.wgsl.where.with.writeonly.yield.sampler.uniform.storage".split("."));
-function hT(e) {
-	let t = pT(e);
-	return mT.has(t) ? `${t}_` : t;
+var C6 = /* @__PURE__ */ new Set(/* @__PURE__ */ "alias.break.case.const.const_assert.continue.continuing.default.diagnostic.discard.else.enable.false.fn.for.if.let.loop.override.requires.return.struct.switch.true.var.while.NULL.Self.abstract.active.alignas.alignof.as.asm.asm_fragment.async.attribute.auto.await.become.cast.catch.class.co_await.co_return.co_yield.coherent.column_major.common.compile.compile_fragment.concept.const_cast.consteval.constexpr.constinit.crate.debugger.decltype.delete.demote.demote_to_helper.do.dynamic_cast.enum.explicit.export.extends.extern.external.fallthrough.filter.final.finally.friend.from.fxgroup.get.goto.groupshared.highp.impl.implements.import.inline.instanceof.interface.layout.lowp.macro.macro_rules.match.mediump.meta.mod.module.move.mut.mutable.namespace.new.nil.noexcept.noinline.nointerpolation.non_coherent.noncoherent.noperspective.null.nullptr.of.operator.package.packoffset.partition.pass.patch.pixelfragment.precise.precision.premerge.priv.protected.pub.public.readonly.ref.regardless.register.reinterpret_cast.require.resource.restrict.self.set.shared.sizeof.smooth.snorm.static.static_assert.static_cast.std.subroutine.super.target.template.this.thread_local.throw.trait.try.type.typedef.typeid.typename.typeof.union.unless.unorm.unsafe.unsized.use.using.varying.virtual.volatile.wgsl.where.with.writeonly.yield.sampler.uniform.storage".split("."));
+function w6(e) {
+	let t = S6(e);
+	return C6.has(t) ? `${t}_` : t;
 }
-function gT(e) {
+function T6(e) {
 	let t = (e) => {
 		if (!e || typeof e != "object" && typeof e != "function") return String(e);
 		let n = e;
@@ -15158,20 +15215,20 @@ function gT(e) {
 	} catch {}
 	return `${n}:${t(e)}`;
 }
-function _T(e) {
-	return `n_${pT(e)}`;
+function E6(e) {
+	return `n_${S6(e)}`;
 }
-function vT(e) {
+function D6(e) {
 	return e === "vec2" ? 2 : e === "vec3" ? 3 : 4;
 }
-function yT(e) {
+function O6(e) {
 	let t = e.type;
 	return t === "vec2f" || t === "vec2i" || t === "vec2u" ? "vec2" : t === "vec3f" || t === "vec3i" || t === "vec3u" ? "vec3" : t === "vec4f" || t === "vec4i" || t === "vec4u" ? "vec4" : "scalar";
 }
-function bT(e) {
+function k6(e) {
 	return e.type === "array";
 }
-function xT(e) {
+function A6(e) {
 	if (typeof e == "number" || typeof e == "boolean") return P;
 	if (e && typeof e == "object") {
 		let t = e.kind;
@@ -15188,35 +15245,35 @@ function xT(e) {
 	}
 	return Array.isArray(e) ? Uo(P, e.length || 1) : P;
 }
-function ST(e, t) {
+function j6(e, t) {
 	let n = e;
 	if (n && typeof n == "object" && "data" in n && !("x" in n) && (n = n.data), typeof n == "number") return Array(t).fill(n);
-	if (n instanceof DT) return n.toArray().slice(0, t);
-	if (Array.isArray(n)) return CT(n, t);
+	if (n instanceof I6) return n.toArray().slice(0, t);
+	if (Array.isArray(n)) return M6(n, t);
 	if (n && typeof n == "object") {
 		let e = n;
 		if ("x" in e) {
 			let n = [e.x, e.y ?? 0];
 			return t >= 3 && n.push(e.z ?? 0), t >= 4 && n.push(e.w ?? 0), n.slice(0, t);
 		}
-		if (typeof e.length == "number") return CT(Array.from(e), t);
+		if (typeof e.length == "number") return M6(Array.from(e), t);
 	}
 	throw Error(`[uniformStore] cannot coerce value to a ${t}-component vector: ${String(e)}`);
 }
-function CT(e, t) {
+function M6(e, t) {
 	let n = e.slice(0, t);
 	for (; n.length < t;) n.push(0);
 	return n;
 }
-function wT(e) {
+function N6(e) {
 	let t = e;
 	if (t && typeof t == "object" && "data" in t && (t = t.data), typeof t == "number") return t;
 	if (typeof t == "boolean") return t ? 1 : -1;
 	let n = Number(t);
 	return Number.isFinite(n) ? n : 0;
 }
-var TT = /* @__PURE__ */ new Set();
-function ET(e) {
+var P6 = /* @__PURE__ */ new Set();
+function F6(e) {
 	if (e == null) return !0;
 	let t = typeof e;
 	if (t === "number" || t === "boolean" || t === "string") return !0;
@@ -15225,7 +15282,7 @@ function ET(e) {
 	let n = e;
 	return !!(typeof n.kind == "string" && n.kind.startsWith("vec") || "x" in n && "y" in n || typeof n.length == "number" || "data" in n);
 }
-var DT = class {
+var I6 = class {
 	handle;
 	constructor(e) {
 		this.handle = e;
@@ -15288,7 +15345,7 @@ var DT = class {
 		this.write(3, e);
 	}
 	copy(e) {
-		let t = ST(e, this.n);
+		let t = j6(e, this.n);
 		for (let e = 0; e < this.n; e++) this.handle._mirror[e] = t[e];
 		return this.handle._enqueue(), this;
 	}
@@ -15299,7 +15356,7 @@ var DT = class {
 	toArray() {
 		return this.handle._mirror.slice(0, this.n);
 	}
-}, OT = class {
+}, L6 = class {
 	gpuPath;
 	accessorPath;
 	transform;
@@ -15312,7 +15369,7 @@ var DT = class {
 	_view;
 	_sink;
 	constructor(e) {
-		this._sink = e.sink, this.gpuPath = e.gpuPath, this.accessorPath = `${e.gpuPath[0]}.${e.gpuPath[1]}`, this.transform = e.transform, this.cpu = e.cpu ?? !1, this.schema = e.schema, this._kind = this.cpu || !e.schema ? "scalar" : yT(e.schema), this._componentCount = this._kind === "scalar" ? 1 : vT(this._kind), this.cpu ? (this._mirror = [], this._raw = e.initial) : this._kind === "scalar" ? this._mirror = [wT(e.initial)] : (this._mirror = ST(e.initial, this._componentCount), this._view = new DT(this));
+		this._sink = e.sink, this.gpuPath = e.gpuPath, this.accessorPath = `${e.gpuPath[0]}.${e.gpuPath[1]}`, this.transform = e.transform, this.cpu = e.cpu ?? !1, this.schema = e.schema, this._kind = this.cpu || !e.schema ? "scalar" : O6(e.schema), this._componentCount = this._kind === "scalar" ? 1 : D6(this._kind), this.cpu ? (this._mirror = [], this._raw = e.initial) : this._kind === "scalar" ? this._mirror = [N6(e.initial)] : (this._mirror = j6(e.initial, this._componentCount), this._view = new I6(this));
 	}
 	_enqueue() {
 		this.cpu || this._sink.markScalar(this);
@@ -15326,9 +15383,9 @@ var DT = class {
 	set value(e) {
 		if (this.cpu) this._raw = e;
 		else {
-			if (this._kind === "scalar") this._mirror[0] = wT(e);
+			if (this._kind === "scalar") this._mirror[0] = N6(e);
 			else {
-				let t = ST(e, this._componentCount);
+				let t = j6(e, this._componentCount);
 				for (let e = 0; e < this._componentCount; e++) this._mirror[e] = t[e];
 			}
 			this._enqueue();
@@ -15344,7 +15401,7 @@ var DT = class {
 			this._enqueue();
 		}
 	}
-}, kT = class {
+}, R6 = class {
 	gpuPath;
 	accessorPath;
 	transform;
@@ -15354,10 +15411,10 @@ var DT = class {
 	_mirror;
 	_sink;
 	constructor(e) {
-		this._sink = e.sink, this.gpuPath = e.gpuPath, this.accessorPath = `${e.gpuPath[0]}.${e.gpuPath[1]}`, this.transform = e.transform, this.schema = e.schema, this.length = e.schema.elementCount, this.elementKind = yT(e.schema.elementType), this._mirror = e.initial ? e.initial.slice() : Array(this.flatLength).fill(0);
+		this._sink = e.sink, this.gpuPath = e.gpuPath, this.accessorPath = `${e.gpuPath[0]}.${e.gpuPath[1]}`, this.transform = e.transform, this.schema = e.schema, this.length = e.schema.elementCount, this.elementKind = O6(e.schema.elementType), this._mirror = e.initial ? e.initial.slice() : Array(this.flatLength).fill(0);
 	}
 	get flatLength() {
-		return this.length * (this.elementKind === "scalar" ? 1 : vT(this.elementKind));
+		return this.length * (this.elementKind === "scalar" ? 1 : D6(this.elementKind));
 	}
 	get array() {
 		return this._mirror;
@@ -15369,7 +15426,7 @@ var DT = class {
 		this._mirror[e] = t, this._sink.markArray(this, e);
 	}
 	get componentsPerElement() {
-		return this.elementKind === "scalar" ? 1 : vT(this.elementKind);
+		return this.elementKind === "scalar" ? 1 : D6(this.elementKind);
 	}
 	_wholeArray() {
 		let e = this._mirror.slice(0, this.flatLength), t = this.componentsPerElement;
@@ -15385,7 +15442,7 @@ var DT = class {
 		let t = this.componentsPerElement;
 		return this._mirror.slice(e * t, (e + 1) * t);
 	}
-}, AT = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}, z6 = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	time: P,
 	deltaTime: P,
 	frame: P,
@@ -15394,7 +15451,7 @@ var DT = class {
 	aspect: P,
 	pointer: F,
 	pointerActive: P
-}), "SystemUniforms"), jT = {
+}), "SystemUniforms"), B6 = {
 	time: 0,
 	deltaTime: 0,
 	frame: 0,
@@ -15404,9 +15461,9 @@ var DT = class {
 	pointer: [.5, .5],
 	pointerActive: 0
 };
-function MT(e, t = {}) {
-	let n = t.systemSchema ?? AT, r = {
-		...jT,
+function V6(e, t = {}) {
+	let n = t.systemSchema ?? z6, r = {
+		...B6,
 		...t.systemInitial ?? {}
 	}, i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map(), s = {}, c = n.propTypes, l = !1, u = /* @__PURE__ */ new Set(), d = /* @__PURE__ */ new Map(), f = /* @__PURE__ */ new Map(), p = {
 		markScalar(e) {
@@ -15424,9 +15481,9 @@ function MT(e, t = {}) {
 	function h(e, t) {
 		let n = {}, r = {};
 		for (let i of t) {
-			let t = hT(i.name), a = i.transform ? i.transform(i.initial) : i.initial, o = i.cpu ?? typeof a == "string";
-			if (i.transform && !o && !ET(a) && !TT.has(i.transform) && (TT.add(i.transform), console.warn(`[gpu] prop transform for "${i.name}" returned a non-packable value — the uniform field will be NaN. A prop transform must return a number, boolean, vector, or array (or a string for cpu-only props).`, a)), o) {
-				n[i.name] = new OT({
+			let t = w6(i.name), a = i.transform ? i.transform(i.initial) : i.initial, o = i.cpu ?? typeof a == "string";
+			if (i.transform && !o && !F6(a) && !P6.has(i.transform) && (P6.add(i.transform), console.warn(`[gpu] prop transform for "${i.name}" returned a non-packable value — the uniform field will be NaN. A prop transform must return a number, boolean, vector, or array (or a string for cpu-only props).`, a)), o) {
+				n[i.name] = new L6({
 					sink: p,
 					gpuPath: [e, t],
 					initial: a,
@@ -15435,9 +15492,9 @@ function MT(e, t = {}) {
 				});
 				continue;
 			}
-			let s = a && typeof a == "object" && "data" in a ? a.data : a, c = i.schema ?? xT(s);
-			if (r[t] = c, bT(c)) {
-				let r = new kT({
+			let s = a && typeof a == "object" && "data" in a ? a.data : a, c = i.schema ?? A6(s);
+			if (r[t] = c, k6(c)) {
+				let r = new R6({
 					sink: p,
 					gpuPath: [e, t],
 					schema: c,
@@ -15446,7 +15503,7 @@ function MT(e, t = {}) {
 				});
 				n[i.name] = r;
 			} else {
-				let r = new OT({
+				let r = new L6({
 					sink: p,
 					gpuPath: [e, t],
 					schema: c,
@@ -15471,7 +15528,7 @@ function MT(e, t = {}) {
 	}
 	function v(e, t) {
 		let n = {};
-		for (let t of Object.values(e)) t instanceof kT ? n[t.gpuPath[1]] = t._wholeArray() : t.cpu || (n[t.gpuPath[1]] = t._patchValue());
+		for (let t of Object.values(e)) t instanceof R6 ? n[t.gpuPath[1]] = t._wholeArray() : t.cpu || (n[t.gpuPath[1]] = t._patchValue());
 		if (t) for (let e of f.get(t) ?? []) n[e] = 0;
 		return n;
 	}
@@ -15493,13 +15550,13 @@ function MT(e, t = {}) {
 		},
 		defineNode(e, t, n) {
 			g();
-			let r = n ?? _T(e);
+			let r = n ?? E6(e);
 			a.set(e, r);
 			let { handles: s, struct: c } = h(r, t);
 			return i.set(r, c), o.set(r, s), s;
 		},
 		keyOf(e) {
-			return a.get(e) ?? _T(e);
+			return a.get(e) ?? E6(e);
 		},
 		defineSystem(e) {
 			if (g(), e && e.length) {
@@ -15543,13 +15600,13 @@ function MT(e, t = {}) {
 			n._sys = t("_sys", c);
 			let r = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go(n), "combined"), a = Ho(r), o = e.device?.limits?.maxUniformBufferBindingSize, s = typeof o == "number" && o > 0 ? o : 65536;
 			if (a > s) throw new yd("limit-exceeded", `[gpu] this composition needs ${a} bytes of uniform data across ${i.size} nodes, but the device caps a uniform binding at ${s} bytes. Reduce the number of layers.`);
-			let u = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createBuffer(r).$usage("uniform"), "buffer"), d = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC({ [fT]: { uniform: r } }), "layout");
+			let u = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createBuffer(r).$usage("uniform"), "buffer"), d = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4({ [x6]: { uniform: r } }), "layout");
 			return m = {
 				schema: r,
 				layout: d,
 				buffer: u,
-				bindGroup: e.createBindGroup(d, { [fT]: u }),
-				uniformEntryKey: fT
+				bindGroup: e.createBindGroup(d, { [x6]: u }),
+				uniformEntryKey: x6
 			}, this.writeAll(), m;
 		},
 		flush() {
@@ -15578,17 +15635,17 @@ function MT(e, t = {}) {
 			m && (m.buffer.write(_()), u.clear(), d.clear());
 		},
 		gpuAccessor(e, t = "layout") {
-			return `${t}.$.${fT}.${e.accessorPath}`;
+			return `${t}.$.${x6}.${e.accessorPath}`;
 		},
 		destroy() {
 			m?.buffer.destroy?.(), m = void 0, i.clear(), o.clear(), u.clear(), d.clear(), f.clear();
 		}
 	};
 }
-function NT(e, t) {
-	e instanceof kT ? Array.isArray(t) && (e.array = t) : e.setFromRaw(t);
+function H6(e, t) {
+	e instanceof R6 ? Array.isArray(t) && (e.array = t) : e.setFromRaw(t);
 }
-var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.3999632297286535, zT = z([M, N], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var U6 = Math.PI / 180, W6 = Math.PI, G6 = Math.PI * 2, K6 = G6, q6 = 2.3999632297286535, J6 = z([M, N], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return e << M(t) | e >>> M(__tsover_sub(N(32), t));
 }), {
@@ -15640,14 +15697,14 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.u32": () => M,
 		"d.i32": () => N
 	}
-}) && e.f)({})), BT = z([
+}) && e.f)({})), Y6 = z([
 	M,
 	M,
 	M
 ], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = e, i = t, a = n;
-	return a ^= i, a = __tsover_sub(a, zT(i, N(14))), r ^= a, r = __tsover_sub(r, zT(a, N(11))), i ^= r, i = __tsover_sub(i, zT(r, N(25))), a ^= i, a = __tsover_sub(a, zT(i, N(16))), r ^= a, r = __tsover_sub(r, zT(a, N(4))), i ^= r, i = __tsover_sub(i, zT(r, N(14))), a ^= i, a = __tsover_sub(a, zT(i, N(24))), a;
+	return a ^= i, a = __tsover_sub(a, J6(i, N(14))), r ^= a, r = __tsover_sub(r, J6(a, N(11))), i ^= r, i = __tsover_sub(i, J6(r, N(25))), a ^= i, a = __tsover_sub(a, J6(i, N(16))), r ^= a, r = __tsover_sub(r, J6(a, N(4))), i ^= r, i = __tsover_sub(i, J6(r, N(14))), a ^= i, a = __tsover_sub(a, J6(i, N(24))), a;
 }), {
 	v: 2,
 	name: void 0,
@@ -15896,13 +15953,13 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]
 	},
 	externals: {
-		mxRotl32: () => zT,
+		mxRotl32: () => J6,
 		"d.i32": () => N
 	}
-}) && e.f)({})), VT = 3735928559, HT = z([N, N], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), X6 = 0xdeadbeef, Z6 = z([N, N], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = M(2), r = __tsover_add(__tsover_add(M(VT), n << M(2)), M(13));
-	return BT(__tsover_add(r, M(e)), __tsover_add(r, M(t)), r);
+	let n = M(2), r = __tsover_add(__tsover_add(M(X6), n << M(2)), M(13));
+	return Y6(__tsover_add(r, M(e)), __tsover_add(r, M(t)), r);
 }), {
 	v: 2,
 	name: void 0,
@@ -15997,17 +16054,17 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	},
 	externals: {
 		"d.u32": () => M,
-		DEADBEEF: () => VT,
-		mxBjfinal: () => BT
+		DEADBEEF: () => X6,
+		mxBjfinal: () => Y6
 	}
-}) && e.f)({})), UT = z([
+}) && e.f)({})), Q6 = z([
 	N,
 	N,
 	N
 ], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = M(3), i = __tsover_add(__tsover_add(M(VT), r << M(2)), M(13));
-	return BT(__tsover_add(i, M(e)), __tsover_add(i, M(t)), __tsover_add(i, M(n)));
+	let r = M(3), i = __tsover_add(__tsover_add(M(X6), r << M(2)), M(13));
+	return Y6(__tsover_add(i, M(e)), __tsover_add(i, M(t)), __tsover_add(i, M(n)));
 }), {
 	v: 2,
 	name: void 0,
@@ -16123,18 +16180,18 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	},
 	externals: {
 		"d.u32": () => M,
-		DEADBEEF: () => VT,
-		mxBjfinal: () => BT
+		DEADBEEF: () => X6,
+		mxBjfinal: () => Y6
 	}
-}) && e.f)({})), WT = z([
+}) && e.f)({})), $6 = z([
 	N,
 	N,
 	N,
 	N
 ], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = M(4), a = __tsover_add(__tsover_add(M(VT), i << M(2)), M(13)), o = __tsover_add(a, M(e)), s = __tsover_add(a, M(t)), c = __tsover_add(a, M(n));
-	return o = __tsover_sub(o, c), o ^= zT(c, N(4)), c = __tsover_add(c, s), s = __tsover_sub(s, o), s ^= zT(o, N(6)), o = __tsover_add(o, c), c = __tsover_sub(c, s), c ^= zT(s, N(8)), s = __tsover_add(s, o), o = __tsover_sub(o, c), o ^= zT(c, N(16)), c = __tsover_add(c, s), s = __tsover_sub(s, o), s ^= zT(o, N(19)), o = __tsover_add(o, c), c = __tsover_sub(c, s), c ^= zT(s, N(4)), s = __tsover_add(s, o), o = __tsover_add(o, M(r)), BT(o, s, c);
+	let i = M(4), a = __tsover_add(__tsover_add(M(X6), i << M(2)), M(13)), o = __tsover_add(a, M(e)), s = __tsover_add(a, M(t)), c = __tsover_add(a, M(n));
+	return o = __tsover_sub(o, c), o ^= J6(c, N(4)), c = __tsover_add(c, s), s = __tsover_sub(s, o), s ^= J6(o, N(6)), o = __tsover_add(o, c), c = __tsover_sub(c, s), c ^= J6(s, N(8)), s = __tsover_add(s, o), o = __tsover_sub(o, c), o ^= J6(c, N(16)), c = __tsover_add(c, s), s = __tsover_sub(s, o), s ^= J6(o, N(19)), o = __tsover_add(o, c), c = __tsover_sub(c, s), c ^= J6(s, N(4)), s = __tsover_add(s, o), o = __tsover_add(o, M(r)), Y6(o, s, c);
 }), {
 	v: 2,
 	name: void 0,
@@ -16515,14 +16572,14 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	},
 	externals: {
 		"d.u32": () => M,
-		DEADBEEF: () => VT,
-		mxRotl32: () => zT,
+		DEADBEEF: () => X6,
+		mxRotl32: () => J6,
 		"d.i32": () => N,
-		mxBjfinal: () => BT
+		mxBjfinal: () => Y6
 	}
-}) && e.f)({})), GT = z([M], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), eb = z([M], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return __tsover_div(P(e), P(4294967295));
+	return __tsover_div(P(e), P(0xffffffff));
 }), {
 	v: 2,
 	name: void 0,
@@ -16547,7 +16604,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]]]
 	},
 	externals: { "d.f32": () => P }
-}) && e.f)({})), KT = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), tb = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return __tsover_mul(__tsover_mul(__tsover_mul(e, e), e), __tsover_add(__tsover_mul(e, __tsover_sub(__tsover_mul(e, 6), 15)), 10));
 }), {
@@ -16596,7 +16653,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), qT = z([
+}) && e.f)({})), nb = z([
 	M,
 	P,
 	P
@@ -16768,7 +16825,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.u32": () => M,
 		"std.select": () => Q
 	}
-}) && e.f)({})), JT = z([
+}) && e.f)({})), rb = z([
 	M,
 	P,
 	P,
@@ -16976,7 +17033,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.u32": () => M,
 		"std.select": () => Q
 	}
-}) && e.f)({})), YT = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ib = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return __tsover_mul(.6616, e);
 }), {
@@ -16995,7 +17052,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), XT = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ab = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return __tsover_mul(.982, e);
 }), {
@@ -17014,7 +17071,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), ZT = z([
+}) && e.f)({})), ob = z([
 	P,
 	P,
 	P,
@@ -17117,7 +17174,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), QT = z([
+}) && e.f)({})), sb = z([
 	P,
 	P,
 	P,
@@ -17323,10 +17380,10 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]
 	},
 	externals: {}
-}) && e.f)({})), $T = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), cb = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = N(W(e.x)), n = N(W(e.y)), r = __tsover_sub(e.x, P(t)), i = __tsover_sub(e.y, P(n)), a = KT(r), o = KT(i);
-	return YT(ZT(qT(HT(t, n), r, i), qT(HT(__tsover_add(t, N(1)), n), __tsover_sub(r, 1), i), qT(HT(t, __tsover_add(n, N(1))), r, __tsover_sub(i, 1)), qT(HT(__tsover_add(t, N(1)), __tsover_add(n, N(1))), __tsover_sub(r, 1), __tsover_sub(i, 1)), a, o));
+	let t = N(W(e.x)), n = N(W(e.y)), r = __tsover_sub(e.x, P(t)), i = __tsover_sub(e.y, P(n)), a = tb(r), o = tb(i);
+	return ib(ob(nb(Z6(t, n), r, i), nb(Z6(__tsover_add(t, N(1)), n), __tsover_sub(r, 1), i), nb(Z6(t, __tsover_add(n, N(1))), r, __tsover_sub(i, 1)), nb(Z6(__tsover_add(t, N(1)), __tsover_add(n, N(1))), __tsover_sub(r, 1), __tsover_sub(i, 1)), a, o));
 }), {
 	v: 2,
 	name: void 0,
@@ -17555,16 +17612,16 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.floor": () => W,
 		"d.f32": () => P,
-		mxFade: () => KT,
-		mxBilerp: () => ZT,
-		mxGradientFloat2: () => qT,
-		mxHashInt1: () => HT,
-		mxGradientScale2d: () => YT
+		mxFade: () => tb,
+		mxBilerp: () => ob,
+		mxGradientFloat2: () => nb,
+		mxHashInt1: () => Z6,
+		mxGradientScale2d: () => ib
 	}
-}) && e.f)({})), eE = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), lb = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = N(W(e.x)), n = N(W(e.y)), r = N(W(e.z)), i = __tsover_sub(e.x, P(t)), a = __tsover_sub(e.y, P(n)), o = __tsover_sub(e.z, P(r)), s = KT(i), c = KT(a), l = KT(o);
-	return XT(QT(JT(UT(t, n, r), i, a, o), JT(UT(__tsover_add(t, N(1)), n, r), __tsover_sub(i, 1), a, o), JT(UT(t, __tsover_add(n, N(1)), r), i, __tsover_sub(a, 1), o), JT(UT(__tsover_add(t, N(1)), __tsover_add(n, N(1)), r), __tsover_sub(i, 1), __tsover_sub(a, 1), o), JT(UT(t, n, __tsover_add(r, N(1))), i, a, __tsover_sub(o, 1)), JT(UT(__tsover_add(t, N(1)), n, __tsover_add(r, N(1))), __tsover_sub(i, 1), a, __tsover_sub(o, 1)), JT(UT(t, __tsover_add(n, N(1)), __tsover_add(r, N(1))), i, __tsover_sub(a, 1), __tsover_sub(o, 1)), JT(UT(__tsover_add(t, N(1)), __tsover_add(n, N(1)), __tsover_add(r, N(1))), __tsover_sub(i, 1), __tsover_sub(a, 1), __tsover_sub(o, 1)), s, c, l));
+	let t = N(W(e.x)), n = N(W(e.y)), r = N(W(e.z)), i = __tsover_sub(e.x, P(t)), a = __tsover_sub(e.y, P(n)), o = __tsover_sub(e.z, P(r)), s = tb(i), c = tb(a), l = tb(o);
+	return ab(sb(rb(Q6(t, n, r), i, a, o), rb(Q6(__tsover_add(t, N(1)), n, r), __tsover_sub(i, 1), a, o), rb(Q6(t, __tsover_add(n, N(1)), r), i, __tsover_sub(a, 1), o), rb(Q6(__tsover_add(t, N(1)), __tsover_add(n, N(1)), r), __tsover_sub(i, 1), __tsover_sub(a, 1), o), rb(Q6(t, n, __tsover_add(r, N(1))), i, a, __tsover_sub(o, 1)), rb(Q6(__tsover_add(t, N(1)), n, __tsover_add(r, N(1))), __tsover_sub(i, 1), a, __tsover_sub(o, 1)), rb(Q6(t, __tsover_add(n, N(1)), __tsover_add(r, N(1))), i, __tsover_sub(a, 1), __tsover_sub(o, 1)), rb(Q6(__tsover_add(t, N(1)), __tsover_add(n, N(1)), __tsover_add(r, N(1))), __tsover_sub(i, 1), __tsover_sub(a, 1), __tsover_sub(o, 1)), s, c, l));
 }), {
 	v: 2,
 	name: void 0,
@@ -18042,16 +18099,16 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.floor": () => W,
 		"d.f32": () => P,
-		mxFade: () => KT,
-		mxTrilerp: () => QT,
-		mxGradientFloat3: () => JT,
-		mxHashInt2: () => UT,
-		mxGradientScale3d: () => XT
+		mxFade: () => tb,
+		mxTrilerp: () => sb,
+		mxGradientFloat3: () => rb,
+		mxHashInt2: () => Q6,
+		mxGradientScale3d: () => ab
 	}
-}) && e.f)({})), tE = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ub = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = N(W(e.x)), n = N(W(e.y));
-	return L(GT(UT(t, n, N(0))), GT(UT(t, n, N(1))), GT(UT(t, n, N(2))));
+	return L(eb(Q6(t, n, N(0))), eb(Q6(t, n, N(1))), eb(Q6(t, n, N(2))));
 }), {
 	v: 2,
 	name: void 0,
@@ -18158,13 +18215,13 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.floor": () => W,
 		"d.vec3f": () => L,
-		mxBitsTo01: () => GT,
-		mxHashInt2: () => UT
+		mxBitsTo01: () => eb,
+		mxHashInt2: () => Q6
 	}
-}) && e.f)({})), nE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), db = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = N(W(e.x)), n = N(W(e.y)), r = N(W(e.z));
-	return L(GT(WT(t, n, r, N(0))), GT(WT(t, n, r, N(1))), GT(WT(t, n, r, N(2))));
+	return L(eb($6(t, n, r, N(0))), eb($6(t, n, r, N(1))), eb($6(t, n, r, N(2))));
 }), {
 	v: 2,
 	name: void 0,
@@ -18291,10 +18348,10 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.floor": () => W,
 		"d.vec3f": () => L,
-		mxBitsTo01: () => GT,
-		mxHashInt3: () => WT
+		mxBitsTo01: () => eb,
+		mxHashInt3: () => $6
 	}
-}) && e.f)({})), rE = z([
+}) && e.f)({})), fb = z([
 	F,
 	N,
 	N,
@@ -18304,10 +18361,10 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	N
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = tE(F(P(__tsover_add(t, r)), P(__tsover_add(n, i)))), c = F(s.x, s.y);
+	let s = ub(F(P(__tsover_add(t, r)), P(__tsover_add(n, i)))), c = F(s.x, s.y);
 	c = Ha(Ka(Wa(c, .5), a), .5);
 	let l = Wa(Ha(F(P(t), P(n)), c), e);
-	return o === N(2) ? __tsover_add(V(l.x), V(l.y)) : o === N(3) ? K(V(l.x), V(l.y)) : Bb(l, l);
+	return o === N(2) ? __tsover_add(V(l.x), V(l.y)) : o === N(3) ? K(V(l.x), V(l.y)) : Bv(l, l);
 }), {
 	v: 2,
 	name: void 0,
@@ -18516,7 +18573,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]
 	},
 	externals: {
-		mxCellNoiseVec3_2d: () => tE,
+		mxCellNoiseVec3_2d: () => ub,
 		"d.vec2f": () => F,
 		"d.f32": () => P,
 		"std.add": () => Ha,
@@ -18525,9 +18582,9 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.abs": () => V,
 		"std.max": () => K,
-		"std.dot": () => Bb
+		"std.dot": () => Bv
 	}
-}) && e.f)({})), iE = z([
+}) && e.f)({})), pb = z([
 	L,
 	N,
 	N,
@@ -18539,10 +18596,10 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	N
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c) => {
 	"use gpu";
-	let l = nE(L(P(__tsover_add(t, i)), P(__tsover_add(n, a)), P(__tsover_add(r, o))));
+	let l = db(L(P(__tsover_add(t, i)), P(__tsover_add(n, a)), P(__tsover_add(r, o))));
 	l = Ha(Ka(Wa(l, .5), s), .5);
 	let u = Wa(Ha(L(P(t), P(n), P(r)), l), e);
-	return c === N(2) ? __tsover_add(__tsover_add(V(u.x), V(u.y)), V(u.z)) : c === N(3) ? K(K(V(u.x), V(u.y)), V(u.z)) : Bb(u, u);
+	return c === N(2) ? __tsover_add(__tsover_add(V(u.x), V(u.y)), V(u.z)) : c === N(3) ? K(K(V(u.x), V(u.y)), V(u.z)) : Bv(u, u);
 }), {
 	v: 2,
 	name: void 0,
@@ -18788,7 +18845,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		]]
 	},
 	externals: {
-		mxCellNoiseVec3_3d: () => nE,
+		mxCellNoiseVec3_3d: () => db,
 		"d.vec3f": () => L,
 		"d.f32": () => P,
 		"std.add": () => Ha,
@@ -18797,9 +18854,9 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"d.i32": () => N,
 		"std.abs": () => V,
 		"std.max": () => K,
-		"std.dot": () => Bb
+		"std.dot": () => Bv
 	}
-}) && e.f)({})), aE = z([
+}) && e.f)({})), mb = z([
 	F,
 	P,
 	N
@@ -18807,7 +18864,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	"use gpu";
 	let r = N(W(e.x)), i = N(W(e.y)), a = F(__tsover_sub(e.x, P(r)), __tsover_sub(e.y, P(i))), o = P(1e6);
 	for (let e = -1; e <= 1; e++) for (let s = -1; s <= 1; s++) {
-		let c = rE(a, e, s, r, i, t, n);
+		let c = fb(a, e, s, r, i, t, n);
 		o = q(o, c);
 	}
 	return n === N(0) && (o = Z(o)), o;
@@ -19011,11 +19068,11 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"std.floor": () => W,
 		"d.vec2f": () => F,
 		"d.f32": () => P,
-		mxWorleyDistance2d: () => rE,
+		mxWorleyDistance2d: () => fb,
 		"std.min": () => q,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), oE = z([
+}) && e.f)({})), hb = z([
 	L,
 	P,
 	N
@@ -19023,7 +19080,7 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 	"use gpu";
 	let r = N(W(e.x)), i = N(W(e.y)), a = N(W(e.z)), o = L(__tsover_sub(e.x, P(r)), __tsover_sub(e.y, P(i)), __tsover_sub(e.z, P(a))), s = P(1e6);
 	for (let e = -1; e <= 1; e++) for (let c = -1; c <= 1; c++) for (let l = -1; l <= 1; l++) {
-		let u = iE(o, e, c, l, r, i, a, t, n);
+		let u = pb(o, e, c, l, r, i, a, t, n);
 		s = q(s, u);
 	}
 	return n === N(0) && (s = Z(s)), s;
@@ -19286,13 +19343,13 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 		"std.floor": () => W,
 		"d.vec3f": () => L,
 		"d.f32": () => P,
-		mxWorleyDistance3d: () => iE,
+		mxWorleyDistance3d: () => pb,
 		"std.min": () => q,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), sE = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), gb = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return $T(e);
+	return cb(e);
 }), {
 	v: 2,
 	name: void 0,
@@ -19307,10 +19364,10 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 			["p"]
 		]]]]
 	},
-	externals: { mxPerlinNoiseFloat2: () => $T }
-}) && e.f)({})), cE = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+	externals: { mxPerlinNoiseFloat2: () => cb }
+}) && e.f)({})), _b = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return eE(e);
+	return lb(e);
 }), {
 	v: 2,
 	name: void 0,
@@ -19325,11 +19382,11 @@ var PT = Math.PI / 180, FT = Math.PI, IT = Math.PI * 2, LT = IT, RT = 2.39996322
 			["p"]
 		]]]]
 	},
-	externals: { mxPerlinNoiseFloat3: () => eE }
+	externals: { mxPerlinNoiseFloat3: () => lb }
 }) && e.f)({}));
 z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return aE(e, t, N(1));
+	return mb(e, t, N(1));
 }), {
 	v: 2,
 	name: void 0,
@@ -19356,12 +19413,12 @@ z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]]]
 	},
 	externals: {
-		mxWorleyNoiseFloat2: () => aE,
+		mxWorleyNoiseFloat2: () => mb,
 		"d.i32": () => N
 	}
 }) && e.f)({})), z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return oE(e, t, N(1));
+	return hb(e, t, N(1));
 }), {
 	v: 2,
 	name: void 0,
@@ -19388,14 +19445,14 @@ z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]]]
 	},
 	externals: {
-		mxWorleyNoiseFloat3: () => oE,
+		mxWorleyNoiseFloat3: () => hb,
 		"d.i32": () => N
 	}
 }) && e.f)({}));
-var lE = z([P], M)("(x: f32) -> u32 { return bitcast<u32>(x); }"), uE = z([F], I)("(v: vec2f) -> vec2u { return bitcast<vec2u>(v); }"), dE = z([L], sc)("(v: vec3f) -> vec3u { return bitcast<vec3u>(v); }"), fE = P(4294967295), pE = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var vb = z([P], M)("(x: f32) -> u32 { return bitcast<u32>(x); }"), yb = z([F], I)("(v: vec2f) -> vec2u { return bitcast<vec2u>(v); }"), bb = z([L], sc)("(v: vec3f) -> vec3u { return bitcast<vec3u>(v); }"), xb = P(0xffffffff), Sb = z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = lE(__tsover_mul(e, 3141592653));
-	return __tsover_div(P(__tsover_mul(__tsover_mul(t, t), M(3141592653))), fE);
+	let t = vb(__tsover_mul(e, 0xbb40e64d));
+	return __tsover_div(P(__tsover_mul(__tsover_mul(t, t), M(0xbb40e64d))), xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19443,15 +19500,15 @@ var lE = z([P], M)("(x: f32) -> u32 { return bitcast<u32>(x); }"), uE = z([F], I
 		]]]]
 	},
 	externals: {
-		floatBitsToUint1: () => lE,
+		floatBitsToUint1: () => vb,
 		"d.f32": () => P,
 		"d.u32": () => M,
-		U32: () => fE
+		U32: () => xb
 	}
-}) && e.f)({})), mE = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Cb = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = uE(e.mul(F(141421356, 2718281828)));
-	return __tsover_div(P(__tsover_mul(t.x ^ t.y, M(3141592653))), fE);
+	let t = yb(e.mul(F(0x86deb2c, 0xa205b064)));
+	return __tsover_div(P(__tsover_mul(t.x ^ t.y, M(0xbb40e64d))), xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19514,16 +19571,16 @@ var lE = z([P], M)("(x: f32) -> u32 { return bitcast<u32>(x); }"), uE = z([F], I
 		]]]]
 	},
 	externals: {
-		floatBitsToUint2: () => uE,
+		floatBitsToUint2: () => yb,
 		"d.vec2f": () => F,
 		"d.f32": () => P,
 		"d.u32": () => M,
-		U32: () => fE
+		U32: () => xb
 	}
-}) && e.f)({})), hE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), wb = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = uE(e.mul(F(141421356, 2718281828))), n = t.x ^ t.y, r = Ka(I(n, n), I(3141592653, 1618033988));
-	return F(P(r.x), P(r.y)).div(fE);
+	let t = yb(e.mul(F(0x86deb2c, 0xa205b064))), n = t.x ^ t.y, r = Ka(I(n, n), I(0xbb40e64d, 0x60713d44));
+	return F(P(r.x), P(r.y)).div(xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19621,18 +19678,18 @@ var lE = z([P], M)("(x: f32) -> u32 { return bitcast<u32>(x); }"), uE = z([F], I
 		]]
 	},
 	externals: {
-		floatBitsToUint2: () => uE,
+		floatBitsToUint2: () => yb,
 		"d.vec2f": () => F,
 		"std.mul": () => Ka,
 		"d.vec2u": () => I,
 		"d.f32": () => P,
-		U32: () => fE
+		U32: () => xb
 	}
 }) && e.f)({}));
 z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = uE(e.mul(F(141421356, 2718281828))), n = t.x ^ t.y, r = Ka(sc(n, n, n), sc(1732050807, 2645751311, 3316624790));
-	return L(P(r.x), P(r.y), P(r.z)).div(fE);
+	let t = yb(e.mul(F(0x86deb2c, 0xa205b064))), n = t.x ^ t.y, r = Ka(sc(n, n, n), sc(0x673cff77, 0x9db2f60f, 0xc5afad96));
+	return L(P(r.x), P(r.y), P(r.z)).div(xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19750,18 +19807,18 @@ z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]
 	},
 	externals: {
-		floatBitsToUint2: () => uE,
+		floatBitsToUint2: () => yb,
 		"d.vec2f": () => F,
 		"std.mul": () => Ka,
 		"d.vec3u": () => sc,
 		"d.vec3f": () => L,
 		"d.f32": () => P,
-		U32: () => fE
+		U32: () => xb
 	}
 }) && e.f)({})), z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = dE(e.mul(L(141421356, 2718281828, 1618033988)));
-	return __tsover_div(P(__tsover_mul(t.x ^ t.y ^ t.z, M(3141592653))), fE);
+	let t = bb(e.mul(L(0x86deb2c, 0xa205b064, 0x60713d44)));
+	return __tsover_div(P(__tsover_mul(t.x ^ t.y ^ t.z, M(0xbb40e64d))), xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19837,17 +19894,17 @@ z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]]]
 	},
 	externals: {
-		floatBitsToUint3: () => dE,
+		floatBitsToUint3: () => bb,
 		"d.vec3f": () => L,
 		"d.f32": () => P,
 		"d.u32": () => M,
-		U32: () => fE
+		U32: () => xb
 	}
 }) && e.f)({}));
-var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Tb = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = dE(e.mul(L(141421356, 2718281828, 1618033988))), n = t.x ^ t.y ^ t.z, r = Ka(sc(n, n, n), sc(1732050807, 2645751311, 3316624790));
-	return L(P(r.x), P(r.y), P(r.z)).div(fE);
+	let t = bb(e.mul(L(0x86deb2c, 0xa205b064, 0x60713d44))), n = t.x ^ t.y ^ t.z, r = Ka(sc(n, n, n), sc(0x673cff77, 0x9db2f60f, 0xc5afad96));
+	return L(P(r.x), P(r.y), P(r.z)).div(xb);
 }), {
 	v: 2,
 	name: void 0,
@@ -19978,17 +20035,17 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		]]
 	},
 	externals: {
-		floatBitsToUint3: () => dE,
+		floatBitsToUint3: () => bb,
 		"d.vec3f": () => L,
 		"std.mul": () => Ka,
 		"d.vec3u": () => sc,
 		"d.f32": () => P,
-		U32: () => fE
+		U32: () => xb
 	}
-}) && e.f)({})), _E = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Eb = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = W(e), n = e.sub(t), r = n.mul(n).mul(Wa(3, n.mul(2)));
-	return J(J(mE(t), mE(t.add(F(1, 0))), r.x), J(mE(t.add(F(0, 1))), mE(t.add(F(1, 1))), r.x), r.y);
+	return J(J(Cb(t), Cb(t.add(F(1, 0))), r.x), J(Cb(t.add(F(0, 1))), Cb(t.add(F(1, 1))), r.x), r.y);
 }), {
 	v: 2,
 	name: void 0,
@@ -20148,10 +20205,10 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		"std.floor": () => W,
 		"std.sub": () => Wa,
 		"std.mix": () => J,
-		hash12: () => mE,
+		hash12: () => Cb,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), vE = z([
+}) && e.f)({})), Db = z([
 	F,
 	F,
 	P,
@@ -20159,7 +20216,7 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = F(n, r);
-	return Bb(nx(hE(e.add(i)).sub(.5)), t.sub(i));
+	return Bv(ny(wb(e.add(i)).sub(.5)), t.sub(i));
 }), {
 	v: 2,
 	name: void 0,
@@ -20230,13 +20287,13 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"d.vec2f": () => F,
-		"std.dot": () => Bb,
-		"std.normalize": () => nx,
-		hash22: () => hE
+		"std.dot": () => Bv,
+		"std.normalize": () => ny,
+		hash22: () => wb
 	}
-}) && e.f)({})), yE = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Ob = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = W(e), n = e.sub(t), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = vE(t, n, 0, 0), a = vE(t, n, 1, 0), o = vE(t, n, 0, 1), s = vE(t, n, 1, 1);
+	let t = W(e), n = e.sub(t), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = Db(t, n, 0, 0), a = Db(t, n, 1, 0), o = Db(t, n, 0, 1), s = Db(t, n, 1, 1);
 	return __tsover_add(__tsover_mul(J(J(i, a, r.x), J(o, s, r.x), r.y), .7), .5);
 }), {
 	v: 2,
@@ -20437,12 +20494,12 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"std.floor": () => W,
-		perlinGrad2: () => vE,
+		perlinGrad2: () => Db,
 		"std.mix": () => J
 	}
-}) && e.f)({})), bE = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), kb = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = W(e), n = qb(e), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = n.mul(n).mul(n.mul(n.sub(2)).add(1)).mul(30), a = hE(t.add(F(0, 0))).mul(2).sub(1), o = hE(t.add(F(1, 0))).mul(2).sub(1), s = hE(t.add(F(0, 1))).mul(2).sub(1), c = hE(t.add(F(1, 1))).mul(2).sub(1), l = Bb(a, n.sub(F(0, 0))), u = Bb(o, n.sub(F(1, 0))), d = Bb(s, n.sub(F(0, 1))), f = Bb(c, n.sub(F(1, 1))), p = __tsover_add(__tsover_sub(__tsover_sub(l, u), d), f), m = __tsover_add(__tsover_add(__tsover_add(l, __tsover_mul(r.x, __tsover_sub(u, l))), __tsover_mul(r.y, __tsover_sub(d, l))), __tsover_mul(__tsover_mul(r.x, r.y), p)), h = a.add(o.sub(a).mul(r.x)).add(s.sub(a).mul(r.y)).add(a.sub(o).sub(s).add(c).mul(__tsover_mul(r.x, r.y))).add(i.mul(F(r.y, r.x).mul(p).add(F(u, d)).sub(l)));
+	let t = W(e), n = qv(e), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = n.mul(n).mul(n.mul(n.sub(2)).add(1)).mul(30), a = wb(t.add(F(0, 0))).mul(2).sub(1), o = wb(t.add(F(1, 0))).mul(2).sub(1), s = wb(t.add(F(0, 1))).mul(2).sub(1), c = wb(t.add(F(1, 1))).mul(2).sub(1), l = Bv(a, n.sub(F(0, 0))), u = Bv(o, n.sub(F(1, 0))), d = Bv(s, n.sub(F(0, 1))), f = Bv(c, n.sub(F(1, 1))), p = __tsover_add(__tsover_sub(__tsover_sub(l, u), d), f), m = __tsover_add(__tsover_add(__tsover_add(l, __tsover_mul(r.x, __tsover_sub(u, l))), __tsover_mul(r.y, __tsover_sub(d, l))), __tsover_mul(__tsover_mul(r.x, r.y), p)), h = a.add(o.sub(a).mul(r.x)).add(s.sub(a).mul(r.y)).add(a.sub(o).sub(s).add(c).mul(__tsover_mul(r.x, r.y))).add(i.mul(F(r.y, r.x).mul(p).add(F(u, d)).sub(l)));
 	return L(m, h.x, h.y);
 }), {
 	v: 2,
@@ -21094,13 +21151,13 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"std.floor": () => W,
-		"std.fract": () => qb,
-		hash22: () => hE,
+		"std.fract": () => qv,
+		hash22: () => wb,
 		"d.vec2f": () => F,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), xE = z([R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Ab = z([R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.mul(e.mul(34).add(1));
 	return t.sub(W(t.div(289)).mul(289));
@@ -21174,7 +21231,7 @@ var gE = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 }) && e.f)({}));
 z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = W(e), n = e.sub(t), r = n.mul(n).mul(Wa(3, n.mul(2))), i = R(t.x, t.x, t.y, t.y).add(R(0, 1, 0, 1)), a = xE(R(i.x, i.y, i.x, i.y)), o = xE(R(a.x, a.y, a.x, a.y).add(R(i.z, i.z, i.w, i.w))).add(R(t.z, t.z, t.z, t.z)), s = xE(o), c = xE(o.add(1)), l = J(qb(s.mul(.02439024)), qb(c.mul(.02439024)), R(r.z)), u = J(F(l.x, l.z), F(l.y, l.w), F(r.x));
+	let t = W(e), n = e.sub(t), r = n.mul(n).mul(Wa(3, n.mul(2))), i = R(t.x, t.x, t.y, t.y).add(R(0, 1, 0, 1)), a = Ab(R(i.x, i.y, i.x, i.y)), o = Ab(R(a.x, a.y, a.x, a.y).add(R(i.z, i.z, i.w, i.w))).add(R(t.z, t.z, t.z, t.z)), s = Ab(o), c = Ab(o.add(1)), l = J(qv(s.mul(.02439024)), qv(c.mul(.02439024)), R(r.z)), u = J(F(l.x, l.z), F(l.y, l.w), F(r.x));
 	return J(u.x, u.y, r.y);
 }), {
 	v: 2,
@@ -21574,13 +21631,13 @@ z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		"std.floor": () => W,
 		"std.sub": () => Wa,
 		"d.vec4f": () => R,
-		perm4: () => xE,
-		"std.fract": () => qb,
+		perm4: () => Ab,
+		"std.fract": () => qv,
 		"std.mix": () => J,
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var SE = z([
+var jb = z([
 	L,
 	L,
 	P,
@@ -21589,7 +21646,7 @@ var SE = z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = L(n, r, i);
-	return Bb(t.sub(a), nx(gE(e.add(a)).sub(.5)));
+	return Bv(t.sub(a), ny(Tb(e.add(a)).sub(.5)));
 }), {
 	v: 2,
 	name: void 0,
@@ -21668,13 +21725,13 @@ var SE = z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		"std.dot": () => Bb,
-		"std.normalize": () => nx,
-		hash33: () => gE
+		"std.dot": () => Bv,
+		"std.normalize": () => ny,
+		hash33: () => Tb
 	}
-}) && e.f)({})), CE = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Mb = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = W(e), n = e.sub(t), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = SE(t, n, 0, 0, 0), a = SE(t, n, 1, 0, 0), o = SE(t, n, 0, 1, 0), s = SE(t, n, 1, 1, 0), c = SE(t, n, 0, 0, 1), l = SE(t, n, 1, 0, 1), u = SE(t, n, 0, 1, 1), d = SE(t, n, 1, 1, 1), f = J(J(i, a, r.x), J(o, s, r.x), r.y), p = J(J(c, l, r.x), J(u, d, r.x), r.y);
+	let t = W(e), n = e.sub(t), r = n.mul(n).mul(n).mul(n.mul(n.mul(6).sub(15)).add(10)), i = jb(t, n, 0, 0, 0), a = jb(t, n, 1, 0, 0), o = jb(t, n, 0, 1, 0), s = jb(t, n, 1, 1, 0), c = jb(t, n, 0, 0, 1), l = jb(t, n, 1, 0, 1), u = jb(t, n, 0, 1, 1), d = jb(t, n, 1, 1, 1), f = J(J(i, a, r.x), J(o, s, r.x), r.y), p = J(J(c, l, r.x), J(u, d, r.x), r.y);
 	return __tsover_add(__tsover_mul(J(f, p, r.z), .7), .5);
 }), {
 	v: 2,
@@ -21997,10 +22054,10 @@ var SE = z([
 	},
 	externals: {
 		"std.floor": () => W,
-		perlinGrad3: () => SE,
+		perlinGrad3: () => jb,
 		"std.mix": () => J
 	}
-}) && e.f)({})), wE = z([
+}) && e.f)({})), Nb = z([
 	F,
 	F,
 	P,
@@ -22009,7 +22066,7 @@ var SE = z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	return Y(__tsover_add(__tsover_mul(n, Bb(e, hE(t.add(F(i, a))))), r));
+	return Y(__tsover_add(__tsover_mul(n, Bv(e, wb(t.add(F(i, a))))), r));
 }), {
 	v: 2,
 	name: void 0,
@@ -22078,8 +22135,8 @@ var SE = z([
 	},
 	externals: {
 		"std.sin": () => Y,
-		"std.dot": () => Bb,
-		hash22: () => hE,
+		"std.dot": () => Bv,
+		hash22: () => wb,
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
@@ -22090,7 +22147,7 @@ z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = W(e), i = e.sub(r), a = i.mul(i).mul(Wa(3, i.mul(2)));
-	return J(J(wE(e, r, t, n, 0, 0), wE(e, r, t, n, 1, 0), a.x), J(wE(e, r, t, n, 0, 1), wE(e, r, t, n, 1, 1), a.x), a.y);
+	return J(J(Nb(e, r, t, n, 0, 0), Nb(e, r, t, n, 1, 0), a.x), J(Nb(e, r, t, n, 0, 1), Nb(e, r, t, n, 1, 1), a.x), a.y);
 }), {
 	v: 2,
 	name: void 0,
@@ -22252,12 +22309,12 @@ z([
 		"std.floor": () => W,
 		"std.sub": () => Wa,
 		"std.mix": () => J,
-		gaborGrain: () => wE
+		gaborGrain: () => Nb
 	}
 }) && e.f)({}));
-var TE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Pb = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = F(yE(e.add(F(.1, 0))), yE(e.add(F(0, .1)))), n = F(yE(e.sub(F(.1, 0))), yE(e.sub(F(0, .1))));
+	let t = F(Ob(e.add(F(.1, 0))), Ob(e.add(F(0, .1)))), n = F(Ob(e.sub(F(.1, 0))), Ob(e.sub(F(0, .1))));
 	return t.sub(n).div(.1).mul(.5);
 }), {
 	v: 2,
@@ -22379,11 +22436,11 @@ var TE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"d.vec2f": () => F,
-		perlin12: () => yE
+		perlin12: () => Ob
 	}
-}) && e.f)({})), EE = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), Fb = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = e.add(F(.1, 0)), r = e.add(F(0, .1)), i = e.sub(F(.1, 0)), a = e.sub(F(0, .1)), o = F(CE(L(n.x, n.y, t)), CE(L(r.x, r.y, t))), s = F(CE(L(i.x, i.y, t)), CE(L(a.x, a.y, t)));
+	let n = e.add(F(.1, 0)), r = e.add(F(0, .1)), i = e.sub(F(.1, 0)), a = e.sub(F(0, .1)), o = F(Mb(L(n.x, n.y, t)), Mb(L(r.x, r.y, t))), s = F(Mb(L(i.x, i.y, t)), Mb(L(a.x, a.y, t)));
 	return o.sub(s).div(.1).mul(.5);
 }), {
 	v: 2,
@@ -22592,7 +22649,7 @@ var TE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"d.vec2f": () => F,
-		perlin13: () => CE,
+		perlin13: () => Mb,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
@@ -22604,10 +22661,10 @@ z([
 	"use gpu";
 	let r = P(0), i = P(1), a = P(0), o = F(e.x, e.y);
 	for (let e = 0; e < 4; e++) {
-		let s = o.mul(i), c = qb(W(s).mul(F(123.34, 233.53)));
-		c = c.add(Bb(c, c.add(23.234)));
-		let l = __tsover_mul(qb(__tsover_mul(c.x, c.y)), 1e3), u = qb(s).sub(.5), d = U(l), f = Y(l), p = F(__tsover_sub(__tsover_mul(u.x, d), __tsover_mul(u.y, f)), __tsover_add(__tsover_mul(u.x, f), __tsover_mul(u.y, d)));
-		r = __tsover_add(r, __tsover_div(__tsover_mul(Y(__tsover_add(__tsover_mul(p.x, 10), t)), X(.25, 0, Bb(p, p))), i)), o = F(__tsover_sub(__tsover_mul(o.x, .54), __tsover_mul(o.y, .84)), __tsover_add(__tsover_mul(o.x, .84), __tsover_mul(o.y, .54))).add(P(e)), a = __tsover_add(a, __tsover_div(1, i)), i = __tsover_mul(i, n);
+		let s = o.mul(i), c = qv(W(s).mul(F(123.34, 233.53)));
+		c = c.add(Bv(c, c.add(23.234)));
+		let l = __tsover_mul(qv(__tsover_mul(c.x, c.y)), 1e3), u = qv(s).sub(.5), d = U(l), f = Y(l), p = F(__tsover_sub(__tsover_mul(u.x, d), __tsover_mul(u.y, f)), __tsover_add(__tsover_mul(u.x, f), __tsover_mul(u.y, d)));
+		r = __tsover_add(r, __tsover_div(__tsover_mul(Y(__tsover_add(__tsover_mul(p.x, 10), t)), X(.25, 0, Bv(p, p))), i)), o = F(__tsover_sub(__tsover_mul(o.x, .54), __tsover_mul(o.y, .84)), __tsover_add(__tsover_mul(o.x, .84), __tsover_mul(o.y, .54))).add(P(e)), a = __tsover_add(a, __tsover_div(1, i)), i = __tsover_mul(i, n);
 	}
 	return __tsover_div(r, a);
 }), {
@@ -23032,9 +23089,9 @@ z([
 	externals: {
 		"d.f32": () => P,
 		"d.vec2f": () => F,
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"std.floor": () => W,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"std.smoothstep": () => X
@@ -23044,9 +23101,9 @@ z([
 	let t = P(0);
 	for (let n = 0; n < 9; n++) {
 		let r = P(n), i = W(__tsover_div(r, 3)), a = __tsover_sub(r, __tsover_mul(i, 3));
-		t = __tsover_add(t, mE(e.add(F(__tsover_sub(a, 1), __tsover_sub(i, 1)))));
+		t = __tsover_add(t, Cb(e.add(F(__tsover_sub(a, 1), __tsover_sub(i, 1)))));
 	}
-	return __tsover_add(__tsover_mul(.9, __tsover_sub(__tsover_mul(1.125, mE(e)), __tsover_div(t, 8))), .5);
+	return __tsover_add(__tsover_mul(.9, __tsover_sub(__tsover_mul(1.125, Cb(e)), __tsover_div(t, 8))), .5);
 }), {
 	v: 2,
 	name: void 0,
@@ -23196,11 +23253,11 @@ z([
 	externals: {
 		"d.f32": () => P,
 		"std.floor": () => W,
-		hash12: () => mE,
+		hash12: () => Cb,
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var DE = z([ic], N)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Ib = z([ic], N)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = N(0), n = e.x, r = e.y;
 	for (let e = 256; e > 0; e >>= 1) {
@@ -23470,8 +23527,8 @@ var DE = z([ic], N)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @_
 }) && e.f)({}));
 z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = DE(ic(N(e.x), N(e.y))) & N(262143);
-	return qb(__tsover_mul(.6180339887498949, P(t)));
+	let t = Ib(ic(N(e.x), N(e.y))) & N(262143);
+	return qv(__tsover_mul(.6180339887498949, P(t)));
 }), {
 	v: 2,
 	name: void 0,
@@ -23533,14 +23590,14 @@ z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]]]
 	},
 	externals: {
-		hilbertEncode512: () => DE,
+		hilbertEncode512: () => Ib,
 		"d.vec2i": () => ic,
 		"d.i32": () => N,
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"d.f32": () => P
 	}
 }) && e.f)({}));
-var OE = z([
+var Lb = z([
 	F,
 	P,
 	P,
@@ -23550,8 +23607,8 @@ var OE = z([
 	let i = W(e), a = e.sub(i), o = W(__tsover_mul(Y(__tsover_mul(i.x, 51024)), 3104)), s = W(__tsover_mul(Y(__tsover_mul(i.y, 1324)), 554)), c = __tsover_add(o, s), l = a.mul(2).sub(1);
 	l = l.mul(U(c)).add(F(-l.y, l.x).mul(Y(c))), l = l.add(Y(__tsover_sub(o, s))), l = l.mul(.5).add(.5);
 	let u = __tsover_mul(__tsover_add(Y(__tsover_add(o, __tsover_mul(l.y, Math.PI))), Y(__tsover_add(s, __tsover_mul(l.y, Math.PI)))), .2), d = V(__tsover_add(__tsover_sub(l.x, .5), u));
-	d = __tsover_sub(.5, __tsover_mul(d, __tsover_div(t, r))), d = __tsover_mul(X(-2, __tsover_add(__tsover_mul(aT(d), 1.5), 16), d), 12);
-	let f = __tsover_add(__tsover_mul(Y(__tsover_add(n, __tsover_mul(mE(i), 6.2831853))), .5), .5);
+	d = __tsover_sub(.5, __tsover_mul(d, __tsover_div(t, r))), d = __tsover_mul(X(-2, __tsover_add(__tsover_mul(m6(d), 1.5), 16), d), 12);
+	let f = __tsover_add(__tsover_mul(Y(__tsover_add(n, __tsover_mul(Cb(i), 6.2831853))), .5), .5);
 	return __tsover_mul(__tsover_mul(d, l.y), f);
 }), {
 	v: 2,
@@ -23977,8 +24034,8 @@ var OE = z([
 		"Math.PI": () => Math.PI,
 		"std.abs": () => V,
 		"std.smoothstep": () => X,
-		"std.fwidth": () => aT,
-		hash12: () => mE
+		"std.fwidth": () => m6,
+		hash12: () => Cb
 	}
 }) && e.f)({}));
 z([
@@ -23987,8 +24044,8 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = P(0), i = F(e.x, e.y), a = __tsover_div(1, G(aT(e)));
-	for (let e = 0; e < 8; e++) r = K(r, OE(i, a, t, n)), i = F(__tsover_add(i.x, __tsover_mul(i.y, .7)), __tsover_add(__tsover_mul(i.x, -.7), i.y)).sub(12.31);
+	let r = P(0), i = F(e.x, e.y), a = __tsover_div(1, G(m6(e)));
+	for (let e = 0; e < 8; e++) r = K(r, Lb(i, a, t, n)), i = F(__tsover_add(i.x, __tsover_mul(i.y, .7)), __tsover_add(__tsover_mul(i.x, -.7), i.y)).sub(12.31);
 	return r;
 }), {
 	v: 2,
@@ -24155,15 +24212,15 @@ z([
 		"d.f32": () => P,
 		"d.vec2f": () => F,
 		"std.length": () => G,
-		"std.fwidth": () => aT,
+		"std.fwidth": () => m6,
 		"std.max": () => K,
-		scratchOne: () => OE
+		scratchOne: () => Lb
 	}
 }) && e.f)({}));
-var kE = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var Rb = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = P(0), r = P(0), i = P(1), a = F(e.x, e.y);
-	for (let e = 0; e < t; e++) n = __tsover_add(n, __tsover_mul(i, yE(a))), r = __tsover_add(r, i), i = __tsover_mul(i, .5), a = a.mul(2);
+	for (let e = 0; e < t; e++) n = __tsover_add(n, __tsover_mul(i, Ob(a))), r = __tsover_add(r, i), i = __tsover_mul(i, .5), a = a.mul(2);
 	return __tsover_div(n, r);
 }), {
 	v: 2,
@@ -24309,12 +24366,12 @@ var kE = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	externals: {
 		"d.f32": () => P,
 		"d.vec2f": () => F,
-		perlin12: () => yE
+		perlin12: () => Ob
 	}
-}) && e.f)({})), AE = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), zb = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = L(0, 0, 0), n = P(1), r = F(e.x, e.y);
-	for (let e = 0; e < 6; e++) t = t.add(bE(r).mul(n)), n = __tsover_mul(n, .5), r = r.mul(2);
+	for (let e = 0; e < 6; e++) t = t.add(kb(r).mul(n)), n = __tsover_mul(n, .5), r = r.mul(2);
 	return t;
 }), {
 	v: 2,
@@ -24443,13 +24500,13 @@ var kE = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.vec3f": () => L,
 		"d.f32": () => P,
 		"d.vec2f": () => F,
-		perlin12d: () => bE
+		perlin12d: () => kb
 	}
 }) && e.f)({}));
 z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = AE(e);
-	return kE(e.add(F(t.y, t.z).mul(.4)), N(6));
+	let t = zb(e);
+	return Rb(e.add(F(t.y, t.z).mul(.4)), N(6));
 }), {
 	v: 2,
 	name: void 0,
@@ -24505,16 +24562,16 @@ z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]]]
 	},
 	externals: {
-		fbmStone: () => AE,
-		fbmPerlin: () => kE,
+		fbmStone: () => zb,
+		fbmPerlin: () => Rb,
 		"d.vec2f": () => F,
 		"d.i32": () => N
 	}
 }) && e.f)({}));
-var jE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Bb = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = F(0, 0), n = P(0), r = P(1), i = F(e.x, e.y);
-	for (let e = 0; e < 6; e++) t = t.add(TE(i).mul(r)), n = __tsover_add(n, r), r = __tsover_mul(r, .5), i = i.mul(2);
+	for (let e = 0; e < 6; e++) t = t.add(Pb(i).mul(r)), n = __tsover_add(n, r), r = __tsover_mul(r, .5), i = i.mul(2);
 	return t.div(n);
 }), {
 	v: 2,
@@ -24666,12 +24723,12 @@ var jE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	externals: {
 		"d.vec2f": () => F,
 		"d.f32": () => P,
-		curl22: () => TE
+		curl22: () => Pb
 	}
 }) && e.f)({}));
 z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = jE(e);
+	let t = Bb(e);
 	return K(V(t.x), V(t.y));
 }), {
 	v: 2,
@@ -24712,18 +24769,18 @@ z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]]]
 	},
 	externals: {
-		fbmWool: () => jE,
+		fbmWool: () => Bb,
 		"std.max": () => K,
 		"std.abs": () => V
 	}
 }) && e.f)({}));
-var ME = z([F, F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var Vb = z([F, F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = F(-t.y, t.x).mul(Math.PI), r = W(e), i = e.sub(r), a = F(0, 0), o = P(0);
 	for (let e = -1; e <= 2; e++) for (let t = -1; t <= 2; t++) {
-		let s = F(P(e), P(t)), c = i.sub(s).sub(hE(r.add(s))).add(.5), l = Bb(c, c), u = K(P(0), __tsover_sub(Hb(__tsover_mul(l, -2)), .01111));
+		let s = F(P(e), P(t)), c = i.sub(s).sub(wb(r.add(s))).add(.5), l = Bv(c, c), u = K(P(0), __tsover_sub(Hv(__tsover_mul(l, -2)), .01111));
 		o = __tsover_add(o, u);
-		let d = Bb(c, n);
+		let d = Bv(c, n);
 		a = a.add(F(U(d), -Y(d)).mul(u));
 	}
 	return L(a.x, __tsover_mul(a.y, n.x), __tsover_mul(a.y, n.y)).div(o);
@@ -25066,10 +25123,10 @@ var ME = z([F, F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"Math.PI": () => Math.PI,
 		"std.floor": () => W,
 		"d.f32": () => P,
-		hash22: () => hE,
-		"std.dot": () => Bb,
+		hash22: () => wb,
+		"std.dot": () => Bv,
 		"std.max": () => K,
-		"std.exp": () => Hb,
+		"std.exp": () => Hv,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"d.vec3f": () => L
@@ -25077,10 +25134,10 @@ var ME = z([F, F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 }) && e.f)({}));
 z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = bE(e), n = P(.25), r = P(8), i = P(1);
+	let t = kb(e), n = P(.25), r = P(8), i = P(1);
 	for (let a = 0; a < 4; a++) {
-		let a = F(t.y, t.z), o = K(Bb(a, a), P(1e-4)), s = a.mul(ix(o, P(__tsover_mul(.5, __tsover_sub(.5, 1)))));
-		t = t.add(ME(e.mul(r), s).mul(n).mul(L(1, r, r))), i = __tsover_add(i, n), n = __tsover_mul(n, .5), r = __tsover_mul(r, 2);
+		let a = F(t.y, t.z), o = K(Bv(a, a), P(1e-4)), s = a.mul(iy(o, P(__tsover_mul(.5, __tsover_sub(.5, 1)))));
+		t = t.add(Vb(e.mul(r), s).mul(n).mul(L(1, r, r))), i = __tsover_add(i, n), n = __tsover_mul(n, .5), r = __tsover_mul(r, 2);
 	}
 	return t.div(i);
 }), {
@@ -25309,20 +25366,20 @@ z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]
 	},
 	externals: {
-		perlin12d: () => bE,
+		perlin12d: () => kb,
 		"d.f32": () => P,
 		"d.vec2f": () => F,
 		"std.max": () => K,
-		"std.dot": () => Bb,
-		"std.pow": () => ix,
-		gullies: () => ME,
+		"std.dot": () => Bv,
+		"std.pow": () => iy,
+		gullies: () => Vb,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
-var NE = z([F, N], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var Hb = z([F, N], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = F(0, 0), r = P(0), i = P(1), a = F(e.x, e.y);
-	for (let e = 0; e < t; e++) n = n.add(H(TE(a).mul(.5).add(.5), F(0, 0), F(1, 1)).mul(i)), r = __tsover_add(r, i), i = __tsover_mul(i, .8), a = a.mul(2);
+	for (let e = 0; e < t; e++) n = n.add(H(Pb(a).mul(.5).add(.5), F(0, 0), F(1, 1)).mul(i)), r = __tsover_add(r, i), i = __tsover_mul(i, .8), a = a.mul(2);
 	return n.div(r);
 }), {
 	v: 2,
@@ -25510,11 +25567,11 @@ var NE = z([F, N], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.vec2f": () => F,
 		"d.f32": () => P,
 		"std.clamp": () => H,
-		curl22: () => TE
+		curl22: () => Pb
 	}
-}) && e.f)({})), PE = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), Ub = z([F, N], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return __tsover_add(__tsover_mul(__tsover_div(G(NE(e, t)), 1.414), .6), .4);
+	return __tsover_add(__tsover_mul(__tsover_div(G(Hb(e, t)), 1.414), .6), .4);
 }), {
 	v: 2,
 	name: void 0,
@@ -25553,7 +25610,7 @@ var NE = z([F, N], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	},
 	externals: {
 		"std.length": () => G,
-		fbmPaper: () => NE
+		fbmPaper: () => Hb
 	}
 }) && e.f)({}));
 z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
@@ -25660,7 +25717,7 @@ z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 	externals: {}
 }) && e.f)({})), z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return Bb(e, L(.2126, .7152, .0722));
+	return Bv(e, L(.2126, .7152, .0722));
 }), {
 	v: 2,
 	name: void 0,
@@ -25684,13 +25741,13 @@ z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		]]]]
 	},
 	externals: {
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
-var FE = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Wb = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return Bb(e, L(.299, .587, .114));
+	return Bv(e, L(.299, .587, .114));
 }), {
 	v: 2,
 	name: void 0,
@@ -25714,7 +25771,7 @@ var FE = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		]]]]
 	},
 	externals: {
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
@@ -25817,7 +25874,7 @@ z([
 	},
 	externals: { "std.abs": () => V }
 }) && e.f)({}));
-var IE = z([
+var Gb = z([
 	P,
 	P,
 	P
@@ -25888,7 +25945,7 @@ var IE = z([
 		]]]]
 	},
 	externals: { "std.clamp": () => H }
-}) && e.f)({})), LE = z([
+}) && e.f)({})), Kb = z([
 	P,
 	P,
 	P
@@ -25967,7 +26024,7 @@ var IE = z([
 		]]
 	},
 	externals: { "std.clamp": () => H }
-}) && e.f)({})), RE = z([
+}) && e.f)({})), qb = z([
 	P,
 	P,
 	P
@@ -26046,14 +26103,14 @@ var IE = z([
 		]]
 	},
 	externals: { "std.clamp": () => H }
-}) && e.f)({})), zE = z([
+}) && e.f)({})), Jb = z([
 	P,
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = ix(e, __tsover_div(5, t)), a = H(__tsover_add(__tsover_mul(__tsover_sub(i, .5), n), .5), 0, 1), o = __tsover_sub(__tsover_div(r, 100), .5), s = H(__tsover_add(a, o), 0, 1);
+	let i = iy(e, __tsover_div(5, t)), a = H(__tsover_add(__tsover_mul(__tsover_sub(i, .5), n), .5), 0, 1), o = __tsover_sub(__tsover_div(r, 100), .5), s = H(__tsover_add(a, o), 0, 1);
 	return __tsover_sub(1, s);
 }), {
 	v: 2,
@@ -26162,18 +26219,18 @@ var IE = z([
 		]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.clamp": () => H
 	}
 }) && e.f)({}));
-function BE(e) {
+function Yb(e) {
 	let { domain: t, contrastMode: n, invert: r, glowGamma: i = !1, balance: a = "plain" } = e;
 	if (i) {
-		if (t === "unit" && n === "multiplicative" && r && a === "percentCentred") return zE;
+		if (t === "unit" && n === "multiplicative" && r && a === "percentCentred") return Jb;
 	} else if (a === "plain") {
-		if (t === "unit" && n === "additive" && r) return IE;
-		if (t === "signed" && n === "additive" && r) return LE;
-		if (t === "unit" && n === "multiplicative" && !r) return RE;
+		if (t === "unit" && n === "additive" && r) return Gb;
+		if (t === "signed" && n === "additive" && r) return Kb;
+		if (t === "unit" && n === "multiplicative" && !r) return qb;
 	}
 	throw Error(`toneRemap: no variant for {domain: '${t}', contrastMode: '${n}', invert: ${r}, glowGamma: ${i}, balance: '${a}'} — add its body to kit/tone.ts rather than approximating.`);
 }
@@ -26184,7 +26241,7 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = mE(t.mul(n).add(F(r, __tsover_mul(r, 1.618))));
+	let i = Cb(t.mul(n).add(F(r, __tsover_mul(r, 1.618))));
 	return R(H(e.xyz.add(__tsover_mul(__tsover_sub(i, .5), .004)), L(0), L(1)), e.w);
 }), {
 	v: 2,
@@ -26298,14 +26355,14 @@ z([
 		]]
 	},
 	externals: {
-		hash12: () => mE,
+		hash12: () => Cb,
 		"d.vec2f": () => F,
 		"std.clamp": () => H,
 		"d.vec3f": () => L,
 		"d.vec4f": () => R
 	}
 }) && e.f)({}));
-var VE = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var Xb = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return __tsover_div(e.x, K(e.y, 1e-6));
 }), {
@@ -26524,7 +26581,7 @@ z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		"std.min": () => q
 	}
 }) && e.f)({}));
-var HE = z([
+var Zb = z([
 	F,
 	P,
 	P
@@ -26602,7 +26659,7 @@ var HE = z([
 		]]]]
 	},
 	externals: { "d.vec2f": () => F }
-}) && e.f)({})), UE = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), Qb = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_div(t.x, K(t.y, 1e-6));
 	return F(__tsover_mul(e.x, n), e.y);
@@ -26727,7 +26784,7 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var WE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var $b = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return F(e.x, __tsover_sub(1, e.y));
 }), {
@@ -26758,7 +26815,7 @@ var WE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		]]]]
 	},
 	externals: { "d.vec2f": () => F }
-}) && e.f)({})), GE = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), e8 = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return F(__tsover_mul(e.x, t), __tsover_sub(1, e.y));
 }), {
@@ -26797,7 +26854,7 @@ var WE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		]]]]
 	},
 	externals: { "d.vec2f": () => F }
-}) && e.f)({})), KE = z([
+}) && e.f)({})), t8 = z([
 	F,
 	F,
 	F
@@ -26895,7 +26952,7 @@ var WE = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		"std.max": () => K,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), qE = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), n8 = z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return F(__tsover_sub(__tsover_mul(e.x, t), __tsover_mul(t, .5)), __tsover_sub(e.y, .5));
 }), {
@@ -27069,7 +27126,7 @@ z([
 	},
 	externals: { "d.vec2f": () => F }
 }) && e.f)({}));
-var JE = z([
+var r8 = z([
 	F,
 	P,
 	P
@@ -27123,7 +27180,7 @@ var JE = z([
 }) && e.f)({}));
 z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return F(G(e), Mb(e.y, e.x));
+	return F(G(e), Mv(e.y, e.x));
 }), {
 	v: 2,
 	name: void 0,
@@ -27157,7 +27214,7 @@ z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 	externals: {
 		"d.vec2f": () => F,
 		"std.length": () => G,
-		"std.atan2": () => Mb
+		"std.atan2": () => Mv
 	}
 }) && e.f)({})), z([P, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
@@ -27203,9 +27260,9 @@ z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */
 		"std.sin": () => Y
 	}
 }) && e.f)({}));
-var YE = z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var i8 = z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = K(V(rT(e)), V(iT(e)));
+	let n = K(V(f6(e)), V(p6(e)));
 	return K(__tsover_add(n, t), 1e-5);
 }), {
 	v: 2,
@@ -27256,13 +27313,13 @@ var YE = z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	externals: {
 		"std.max": () => K,
 		"std.abs": () => V,
-		"std.dpdx": () => rT,
-		"std.dpdy": () => iT
+		"std.dpdx": () => f6,
+		"std.dpdy": () => p6
 	}
 }) && e.f)({}));
 z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = rT(e), r = iT(e), i = F(K(V(n.x), V(r.x)), K(V(n.y), V(r.y)));
+	let n = f6(e), r = p6(e), i = F(K(V(n.x), V(r.x)), K(V(n.y), V(r.y)));
 	return F(K(__tsover_add(i.x, t), 1e-5), K(__tsover_add(i.y, t), 1e-5));
 }), {
 	v: 2,
@@ -27377,8 +27434,8 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]
 	},
 	externals: {
-		"std.dpdx": () => rT,
-		"std.dpdy": () => iT,
+		"std.dpdx": () => f6,
+		"std.dpdy": () => p6,
 		"d.vec2f": () => F,
 		"std.max": () => K,
 		"std.abs": () => V
@@ -27389,7 +27446,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = __tsover_add(e, __tsover_mul(t, .5)), i = __tsover_sub(e, __tsover_mul(t, .5)), a = __tsover_sub(1, n), o = __tsover_add(__tsover_mul(W(r), a), K(__tsover_sub(qb(r), n), 0)), s = __tsover_add(__tsover_mul(W(i), a), K(__tsover_sub(qb(i), n), 0));
+	let r = __tsover_add(e, __tsover_mul(t, .5)), i = __tsover_sub(e, __tsover_mul(t, .5)), a = __tsover_sub(1, n), o = __tsover_add(__tsover_mul(W(r), a), K(__tsover_sub(qv(r), n), 0)), s = __tsover_add(__tsover_mul(W(i), a), K(__tsover_sub(qv(i), n), 0));
 	return H(__tsover_div(__tsover_sub(o, s), t), 0, 1);
 }), {
 	v: 2,
@@ -27538,7 +27595,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	externals: {
 		"std.floor": () => W,
 		"std.max": () => K,
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"std.clamp": () => H
 	}
 }) && e.f)({})), z([
@@ -27548,7 +27605,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = __tsover_add(e, __tsover_mul(t, .5)), i = __tsover_sub(e, __tsover_mul(t, .5));
-	return __tsover_div(__tsover_sub(__tsover_sub(__tsover_add(W(r), q(__tsover_mul(qb(r), n), 1)), W(i)), q(__tsover_mul(qb(i), n), 1)), __tsover_mul(n, t));
+	return __tsover_div(__tsover_sub(__tsover_sub(__tsover_add(W(r), q(__tsover_mul(qv(r), n), 1)), W(i)), q(__tsover_mul(qv(i), n), 1)), __tsover_mul(n, t));
 }), {
 	v: 2,
 	name: void 0,
@@ -27663,11 +27720,11 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	externals: {
 		"std.floor": () => W,
 		"std.min": () => q,
-		"std.fract": () => qb
+		"std.fract": () => qv
 	}
 }) && e.f)({})), z([F, F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = F(__tsover_mul(t.x, .5), __tsover_mul(t.y, .5)), r = V(__tsover_sub(qb(__tsover_mul(__tsover_sub(e.x, n.x), .5)), .5)), i = V(__tsover_sub(qb(__tsover_mul(__tsover_sub(e.y, n.y), .5)), .5)), a = V(__tsover_sub(qb(__tsover_mul(__tsover_add(e.x, n.x), .5)), .5)), o = V(__tsover_sub(qb(__tsover_mul(__tsover_add(e.y, n.y), .5)), .5)), s = __tsover_div(__tsover_mul(__tsover_sub(r, a), 2), t.x), c = __tsover_div(__tsover_mul(__tsover_sub(i, o), 2), t.y);
+	let n = F(__tsover_mul(t.x, .5), __tsover_mul(t.y, .5)), r = V(__tsover_sub(qv(__tsover_mul(__tsover_sub(e.x, n.x), .5)), .5)), i = V(__tsover_sub(qv(__tsover_mul(__tsover_sub(e.y, n.y), .5)), .5)), a = V(__tsover_sub(qv(__tsover_mul(__tsover_add(e.x, n.x), .5)), .5)), o = V(__tsover_sub(qv(__tsover_mul(__tsover_add(e.y, n.y), .5)), .5)), s = __tsover_div(__tsover_mul(__tsover_sub(r, a), 2), t.x), c = __tsover_div(__tsover_mul(__tsover_sub(i, o), 2), t.y);
 	return H(__tsover_sub(.5, __tsover_mul(__tsover_mul(s, c), .5)), 0, 1);
 }), {
 	v: 2,
@@ -27929,7 +27986,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	externals: {
 		"d.vec2f": () => F,
 		"std.abs": () => V,
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"std.clamp": () => H
 	}
 }) && e.f)({})), z([
@@ -27939,7 +27996,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	return __tsover_mul(__tsover_sub(1, X(n, r, e)), gx(1e-4, t));
+	return __tsover_mul(__tsover_sub(1, X(n, r, e)), gy(1e-4, t));
 }), {
 	v: 2,
 	name: void 0,
@@ -27988,7 +28045,7 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: {
 		"std.smoothstep": () => X,
-		"std.step": () => gx
+		"std.step": () => gy
 	}
 }) && e.f)({})), z([
 	P,
@@ -28102,8 +28159,8 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = VE(t);
-	return F(__tsover_mul(e.x, i), e.y).mul(Hb(n)).add(r);
+	let i = Xb(t);
+	return F(__tsover_mul(e.x, i), e.y).mul(Hv(n)).add(r);
 }), {
 	v: 2,
 	name: void 0,
@@ -28182,9 +28239,9 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]
 	},
 	externals: {
-		aspectOf: () => VE,
+		aspectOf: () => Xb,
 		"d.vec2f": () => F,
-		"std.exp": () => Hb
+		"std.exp": () => Hv
 	}
 }) && e.f)({})), z([
 	F,
@@ -28297,15 +28354,15 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: { "d.vec3f": () => L }
 }) && e.f)({}));
-var XE = /* @__PURE__ */ new WeakMap(), ZE = 0;
-function QE(e) {
-	let t = e, n = XE.get(t);
+var a8 = /* @__PURE__ */ new WeakMap(), o8 = 0;
+function s8(e) {
+	let t = e, n = a8.get(t);
 	if (n !== void 0) return n;
-	let r = ZE++;
-	return XE.set(t, r), r;
+	let r = o8++;
+	return a8.set(t, r), r;
 }
-function $E(e, t) {
-	let { maxOctaves: n, drift: r, stride: i = [17, 31], name: a = "fbmGated" } = t, o = `${QE(e)}|${a}|${n}|${r}|${i[0]},${i[1]}`, s = eD.get(o);
+function c8(e, t) {
+	let { maxOctaves: n, drift: r, stride: i = [17, 31], name: a = "fbmGated" } = t, o = `${s8(e)}|${a}|${n}|${r}|${i[0]},${i[1]}`, s = l8.get(o);
 	if (s) return s;
 	let c = n, l = i[0], u = i[1], d = `${r === "goldenAngle" ? "Golden" : "TimeSeed"}${c}`, f;
 	if (r === "goldenAngle") {
@@ -28941,9 +28998,9 @@ function $E(e, t) {
 			}
 		}) && e.f)({})).$name(`${a}${d}`);
 	}
-	return eD.set(o, f), f;
+	return l8.set(o, f), f;
 }
-var eD = /* @__PURE__ */ new Map(), tD = z([
+var l8 = /* @__PURE__ */ new Map(), u8 = z([
 	F,
 	P,
 	F,
@@ -29067,7 +29124,7 @@ var eD = /* @__PURE__ */ new Map(), tD = z([
 		"std.length": () => G,
 		"std.smoothstep": () => X
 	}
-}) && e.f)({})), nD = .11, rD = .6180339887, iD = 8, aD = z([
+}) && e.f)({})), d8 = .11, f8 = .6180339887, p8 = 8, m8 = z([
 	P,
 	P,
 	P,
@@ -29076,7 +29133,7 @@ var eD = /* @__PURE__ */ new Map(), tD = z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = __tsover_add(__tsover_mul(e, 2.3999632297286535), __tsover_mul(pE(__tsover_add(__tsover_mul(n, .7311), 1.618)), IT)), s = Z(__tsover_div(__tsover_add(e, .5), t)), c = hE(F(__tsover_add(__tsover_mul(e, 3.77), .917), __tsover_add(__tsover_mul(n, 1.093), 2.236))).sub(.5).mul(.26), l = hE(F(__tsover_add(__tsover_mul(e, 7.13), 1.618), __tsover_add(__tsover_mul(n, .531), 3.71))).mul(IT), u = __tsover_add(.5, __tsover_mul(pE(__tsover_add(__tsover_add(__tsover_mul(e, 5.417), __tsover_mul(n, .291)), .917)), .7)), d = Y(__tsover_add(__tsover_mul(__tsover_mul(a, nD), u), l.x)), f = U(__tsover_add(__tsover_mul(__tsover_mul(__tsover_mul(a, nD), u), 1.37), l.y)), p = __tsover_add(__tsover_add(__tsover_mul(__tsover_mul(U(o), s), .62), c.x), __tsover_mul(__tsover_mul(d, r), .16)), m = __tsover_add(__tsover_add(__tsover_mul(__tsover_mul(Y(o), s), .62), c.y), __tsover_mul(__tsover_mul(f, r), .16));
+	let o = __tsover_add(__tsover_mul(e, 2.3999632297286535), __tsover_mul(Sb(__tsover_add(__tsover_mul(n, .7311), 1.618)), G6)), s = Z(__tsover_div(__tsover_add(e, .5), t)), c = wb(F(__tsover_add(__tsover_mul(e, 3.77), .917), __tsover_add(__tsover_mul(n, 1.093), 2.236))).sub(.5).mul(.26), l = wb(F(__tsover_add(__tsover_mul(e, 7.13), 1.618), __tsover_add(__tsover_mul(n, .531), 3.71))).mul(G6), u = __tsover_add(.5, __tsover_mul(Sb(__tsover_add(__tsover_add(__tsover_mul(e, 5.417), __tsover_mul(n, .291)), .917)), .7)), d = Y(__tsover_add(__tsover_mul(__tsover_mul(a, d8), u), l.x)), f = U(__tsover_add(__tsover_mul(__tsover_mul(__tsover_mul(a, d8), u), 1.37), l.y)), p = __tsover_add(__tsover_add(__tsover_mul(__tsover_mul(U(o), s), .62), c.x), __tsover_mul(__tsover_mul(d, r), .16)), m = __tsover_add(__tsover_add(__tsover_mul(__tsover_mul(Y(o), s), .62), c.y), __tsover_mul(__tsover_mul(f, r), .16));
 	return F(__tsover_mul(__tsover_add(.5, p), i), __tsover_add(.5, m));
 }), {
 	v: 2,
@@ -29462,13 +29519,13 @@ var eD = /* @__PURE__ */ new Map(), tD = z([
 	},
 	externals: {
 		GOLDEN: () => 2.3999632297286535,
-		hash11: () => pE,
-		TAU: () => IT,
+		hash11: () => Sb,
+		TAU: () => G6,
 		"std.sqrt": () => Z,
-		hash22: () => hE,
+		hash22: () => wb,
 		"d.vec2f": () => F,
 		"std.sin": () => Y,
-		SCATTER_DRIFT_RATE: () => nD,
+		SCATTER_DRIFT_RATE: () => d8,
 		"std.cos": () => U
 	}
 }) && e.f)({}));
@@ -29476,13 +29533,13 @@ z([
 	F,
 	P,
 	P,
-	Uo(R, iD / 2),
+	Uo(R, p8 / 2),
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = P(0), o = P(0), s = pE(__tsover_add(__tsover_mul(n, .531), .77));
-	for (let n = 0; n < iD; n++) {
-		let c = P(n), l = Q(P(0), P(1), c < __tsover_sub(t, .5)), u = r[__tsover_div(n, 2)], d = Q(u.xy, u.zw, (n & 1) == 1), f = K(G(e.sub(d)), .01), p = __tsover_div(l, ix(f, i)), m = qb(__tsover_add(__tsover_mul(c, rD), s));
+	let a = P(0), o = P(0), s = Sb(__tsover_add(__tsover_mul(n, .531), .77));
+	for (let n = 0; n < p8; n++) {
+		let c = P(n), l = Q(P(0), P(1), c < __tsover_sub(t, .5)), u = r[__tsover_div(n, 2)], d = Q(u.xy, u.zw, (n & 1) == 1), f = K(G(e.sub(d)), .01), p = __tsover_div(l, iy(f, i)), m = qv(__tsover_add(__tsover_mul(c, f8), s));
 		a = __tsover_add(a, __tsover_mul(p, m)), o = __tsover_add(o, p);
 	}
 	return __tsover_div(a, K(o, 1e-6));
@@ -29751,14 +29808,14 @@ z([
 	},
 	externals: {
 		"d.f32": () => P,
-		hash11: () => pE,
-		SCATTER_MAX: () => iD,
+		hash11: () => Sb,
+		SCATTER_MAX: () => p8,
 		"std.select": () => Q,
 		"std.max": () => K,
 		"std.length": () => G,
-		"std.pow": () => ix,
-		"std.fract": () => qb,
-		GOLDEN_CONJ: () => rD
+		"std.pow": () => iy,
+		"std.fract": () => qv,
+		GOLDEN_CONJ: () => f8
 	}
 }) && e.f)({})), z([
 	F,
@@ -29771,8 +29828,8 @@ z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
 	let s = P(0), c = P(0);
-	for (let l = 0; l < iD; l++) {
-		let u = P(l), d = Q(P(0), P(1), u < __tsover_sub(t, .5)), f = aD(u, t, n, r, i, a), p = K(G(e.sub(f)), .01), m = __tsover_div(d, ix(p, o)), h = qb(__tsover_add(__tsover_mul(u, rD), pE(__tsover_add(__tsover_mul(n, .531), .77))));
+	for (let l = 0; l < p8; l++) {
+		let u = P(l), d = Q(P(0), P(1), u < __tsover_sub(t, .5)), f = m8(u, t, n, r, i, a), p = K(G(e.sub(f)), .01), m = __tsover_div(d, iy(p, o)), h = qv(__tsover_add(__tsover_mul(u, f8), Sb(__tsover_add(__tsover_mul(n, .531), .77))));
 		s = __tsover_add(s, __tsover_mul(m, h)), c = __tsover_add(c, m);
 	}
 	return __tsover_div(s, K(c, 1e-6));
@@ -30015,15 +30072,15 @@ z([
 	},
 	externals: {
 		"d.f32": () => P,
-		SCATTER_MAX: () => iD,
+		SCATTER_MAX: () => p8,
 		"std.select": () => Q,
-		spiralScatter: () => aD,
+		spiralScatter: () => m8,
 		"std.max": () => K,
 		"std.length": () => G,
-		"std.pow": () => ix,
-		"std.fract": () => qb,
-		GOLDEN_CONJ: () => rD,
-		hash11: () => pE
+		"std.pow": () => iy,
+		"std.fract": () => qv,
+		GOLDEN_CONJ: () => f8,
+		hash11: () => Sb
 	}
 }) && e.f)({})), z([
 	F,
@@ -30035,7 +30092,7 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = L(__tsover_mul(e.x, t), __tsover_mul(e.y, t), n), c = cE(s.add(L(r.x, r.y, 0))), l = cE(s.add(L(i.x, i.y, 0)));
+	let s = L(__tsover_mul(e.x, t), __tsover_mul(e.y, t), n), c = _b(s.add(L(r.x, r.y, 0))), l = _b(s.add(L(i.x, i.y, 0)));
 	return R(__tsover_add(e.x, __tsover_mul(__tsover_mul(c, a), o)), __tsover_add(e.y, __tsover_mul(__tsover_mul(l, a), o)), c, l);
 }), {
 	v: 2,
@@ -30221,13 +30278,13 @@ z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		mxNoiseFloat3: () => cE,
+		mxNoiseFloat3: () => _b,
 		"d.vec4f": () => R
 	}
 }) && e.f)({}));
-var oD = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var h8 = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return qb(Y(F(Bb(e, F(127.1, 311.7)), Bb(e, F(269.5, 183.3)))).mul(43758.5453));
+	return qv(Y(F(Bv(e, F(127.1, 311.7)), Bv(e, F(269.5, 183.3)))).mul(43758.5453));
 }), {
 	v: 2,
 	name: void 0,
@@ -30280,13 +30337,13 @@ var oD = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"d.vec2f": () => F,
-		"std.dot": () => Bb,
-		"std.fract": () => qb,
+		"std.dot": () => Bv,
+		"std.fract": () => qv,
 		"std.sin": () => Y
 	}
 }) && e.f)({}));
-function sD(e) {
-	let { distance: t, jitter: n, name: r = "nearest2Cells" } = e, i = `${r}|${t}|${n}`, a = cD.get(i);
+function g8(e) {
+	let { distance: t, jitter: n, name: r = "nearest2Cells" } = e, i = `${r}|${t}|${n}`, a = _8.get(i);
 	if (a) return a;
 	let o = `${t === "length" ? "Len" : "Sel"}${n === "mix" ? "Jit" : ""}`, s;
 	return s = t === "length" && n === "none" ? z([
@@ -30295,9 +30352,9 @@ function sD(e) {
 		P
 	], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = W(e), i = qb(e), a = P(10), o = P(10);
+		let r = W(e), i = qv(e), a = P(10), o = P(10);
 		for (let e = -1; e <= 1; e++) for (let s = -1; s <= 1; s++) {
-			let c = F(P(s), P(e)), l = oD(F(__tsover_add(__tsover_add(r.x, c.x), n), __tsover_add(__tsover_add(r.y, c.y), n))), u = H(__tsover_add(l.x, __tsover_mul(Y(__tsover_add(t, __tsover_mul(l.x, IT))), .15)), .05, .95), d = H(__tsover_add(l.y, __tsover_mul(U(__tsover_add(__tsover_mul(t, .7), __tsover_mul(l.y, IT))), .15)), .05, .95), f = G(F(__tsover_sub(i.x, __tsover_add(c.x, u)), __tsover_sub(i.y, __tsover_add(c.y, d))));
+			let c = F(P(s), P(e)), l = h8(F(__tsover_add(__tsover_add(r.x, c.x), n), __tsover_add(__tsover_add(r.y, c.y), n))), u = H(__tsover_add(l.x, __tsover_mul(Y(__tsover_add(t, __tsover_mul(l.x, G6))), .15)), .05, .95), d = H(__tsover_add(l.y, __tsover_mul(U(__tsover_add(__tsover_mul(t, .7), __tsover_mul(l.y, G6))), .15)), .05, .95), f = G(F(__tsover_sub(i.x, __tsover_add(c.x, u)), __tsover_sub(i.y, __tsover_add(c.y, d))));
 			o = q(o, K(f, a)), a = q(a, f);
 		}
 		return F(a, o);
@@ -30647,13 +30704,13 @@ function sD(e) {
 		},
 		externals: {
 			"std.floor": () => W,
-			"std.fract": () => qb,
+			"std.fract": () => qv,
 			"d.f32": () => P,
 			"d.vec2f": () => F,
-			cellHash2: () => oD,
+			cellHash2: () => h8,
 			"std.clamp": () => H,
 			"std.sin": () => Y,
-			TAU: () => IT,
+			TAU: () => G6,
 			"std.cos": () => U,
 			"std.length": () => G,
 			"std.min": () => q,
@@ -30667,9 +30724,9 @@ function sD(e) {
 		P
 	], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 		"use gpu";
-		let a = __tsover_mul(t, .7), o = W(e), s = qb(e), c = P(10), l = P(10);
+		let a = __tsover_mul(t, .7), o = W(e), s = qv(e), c = P(10), l = P(10);
 		for (let e = -1; e <= 1; e++) for (let u = -1; u <= 1; u++) {
-			let d = F(P(u), P(e)), f = oD(F(__tsover_add(__tsover_add(o.x, d.x), n), __tsover_add(__tsover_add(o.y, d.y), n))), p = __tsover_add(f.x, __tsover_mul(Y(__tsover_add(t, __tsover_mul(f.x, IT))), .15)), m = __tsover_add(f.y, __tsover_mul(U(__tsover_add(a, __tsover_mul(f.y, IT))), .15)), h = J(.5, H(p, .05, .95), r), g = J(.5, H(m, .05, .95), r), _ = __tsover_sub(s.x, __tsover_add(d.x, h)), v = __tsover_sub(s.y, __tsover_add(d.y, g)), y = __tsover_add(__tsover_mul(_, _), __tsover_mul(v, v)), b = __tsover_add(V(_), V(v)), x = K(V(_), V(v)), S = y;
+			let d = F(P(u), P(e)), f = h8(F(__tsover_add(__tsover_add(o.x, d.x), n), __tsover_add(__tsover_add(o.y, d.y), n))), p = __tsover_add(f.x, __tsover_mul(Y(__tsover_add(t, __tsover_mul(f.x, G6))), .15)), m = __tsover_add(f.y, __tsover_mul(U(__tsover_add(a, __tsover_mul(f.y, G6))), .15)), h = J(.5, H(p, .05, .95), r), g = J(.5, H(m, .05, .95), r), _ = __tsover_sub(s.x, __tsover_add(d.x, h)), v = __tsover_sub(s.y, __tsover_add(d.y, g)), y = __tsover_add(__tsover_mul(_, _), __tsover_mul(v, v)), b = __tsover_add(V(_), V(v)), x = K(V(_), V(v)), S = y;
 			S = Q(S, b, i === 1), S = Q(S, x, i === 2), l = q(l, K(S, c)), c = q(c, S);
 		}
 		return F(c, l);
@@ -31153,12 +31210,12 @@ function sD(e) {
 		},
 		externals: {
 			"std.floor": () => W,
-			"std.fract": () => qb,
+			"std.fract": () => qv,
 			"d.f32": () => P,
 			"d.vec2f": () => F,
-			cellHash2: () => oD,
+			cellHash2: () => h8,
 			"std.sin": () => Y,
-			TAU: () => IT,
+			TAU: () => G6,
 			"std.cos": () => U,
 			"std.mix": () => J,
 			"std.clamp": () => H,
@@ -31167,9 +31224,9 @@ function sD(e) {
 			"std.select": () => Q,
 			"std.min": () => q
 		}
-	}) && e.f)({})).$name(`${r}${o}`), cD.set(i, s), s;
+	}) && e.f)({})).$name(`${r}${o}`), _8.set(i, s), s;
 }
-var cD = /* @__PURE__ */ new Map(), lD = z([
+var _8 = /* @__PURE__ */ new Map(), v8 = z([
 	P,
 	P,
 	P,
@@ -31348,14 +31405,14 @@ var cD = /* @__PURE__ */ new Map(), lD = z([
 		"std.select": () => Q,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), uD = z([
+}) && e.f)({})), y8 = z([
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = K(__tsover_add(e, t), 1e-4);
-	return H(ix(H(__tsover_div(__tsover_mul(e, 2), r), 0, 1), n), 0, 1);
+	return H(iy(H(__tsover_div(__tsover_mul(e, 2), r), 0, 1), n), 0, 1);
 }), {
 	v: 2,
 	name: void 0,
@@ -31430,9 +31487,9 @@ var cD = /* @__PURE__ */ new Map(), lD = z([
 	externals: {
 		"std.max": () => K,
 		"std.clamp": () => H,
-		"std.pow": () => ix
+		"std.pow": () => iy
 	}
-}) && e.f)({})), dD = z([
+}) && e.f)({})), b8 = z([
 	P,
 	P,
 	P
@@ -31508,9 +31565,9 @@ var cD = /* @__PURE__ */ new Map(), lD = z([
 		"std.max": () => K,
 		"std.smoothstep": () => X
 	}
-}) && e.f)({})), fD = z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), x8 = z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return Hb(-__tsover_mul(__tsover_mul(e, e), t));
+	return Hv(-__tsover_mul(__tsover_mul(e, e), t));
 }), {
 	v: 2,
 	name: void 0,
@@ -31542,14 +31599,14 @@ var cD = /* @__PURE__ */ new Map(), lD = z([
 			]]
 		]]]]
 	},
-	externals: { "std.exp": () => Hb }
-}) && e.f)({})), pD = z([
+	externals: { "std.exp": () => Hv }
+}) && e.f)({})), S8 = z([
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return Hb(__tsover_mul(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t)), -n));
+	return Hv(__tsover_mul(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t)), -n));
 }), {
 	v: 2,
 	name: void 0,
@@ -31598,7 +31655,7 @@ var cD = /* @__PURE__ */ new Map(), lD = z([
 			]]
 		]]]]
 	},
-	externals: { "std.exp": () => Hb }
+	externals: { "std.exp": () => Hv }
 }) && e.f)({}));
 z([
 	F,
@@ -31609,7 +31666,7 @@ z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(__tsover_sub(e.x, n), t), o = __tsover_sub(e.y, r), s = __tsover_add(__tsover_mul(a, a), __tsover_mul(o, o));
-	return Hb(__tsover_div(__tsover_mul(-.5, s), i));
+	return Hv(__tsover_div(__tsover_mul(-.5, s), i));
 }), {
 	v: 2,
 	name: void 0,
@@ -31711,16 +31768,16 @@ z([
 			]]
 		]]
 	},
-	externals: { "std.exp": () => Hb }
+	externals: { "std.exp": () => Hv }
 }) && e.f)({}));
-var mD = z([
+var C8 = z([
 	P,
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	return ix(__tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(e, t), n)), .5), .5), r);
+	return iy(__tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(e, t), n)), .5), .5), r);
 }), {
 	v: 2,
 	name: void 0,
@@ -31779,15 +31836,15 @@ var mD = z([
 	},
 	externals: {
 		"std.sin": () => Y,
-		"std.pow": () => ix
+		"std.pow": () => iy
 	}
-}) && e.f)({})), hD = z([
+}) && e.f)({})), w8 = z([
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return ix(V(U(__tsover_mul(e, t))), n);
+	return iy(V(U(__tsover_mul(e, t))), n);
 }), {
 	v: 2,
 	name: void 0,
@@ -31826,14 +31883,14 @@ var mD = z([
 		]]]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.abs": () => V,
 		"std.cos": () => U
 	}
-}) && e.f)({})), gD = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), T8 = z([F], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = Mb(e.y, e.x);
-	return L(t, __tsover_sub(t, __tsover_mul(IT, W(__tsover_div(t, IT)))), X(-.15, .15, e.x));
+	let t = Mv(e.y, e.x);
+	return L(t, __tsover_sub(t, __tsover_mul(G6, W(__tsover_div(t, G6)))), X(-.15, .15, e.x));
 }), {
 	v: 2,
 	name: void 0,
@@ -31917,13 +31974,13 @@ var mD = z([
 		]]
 	},
 	externals: {
-		"std.atan2": () => Mb,
-		TAU: () => IT,
+		"std.atan2": () => Mv,
+		TAU: () => G6,
 		"std.floor": () => W,
 		"std.smoothstep": () => X,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), _D = z([
+}) && e.f)({})), E8 = z([
 	P,
 	P,
 	P,
@@ -32072,7 +32129,7 @@ var mD = z([
 		"std.abs": () => V,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), vD = z([
+}) && e.f)({})), D8 = z([
 	F,
 	F,
 	F
@@ -32391,7 +32448,7 @@ var mD = z([
 		"std.max": () => K,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), yD = z([
+}) && e.f)({})), O8 = z([
 	P,
 	P,
 	P,
@@ -32400,7 +32457,7 @@ var mD = z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = J(n, r, t), s = K(J(i, a, t), 1e-4), c = __tsover_div(e, K(o, 1e-4)), l = __tsover_add(1, s), u = ix(__tsover_sub(1, X(1, l, c)), __tsover_add(1, __tsover_mul(s, 1.5)));
+	let o = J(n, r, t), s = K(J(i, a, t), 1e-4), c = __tsover_div(e, K(o, 1e-4)), l = __tsover_add(1, s), u = iy(__tsover_sub(1, X(1, l, c)), __tsover_add(1, __tsover_mul(s, 1.5)));
 	return F(X(__tsover_sub(1, s), __tsover_add(1, s), c), u);
 }), {
 	v: 2,
@@ -32573,16 +32630,16 @@ var mD = z([
 		"std.mix": () => J,
 		"std.max": () => K,
 		"std.smoothstep": () => X,
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), bD = z([
+}) && e.f)({})), k8 = z([
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return Hb(__tsover_div(__tsover_mul(__tsover_mul(__tsover_sub(e, t), __tsover_sub(e, t)), -1), __tsover_mul(n, n)));
+	return Hv(__tsover_div(__tsover_mul(__tsover_mul(__tsover_sub(e, t), __tsover_sub(e, t)), -1), __tsover_mul(n, n)));
 }), {
 	v: 2,
 	name: void 0,
@@ -32641,8 +32698,8 @@ var mD = z([
 			]]
 		]]]]
 	},
-	externals: { "std.exp": () => Hb }
-}) && e.f)({})), xD = z([
+	externals: { "std.exp": () => Hv }
+}) && e.f)({})), A8 = z([
 	P,
 	L,
 	L,
@@ -32762,7 +32819,7 @@ z([
 	L
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = xD(__tsover_mul(e, 1.08), t, n, r), a = xD(e, t, n, r), o = xD(__tsover_mul(e, .88), t, n, r);
+	let i = A8(__tsover_mul(e, 1.08), t, n, r), a = A8(e, t, n, r), o = A8(__tsover_mul(e, .88), t, n, r);
 	return L(i.x, a.y, o.z);
 }), {
 	v: 2,
@@ -32863,7 +32920,7 @@ z([
 		]]
 	},
 	externals: {
-		heatRamp3: () => xD,
+		heatRamp3: () => A8,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([
@@ -32929,7 +32986,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	return mD(e, t, n, __tsover_mul(__tsover_div(1, __tsover_add(r, .05)), .3));
+	return C8(e, t, n, __tsover_mul(__tsover_div(1, __tsover_add(r, .05)), .3));
 }), {
 	v: 2,
 	name: void 0,
@@ -32982,15 +33039,15 @@ z([
 			]
 		]]]]
 	},
-	externals: { angularSineLobes: () => mD }
+	externals: { angularSineLobes: () => C8 }
 }) && e.f)({})), z([
 	F,
 	F,
 	F
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = VE(t), i = n.x, a = __tsover_sub(1, n.y), o = __tsover_sub(__tsover_mul(e.x, r), __tsover_mul(i, r)), s = __tsover_sub(e.y, a);
-	return F(Z(__tsover_add(__tsover_mul(o, o), __tsover_mul(s, s))), Mb(s, o));
+	let r = Xb(t), i = n.x, a = __tsover_sub(1, n.y), o = __tsover_sub(__tsover_mul(e.x, r), __tsover_mul(i, r)), s = __tsover_sub(e.y, a);
+	return F(Z(__tsover_add(__tsover_mul(o, o), __tsover_mul(s, s))), Mv(s, o));
 }), {
 	v: 2,
 	name: void 0,
@@ -33121,9 +33178,9 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"std.sqrt": () => Z,
-		"std.atan2": () => Mb,
+		"std.atan2": () => Mv,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([
@@ -33132,7 +33189,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = VE(t), i = __tsover_mul(__tsover_sub(e.x, .5), r), a = __tsover_sub(e.y, .5), o = __tsover_add(__tsover_mul(i, i), __tsover_mul(a, a));
+	let r = Xb(t), i = __tsover_mul(__tsover_sub(e.x, .5), r), a = __tsover_sub(e.y, .5), o = __tsover_add(__tsover_mul(i, i), __tsover_mul(a, a));
 	return H(__tsover_sub(1, __tsover_mul(o, n)), 0, 1);
 }), {
 	v: 2,
@@ -33237,12 +33294,12 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"std.clamp": () => H
 	}
 }) && e.f)({})), z([R, L], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = e.xyz, r = H(L(1, 1, 1).sub(L(1, 1, 1).sub(H(n, L(0), L(1))).mul(L(1, 1, 1).sub(H(t, L(0), L(1))))).add(t.mul(.16)), L(0), L(1)), i = H(FE(t), 0, 1);
+	let n = e.xyz, r = H(L(1, 1, 1).sub(L(1, 1, 1).sub(H(n, L(0), L(1))).mul(L(1, 1, 1).sub(H(t, L(0), L(1))))).add(t.mul(.16)), L(0), L(1)), i = H(Wb(t), 0, 1);
 	return R(r, H(__tsover_add(e.w, __tsover_mul(i, .85)), 0, 1));
 }), {
 	v: 2,
@@ -33454,7 +33511,7 @@ z([
 	externals: {
 		"d.vec3f": () => L,
 		"std.clamp": () => H,
-		"tone.luma601Dot": () => FE,
+		"tone.luma601Dot": () => Wb,
 		"d.vec4f": () => R
 	}
 }) && e.f)({})), z([
@@ -33715,7 +33772,7 @@ z([
 		"d.f32": () => P
 	}
 }) && e.f)({}));
-var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .15915494309, DD = .16666666667, OD = .001, kD = .25, AD = .001, jD = 6 / 29, MD = 500, ND = 200, PD = jD * jD * jD, FD = 4 / 29, ID = 1 / (3 * jD * jD), LD = 3 * jD * jD, RD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var j8 = 1e-4, M8 = 1.0471975512, N8 = 3.14159265359, P8 = 6.28318530718, F8 = .15915494309, I8 = .16666666667, L8 = .001, R8 = .25, z8 = .001, B8 = 6 / 29, V8 = 500, H8 = 200, U8 = B8 * B8 * B8, W8 = 4 / 29, G8 = 1 / (3 * B8 * B8), K8 = 3 * B8 * B8, q8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return L(__tsover_sub(__tsover_sub(__tsover_mul(e.x, 1.2249401), __tsover_mul(e.y, .2249404)), __tsover_mul(e.z, 0)), __tsover_add(__tsover_add(__tsover_mul(e.x, -.0420569), __tsover_mul(e.y, 1.0420571)), __tsover_mul(e.z, 0)), __tsover_add(__tsover_sub(__tsover_mul(e.x, -.0196376), __tsover_mul(e.y, .0786361)), __tsover_mul(e.z, 1.0982735)));
 }), {
@@ -33873,7 +33930,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: { "d.vec3f": () => L }
-}) && e.f)({})), zD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), J8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return L(__tsover_add(__tsover_add(__tsover_mul(e.x, .8224621), __tsover_mul(e.y, .177538)), __tsover_mul(e.z, 0)), __tsover_add(__tsover_add(__tsover_mul(e.x, .0331941), __tsover_mul(e.y, .9668058)), __tsover_mul(e.z, 0)), __tsover_add(__tsover_add(__tsover_mul(e.x, .0170826), __tsover_mul(e.y, .0723974)), __tsover_mul(e.z, .9105199)));
 }), {
@@ -34023,9 +34080,9 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: { "d.vec3f": () => L }
-}) && e.f)({})), BD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Y8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(__tsover_mul(t, .4122214708), __tsover_mul(n, .5363325363)), __tsover_mul(r, .0514459929)), a = __tsover_add(__tsover_mul(t, .2119034982), __tsover_add(__tsover_mul(n, .6806995451), __tsover_mul(r, .1073969566))), o = __tsover_add(__tsover_add(__tsover_mul(t, .0883024619), __tsover_mul(n, .2817188376)), __tsover_mul(r, .6299787005)), s = __tsover_mul(lx(i), ix(V(i), __tsover_div(1, 3))), c = __tsover_mul(lx(a), ix(V(a), __tsover_div(1, 3))), l = __tsover_mul(lx(o), ix(V(o), __tsover_div(1, 3)));
+	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(__tsover_mul(t, .4122214708), __tsover_mul(n, .5363325363)), __tsover_mul(r, .0514459929)), a = __tsover_add(__tsover_mul(t, .2119034982), __tsover_add(__tsover_mul(n, .6806995451), __tsover_mul(r, .1073969566))), o = __tsover_add(__tsover_add(__tsover_mul(t, .0883024619), __tsover_mul(n, .2817188376)), __tsover_mul(r, .6299787005)), s = __tsover_mul(ly(i), iy(V(i), __tsover_div(1, 3))), c = __tsover_mul(ly(a), iy(V(a), __tsover_div(1, 3))), l = __tsover_mul(ly(o), iy(V(o), __tsover_div(1, 3)));
 	return L(__tsover_sub(__tsover_add(__tsover_mul(s, .2104542553), __tsover_mul(c, .793617785)), __tsover_mul(l, .0040720468)), __tsover_add(__tsover_sub(__tsover_mul(s, 1.9779984951), __tsover_mul(c, 2.428592205)), __tsover_mul(l, .4505937099)), __tsover_sub(__tsover_add(__tsover_mul(s, .0259040371), __tsover_mul(c, .7827717662)), __tsover_mul(l, .808675766)));
 }), {
 	v: 2,
@@ -34321,14 +34378,14 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: {
-		"std.sign": () => lx,
-		"std.pow": () => ix,
+		"std.sign": () => ly,
+		"std.pow": () => iy,
 		"std.abs": () => V,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), VD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), X8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(t, __tsover_mul(n, .3963377774)), __tsover_mul(r, .2158037573)), a = __tsover_sub(__tsover_sub(t, __tsover_mul(n, .1055613458)), __tsover_mul(r, .0638541728)), o = __tsover_sub(__tsover_sub(t, __tsover_mul(n, .0894841775)), __tsover_mul(r, 1.291485548)), s = ix(i, 3), c = ix(a, 3), l = ix(o, 3);
+	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(t, __tsover_mul(n, .3963377774)), __tsover_mul(r, .2158037573)), a = __tsover_sub(__tsover_sub(t, __tsover_mul(n, .1055613458)), __tsover_mul(r, .0638541728)), o = __tsover_sub(__tsover_sub(t, __tsover_mul(n, .0894841775)), __tsover_mul(r, 1.291485548)), s = iy(i, 3), c = iy(a, 3), l = iy(o, 3);
 	return L(__tsover_add(__tsover_sub(__tsover_mul(s, 4.0767416621), __tsover_mul(c, 3.3077115913)), __tsover_mul(l, .2309699292)), __tsover_sub(__tsover_add(__tsover_mul(s, -1.2684380046), __tsover_mul(c, 2.6097574011)), __tsover_mul(l, .3413193965)), __tsover_add(__tsover_sub(__tsover_mul(s, -.0041960863), __tsover_mul(c, .7034186147)), __tsover_mul(l, 1.707614701)));
 }), {
 	v: 2,
@@ -34563,13 +34620,13 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), HD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Z8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.x, n = e.y, r = e.z;
-	return L(t, Z(__tsover_add(__tsover_mul(n, n), __tsover_mul(r, r))), Mb(r, n));
+	return L(t, Z(__tsover_add(__tsover_mul(n, n), __tsover_mul(r, r))), Mv(r, n));
 }), {
 	v: 2,
 	name: void 0,
@@ -34652,10 +34709,10 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.sqrt": () => Z,
-		"std.atan2": () => Mb,
+		"std.atan2": () => Mv,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), UD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Q8 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.x, n = e.y, r = e.z;
 	return L(t, __tsover_mul(n, U(r)), __tsover_mul(n, Y(r)));
@@ -34729,7 +34786,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		"std.cos": () => U,
 		"std.sin": () => Y
 	}
-}) && e.f)({})), WD = z([
+}) && e.f)({})), $8 = z([
 	P,
 	P,
 	P
@@ -34909,10 +34966,10 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		"d.f32": () => P,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), GD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ex = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = K(K(t, n), r), a = q(q(t, n), r), o = __tsover_sub(i, a), s = __tsover_mul(__tsover_add(i, a), .5), c = K(__tsover_sub(1, V(__tsover_sub(__tsover_mul(s, 2), 1))), SD), l = __tsover_div(o, c), u = i === t, d = i === n, f = __tsover_div(__tsover_sub(n, r), K(o, SD)), p = __tsover_add(2, __tsover_div(__tsover_sub(r, t), K(o, SD))), m = Q(Q(__tsover_add(4, __tsover_div(__tsover_sub(t, n), K(o, SD))), p, d), f, u);
-	return L(__tsover_mul(m, CD), l, s);
+	let t = e.x, n = e.y, r = e.z, i = K(K(t, n), r), a = q(q(t, n), r), o = __tsover_sub(i, a), s = __tsover_mul(__tsover_add(i, a), .5), c = K(__tsover_sub(1, V(__tsover_sub(__tsover_mul(s, 2), 1))), j8), l = __tsover_div(o, c), u = i === t, d = i === n, f = __tsover_div(__tsover_sub(n, r), K(o, j8)), p = __tsover_add(2, __tsover_div(__tsover_sub(r, t), K(o, j8))), m = Q(Q(__tsover_add(4, __tsover_div(__tsover_sub(t, n), K(o, j8))), p, d), f, u);
+	return L(__tsover_mul(m, M8), l, s);
 }), {
 	v: 2,
 	name: void 0,
@@ -35171,15 +35228,15 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		"std.max": () => K,
 		"std.min": () => q,
 		"std.abs": () => V,
-		EPSILON: () => SD,
+		EPSILON: () => j8,
 		"std.select": () => Q,
-		PI_OVER_3: () => CD,
+		PI_OVER_3: () => M8,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), KD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), tx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_mul(n, __tsover_sub(1, V(__tsover_sub(__tsover_mul(r, 2), 1)))), a = __tsover_div(t, CD), o = __tsover_sub(a, __tsover_mul(W(__tsover_mul(a, DD)), 6)), s = __tsover_mul(i, __tsover_sub(1, V(__tsover_sub(Ya(o, 2), 1)))), c = __tsover_sub(r, __tsover_mul(i, .5));
-	return WD(i, s, W(o)).add(c);
+	let t = e.x, n = e.y, r = e.z, i = __tsover_mul(n, __tsover_sub(1, V(__tsover_sub(__tsover_mul(r, 2), 1)))), a = __tsover_div(t, M8), o = __tsover_sub(a, __tsover_mul(W(__tsover_mul(a, I8)), 6)), s = __tsover_mul(i, __tsover_sub(1, V(__tsover_sub(Ya(o, 2), 1)))), c = __tsover_sub(r, __tsover_mul(i, .5));
+	return $8(i, s, W(o)).add(c);
 }), {
 	v: 2,
 	name: void 0,
@@ -35352,16 +35409,16 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.abs": () => V,
-		PI_OVER_3: () => CD,
+		PI_OVER_3: () => M8,
 		"std.floor": () => W,
-		INV_SIX: () => DD,
+		INV_SIX: () => I8,
 		"std.mod": () => Ya,
-		selectRGBBySector: () => WD
+		selectRGBBySector: () => $8
 	}
-}) && e.f)({})), qD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), nx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = K(K(t, n), r), a = q(q(t, n), r), o = __tsover_sub(i, a), s = i, c = __tsover_div(o, K(i, SD)), l = i === t, u = i === n, d = __tsover_div(__tsover_sub(n, r), K(o, SD)), f = __tsover_add(2, __tsover_div(__tsover_sub(r, t), K(o, SD))), p = Q(Q(__tsover_add(4, __tsover_div(__tsover_sub(t, n), K(o, SD))), f, u), d, l);
-	return L(__tsover_mul(p, CD), c, s);
+	let t = e.x, n = e.y, r = e.z, i = K(K(t, n), r), a = q(q(t, n), r), o = __tsover_sub(i, a), s = i, c = __tsover_div(o, K(i, j8)), l = i === t, u = i === n, d = __tsover_div(__tsover_sub(n, r), K(o, j8)), f = __tsover_add(2, __tsover_div(__tsover_sub(r, t), K(o, j8))), p = Q(Q(__tsover_add(4, __tsover_div(__tsover_sub(t, n), K(o, j8))), f, u), d, l);
+	return L(__tsover_mul(p, M8), c, s);
 }), {
 	v: 2,
 	name: void 0,
@@ -35585,15 +35642,15 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	externals: {
 		"std.max": () => K,
 		"std.min": () => q,
-		EPSILON: () => SD,
+		EPSILON: () => j8,
 		"std.select": () => Q,
-		PI_OVER_3: () => CD,
+		PI_OVER_3: () => M8,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), JD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), rx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_mul(r, n), a = __tsover_div(t, CD), o = __tsover_sub(a, __tsover_mul(W(__tsover_mul(a, DD)), 6)), s = __tsover_mul(i, __tsover_sub(1, V(__tsover_sub(Ya(o, 2), 1)))), c = __tsover_sub(r, i);
-	return WD(i, s, W(o)).add(c);
+	let t = e.x, n = e.y, r = e.z, i = __tsover_mul(r, n), a = __tsover_div(t, M8), o = __tsover_sub(a, __tsover_mul(W(__tsover_mul(a, I8)), 6)), s = __tsover_mul(i, __tsover_sub(1, V(__tsover_sub(Ya(o, 2), 1)))), c = __tsover_sub(r, i);
+	return $8(i, s, W(o)).add(c);
 }), {
 	v: 2,
 	name: void 0,
@@ -35741,17 +35798,17 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: {
-		PI_OVER_3: () => CD,
+		PI_OVER_3: () => M8,
 		"std.floor": () => W,
-		INV_SIX: () => DD,
+		INV_SIX: () => I8,
 		"std.abs": () => V,
 		"std.mod": () => Ya,
-		selectRGBBySector: () => WD
+		selectRGBBySector: () => $8
 	}
-}) && e.f)({})), YD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ix = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(__tsover_mul(t, .4124564), __tsover_mul(n, .3575761)), __tsover_mul(r, .1804375)), a = __tsover_add(__tsover_add(__tsover_mul(t, .2126729), __tsover_mul(n, .7151522)), __tsover_mul(r, .072175)), o = __tsover_add(__tsover_add(__tsover_mul(t, .0193339), __tsover_mul(n, .119192)), __tsover_mul(r, .9503041)), s = __tsover_div(i, .95047), c = __tsover_div(a, 1), l = __tsover_div(o, 1.08883), u = Q(__tsover_add(__tsover_mul(s, ID), FD), ix(s, __tsover_div(1, 3)), s > PD), d = Q(__tsover_add(__tsover_mul(c, ID), FD), ix(c, __tsover_div(1, 3)), c > PD), f = Q(__tsover_add(__tsover_mul(l, ID), FD), ix(l, __tsover_div(1, 3)), l > PD);
-	return L(__tsover_sub(__tsover_mul(d, 116), 16), __tsover_mul(__tsover_sub(u, d), MD), __tsover_mul(__tsover_sub(d, f), ND));
+	let t = e.x, n = e.y, r = e.z, i = __tsover_add(__tsover_add(__tsover_mul(t, .4124564), __tsover_mul(n, .3575761)), __tsover_mul(r, .1804375)), a = __tsover_add(__tsover_add(__tsover_mul(t, .2126729), __tsover_mul(n, .7151522)), __tsover_mul(r, .072175)), o = __tsover_add(__tsover_add(__tsover_mul(t, .0193339), __tsover_mul(n, .119192)), __tsover_mul(r, .9503041)), s = __tsover_div(i, .95047), c = __tsover_div(a, 1), l = __tsover_div(o, 1.08883), u = Q(__tsover_add(__tsover_mul(s, G8), W8), iy(s, __tsover_div(1, 3)), s > U8), d = Q(__tsover_add(__tsover_mul(c, G8), W8), iy(c, __tsover_div(1, 3)), c > U8), f = Q(__tsover_add(__tsover_mul(l, G8), W8), iy(l, __tsover_div(1, 3)), l > U8);
+	return L(__tsover_sub(__tsover_mul(d, 116), 16), __tsover_mul(__tsover_sub(u, d), V8), __tsover_mul(__tsover_sub(d, f), H8));
 }), {
 	v: 2,
 	name: void 0,
@@ -36077,17 +36134,17 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.select": () => Q,
-		LAB_FWD_SLOPE: () => ID,
-		LAB_OFFSET: () => FD,
-		"std.pow": () => ix,
-		LAB_DELTA3: () => PD,
-		LAB_KAPPA: () => MD,
-		LAB_LAMBDA: () => ND,
+		LAB_FWD_SLOPE: () => G8,
+		LAB_OFFSET: () => W8,
+		"std.pow": () => iy,
+		LAB_DELTA3: () => U8,
+		LAB_KAPPA: () => V8,
+		LAB_LAMBDA: () => H8,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), XD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ax = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.x, n = e.y, r = e.z, i = __tsover_div(__tsover_add(t, 16), 116), a = __tsover_add(__tsover_div(n, MD), i), o = __tsover_sub(i, __tsover_div(r, ND)), s = Q(__tsover_mul(__tsover_sub(a, FD), LD), ix(a, 3), a > jD), c = Q(__tsover_mul(__tsover_sub(i, FD), LD), ix(i, 3), i > jD), l = Q(__tsover_mul(__tsover_sub(o, FD), LD), ix(o, 3), o > jD), u = __tsover_mul(s, .95047), d = __tsover_mul(c, 1), f = __tsover_mul(l, 1.08883);
+	let t = e.x, n = e.y, r = e.z, i = __tsover_div(__tsover_add(t, 16), 116), a = __tsover_add(__tsover_div(n, V8), i), o = __tsover_sub(i, __tsover_div(r, H8)), s = Q(__tsover_mul(__tsover_sub(a, W8), K8), iy(a, 3), a > B8), c = Q(__tsover_mul(__tsover_sub(i, W8), K8), iy(i, 3), i > B8), l = Q(__tsover_mul(__tsover_sub(o, W8), K8), iy(o, 3), o > B8), u = __tsover_mul(s, .95047), d = __tsover_mul(c, 1), f = __tsover_mul(l, 1.08883);
 	return L(__tsover_sub(__tsover_sub(__tsover_mul(u, 3.2404542), __tsover_mul(d, 1.5371385)), __tsover_mul(f, .4985314)), __tsover_add(__tsover_add(__tsover_mul(u, -.969266), __tsover_mul(d, 1.8760108)), __tsover_mul(f, .041556)), __tsover_add(__tsover_sub(__tsover_mul(u, .0556434), __tsover_mul(d, .2040259)), __tsover_mul(f, 1.0572252)));
 }), {
 	v: 2,
@@ -36402,19 +36459,19 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: {
-		LAB_KAPPA: () => MD,
-		LAB_LAMBDA: () => ND,
+		LAB_KAPPA: () => V8,
+		LAB_LAMBDA: () => H8,
 		"std.select": () => Q,
-		LAB_OFFSET: () => FD,
-		LAB_INV_SLOPE: () => LD,
-		"std.pow": () => ix,
-		LAB_DELTA: () => jD,
+		LAB_OFFSET: () => W8,
+		LAB_INV_SLOPE: () => K8,
+		"std.pow": () => iy,
+		LAB_DELTA: () => B8,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), ZD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), ox = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.x, n = e.y, r = e.z;
-	return L(t, Z(__tsover_add(__tsover_mul(n, n), __tsover_mul(r, r))), Mb(r, n));
+	return L(t, Z(__tsover_add(__tsover_mul(n, n), __tsover_mul(r, r))), Mv(r, n));
 }), {
 	v: 2,
 	name: void 0,
@@ -36497,10 +36554,10 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.sqrt": () => Z,
-		"std.atan2": () => Mb,
+		"std.atan2": () => Mv,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), QD = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), sx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.x, n = e.y, r = e.z;
 	return L(t, __tsover_mul(n, U(r)), __tsover_mul(n, Y(r)));
@@ -36574,7 +36631,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		"std.cos": () => U,
 		"std.sin": () => Y
 	}
-}) && e.f)({})), $D = z([
+}) && e.f)({})), cx = z([
 	L,
 	L,
 	P,
@@ -36644,7 +36701,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), eO = z([
+}) && e.f)({})), lx = z([
 	P,
 	P,
 	P,
@@ -36654,7 +36711,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = Q(e, n, t < o && a > P(0)), c = Q(n, s, r < o && i > P(0)), l = __tsover_sub(c, s), u = __tsover_sub(l, __tsover_mul(W(__tsover_mul(__tsover_add(l, wD), ED)), TD)), d = __tsover_add(i, a);
+	let s = Q(e, n, t < o && a > P(0)), c = Q(n, s, r < o && i > P(0)), l = __tsover_sub(c, s), u = __tsover_sub(l, __tsover_mul(W(__tsover_mul(__tsover_add(l, N8), F8)), P8)), d = __tsover_add(i, a);
 	return __tsover_add(s, __tsover_mul(u, __tsover_div(a, Q(P(1), d, d > P(0)))));
 }), {
 	v: 2,
@@ -36847,11 +36904,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		"std.select": () => Q,
 		"d.f32": () => P,
 		"std.floor": () => W,
-		PI_F: () => wD,
-		INV_TWO_PI: () => ED,
-		TWO_PI: () => TD
+		PI_F: () => N8,
+		INV_TWO_PI: () => F8,
+		TWO_PI: () => P8
 	}
-}) && e.f)({})), tO = z([
+}) && e.f)({})), ux = z([
 	L,
 	L,
 	P,
@@ -36859,8 +36916,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = $D(e, t, n, r, i);
-	return L(a.x, a.y, eO(e.z, e.y, t.z, t.y, n, r, OD));
+	let a = cx(e, t, n, r, i);
+	return L(a.x, a.y, lx(e.z, e.y, t.z, t.y, n, r, L8));
 }), {
 	v: 2,
 	name: void 0,
@@ -36948,12 +37005,12 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]]]
 	},
 	externals: {
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec3f": () => L,
-		mixHueShortest: () => eO,
-		OKLCH_ACHROMATIC: () => OD
+		mixHueShortest: () => lx,
+		OKLCH_ACHROMATIC: () => L8
 	}
-}) && e.f)({})), nO = z([
+}) && e.f)({})), dx = z([
 	L,
 	L,
 	P,
@@ -36961,8 +37018,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = $D(e, t, n, r, i);
-	return L(a.x, a.y, eO(e.z, e.y, t.z, t.y, n, r, kD));
+	let a = cx(e, t, n, r, i);
+	return L(a.x, a.y, lx(e.z, e.y, t.z, t.y, n, r, R8));
 }), {
 	v: 2,
 	name: void 0,
@@ -37050,12 +37107,12 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]]]
 	},
 	externals: {
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec3f": () => L,
-		mixHueShortest: () => eO,
-		LCH_ACHROMATIC: () => kD
+		mixHueShortest: () => lx,
+		LCH_ACHROMATIC: () => R8
 	}
-}) && e.f)({})), rO = z([
+}) && e.f)({})), fx = z([
 	L,
 	L,
 	P,
@@ -37063,8 +37120,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = $D(e, t, n, r, i), o = __tsover_mul(e.y, __tsover_sub(1, V(__tsover_sub(__tsover_mul(e.z, 2), 1)))), s = __tsover_mul(t.y, __tsover_sub(1, V(__tsover_sub(__tsover_mul(t.z, 2), 1))));
-	return L(eO(e.x, o, t.x, s, n, r, AD), a.y, a.z);
+	let a = cx(e, t, n, r, i), o = __tsover_mul(e.y, __tsover_sub(1, V(__tsover_sub(__tsover_mul(e.z, 2), 1)))), s = __tsover_mul(t.y, __tsover_sub(1, V(__tsover_sub(__tsover_mul(t.z, 2), 1))));
+	return L(lx(e.x, o, t.x, s, n, r, z8), a.y, a.z);
 }), {
 	v: 2,
 	name: void 0,
@@ -37221,13 +37278,13 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]
 	},
 	externals: {
-		awMix: () => $D,
+		awMix: () => cx,
 		"std.abs": () => V,
 		"d.vec3f": () => L,
-		mixHueShortest: () => eO,
-		HS_ACHROMATIC: () => AD
+		mixHueShortest: () => lx,
+		HS_ACHROMATIC: () => z8
 	}
-}) && e.f)({})), iO = z([
+}) && e.f)({})), px = z([
 	L,
 	L,
 	P,
@@ -37235,8 +37292,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = $D(e, t, n, r, i);
-	return L(eO(e.x, __tsover_mul(e.y, e.z), t.x, __tsover_mul(t.y, t.z), n, r, AD), a.y, a.z);
+	let a = cx(e, t, n, r, i);
+	return L(lx(e.x, __tsover_mul(e.y, e.z), t.x, __tsover_mul(t.y, t.z), n, r, z8), a.y, a.z);
 }), {
 	v: 2,
 	name: void 0,
@@ -37342,19 +37399,19 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		]]]]
 	},
 	externals: {
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec3f": () => L,
-		mixHueShortest: () => eO,
-		HS_ACHROMATIC: () => AD
+		mixHueShortest: () => lx,
+		HS_ACHROMATIC: () => z8
 	}
-}) && e.f)({})), aO = z([
+}) && e.f)({})), mx = z([
 	R,
 	R,
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-	return R($D(e.xyz, t.xyz, r, i, o), a);
+	return R(cx(e.xyz, t.xyz, r, i, o), a);
 }), {
 	v: 2,
 	name: void 0,
@@ -37458,11 +37515,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.max": () => K,
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec4f": () => R
 	}
-}) && e.f)({})), oO = {
-	0: aO,
+}) && e.f)({})), hx = {
+	0: mx,
 	1: z([
 		R,
 		R,
@@ -37470,7 +37527,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-		return R(zD(VD(UD(tO(HD(BD(RD(e.xyz))), HD(BD(RD(t.xyz))), r, i, o)))), a);
+		return R(J8(X8(Q8(ux(Z8(Y8(q8(e.xyz))), Z8(Y8(q8(t.xyz))), r, i, o)))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -37625,13 +37682,13 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			oklabToOklch: () => HD,
-			rgbToOklab: () => BD,
-			p3ToSRGB: () => RD,
-			awMixOklch: () => tO,
-			sRGBToP3: () => zD,
-			oklabToRgb: () => VD,
-			oklchToOklab: () => UD,
+			oklabToOklch: () => Z8,
+			rgbToOklab: () => Y8,
+			p3ToSRGB: () => q8,
+			awMixOklch: () => ux,
+			sRGBToP3: () => J8,
+			oklabToRgb: () => X8,
+			oklchToOklab: () => Q8,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
@@ -37642,7 +37699,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-		return R(zD(VD($D(BD(RD(e.xyz)), BD(RD(t.xyz)), r, i, o))), a);
+		return R(J8(X8(cx(Y8(q8(e.xyz)), Y8(q8(t.xyz)), r, i, o))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -37785,11 +37842,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			rgbToOklab: () => BD,
-			p3ToSRGB: () => RD,
-			awMix: () => $D,
-			sRGBToP3: () => zD,
-			oklabToRgb: () => VD,
+			rgbToOklab: () => Y8,
+			p3ToSRGB: () => q8,
+			awMix: () => cx,
+			sRGBToP3: () => J8,
+			oklabToRgb: () => X8,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
@@ -37800,7 +37857,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-		return R(zD(KD(rO(GD(RD(e.xyz)), GD(RD(t.xyz)), r, i, o))), a);
+		return R(J8(tx(fx(ex(q8(e.xyz)), ex(q8(t.xyz)), r, i, o))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -37943,11 +38000,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			rgbToHsl: () => GD,
-			p3ToSRGB: () => RD,
-			awMixHsl: () => rO,
-			sRGBToP3: () => zD,
-			hslToRgb: () => KD,
+			rgbToHsl: () => ex,
+			p3ToSRGB: () => q8,
+			awMixHsl: () => fx,
+			sRGBToP3: () => J8,
+			hslToRgb: () => tx,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
@@ -37958,7 +38015,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-		return R(zD(JD(iO(qD(RD(e.xyz)), qD(RD(t.xyz)), r, i, o))), a);
+		return R(J8(rx(px(nx(q8(e.xyz)), nx(q8(t.xyz)), r, i, o))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -38101,11 +38158,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			rgbToHsv: () => qD,
-			p3ToSRGB: () => RD,
-			awMixHsv: () => iO,
-			sRGBToP3: () => zD,
-			hsvToRgb: () => JD,
+			rgbToHsv: () => nx,
+			p3ToSRGB: () => q8,
+			awMixHsv: () => px,
+			sRGBToP3: () => J8,
+			hsvToRgb: () => rx,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
@@ -38116,7 +38173,7 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(e.w, __tsover_sub(1, n)), i = __tsover_mul(t.w, n), a = __tsover_add(r, i), o = K(a, .001);
-		return R(zD(XD(QD(nO(ZD(YD(RD(e.xyz))), ZD(YD(RD(t.xyz))), r, i, o)))), a);
+		return R(J8(ax(sx(dx(ox(ix(q8(e.xyz))), ox(ix(q8(t.xyz))), r, i, o)))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -38271,30 +38328,30 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			labToLch: () => ZD,
-			rgbToLab: () => YD,
-			p3ToSRGB: () => RD,
-			awMixLch: () => nO,
-			sRGBToP3: () => zD,
-			labToRgb: () => XD,
-			lchToLab: () => QD,
+			labToLch: () => ox,
+			rgbToLab: () => ix,
+			p3ToSRGB: () => q8,
+			awMixLch: () => dx,
+			sRGBToP3: () => J8,
+			labToRgb: () => ax,
+			lchToLab: () => sx,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({}))
-}, sO = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}, gx = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	conv: L,
 	alpha: P
-}), "MixStep"), cO = z([
+}), "MixStep"), _x = z([
 	L,
 	P,
 	L,
 	P,
 	P
-], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(t, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return sO({
-		conv: $D(e, n, a, o, K(s, .001)),
+	return gx({
+		conv: cx(e, n, a, o, K(s, .001)),
 		alpha: s
 	});
 }), {
@@ -38390,22 +38447,22 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 	},
 	externals: {
 		"std.max": () => K,
-		MixStep: () => sO,
-		awMix: () => $D
+		MixStep: () => gx,
+		awMix: () => cx
 	}
-}) && e.f)({})), lO = {
-	0: cO,
+}) && e.f)({})), vx = {
+	0: _x,
 	1: z([
 		L,
 		P,
 		L,
 		P,
 		P
-	], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+	], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 		"use gpu";
 		let a = __tsover_mul(t, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-		return sO({
-			conv: tO(e, n, a, o, K(s, .001)),
+		return gx({
+			conv: ux(e, n, a, o, K(s, .001)),
 			alpha: s
 		});
 	}), {
@@ -38501,22 +38558,22 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			MixStep: () => sO,
-			awMixOklch: () => tO
+			MixStep: () => gx,
+			awMixOklch: () => ux
 		}
 	}) && e.f)({})).$name("mixPreconvertedInSpaceOklch"),
-	2: cO,
+	2: _x,
 	3: z([
 		L,
 		P,
 		L,
 		P,
 		P
-	], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+	], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 		"use gpu";
 		let a = __tsover_mul(t, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-		return sO({
-			conv: rO(e, n, a, o, K(s, .001)),
+		return gx({
+			conv: fx(e, n, a, o, K(s, .001)),
 			alpha: s
 		});
 	}), {
@@ -38612,8 +38669,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			MixStep: () => sO,
-			awMixHsl: () => rO
+			MixStep: () => gx,
+			awMixHsl: () => fx
 		}
 	}) && e.f)({})).$name("mixPreconvertedInSpaceHsl"),
 	4: z([
@@ -38622,11 +38679,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		L,
 		P,
 		P
-	], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+	], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 		"use gpu";
 		let a = __tsover_mul(t, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-		return sO({
-			conv: iO(e, n, a, o, K(s, .001)),
+		return gx({
+			conv: px(e, n, a, o, K(s, .001)),
 			alpha: s
 		});
 	}), {
@@ -38722,8 +38779,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			MixStep: () => sO,
-			awMixHsv: () => iO
+			MixStep: () => gx,
+			awMixHsv: () => px
 		}
 	}) && e.f)({})).$name("mixPreconvertedInSpaceHsv"),
 	5: z([
@@ -38732,11 +38789,11 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		L,
 		P,
 		P
-	], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+	], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 		"use gpu";
 		let a = __tsover_mul(t, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-		return sO({
-			conv: nO(e, n, a, o, K(s, .001)),
+		return gx({
+			conv: dx(e, n, a, o, K(s, .001)),
 			alpha: s
 		});
 	}), {
@@ -38832,8 +38889,8 @@ var SD = 1e-4, CD = 1.0471975512, wD = 3.14159265359, TD = 6.28318530718, ED = .
 		},
 		externals: {
 			"std.max": () => K,
-			MixStep: () => sO,
-			awMixLch: () => nO
+			MixStep: () => gx,
+			awMixLch: () => dx
 		}
 	}) && e.f)({})).$name("mixPreconvertedInSpaceLch")
 };
@@ -38846,7 +38903,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R($D(e, t, a, o, K(s, .001)), s);
+	return R(cx(e, t, a, o, K(s, .001)), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -38942,7 +38999,7 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec4f": () => R
 	}
 }) && e.f)({})), z([
@@ -38954,7 +39011,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R(zD(VD(UD(tO(e, t, a, o, K(s, .001))))), s);
+	return R(J8(X8(Q8(ux(e, t, a, o, K(s, .001))))), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -39062,11 +39119,11 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMixOklch: () => tO,
+		awMixOklch: () => ux,
 		"d.vec4f": () => R,
-		sRGBToP3: () => zD,
-		oklabToRgb: () => VD,
-		oklchToOklab: () => UD
+		sRGBToP3: () => J8,
+		oklabToRgb: () => X8,
+		oklchToOklab: () => Q8
 	}
 }) && e.f)({})), z([
 	L,
@@ -39077,7 +39134,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R(zD(VD($D(e, t, a, o, K(s, .001)))), s);
+	return R(J8(X8(cx(e, t, a, o, K(s, .001)))), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -39181,10 +39238,10 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMix: () => $D,
+		awMix: () => cx,
 		"d.vec4f": () => R,
-		sRGBToP3: () => zD,
-		oklabToRgb: () => VD
+		sRGBToP3: () => J8,
+		oklabToRgb: () => X8
 	}
 }) && e.f)({})), z([
 	L,
@@ -39195,7 +39252,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R(zD(KD(rO(e, t, a, o, K(s, .001)))), s);
+	return R(J8(tx(fx(e, t, a, o, K(s, .001)))), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -39299,10 +39356,10 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMixHsl: () => rO,
+		awMixHsl: () => fx,
 		"d.vec4f": () => R,
-		sRGBToP3: () => zD,
-		hslToRgb: () => KD
+		sRGBToP3: () => J8,
+		hslToRgb: () => tx
 	}
 }) && e.f)({})), z([
 	L,
@@ -39313,7 +39370,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R(zD(JD(iO(e, t, a, o, K(s, .001)))), s);
+	return R(J8(rx(px(e, t, a, o, K(s, .001)))), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -39417,10 +39474,10 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMixHsv: () => iO,
+		awMixHsv: () => px,
 		"d.vec4f": () => R,
-		sRGBToP3: () => zD,
-		hsvToRgb: () => JD
+		sRGBToP3: () => J8,
+		hsvToRgb: () => rx
 	}
 }) && e.f)({})), z([
 	L,
@@ -39431,7 +39488,7 @@ z([
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = __tsover_mul(n, __tsover_sub(1, i)), o = __tsover_mul(r, i), s = __tsover_add(a, o);
-	return R(zD(XD(QD(nO(e, t, a, o, K(s, .001))))), s);
+	return R(J8(ax(sx(dx(e, t, a, o, K(s, .001))))), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -39539,64 +39596,64 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		awMixLch: () => nO,
+		awMixLch: () => dx,
 		"d.vec4f": () => R,
-		sRGBToP3: () => zD,
-		labToRgb: () => XD,
-		lchToLab: () => QD
+		sRGBToP3: () => J8,
+		labToRgb: () => ax,
+		lchToLab: () => sx
 	}
 }) && e.f)({}));
-var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
+var yx = 1e-4, bx = 6 / 29, xx = (e, t, n) => [
 	e * 1.2249401 - t * .2249404,
 	e * -.0420569 + t * 1.0420571,
 	e * -.0196376 - t * .0786361 + n * 1.0982735
-], pO = (e, t, n) => {
+], Sx = (e, t, n) => {
 	let r = Math.cbrt(e * .4122214708 + t * .5363325363 + n * .0514459929), i = Math.cbrt(e * .2119034982 + t * .6806995451 + n * .1073969566), a = Math.cbrt(e * .0883024619 + t * .2817188376 + n * .6299787005);
 	return [
 		r * .2104542553 + i * .793617785 - a * .0040720468,
 		r * 1.9779984951 - i * 2.428592205 + a * .4505937099,
 		r * .0259040371 + i * .7827717662 - a * .808675766
 	];
-}, mO = (e, t, n, r, i) => {
-	let a = Math.max(i, uO);
+}, Cx = (e, t, n, r, i) => {
+	let a = Math.max(i, yx);
 	return (r === e ? (t - n) / a : r === t ? 2 + (n - e) / a : 4 + (e - t) / a) * (Math.PI / 3);
-}, hO = (e, t, n) => {
-	let r = Math.max(e, t, n), i = Math.min(e, t, n), a = r - i, o = (r + i) * .5, s = a / Math.max(1 - Math.abs(2 * o - 1), uO);
+}, wx = (e, t, n) => {
+	let r = Math.max(e, t, n), i = Math.min(e, t, n), a = r - i, o = (r + i) * .5, s = a / Math.max(1 - Math.abs(2 * o - 1), yx);
 	return [
-		mO(e, t, n, r, a),
+		Cx(e, t, n, r, a),
 		s,
 		o
 	];
-}, gO = (e, t, n) => {
-	let r = Math.max(e, t, n), i = r - Math.min(e, t, n), a = i / Math.max(r, uO);
+}, Tx = (e, t, n) => {
+	let r = Math.max(e, t, n), i = r - Math.min(e, t, n), a = i / Math.max(r, yx);
 	return [
-		mO(e, t, n, r, i),
+		Cx(e, t, n, r, i),
 		a,
 		r
 	];
-}, _O = (e, t, n) => {
-	let r = (e * .4124564 + t * .3575761 + n * .1804375) / .95047, i = e * .2126729 + t * .7151522 + n * .072175, a = (e * .0193339 + t * .119192 + n * .9503041) / 1.08883, o = dO ** 3, s = (e) => e > o ? Math.cbrt(e) : e / (3 * dO * dO) + 4 / 29, c = s(r), l = s(i), u = s(a);
+}, Ex = (e, t, n) => {
+	let r = (e * .4124564 + t * .3575761 + n * .1804375) / .95047, i = e * .2126729 + t * .7151522 + n * .072175, a = (e * .0193339 + t * .119192 + n * .9503041) / 1.08883, o = bx ** 3, s = (e) => e > o ? Math.cbrt(e) : e / (3 * bx * bx) + 4 / 29, c = s(r), l = s(i), u = s(a);
 	return [
 		l * 116 - 16,
 		(c - l) * 500,
 		(l - u) * 200
 	];
-}, vO = (e, t, n, r) => {
-	let [i, a, o] = fO(e, t, n);
+}, Dx = (e, t, n, r) => {
+	let [i, a, o] = xx(e, t, n);
 	switch (r) {
 		case 1: {
-			let [e, t, n] = pO(i, a, o);
+			let [e, t, n] = Sx(i, a, o);
 			return [
 				e,
 				Math.sqrt(t * t + n * n),
 				Math.atan2(n, t)
 			];
 		}
-		case 2: return pO(i, a, o);
-		case 3: return hO(i, a, o);
-		case 4: return gO(i, a, o);
+		case 2: return Sx(i, a, o);
+		case 3: return wx(i, a, o);
+		case 4: return Tx(i, a, o);
 		case 5: {
-			let [e, t, n] = _O(i, a, o);
+			let [e, t, n] = Ex(i, a, o);
 			return [
 				e,
 				Math.sqrt(t * t + n * n),
@@ -39609,7 +39666,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			n
 		];
 	}
-}, yO = z([
+}, Ox = z([
 	R,
 	R,
 	P
@@ -39736,7 +39793,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		"std.mix": () => J,
 		"d.vec4f": () => R
 	}
-}) && e.f)({})), bO = .001, xO = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), kx = .001, Ax = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return __tsover_add(__tsover_add(__tsover_mul(e.x, .2126), __tsover_mul(e.y, .7152)), __tsover_mul(e.z, .0722));
 }), {
@@ -39787,9 +39844,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), SO = z([L, L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), jx = z([L, L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return Q(L(0), L(1), Mx(t, e));
+	return Q(L(0), L(1), My(t, e));
 }), {
 	v: 2,
 	name: void 0,
@@ -39826,9 +39883,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	externals: {
 		"std.select": () => Q,
 		"d.vec3f": () => L,
-		"std.ge": () => Mx
+		"std.ge": () => My
 	}
-}) && e.f)({})), CO = z([
+}) && e.f)({})), Mx = z([
 	R,
 	L,
 	P
@@ -39925,7 +39982,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: { "d.vec4f": () => R }
-}) && e.f)({})), wO = z([R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Nx = z([R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.w;
 	return R(Q(L(0, 0, 0), e.xyz.div(t), t > .001), t);
@@ -39997,7 +40054,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		"d.vec3f": () => L,
 		"d.vec4f": () => R
 	}
-}) && e.f)({})), TO = {
+}) && e.f)({})), Px = {
 	normal: z([
 		R,
 		R,
@@ -40005,7 +40062,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, t.xyz, r);
+		return Mx(e, t.xyz, r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40051,7 +40108,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				]
 			]]]]
 		},
-		externals: { overComposite: () => CO }
+		externals: { overComposite: () => Mx }
 	}) && e.f)({})),
 	"normal-oklch": z([
 		R,
@@ -40059,8 +40116,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = __tsover_mul(e.w, __tsover_sub(1, r)), a = __tsover_add(r, i), o = HD(BD(RD(e.xyz))), s = HD(BD(RD(t.xyz))), c = s.mul(r).add(o.mul(i)), l = eO(o.z, o.y, s.z, s.y, i, r, bO);
-		return R(zD(VD(UD(L(c.x, c.y, l)))), a);
+		let r = __tsover_mul(t.w, n), i = __tsover_mul(e.w, __tsover_sub(1, r)), a = __tsover_add(r, i), o = Z8(Y8(q8(e.xyz))), s = Z8(Y8(q8(t.xyz))), c = s.mul(r).add(o.mul(i)), l = lx(o.z, o.y, s.z, s.y, i, r, kx);
+		return R(J8(X8(Q8(L(c.x, c.y, l)))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40268,14 +40325,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			oklabToOklch: () => HD,
-			rgbToOklab: () => BD,
-			p3ToSRGB: () => RD,
-			mixHueShortest: () => eO,
-			OKLCH_ACHROMATIC: () => bO,
-			sRGBToP3: () => zD,
-			oklabToRgb: () => VD,
-			oklchToOklab: () => UD,
+			oklabToOklch: () => Z8,
+			rgbToOklab: () => Y8,
+			p3ToSRGB: () => q8,
+			mixHueShortest: () => lx,
+			OKLCH_ACHROMATIC: () => kx,
+			sRGBToP3: () => J8,
+			oklabToRgb: () => X8,
+			oklchToOklab: () => Q8,
 			"d.vec3f": () => L,
 			"d.vec4f": () => R
 		}
@@ -40286,8 +40343,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = __tsover_mul(e.w, __tsover_sub(1, r)), a = __tsover_add(r, i), o = BD(RD(e.xyz));
-		return R(zD(VD(BD(RD(t.xyz)).mul(r).add(o.mul(i)))), a);
+		let r = __tsover_mul(t.w, n), i = __tsover_mul(e.w, __tsover_sub(1, r)), a = __tsover_add(r, i), o = Y8(q8(e.xyz));
+		return R(J8(X8(Y8(q8(t.xyz)).mul(r).add(o.mul(i)))), a);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40434,10 +40491,10 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			rgbToOklab: () => BD,
-			p3ToSRGB: () => RD,
-			sRGBToP3: () => zD,
-			oklabToRgb: () => VD,
+			rgbToOklab: () => Y8,
+			p3ToSRGB: () => q8,
+			sRGBToP3: () => J8,
+			oklabToRgb: () => X8,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
@@ -40448,7 +40505,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, e.xyz.mul(t.xyz), r);
+		return Mx(e, e.xyz.mul(t.xyz), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40514,7 +40571,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				]]
 			]]
 		},
-		externals: { overComposite: () => CO }
+		externals: { overComposite: () => Mx }
 	}) && e.f)({})),
 	screen: z([
 		R,
@@ -40523,7 +40580,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz))), r);
+		return Mx(e, Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz))), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40603,7 +40660,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		},
 		externals: {
 			"std.sub": () => Wa,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	linearDodge: z([
@@ -40613,7 +40670,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, e.xyz.add(t.xyz), r);
+		return Mx(e, e.xyz.add(t.xyz), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40679,7 +40736,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				]]
 			]]
 		},
-		externals: { overComposite: () => CO }
+		externals: { overComposite: () => Mx }
 	}) && e.f)({})),
 	overlay: z([
 		R,
@@ -40688,7 +40745,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, J(e.xyz.mul(t.xyz).mul(2), Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz)).mul(2)), SO(L(.5), e.xyz)), r);
+		return Mx(e, J(e.xyz.mul(t.xyz).mul(2), Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz)).mul(2)), jx(L(.5), e.xyz)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40831,9 +40888,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		externals: {
 			"std.sub": () => Wa,
 			"std.mix": () => J,
-			step3: () => SO,
+			step3: () => jx,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	difference: z([
@@ -40843,7 +40900,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, V(e.xyz.sub(t.xyz)), r);
+		return Mx(e, V(e.xyz.sub(t.xyz)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -40915,7 +40972,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		},
 		externals: {
 			"std.abs": () => V,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	colorDodge: z([
@@ -40925,7 +40982,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n), i = Wa(1, t.xyz);
-		return CO(e, J(e.xyz, q(e.xyz.div(i), L(1)), SO(L(.001), i)), r);
+		return Mx(e, J(e.xyz, q(e.xyz.div(i), L(1)), jx(L(.001), i)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41033,8 +41090,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			"std.mix": () => J,
 			"std.min": () => q,
 			"d.vec3f": () => L,
-			step3: () => SO,
-			overComposite: () => CO
+			step3: () => jx,
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	exclusion: z([
@@ -41044,7 +41101,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, e.xyz.add(t.xyz).sub(e.xyz.mul(t.xyz).mul(2)), r);
+		return Mx(e, e.xyz.add(t.xyz).sub(e.xyz.mul(t.xyz).mul(2)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41142,7 +41199,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				]]
 			]]
 		},
-		externals: { overComposite: () => CO }
+		externals: { overComposite: () => Mx }
 	}) && e.f)({})),
 	color: z([
 		R,
@@ -41150,8 +41207,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = xO(e.xyz), a = xO(t.xyz), o = __tsover_sub(i, a);
-		return CO(e, t.xyz.add(o), r);
+		let r = __tsover_mul(t.w, n), i = Ax(e.xyz), a = Ax(t.xyz), o = __tsover_sub(i, a);
+		return Mx(e, t.xyz.add(o), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41250,8 +41307,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			luminance: () => xO,
-			overComposite: () => CO
+			luminance: () => Ax,
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	luminosity: z([
@@ -41260,8 +41317,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = xO(e.xyz), a = xO(t.xyz), o = __tsover_div(a, __tsover_add(i, 1e-4));
-		return CO(e, e.xyz.mul(o), r);
+		let r = __tsover_mul(t.w, n), i = Ax(e.xyz), a = Ax(t.xyz), o = __tsover_div(a, __tsover_add(i, 1e-4));
+		return Mx(e, e.xyz.mul(o), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41365,8 +41422,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			luminance: () => xO,
-			overComposite: () => CO
+			luminance: () => Ax,
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	darken: z([
@@ -41376,7 +41433,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, q(e.xyz, t.xyz), r);
+		return Mx(e, q(e.xyz, t.xyz), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41440,7 +41497,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		},
 		externals: {
 			"std.min": () => q,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	lighten: z([
@@ -41450,7 +41507,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, K(e.xyz, t.xyz), r);
+		return Mx(e, K(e.xyz, t.xyz), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41514,7 +41571,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		},
 		externals: {
 			"std.max": () => K,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	colorBurn: z([
@@ -41524,7 +41581,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n), i = K(Wa(1, Wa(1, e.xyz).div(t.xyz.add(1e-4))), L(0));
-		return CO(e, J(L(0), i, SO(L(1e-4), t.xyz)), r);
+		return Mx(e, J(L(0), i, jx(L(1e-4), t.xyz)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41648,8 +41705,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			"std.sub": () => Wa,
 			"d.vec3f": () => L,
 			"std.mix": () => J,
-			step3: () => SO,
-			overComposite: () => CO
+			step3: () => jx,
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	linearBurn: z([
@@ -41659,7 +41716,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, K(e.xyz.add(t.xyz).add(-1), L(0)), r);
+		return Mx(e, K(e.xyz.add(t.xyz).add(-1), L(0)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -41748,7 +41805,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		externals: {
 			"std.max": () => K,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	softLight: z([
@@ -41758,7 +41815,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n), i = e.xyz.mul(t.xyz).mul(2), a = e.xyz.mul(e.xyz), o = i.add(a.mul(Wa(1, t.xyz.mul(2)))), s = Z(e.xyz);
-		return CO(e, J(o, e.xyz.mul(Wa(1, t.xyz)).mul(2).add(s.mul(t.xyz.mul(2).sub(1))), SO(L(.5), t.xyz)), r);
+		return Mx(e, J(o, e.xyz.mul(Wa(1, t.xyz)).mul(2).add(s.mul(t.xyz.mul(2).sub(1))), jx(L(.5), t.xyz)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -42001,9 +42058,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			"std.sub": () => Wa,
 			"std.sqrt": () => Z,
 			"std.mix": () => J,
-			step3: () => SO,
+			step3: () => jx,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	hardLight: z([
@@ -42013,7 +42070,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
 		let r = __tsover_mul(t.w, n);
-		return CO(e, J(e.xyz.mul(t.xyz).mul(2), Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz)).mul(2)), SO(L(.5), t.xyz)), r);
+		return Mx(e, J(e.xyz.mul(t.xyz).mul(2), Wa(1, Wa(1, e.xyz).mul(Wa(1, t.xyz)).mul(2)), jx(L(.5), t.xyz)), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -42156,9 +42213,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		externals: {
 			"std.sub": () => Wa,
 			"std.mix": () => J,
-			step3: () => SO,
+			step3: () => jx,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	hue: z([
@@ -42167,8 +42224,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = xO(e.xyz), a = xO(t.xyz), o = e.xyz.sub(i), s = t.xyz.sub(a), c = G(o), l = G(s);
-		return CO(e, Q(L(0), s.div(l), l > 1e-4).mul(c).add(i), r);
+		let r = __tsover_mul(t.w, n), i = Ax(e.xyz), a = Ax(t.xyz), o = e.xyz.sub(i), s = t.xyz.sub(a), c = G(o), l = G(s);
+		return Mx(e, Q(L(0), s.div(l), l > 1e-4).mul(c).add(i), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -42343,11 +42400,11 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			luminance: () => xO,
+			luminance: () => Ax,
 			"std.length": () => G,
 			"std.select": () => Q,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({})),
 	saturation: z([
@@ -42356,8 +42413,8 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		P
 	], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 		"use gpu";
-		let r = __tsover_mul(t.w, n), i = xO(e.xyz), a = xO(t.xyz), o = e.xyz.sub(i), s = t.xyz.sub(a), c = G(o), l = Q(L(0), o.div(c), c > 1e-4), u = G(s);
-		return CO(e, l.mul(u).add(i), r);
+		let r = __tsover_mul(t.w, n), i = Ax(e.xyz), a = Ax(t.xyz), o = e.xyz.sub(i), s = t.xyz.sub(a), c = G(o), l = Q(L(0), o.div(c), c > 1e-4), u = G(s);
+		return Mx(e, l.mul(u).add(i), r);
 	}), {
 		v: 2,
 		name: void 0,
@@ -42532,14 +42589,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
-			luminance: () => xO,
+			luminance: () => Ax,
 			"std.length": () => G,
 			"std.select": () => Q,
 			"d.vec3f": () => L,
-			overComposite: () => CO
+			overComposite: () => Mx
 		}
 	}) && e.f)({}))
-}, EO = L(.2126, .7152, .0722), DO = {
+}, Fx = L(.2126, .7152, .0722), Ix = {
 	alpha: z([R, R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 		"use gpu";
 		return R(e.xyz, __tsover_mul(e.w, t.w));
@@ -42625,7 +42682,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	}) && e.f)({})),
 	luminance: z([R, R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 		"use gpu";
-		let n = Bb(t.xyz, EO);
+		let n = Bv(t.xyz, Fx);
 		return R(e.xyz, __tsover_mul(e.w, n));
 	}), {
 		v: 2,
@@ -42670,14 +42727,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]]]
 		},
 		externals: {
-			"std.dot": () => Bb,
-			LUMINANCE_WEIGHTS: () => EO,
+			"std.dot": () => Bv,
+			LUMINANCE_WEIGHTS: () => Fx,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({})),
 	luminanceInverted: z([R, R], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 		"use gpu";
-		let n = Bb(t.xyz, EO);
+		let n = Bv(t.xyz, Fx);
 		return R(e.xyz, __tsover_mul(e.w, __tsover_sub(1, n)));
 	}), {
 		v: 2,
@@ -42727,12 +42784,12 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]]]
 		},
 		externals: {
-			"std.dot": () => Bb,
-			LUMINANCE_WEIGHTS: () => EO,
+			"std.dot": () => Bv,
+			LUMINANCE_WEIGHTS: () => Fx,
 			"d.vec4f": () => R
 		}
 	}) && e.f)({}))
-}, OO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}, Lx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return L(e.x, e.y, e.z);
 }), {
@@ -42766,9 +42823,10 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]]]
 	},
 	externals: { "d.vec3f": () => L }
-}) && e.f)({})), kO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Rx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return H(e.div(e.add(1)), L(0), L(1));
+	let t = K(e, L(0));
+	return H(t.div(t.add(1)), L(0), L(1));
 }), {
 	v: 2,
 	name: void 0,
@@ -42777,7 +42835,19 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			type: "i",
 			name: "color"
 		}],
-		body: [0, [[10, [
+		body: [0, [[
+			13,
+			"c",
+			[
+				6,
+				"std.max",
+				["color", [
+					6,
+					"d.vec3f",
+					[[5, "0"]]
+				]]
+			]
+		], [10, [
 			6,
 			"std.clamp",
 			[
@@ -42785,14 +42855,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 					6,
 					[
 						7,
-						"color",
+						"c",
 						"div"
 					],
 					[[
 						6,
 						[
 							7,
-							"color",
+							"c",
 							"add"
 						],
 						[[5, "1"]]
@@ -42812,13 +42882,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]]]
 	},
 	externals: {
-		"std.clamp": () => H,
-		"d.vec3f": () => L
+		"std.max": () => K,
+		"d.vec3f": () => L,
+		"std.clamp": () => H
 	}
-}) && e.f)({})), AO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), zx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = K(e.sub(.004), L(0)), n = t.mul(t.mul(6.2).add(.5)), r = t.mul(t.mul(6.2).add(1.7)).add(.06);
-	return ix(n.div(r), L(2.2));
+	return iy(n.div(r), L(2.2));
 }), {
 	v: 2,
 	name: void 0,
@@ -42937,9 +43008,9 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	externals: {
 		"std.max": () => K,
 		"d.vec3f": () => L,
-		"std.pow": () => ix
+		"std.pow": () => iy
 	}
-}) && e.f)({})), jO = fc(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777), MO = fc(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602), NO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Bx = fc(.59719, .076, .0284, .35458, .90834, .13383, .04823, .01566, .83777), Vx = fc(1.60475, -.10208, -.00327, -.53108, 1.10813, -.07276, -.07367, -.00605, 1.07602), Hx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.mul(e.add(.0245786)).sub(90537e-9), n = e.mul(e.add(.432951).mul(.983729)).add(.238081);
 	return t.div(n);
@@ -43030,10 +43101,10 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {}
-}) && e.f)({})), PO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Ux = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = e.div(.6);
-	return t = jO.mul(t), t = NO(t), t = MO.mul(t), H(t, L(0), L(1));
+	let t = K(e, L(0)).div(.6);
+	return t = Bx.mul(t), t = Hx(t), t = Vx.mul(t), H(t, L(0), L(1));
 }), {
 	v: 2,
 	name: void 0,
@@ -43050,7 +43121,15 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 					6,
 					[
 						7,
-						"color",
+						[
+							6,
+							"std.max",
+							["color", [
+								6,
+								"d.vec3f",
+								[[5, "0"]]
+							]]
+						],
 						"div"
 					],
 					[[5, "0.6"]]
@@ -43106,13 +43185,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {
-		"ACES_INPUT.mul": () => jO.mul,
-		rrtAndODTFit: () => NO,
-		"ACES_OUTPUT.mul": () => MO.mul,
-		"std.clamp": () => H,
-		"d.vec3f": () => L
+		"std.max": () => K,
+		"d.vec3f": () => L,
+		"ACES_INPUT.mul": () => Bx.mul,
+		rrtAndODTFit: () => Hx,
+		"ACES_OUTPUT.mul": () => Vx.mul,
+		"std.clamp": () => H
 	}
-}) && e.f)({})), FO = fc(.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956), IO = fc(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187), LO = fc(.856627153315983, .137318972929847, .11189821299995, .0951212405381588, .761241990602591, .0767994186031903, .0482516061458583, .101439036467562, .811302368396859), RO = fc(1.1271005818144368, -.1413297634984383, -.14132976349843826, -.11060664309660323, 1.157823702216272, -.11060664309660294, -.016493938717834573, -.016493938717834257, 1.2519364065950405), zO = -12.47393, BO = 4.026069, VO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Wx = fc(.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956), Gx = fc(1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187), Kx = fc(.856627153315983, .137318972929847, .11189821299995, .0951212405381588, .761241990602591, .0767994186031903, .0482516061458583, .101439036467562, .811302368396859), qx = fc(1.1271005818144368, -.1413297634984383, -.14132976349843826, -.11060664309660323, 1.157823702216272, -.11060664309660294, -.016493938717834573, -.016493938717834257, 1.2519364065950405), Jx = -12.47393, Yx = 4.026069, Xx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = e.mul(e), n = t.mul(t);
 	return n.mul(t).mul(15.5).sub(n.mul(e).mul(40.14)).add(n.mul(31.96).sub(t.mul(e).mul(6.868)).add(t.mul(.4298).add(e.mul(.1191).sub(.00232))));
@@ -43275,10 +43355,10 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {}
-}) && e.f)({})), HO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), Zx = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = FO.mul(e);
-	return t = LO.mul(t), t = K(t, L(1e-10)), t = Qb(t), t = t.sub(zO).div(__tsover_sub(BO, zO)), t = H(t, L(0), L(1)), t = VO(t), t = RO.mul(t), t = ix(K(t, L(0)), L(2.2)), t = IO.mul(t), H(t, L(0), L(1));
+	let t = Wx.mul(e);
+	return t = Kx.mul(t), t = K(t, L(1e-10)), t = Qv(t), t = t.sub(Jx).div(__tsover_sub(Yx, Jx)), t = H(t, L(0), L(1)), t = Xx(t), t = qx.mul(t), t = iy(K(t, L(0)), L(2.2)), t = Gx.mul(t), H(t, L(0), L(1));
 }), {
 	v: 2,
 	name: void 0,
@@ -43452,33 +43532,33 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {
-		"LINEAR_SRGB_TO_LINEAR_REC2020.mul": () => FO.mul,
-		"AGX_INSET.mul": () => LO.mul,
+		"LINEAR_SRGB_TO_LINEAR_REC2020.mul": () => Wx.mul,
+		"AGX_INSET.mul": () => Kx.mul,
 		"std.max": () => K,
 		"d.vec3f": () => L,
-		"std.log2": () => Qb,
-		AGX_MIN_EV: () => zO,
-		AGX_MAX_EV: () => BO,
+		"std.log2": () => Qv,
+		AGX_MIN_EV: () => Jx,
+		AGX_MAX_EV: () => Yx,
 		"std.clamp": () => H,
-		agxContrastApprox: () => VO,
-		"AGX_OUTSET.mul": () => RO.mul,
-		"std.pow": () => ix,
-		"LINEAR_REC2020_TO_LINEAR_SRGB.mul": () => IO.mul
+		agxContrastApprox: () => Xx,
+		"AGX_OUTSET.mul": () => qx.mul,
+		"std.pow": () => iy,
+		"LINEAR_REC2020_TO_LINEAR_SRGB.mul": () => Gx.mul
 	}
-}) && e.f)({})), UO = .76, WO = .15, GO = {
-	linear: OO,
-	reinhard: kO,
-	cineon: AO,
-	aces: PO,
-	agx: HO,
+}) && e.f)({})), Qx = .76, $x = .15, e5 = {
+	linear: Lx,
+	reinhard: Rx,
+	cineon: zx,
+	aces: Ux,
+	agx: Zx,
 	neutral: z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 		"use gpu";
-		let t = q(e.x, q(e.y, e.z)), n = Q(.04, __tsover_sub(t, __tsover_mul(__tsover_mul(6.25, t), t)), t < .08), r = e.sub(n), i = K(r.x, K(r.y, r.z));
-		if (i < UO) return r;
-		let a = __tsover_sub(1, UO), o = __tsover_sub(1, __tsover_div(__tsover_mul(a, a), __tsover_sub(__tsover_add(i, a), UO)));
-		r = r.mul(__tsover_div(o, i));
-		let s = __tsover_sub(1, __tsover_div(1, __tsover_add(__tsover_mul(WO, __tsover_sub(i, o)), 1)));
-		return J(r, L(o), s);
+		let t = K(e, L(0)), n = q(t.x, q(t.y, t.z)), r = Q(.04, __tsover_sub(n, __tsover_mul(__tsover_mul(6.25, n), n)), n < .08), i = t.sub(r), a = K(i.x, K(i.y, i.z));
+		if (a < Qx) return i;
+		let o = __tsover_sub(1, Qx), s = __tsover_sub(1, __tsover_div(__tsover_mul(o, o), __tsover_sub(__tsover_add(a, o), Qx)));
+		i = i.mul(__tsover_div(s, a));
+		let c = __tsover_sub(1, __tsover_div(1, __tsover_add(__tsover_mul($x, __tsover_sub(a, s)), 1)));
+		return J(i, L(s), c);
 	}), {
 		v: 2,
 		name: void 0,
@@ -43490,24 +43570,37 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			body: [0, [
 				[
 					13,
+					"col",
+					[
+						6,
+						"std.max",
+						["color", [
+							6,
+							"d.vec3f",
+							[[5, "0"]]
+						]]
+					]
+				],
+				[
+					13,
 					"x",
 					[
 						6,
 						"std.min",
 						[[
 							7,
-							"color",
+							"col",
 							"x"
 						], [
 							6,
 							"std.min",
 							[[
 								7,
-								"color",
+								"col",
 								"y"
 							], [
 								7,
-								"color",
+								"col",
 								"z"
 							]]
 						]]
@@ -43553,7 +43646,7 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 						6,
 						[
 							7,
-							"color",
+							"col",
 							"sub"
 						],
 						["offset"]
@@ -43699,18 +43792,18 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 			]]
 		},
 		externals: {
+			"std.max": () => K,
+			"d.vec3f": () => L,
 			"std.min": () => q,
 			"std.select": () => Q,
-			"std.max": () => K,
-			NEUTRAL_START_COMPRESSION: () => UO,
-			NEUTRAL_DESATURATION: () => WO,
-			"std.mix": () => J,
-			"d.vec3f": () => L
+			NEUTRAL_START_COMPRESSION: () => Qx,
+			NEUTRAL_DESATURATION: () => $x,
+			"std.mix": () => J
 		}
 	}) && e.f)({})),
 	hable: z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 		"use gpu";
-		let t = e.mul(16), n = t.mul(t.mul(.15).add(.05)).add(.004), r = t.mul(t.mul(.15).add(.5)).add(.06);
+		let t = K(e, L(0)).mul(16), n = t.mul(t.mul(.15).add(.05)).add(.004), r = t.mul(t.mul(.15).add(.5)).add(.06);
 		return n.div(r).sub(__tsover_div(.02, .3));
 	}), {
 		v: 2,
@@ -43728,7 +43821,15 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 						6,
 						[
 							7,
-							"color",
+							[
+								6,
+								"std.max",
+								["color", [
+									6,
+									"d.vec3f",
+									[[5, "0"]]
+								]]
+							],
 							"mul"
 						],
 						[[5, "16"]]
@@ -43832,11 +43933,15 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				]]
 			]]
 		},
-		externals: {}
+		externals: {
+			"std.max": () => K,
+			"d.vec3f": () => L
+		}
 	}) && e.f)({})),
 	unreal: z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 		"use gpu";
-		return e.div(e.add(.155)).mul(1.019);
+		let t = K(e, L(0));
+		return t.div(t.add(.155)).mul(1.019);
 	}), {
 		v: 2,
 		name: void 0,
@@ -43845,7 +43950,19 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				type: "i",
 				name: "color"
 			}],
-			body: [0, [[10, [
+			body: [0, [[
+				13,
+				"c",
+				[
+					6,
+					"std.max",
+					["color", [
+						6,
+						"d.vec3f",
+						[[5, "0"]]
+					]]
+				]
+			], [10, [
 				6,
 				[
 					7,
@@ -43853,14 +43970,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 						6,
 						[
 							7,
-							"color",
+							"c",
 							"div"
 						],
 						[[
 							6,
 							[
 								7,
-								"color",
+								"c",
 								"add"
 							],
 							[[5, "0.155"]]
@@ -43871,11 +43988,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 				[[5, "1.019"]]
 			]]]]
 		},
-		externals: {}
+		externals: {
+			"std.max": () => K,
+			"d.vec3f": () => L
+		}
 	}) && e.f)({}))
-}, KO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}, t5 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return Q(ix(e, L(.41666)).mul(1.055).sub(.055), e.mul(12.92), Ax(e, L(.0031308)));
+	return Q(iy(e, L(.41666)).mul(1.055).sub(.055), e.mul(12.92), Ay(e, L(.0031308)));
 }), {
 	v: 2,
 	name: void 0,
@@ -43952,14 +44072,14 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"d.vec3f": () => L,
-		"std.le": () => Ax,
+		"std.le": () => Ay,
 		"std.select": () => Q
 	}
-}) && e.f)({})), qO = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), n5 = z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return Q(ix(e.add(L(.055)).div(L(1.055)), L(2.4)), e.div(L(12.92)), Ax(e, L(.04045)));
+	return Q(iy(e.add(L(.055)).div(L(1.055)), L(2.4)), e.div(L(12.92)), Ay(e, L(.04045)));
 }), {
 	v: 2,
 	name: void 0,
@@ -44048,12 +44168,12 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 		]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"d.vec3f": () => L,
-		"std.le": () => Ax,
+		"std.le": () => Ay,
 		"std.select": () => Q
 	}
-}) && e.f)({})), JO = /* @__PURE__ */ new Set([
+}) && e.f)({})), r5 = /* @__PURE__ */ new Set([
 	"px",
 	"%",
 	"cw",
@@ -44066,23 +44186,23 @@ var uO = 1e-4, dO = 6 / 29, fO = (e, t, n) => [
 	"vmax",
 	"rem",
 	"uv"
-]), YO = /* @__PURE__ */ new Set([
+]), i5 = /* @__PURE__ */ new Set([
 	"vw",
 	"vh",
 	"vmin",
 	"vmax",
 	"rem"
-]), XO = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(px|%|cw|ch|cmin|cmax|vw|vh|vmin|vmax|rem|uv)\s*$/i, ZO = 64;
-function QO(e) {
-	return typeof e == "object" && !!e && typeof e.value == "number" && typeof e.unit == "string" && JO.has(e.unit);
+]), a5 = /^\s*([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)\s*(px|%|cw|ch|cmin|cmax|vw|vh|vmin|vmax|rem|uv)\s*$/i, o5 = 64;
+function s5(e) {
+	return typeof e == "object" && !!e && typeof e.value == "number" && typeof e.unit == "string" && r5.has(e.unit);
 }
-function $O(e) {
-	if (e.length > ZO) return null;
+function c5(e) {
+	if (e.length > o5) return null;
 	if (e.trim() === "0") return {
 		value: 0,
 		unit: "px"
 	};
-	let t = XO.exec(e);
+	let t = a5.exec(e);
 	if (!t) return null;
 	let n = Number(t[1]);
 	return Number.isFinite(n) ? {
@@ -44090,29 +44210,29 @@ function $O(e) {
 		unit: t[2].toLowerCase()
 	} : null;
 }
-function ek(e) {
-	return QO(e) ? e : typeof e == "string" ? $O(e) : null;
+function l5(e) {
+	return s5(e) ? e : typeof e == "string" ? c5(e) : null;
 }
-function tk(e) {
-	let t = ek(e);
-	if (t) return YO.has(t.unit);
+function u5(e) {
+	let t = l5(e);
+	if (t) return i5.has(t.unit);
 	if (typeof e == "object" && e) {
 		let t = e;
-		return tk(t.x) || tk(t.y);
+		return u5(t.x) || u5(t.y);
 	}
 	return !1;
 }
-var nk = null, rk = null;
-function ik() {
+var d5 = null, f5 = null;
+function p5() {
 	if (typeof document > "u" || !document.body) return typeof window < "u" && window.innerWidth > 0 ? {
 		width: window.innerWidth,
 		height: window.innerHeight
 	} : null;
-	if (!rk || !rk.isConnected) {
+	if (!f5 || !f5.isConnected) {
 		let e = document.createElement("div");
-		e.setAttribute("aria-hidden", "true"), e.setAttribute("data-shaders-viewport-probe", ""), e.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;z-index:-1;contain:strict;", document.body.appendChild(e), rk = e;
+		e.setAttribute("aria-hidden", "true"), e.setAttribute("data-shaders-viewport-probe", ""), e.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;visibility:hidden;pointer-events:none;z-index:-1;contain:strict;", document.body.appendChild(e), f5 = e;
 	}
-	let e = rk.offsetWidth, t = rk.offsetHeight;
+	let e = f5.offsetWidth, t = f5.offsetHeight;
 	return e > 0 && t > 0 ? {
 		width: e,
 		height: t
@@ -44121,35 +44241,35 @@ function ik() {
 		height: window.innerHeight
 	} : null;
 }
-function ak() {
+function m5() {
 	if (typeof document > "u" || typeof getComputedStyle > "u" || !document.documentElement) return null;
 	let e = parseFloat(getComputedStyle(document.documentElement).fontSize);
 	return Number.isFinite(e) && e > 0 ? e : null;
 }
-function ok(e, t) {
-	if (!nk) {
-		let e = ik();
-		nk = {
+function h5(e, t) {
+	if (!d5) {
+		let e = p5();
+		d5 = {
 			viewportWidth: e?.width ?? 0,
 			viewportHeight: e?.height ?? 0,
-			rem: ak() ?? 16
+			rem: m5() ?? 16
 		};
 	}
-	let n = nk;
+	let n = d5;
 	return {
 		viewportWidth: n.viewportWidth > 0 ? n.viewportWidth : e,
 		viewportHeight: n.viewportHeight > 0 ? n.viewportHeight : t,
 		rem: n.rem > 0 ? n.rem : 16
 	};
 }
-function sk() {
-	nk = null;
+function g5() {
+	d5 = null;
 }
-var ck = /* @__PURE__ */ new Set();
-function lk(e) {
-	ck.has(e) || (ck.add(e), console.warn(`[shaders] ${e}`));
+var _5 = /* @__PURE__ */ new Set();
+function v5(e) {
+	_5.has(e) || (_5.add(e), console.warn(`[shaders] ${e}`));
 }
-function uk(e, t, n) {
+function y5(e, t, n) {
 	let { canvasWidth: r, canvasHeight: i } = n;
 	switch (e.unit) {
 		case "px": return e.value;
@@ -44167,7 +44287,7 @@ function uk(e, t, n) {
 		case "vmin":
 		case "vmax":
 		case "rem": {
-			let t = ok(r, i);
+			let t = h5(r, i);
 			if (e.unit === "rem") return e.value * t.rem;
 			let n = e.unit === "vw" ? t.viewportWidth : e.unit === "vh" ? t.viewportHeight : e.unit === "vmin" ? Math.min(t.viewportWidth, t.viewportHeight) : Math.max(t.viewportWidth, t.viewportHeight);
 			return e.value / 100 * n;
@@ -44175,37 +44295,37 @@ function uk(e, t, n) {
 		default: return null;
 	}
 }
-function dk(e, t, n, r) {
+function b5(e, t, n, r) {
 	let i = t === "x" ? n : r;
 	if (typeof e == "number") return i > 0 ? e / i : 0;
-	let a = ek(e);
+	let a = l5(e);
 	if (!a) {
 		let t = e?.value;
 		return typeof t == "number" ? t : 0;
 	}
 	if (a.unit === "uv") return a.value;
-	let o = uk(a, t, {
+	let o = y5(a, t, {
 		canvasWidth: n,
 		canvasHeight: r
 	}) ?? 0;
 	return i > 0 ? o / i : 0;
 }
-function fk(e, t, n) {
+function x5(e, t, n) {
 	if (e == null) return 0;
 	if (typeof e == "number") return n > 0 ? e / n : 0;
-	let r = ek(e);
+	let r = l5(e);
 	if (!r) {
 		let t = e?.value;
 		return typeof t == "number" ? t : 0;
 	}
 	if (r.unit === "uv") return r.value;
-	let i = uk(r, "none", {
+	let i = y5(r, "none", {
 		canvasWidth: t,
 		canvasHeight: n
 	});
-	return i == null ? (lk(`"${r.unit}" isn't supported on boundingBox.cornerRadius — % corners are elliptical in CSS and not supported yet. Using square corners.`), 0) : n > 0 ? i / n : 0;
+	return i == null ? (v5(`"${r.unit}" isn't supported on boundingBox.cornerRadius — % corners are elliptical in CSS and not supported yet. Using square corners.`), 0) : n > 0 ? i / n : 0;
 }
-function pk(e) {
+function S5(e) {
 	if (!e) return !1;
 	for (let t of [
 		e.x,
@@ -44214,17 +44334,17 @@ function pk(e) {
 		e.height,
 		e.cornerRadius
 	]) {
-		let e = ek(t);
+		let e = l5(t);
 		if (e && (e.unit === "vw" || e.unit === "vh" || e.unit === "vmin" || e.unit === "vmax" || e.unit === "rem")) return !0;
 	}
 	return !1;
 }
-function mk(e) {
+function C5(e) {
 	if (!e || typeof e != "object") return !1;
 	let t = (e) => e === "x" ? "cw" : "ch", n = (e, n, r) => !!e && typeof e == "object" && (e.unit === "uv" && e.value === n || (e.unit === "%" || e.unit === t(r)) && e.value === n * 100);
 	return n(e.x, 0, "x") && n(e.y, 0, "y") && n(e.width, 1, "x") && n(e.height, 1, "y") && (e.rotation ?? 0) === 0 && (e.cornerRadius?.value ?? 0) === 0;
 }
-var hk = (e) => e ? e.offsetX !== 0 || e.offsetY !== 0 || e.rotation !== 0 || e.scale !== 1 || e.anchorX !== .5 || e.anchorY !== .5 : !1, gk = z([
+var w5 = (e) => e ? e.offsetX !== 0 || e.offsetY !== 0 || e.rotation !== 0 || e.scale !== 1 || e.anchorX !== .5 || e.anchorY !== .5 : !1, T5 = z([
 	F,
 	P,
 	P,
@@ -44682,8 +44802,8 @@ z([
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var _k = (e, t, n) => {
-	let r = dk(e.x, "x", t, n), i = dk(e.y, "y", t, n), a = dk(e.width, "x", t, n), o = dk(e.height, "y", t, n), s = (e, t, n) => n === "end" ? 1 - e - t : n === "center" ? .5 + e - t / 2 : e, c = e.origin ?? "top-left", l = c.includes("left") ? "start" : c.includes("right") ? "end" : "center", u = c.includes("top") ? "start" : c.includes("bottom") ? "end" : "center", d = s(r, a, l), f = s(i, o, u), p = d + a / 2, m = f + o / 2, h = fk(e.cornerRadius, t, n);
+var E5 = (e, t, n) => {
+	let r = b5(e.x, "x", t, n), i = b5(e.y, "y", t, n), a = b5(e.width, "x", t, n), o = b5(e.height, "y", t, n), s = (e, t, n) => n === "end" ? 1 - e - t : n === "center" ? .5 + e - t / 2 : e, c = e.origin ?? "top-left", l = c.includes("left") ? "start" : c.includes("right") ? "end" : "center", u = c.includes("top") ? "start" : c.includes("bottom") ? "end" : "center", d = s(r, a, l), f = s(i, o, u), p = d + a / 2, m = f + o / 2, h = x5(e.cornerRadius, t, n);
 	return {
 		centerX: p,
 		centerY: m,
@@ -44692,7 +44812,7 @@ var _k = (e, t, n) => {
 		cornerRadiusUV: h,
 		rotation: e.rotation
 	};
-}, vk = z([
+}, D5 = z([
 	F,
 	P,
 	P,
@@ -45062,7 +45182,7 @@ var _k = (e, t, n) => {
 		"std.select": () => Q,
 		"d.f32": () => P
 	}
-}) && e.f)({})), yk = z([
+}) && e.f)({})), O5 = z([
 	F,
 	P,
 	P,
@@ -45306,93 +45426,93 @@ var _k = (e, t, n) => {
 		"std.max": () => K,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), bk = (e, t, n) => {
+}) && e.f)({})), k5 = (e, t, n) => {
 	let r = n.rotationDeg * Math.PI / 180, i = Math.cos(r), a = Math.sin(r), o = (e - n.centerX) * n.aspectRatio, s = t - n.centerY, c = o * i + s * a, l = o * -a + s * i, u = Math.max(n.halfWidthUV * n.aspectRatio, 1e-6), d = Math.max(n.halfHeightUV, 1e-6);
 	return {
 		x: c / (2 * u) + .5,
 		y: l / (2 * d) + .5
 	};
-}, xk = class e {
+}, A5 = class e {
 	_emit;
 	constructor(e) {
 		this._emit = e;
 	}
 	member(t) {
-		return new e((e) => `${Sk(this._emit(e))}.${t}`);
+		return new e((e) => `${j5(this._emit(e))}.${t}`);
 	}
 	mul(t) {
-		return new e((e) => `(${this._emit(e)} * ${Ck(t, e)})`);
+		return new e((e) => `(${this._emit(e)} * ${M5(t, e)})`);
 	}
 	add(t) {
-		return new e((e) => `(${this._emit(e)} + ${Ck(t, e)})`);
+		return new e((e) => `(${this._emit(e)} + ${M5(t, e)})`);
 	}
 };
-function Sk(e) {
+function j5(e) {
 	return /^[\w.$]+$/.test(e) ? e : `(${e})`;
 }
-function Ck(e, t) {
-	return typeof e == "number" ? wk(e) : e._emit(t);
+function M5(e, t) {
+	return typeof e == "number" ? N5(e) : e._emit(t);
 }
-function wk(e) {
+function N5(e) {
 	return Number.isFinite(e) ? Number.isInteger(e) ? `${e}.0` : `${e}` : e > 0 ? "3.4e38" : e < 0 ? "-3.4e38" : "0.0";
 }
-var Tk = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC({
+var P5 = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4({
 	linearClamp: { sampler: "filtering" },
 	nearestClamp: { sampler: "filtering" },
 	linearRepeat: { sampler: "filtering" },
 	nearestRepeat: { sampler: "filtering" }
-}).$idx(2), "SHARED_SAMPLER_LAYOUT"), Ek = {
+}).$idx(2), "SHARED_SAMPLER_LAYOUT"), F5 = {
 	uniforms: 0,
 	textures: 1,
 	samplers: 2,
 	external: 3
 };
-function Dk(e) {
-	return new xk(() => e);
+function I5(e) {
+	return new A5(() => e);
 }
-function Ok(e) {
-	return new xk(() => wk(e));
+function L5(e) {
+	return new A5(() => N5(e));
 }
-function kk(e, t, n) {
-	return new xk((r) => `${r.external(e, t)}(${n.map((e) => e._emit(r)).join(", ")})`);
+function R5(e, t, n) {
+	return new A5((r) => `${r.external(e, t)}(${n.map((e) => e._emit(r)).join(", ")})`);
 }
-function Ak(...e) {
-	return new xk((t) => `vec4f(${e.map((e) => Ik(e, t)).join(", ")})`);
+function z5(...e) {
+	return new A5((t) => `vec4f(${e.map((e) => G5(e, t)).join(", ")})`);
 }
-function jk(e, t, n) {
-	return new xk((r) => `mix(${e._emit(r)}, ${t._emit(r)}, ${Ik(n, r)})`);
+function B5(e, t, n) {
+	return new A5((r) => `mix(${e._emit(r)}, ${t._emit(r)}, ${G5(n, r)})`);
 }
-var Mk = 0;
-function Nk(e, t) {
-	let n = Mk++;
-	return new xk((r) => r.memo(`local:${n}`, () => {
+var V5 = 0;
+function H5(e, t) {
+	let n = V5++;
+	return new A5((r) => r.memo(`local:${n}`, () => {
 		let n = r.freshLocal(t);
 		return r.statement(`let ${n} = ${e._emit(r)};`), n;
 	}));
 }
-var Pk = Dk("vec4f(0.0, 0.0, 0.0, 0.0)"), Fk = Dk("vec4f(1.0, 1.0, 1.0, 0.0)");
-function Ik(e, t) {
-	return typeof e == "number" ? wk(e) : e._emit(t);
+var U5 = I5("vec4f(0.0, 0.0, 0.0, 0.0)"), W5 = I5("vec4f(1.0, 1.0, 1.0, 0.0)");
+function G5(e, t) {
+	return typeof e == "number" ? N5(e) : e._emit(t);
 }
-function Lk(e, t, n, r) {
-	return kk(TO[n] ?? TO.normal, `blend_${zk(n)}`, [
+function K5(e, t, n, r) {
+	return R5(Px[n] ?? Px.normal, `blend_${J5(n)}`, [
 		e,
 		t,
 		r
 	]);
 }
-function Rk(e, t, n) {
-	return kk(DO[n] ?? DO.alpha, `mask_${zk(n)}`, [e, t]);
+function q5(e, t, n) {
+	return R5(Ix[n] ?? Ix.alpha, `mask_${J5(n)}`, [e, t]);
 }
-function zk(e) {
+function J5(e) {
 	return e.replace(/[^a-zA-Z0-9_]/g, "_");
 }
-function Bk(e, t, n, r) {
+function Y5(e, t, n, r) {
 	let i = {}, a = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Set(), s = [], c = /* @__PURE__ */ new Map(), l = 0, u = {
 		external(e, t) {
 			let n = a.get(e);
 			if (n) return n;
-			let r = zk(t);
+			let r = J5(t);
 			if (o.has(r)) {
 				let e = 1;
 				for (; o.has(`${r}_${e}`);) e++;
@@ -45404,7 +45524,7 @@ function Bk(e, t, n, r) {
 			s.push(e);
 		},
 		freshLocal(e) {
-			return `${zk(e)}_${l++}`;
+			return `${J5(e)}_${l++}`;
 		},
 		memo(e, t) {
 			let n = c.get(e);
@@ -45420,7 +45540,7 @@ function Bk(e, t, n, r) {
 		externals: i
 	};
 }
-var Vk = class extends Error {
+var X5 = class extends Error {
 	nodeId;
 	layerName;
 	cause;
@@ -45428,17 +45548,17 @@ var Vk = class extends Error {
 		super(`${t} could not be built: ${n instanceof Error ? n.message : String(n)}`), this.nodeId = e, this.layerName = t, this.cause = n, this.name = "LayerBuildError";
 	}
 };
-function Hk(e, t) {
+function Z5(e, t) {
 	try {
 		return e.definition.fragment(t);
 	} catch (t) {
-		throw t instanceof Vk ? t : new Vk(e.id, e.definition.name ?? e.id, t);
+		throw t instanceof X5 ? t : new X5(e.id, e.definition.name ?? e.id, t);
 	}
 }
-function Uk(e, t = {}) {
+function Q5(e, t = {}) {
 	let n = [];
 	try {
-		return Wk(e, t, n);
+		return $5(e, t, n);
 	} catch (e) {
 		for (let e of n) try {
 			e();
@@ -45448,11 +45568,11 @@ function Uk(e, t = {}) {
 		throw e;
 	}
 }
-function Wk(e, t, n) {
-	let r = { sampler: Tk }, i = [], a = [], o = [], s = [], c = /* @__PURE__ */ new Set(), l = [], u = [], d = [], f = /* @__PURE__ */ new Map(), p = 0, m = 0, h = 0, g = 0, _ = /* @__PURE__ */ new Set(), v = (t) => e.store?.keyOf?.(t) ?? _T(t), y = e.store.layout;
-	y && y.$idx(Ek.uniforms), r.uniform = y;
-	let b = (e) => new xk((t) => (y && t.external(y, "uni"), e)), x = (e) => b(`uni.$.uniforms.${e}`), S = (t) => b(e.store.gpuAccessor(t, "uni")), C = {
-		uv: new xk(() => "uv"),
+function $5(e, t, n) {
+	let r = { sampler: P5 }, i = [], a = [], o = [], s = [], c = /* @__PURE__ */ new Set(), l = [], u = [], d = [], f = /* @__PURE__ */ new Map(), p = 0, m = 0, h = 0, g = 0, _ = /* @__PURE__ */ new Set(), v = (t) => e.store?.keyOf?.(t) ?? E6(t), y = e.store.layout;
+	y && y.$idx(F5.uniforms), r.uniform = y;
+	let b = (e) => new A5((t) => (y && t.external(y, "uni"), e)), x = (e) => b(`uni.$.uniforms.${e}`), S = (t) => b(e.store.gpuAccessor(t, "uni")), C = {
+		uv: new A5(() => "uv"),
 		time: x("_sys.time"),
 		viewportSize: x("_sys.viewportSize"),
 		logicalViewportSize: x("_sys.logicalViewportSize"),
@@ -45460,16 +45580,16 @@ function Wk(e, t, n) {
 		pointer: x("_sys.pointer")
 	}, w = (e) => ({
 		key: e,
-		sample: (t, n = "linearClamp") => new xk((r) => `textureSample(tex.$.${e}, samp.$.${n}, ${t._emit(r)})`),
-		sampleLevel: (t, n = "linearClamp") => new xk((r) => `textureSampleLevel(tex.$.${e}, samp.$.${n}, ${t._emit(r)}, 0.0)`),
-		accessor: () => new xk(() => `tex.$.${e}`),
-		dimensions: () => new xk(() => `vec2f(textureDimensions(tex.$.${e}))`)
+		sample: (t, n = "linearClamp") => new A5((r) => `textureSample(tex.$.${e}, samp.$.${n}, ${t._emit(r)})`),
+		sampleLevel: (t, n = "linearClamp") => new A5((r) => `textureSampleLevel(tex.$.${e}, samp.$.${n}, ${t._emit(r)}, 0.0)`),
+		accessor: () => new A5(() => `tex.$.${e}`),
+		dimensions: () => new A5(() => `vec2f(textureDimensions(tex.$.${e}))`)
 	}), T = (e) => ({
 		key: e,
-		sample: (t, n = "linearClamp") => new xk((r) => `textureSampleBaseClampToEdge(ext.$.${e}, samp.$.${n}, ${t._emit(r)})`),
-		sampleLevel: (t, n = "linearClamp") => new xk((r) => `textureSampleBaseClampToEdge(ext.$.${e}, samp.$.${n}, ${t._emit(r)})`),
-		accessor: () => new xk(() => `ext.$.${e}`),
-		dimensions: () => new xk(() => `vec2f(textureDimensions(ext.$.${e}))`)
+		sample: (t, n = "linearClamp") => new A5((r) => `textureSampleBaseClampToEdge(ext.$.${e}, samp.$.${n}, ${t._emit(r)})`),
+		sampleLevel: (t, n = "linearClamp") => new A5((r) => `textureSampleBaseClampToEdge(ext.$.${e}, samp.$.${n}, ${t._emit(r)})`),
+		accessor: () => new A5(() => `ext.$.${e}`),
+		dimensions: () => new A5(() => `vec2f(textureDimensions(ext.$.${e}))`)
 	}), E = (e, t) => {
 		let n = `rtt_${p++}`;
 		return i.push({
@@ -45483,7 +45603,7 @@ function Wk(e, t, n) {
 	}, ee = /* @__PURE__ */ new Map(), D = (t, n, r) => {
 		let i = `${t.id}:${n}`, a = ee.get(i);
 		if (a !== void 0) return a;
-		let o = r ? e.resolveCustomId(r) : null, s = o ? E(Ee(o, /* @__PURE__ */ new Set([t.id]))) : null;
+		let o = r ? e.resolveCustomId(r) : null, s = o ? E(De(o, /* @__PURE__ */ new Set([t.id]))) : null;
 		return ee.set(i, s), s;
 	}, te = /* @__PURE__ */ new Map(), O = (e) => {
 		let t = te.get(e.id);
@@ -45510,7 +45630,7 @@ function Wk(e, t, n) {
 		let t = v(e.id), n = e.metadata.maps;
 		if (!n || Object.keys(n).length === 0) return x(t);
 		let r = O(e);
-		return Object.keys(r).length === 0 ? x(t) : new xk((n) => n.memo(`props:${e.id}`, () => {
+		return Object.keys(r).length === 0 ? x(t) : new A5((n) => n.memo(`props:${e.id}`, () => {
 			y && n.external(y, "uni");
 			let e = n.freshLocal(`p_${t}`);
 			n.statement(`var ${e} = uni.$.uniforms.${t};`);
@@ -45537,7 +45657,7 @@ function Wk(e, t, n) {
 		let i = e, a = v(t.id);
 		if (i.type === "map") {
 			let e = D(t, n, i.source);
-			return e ? Yk(Jk(e.sample(r ?? C.uv), i.channel ?? "luminance"), x(`${a}._map_${n}_inputMin`), x(`${a}._map_${n}_inputMax`), x(`${a}._map_${n}_outputMin`), x(`${a}._map_${n}_outputMax`), x(`${a}._map_${n}_curve`)) : null;
+			return e ? i7(r7(e.sample(r ?? C.uv), i.channel ?? "luminance"), x(`${a}._map_${n}_inputMin`), x(`${a}._map_${n}_inputMax`), x(`${a}._map_${n}_outputMin`), x(`${a}._map_${n}_outputMax`), x(`${a}._map_${n}_curve`)) : null;
 		}
 		return i.type === "mouse-position" || i.type === "mouse" || i.type === "auto-animate" ? x(`${a}._smoothed_${n}`) : null;
 	}, ae = (t, n, r, i) => {
@@ -45548,11 +45668,11 @@ function Wk(e, t, n) {
 		if (r.has(o)) return console.error("[gpu] circular dependency in shader masks."), t;
 		let s = new Set(r);
 		s.add(n.id);
-		let c = Ee(o, s);
-		return i && (c = E(c).sample(i)), Rk(t, c, a.type ?? "alpha");
-	}, oe = (e) => x(`${v(e.id)}._opacity`), se = (e) => !!e.metadata.boundingBox && !!e.definition.boundingBoxDeclaration && !mk(e.metadata.boundingBox), ce = (e) => e.handles.cutout?.value === 1, le = (e) => !!e.definition.requiresChild, ue = (e) => !!e.definition.blendWithChildren, de = (e) => se(e) && !e.definition.boundingBoxDeclaration?.boxResamplesContent && le(e) && e.metadata.blendMode === "normal" && !ce(e) && !ue(e), fe = () => new xk((e) => `(0.5 / max(${C.viewportSize.member("y")._emit(e)}, 1.0))`), pe = (e, t = C.uv) => {
+		let c = De(o, s);
+		return i && (c = E(c).sample(i)), q5(t, c, a.type ?? "alpha");
+	}, oe = (e) => x(`${v(e.id)}._opacity`), se = (e) => !!e.metadata.boundingBox && !!e.definition.boundingBoxDeclaration && !C5(e.metadata.boundingBox), ce = (e) => e.handles.cutout?.value === 1, le = (e) => !!e.definition.requiresChild, ue = (e) => !!e.definition.blendWithChildren, de = (e) => se(e) && !e.definition.boundingBoxDeclaration?.boxResamplesContent && le(e) && e.metadata.blendMode === "normal" && !ce(e) && !ue(e), fe = () => new A5((e) => `(0.5 / max(${C.viewportSize.member("y")._emit(e)}, 1.0))`), pe = (e, t = C.uv) => {
 		let n = v(e.id), r = (e) => x(`${n}._bbox_${e}`);
-		return kk(vk, "bboxClipMask", [
+		return R5(D5, "bboxClipMask", [
 			t,
 			r("centerX"),
 			r("centerY"),
@@ -45566,7 +45686,7 @@ function Wk(e, t, n) {
 	}, me = (e, t) => {
 		if (!se(t)) return e;
 		if (t.definition.boundingBoxDeclaration?.boxResamplesContent) {
-			let n = v(t.id), r = (e) => x(`${n}._bbox_${e}`), i = E(e), a = kk(yk, "bboxGenUVContext", [
+			let n = v(t.id), r = (e) => x(`${n}._bbox_${e}`), i = E(e), a = R5(O5, "bboxGenUVContext", [
 				C.uv,
 				r("centerX"),
 				r("centerY"),
@@ -45574,16 +45694,16 @@ function Wk(e, t, n) {
 				r("halfHeight"),
 				r("rotation"),
 				r("aspectRatio")
-			]), o = kk(wO, "unpremultiplyAlpha", [i.sample(a)]);
-			return Ak(o.member("rgb"), o.member("a").mul(pe(t)));
+			]), o = R5(Nx, "unpremultiplyAlpha", [i.sample(a)]);
+			return z5(o.member("rgb"), o.member("a").mul(pe(t)));
 		}
 		let n = pe(t);
-		return Ak(e.member("rgb"), e.member("a").mul(n));
+		return z5(e.member("rgb"), e.member("a").mul(n));
 	}, he = (e, t) => {
 		let n = t.metadata.transform;
-		if (!n || !hk(n)) return e;
+		if (!n || !w5(n)) return e;
 		let r = v(t.id), i = E(e), a = (e) => x(`${r}._xform_${e}`);
-		return hA(kk(gk, "applyUVTransform", [
+		return w7(R5(T5, "applyUVTransform", [
 			C.uv,
 			a("offsetX"),
 			a("offsetY"),
@@ -45592,8 +45712,8 @@ function Wk(e, t, n) {
 			a("anchorX"),
 			a("anchorY"),
 			a("aspectRatio")
-		]), (e) => i.sample(e), Xk[n.edges] ?? 0);
-	}, ge = (e, t, n) => se(n) ? t !== void 0 && de(n) ? jk(t, e, pe(n)) : me(e, n) : he(e, n), _e = (e, t) => de(t) ? {
+		]), (e) => i.sample(e), a7[n.edges] ?? 0);
+	}, ge = (e, t, n) => se(n) ? t !== void 0 && de(n) ? B5(t, e, pe(n)) : me(e, n) : he(e, n), _e = (e, t) => de(t) ? {
 		transformedFragment: e,
 		clipMaskNode: pe(t)
 	} : {
@@ -45601,8 +45721,8 @@ function Wk(e, t, n) {
 		clipMaskNode: void 0
 	}, ve = (e, t, n, r) => {
 		if (r === void 0 && !ue(n) && (n.metadata.opacity ?? 1) >= 1) return t;
-		let i = oe(n), a = ue(n) ? e === void 0 ? jk(Pk, t, i) : Lk(e, t, "normal", i) : jk(e ?? Pk, t, i);
-		return r === void 0 ? a : jk(e ?? Pk, a, r);
+		let i = oe(n), a = ue(n) ? e === void 0 ? B5(U5, t, i) : K5(e, t, "normal", i) : B5(e ?? U5, t, i);
+		return r === void 0 ? a : B5(e ?? U5, a, r);
 	}, ye = (e, t) => {
 		if (e.definition.compute) try {
 			let n = e.definition.compute(t);
@@ -45644,15 +45764,15 @@ function Wk(e, t, n) {
 					centerY: r("centerY"),
 					halfWidth: r("halfWidth"),
 					halfHeight: r("halfHeight"),
-					rotation: Ok(0)
+					rotation: L5(0)
 				};
 				break;
 			}
 		}
 		return n;
-	}, Ce = !1, we = /* @__PURE__ */ new Set(), Te = (e, r, i = {}) => ({
-		noteCustomWgsl: () => {
-			Ce = !0, we.add(e.id);
+	}, Ce = !1, we = /* @__PURE__ */ new Set(), Te = /* @__PURE__ */ new Map(), Ee = (e, r, i = {}) => ({
+		noteCustomWgsl: (t) => {
+			Ce = !0, we.add(e.id), t && !Te.has(t.fn) && Te.set(t.fn, t);
 		},
 		props: k(e),
 		uniforms: re(e),
@@ -45744,58 +45864,58 @@ function Wk(e, t, n) {
 		...Se(e),
 		...i
 	});
-	function Ee(t, n = /* @__PURE__ */ new Set()) {
+	function De(t, n = /* @__PURE__ */ new Set()) {
 		try {
-			return De(t, n);
+			return Oe(t, n);
 		} catch (n) {
-			throw n instanceof Vk ? n : new Vk(t, e.getNode(t)?.definition.name ?? t, n);
+			throw n instanceof X5 ? n : new X5(t, e.getNode(t)?.definition.name ?? t, n);
 		}
 	}
-	function De(t, n = /* @__PURE__ */ new Set()) {
+	function Oe(t, n = /* @__PURE__ */ new Set()) {
 		let r = e.getNode(t);
-		if (!r) return Pk;
+		if (!r) return U5;
 		let i = e.getChildren(t);
 		if (i.length > 0 && r.definition.providesUVContextViaCompute) {
-			let e = Ge(r, i, n);
+			let e = Ke(r, i, n);
 			if (e !== null) return e;
 		}
 		if (i.length > 0 && r.definition.uvRemap) {
-			let e = Ve(r, i);
+			let e = He(r, i);
 			if (e !== null) return e;
-			let t = We(r, i, n);
+			let t = Ge(r, i, n);
 			if (t !== null) return t;
 		}
 		if (i.length === 0) {
 			c.add(t);
-			let e = Te(r, void 0, {
-				bboxMask: Ae(r),
-				...ke(r)
+			let e = Ee(r, void 0, {
+				bboxMask: je(r),
+				...Ae(r)
 			});
 			e.computeOutputs = ye(r, e);
-			let i = Hk(r, e), a = se(r) ? me(i, r) : he(i, r);
+			let i = Z5(r, e), a = se(r) ? me(i, r) : he(i, r);
 			return ae(a, r, n);
 		}
-		let a = [...i].sort((e, t) => e.metadata.renderOrder - t.metadata.renderOrder), o = He(a, n);
+		let a = [...i].sort((e, t) => e.metadata.renderOrder - t.metadata.renderOrder), o = Ue(a, n);
 		if (o !== null) {
-			let e = Te(r, o, { bboxMask: Ae(r) });
+			let e = Ee(r, o, { bboxMask: je(r) });
 			e.computeOutputs = ye(r, e);
-			let t = Hk(r, e), i = se(r) ? me(t, r) : he(t, r);
+			let t = Z5(r, e), i = se(r) ? me(t, r) : he(t, r);
 			return ae(i, r, n);
 		}
-		let s = Oe(r, a, n);
+		let s = ke(r, a, n);
 		c.add(t);
-		let l = Te(r, s, { bboxMask: Ae(r) });
+		let l = Ee(r, s, { bboxMask: je(r) });
 		l.computeOutputs = ye(r, l);
-		let u = Hk(r, l), d = ge(u, s, r);
+		let u = Z5(r, l), d = ge(u, s, r);
 		return ae(d, r, n);
 	}
-	function Oe(t, n, r) {
+	function ke(t, n, r) {
 		let i;
 		for (let a = 0; a < n.length; a++) {
 			let o = n[a];
 			if (o.metadata.visible === !1) continue;
-			if (i !== void 0 && Me(o)) {
-				let e = Ue(n, a, i, r);
+			if (i !== void 0 && Ne(o)) {
+				let e = We(n, a, i, r);
 				if (e) {
 					i = e.node, a = e.endIndex;
 					continue;
@@ -45803,31 +45923,31 @@ function Wk(e, t, n) {
 			}
 			c.add(o.id);
 			let s = e.getChildren(o.id).length > 0, l, u;
-			if (s) l = Ee(o.id, r);
+			if (s) l = De(o.id, r);
 			else {
 				let e = i;
-				o.definition.requiresRTT && i !== void 0 && (e = Lk(Pk, i, "normal", Ok(1))), o.definition.acceptsOptionalChild && (e = void 0);
-				let t = Te(o, e, {
-					bboxMask: Ae(o),
-					...ke(o)
+				o.definition.requiresRTT && i !== void 0 && (e = K5(U5, i, "normal", L5(1))), o.definition.acceptsOptionalChild && (e = void 0);
+				let t = Ee(o, e, {
+					bboxMask: je(o),
+					...Ae(o)
 				});
 				t.computeOutputs = ye(o, t);
-				let n = Hk(o, t), a = _e(n, o);
+				let n = Z5(o, t), a = _e(n, o);
 				u = a.clipMaskNode, l = ae(a.transformedFragment, o, r);
 			}
 			if (o.definition.requiresChild && o.metadata.blendMode === "normal" && !s) i = ve(i, l, o, u);
 			else {
 				let e = o.metadata.blendMode ?? "normal", n = o.metadata.opacity ?? 1;
-				i = i === void 0 ? t.definition.requiresRTT || n !== 1 ? Lk(Fk, l, e, oe(o)) : l : Lk(i, l, e, oe(o));
+				i = i === void 0 ? t.definition.requiresRTT || n !== 1 ? K5(W5, l, e, oe(o)) : l : K5(i, l, e, oe(o));
 			}
 		}
 		return i;
 	}
-	function ke(e, t = C.uv) {
+	function Ae(e, t = C.uv) {
 		if (!se(e) || !e.definition.boundingBoxDeclaration?.supportsResizeFit) return {};
 		let n = v(e.id), r = (e) => x(`${n}._bbox_${e}`);
 		return {
-			uvContext: kk(yk, "bboxGenUVContext", [
+			uvContext: R5(O5, "bboxGenUVContext", [
 				t,
 				r("centerX"),
 				r("centerY"),
@@ -45836,16 +45956,16 @@ function Wk(e, t, n) {
 				r("rotation"),
 				r("aspectRatio")
 			]),
-			effectiveViewportSize: Ak(r("halfWidth").mul(2).mul(C.viewportSize.member("x")), r("halfHeight").mul(2).mul(C.viewportSize.member("y")), 0, 0).member("xy")
+			effectiveViewportSize: z5(r("halfWidth").mul(2).mul(C.viewportSize.member("x")), r("halfHeight").mul(2).mul(C.viewportSize.member("y")), 0, 0).member("xy")
 		};
 	}
-	function Ae(e) {
+	function je(e) {
 		if (se(e) && e.definition.requiresRTT && !e.definition.boundingBoxDeclaration?.supportsResizeFit) return pe(e);
 	}
-	let je = (e) => !!e.metadata.mask || e.metadata.opacity !== void 0 && e.metadata.opacity < 1 || (e.metadata.blendMode ?? "normal") !== "normal" || hk(e.metadata.transform) || se(e), Me = (t) => !!t.definition.uvRemap && e.getChildren(t.id).length === 0 && !je(t);
-	function Ne(e, t, n) {
+	let Me = (e) => !!e.metadata.mask || e.metadata.opacity !== void 0 && e.metadata.opacity < 1 || (e.metadata.blendMode ?? "normal") !== "normal" || w5(e.metadata.transform) || se(e), Ne = (t) => !!t.definition.uvRemap && e.getChildren(t.id).length === 0 && !Me(t);
+	function Pe(e, t, n) {
 		c.add(e.id);
-		let r = Te(e, void 0), i = ye(e, r);
+		let r = Ee(e, void 0), i = ye(e, r);
 		try {
 			return e.definition.uvRemap({
 				uv: t,
@@ -45858,13 +45978,13 @@ function Wk(e, t, n) {
 				computeOutputs: i
 			});
 		} catch (t) {
-			throw t instanceof Vk ? t : new Vk(e.id, e.definition.name ?? e.id, t);
+			throw t instanceof X5 ? t : new X5(e.id, e.definition.name ?? e.id, t);
 		}
 	}
-	function Pe(e) {
-		let t = C.uv, n = Ok(1);
+	function Fe(e) {
+		let t = C.uv, n = L5(1);
 		for (let r = e.length - 1; r >= 0; r--) {
-			let i = Ne(e[r], t, n);
+			let i = Pe(e[r], t, n);
 			t = i.uv, n = i.mask;
 		}
 		return {
@@ -45872,105 +45992,105 @@ function Wk(e, t, n) {
 			mask: n
 		};
 	}
-	let Fe = Ok(1), Ie = (t, n) => {
-		if (n.left-- <= 0 || t.metadata.mask || hk(t.metadata.transform)) return !1;
+	let Ie = L5(1), Le = (t, n) => {
+		if (n.left-- <= 0 || t.metadata.mask || w5(t.metadata.transform)) return !1;
 		let r = e.getChildren(t.id).filter((e) => e.metadata.visible !== !1);
-		return r.length === 0 ? se(t) && t.definition.boundingBoxDeclaration?.boxResamplesContent ? !1 : !!t.definition.acceptsUVContext && !t.definition.requiresChild : !t.definition.uvRemap || se(t) ? !1 : r.every((e) => Ie(e, n));
+		return r.length === 0 ? se(t) && t.definition.boundingBoxDeclaration?.boxResamplesContent ? !1 : !!t.definition.acceptsUVContext && !t.definition.requiresChild : !t.definition.uvRemap || se(t) ? !1 : r.every((e) => Le(e, n));
 	};
-	function Le(e, t, n) {
-		let r = n ?? Fe, i = Ne(e, t, r);
+	function Re(e, t, n) {
+		let r = n ?? Ie, i = Pe(e, t, r);
 		return {
 			uv: i.uv,
 			mask: i.mask === r ? n : i.mask
 		};
 	}
-	let Re = (e, t) => e === void 0 ? t : t === void 0 ? e : e.mul(t);
-	function ze(t, n, r) {
+	let ze = (e, t) => e === void 0 ? t : t === void 0 ? e : e.mul(t);
+	function Be(t, n, r) {
 		let i = e.getChildren(t.id).filter((e) => e.metadata.visible !== !1);
 		if (i.length > 0) {
 			if (!t.definition.uvRemap) return null;
-			let e = Le(t, n, r);
-			return Be(i, Nk(e.uv, "foldUV"), e.mask);
+			let e = Re(t, n, r);
+			return Ve(i, H5(e.uv, "foldUV"), e.mask);
 		}
 		if (!t.definition.acceptsUVContext) return null;
 		c.add(t.id);
-		let a = ke(t, n), o = Te(t, void 0, Object.keys(a).length > 0 ? a : { uvContext: n });
+		let a = Ae(t, n), o = Ee(t, void 0, Object.keys(a).length > 0 ? a : { uvContext: n });
 		o.computeOutputs = ye(t, o);
-		let s = Hk(t, o), l = Re(r, se(t) ? pe(t, n) : void 0);
+		let s = Z5(t, o), l = ze(r, se(t) ? pe(t, n) : void 0);
 		if (l === void 0) return s;
-		let u = Nk(s, "gen");
-		return Ak(u.member("rgb"), u.member("a").mul(l));
+		let u = H5(s, "gen");
+		return z5(u.member("rgb"), u.member("a").mul(l));
 	}
-	function Be(e, t, n) {
+	function Ve(e, t, n) {
 		let r = [...e].sort((e, t) => e.metadata.renderOrder - t.metadata.renderOrder), i;
 		for (let e of r) {
-			let n = ze(e, t, void 0);
+			let n = Be(e, t, void 0);
 			if (n === null) return null;
 			let r = e.metadata.blendMode ?? "normal", a = e.metadata.opacity ?? 1;
-			i = i === void 0 ? r === "normal" && a === 1 ? n : Lk(Fk, n, r, oe(e)) : Lk(i, n, r, oe(e));
+			i = i === void 0 ? r === "normal" && a === 1 ? n : K5(W5, n, r, oe(e)) : K5(i, n, r, oe(e));
 		}
 		if (i === void 0) return null;
 		if (n === void 0) return i;
-		let a = Nk(i, "sibs");
-		return Ak(a.member("rgb"), a.member("a").mul(n));
+		let a = H5(i, "sibs");
+		return z5(a.member("rgb"), a.member("a").mul(n));
 	}
-	function Ve(e, t) {
-		if (!e.definition.uvRemap || je(e)) return null;
+	function He(e, t) {
+		if (!e.definition.uvRemap || Me(e)) return null;
 		let n = t.filter((e) => e.metadata.visible !== !1);
 		if (n.length === 0) return null;
 		let r = { left: 24 };
-		if (!n.every((e) => Ie(e, r))) return null;
+		if (!n.every((e) => Le(e, r))) return null;
 		c.add(e.id);
-		let { uv: i, mask: a } = Le(e, C.uv, void 0);
-		return Be(n, Nk(i, "foldUV"), a);
+		let { uv: i, mask: a } = Re(e, C.uv, void 0);
+		return Ve(n, H5(i, "foldUV"), a);
 	}
-	function He(t, n) {
+	function Ue(t, n) {
 		let r = t.filter((e) => e.metadata.visible !== !1);
 		if (!r.some((e) => !!e.definition.uvRemap) || r.length < 2) return null;
 		let i = r.length;
-		for (let e = r.length - 1; e >= 0 && Me(r[e]); e--) i = e;
+		for (let e = r.length - 1; e >= 0 && Ne(r[e]); e--) i = e;
 		let a = r.slice(i), o = r.slice(0, i);
 		if (a.length === 0 || o.length !== 1) return null;
 		let s = o[0];
-		if (!s.definition.acceptsUVContext || e.getChildren(s.id).length > 0 || je(s)) return null;
+		if (!s.definition.acceptsUVContext || e.getChildren(s.id).length > 0 || Me(s)) return null;
 		c.add(s.id);
 		for (let e of a) c.add(e.id);
-		let { uv: l, mask: u } = Pe(a), d = Te(s, void 0, { uvContext: l });
+		let { uv: l, mask: u } = Fe(a), d = Ee(s, void 0, { uvContext: l });
 		d.computeOutputs = ye(s, d);
-		let f = Hk(s, d);
-		return Ak(f.member("rgb"), f.member("a").mul(u));
+		let f = Z5(s, d);
+		return z5(f.member("rgb"), f.member("a").mul(u));
 	}
-	function Ue(e, t, n, r) {
-		if (!Me(e[t])) return null;
+	function We(e, t, n, r) {
+		if (!Ne(e[t])) return null;
 		let i = [], a = t;
 		for (let n = t; n < e.length; n++) {
 			let t = e[n];
 			if (t.metadata.visible !== !1) {
-				if (!Me(t)) break;
+				if (!Ne(t)) break;
 				i.push(t), a = n;
 			}
 		}
 		if (i.length === 0) return null;
 		for (let e of i) c.add(e.id);
-		let { uv: o, mask: s } = Pe(i), l = Lk(Pk, n, "normal", Ok(1)), u = E(l).sample(o);
+		let { uv: o, mask: s } = Fe(i), l = K5(U5, n, "normal", L5(1)), u = E(l).sample(o);
 		return {
-			node: Ak(u.member("rgb"), u.member("a").mul(s)),
+			node: z5(u.member("rgb"), u.member("a").mul(s)),
 			endIndex: a
 		};
 	}
-	function We(t, n, r) {
-		if (!t.definition.uvRemap || je(t)) return null;
+	function Ge(t, n, r) {
+		if (!t.definition.uvRemap || Me(t)) return null;
 		let i = [], a = t, o = n, s = null, l = null;
 		for (let t = 0; t < 8; t++) {
 			i.push(a);
 			let t = o.filter((e) => e.metadata.visible !== !1);
 			if (t.length !== 1) return null;
 			let n = t[0], r = e.getChildren(n.id);
-			if (n.definition.acceptsUVContext && r.length === 0 && !je(n)) {
+			if (n.definition.acceptsUVContext && r.length === 0 && !Me(n)) {
 				s = n;
 				break;
 			}
-			if (n.definition.uvRemap && !je(n) && r.length === 1) a = n, o = r;
+			if (n.definition.uvRemap && !Me(n) && r.length === 1) a = n, o = r;
 			else {
 				l = n;
 				break;
@@ -45978,22 +46098,22 @@ function Wk(e, t, n) {
 		}
 		if (!s && !l) return null;
 		for (let e of i) c.add(e.id);
-		let { uv: u, mask: d } = Pe([...i].reverse()), f;
+		let { uv: u, mask: d } = Fe([...i].reverse()), f;
 		if (s) {
 			c.add(s.id);
-			let e = Te(s, void 0, { uvContext: u });
+			let e = Ee(s, void 0, { uvContext: u });
 			e.computeOutputs = ye(s, e);
-			let t = Hk(s, e);
-			f = Ak(t.member("rgb"), t.member("a").mul(d));
+			let t = Z5(s, e);
+			f = z5(t.member("rgb"), t.member("a").mul(d));
 		} else {
-			let e = Lk(Fk, Ee(l.id, r), l.metadata.blendMode ?? "normal", oe(l)), t = E(e).sample(u);
-			f = Ak(t.member("rgb"), t.member("a").mul(d));
+			let e = K5(W5, De(l.id, r), l.metadata.blendMode ?? "normal", oe(l)), t = E(e).sample(u);
+			f = z5(t.member("rgb"), t.member("a").mul(d));
 		}
 		let p = se(t) ? me(f, t) : he(f, t);
 		return ae(p, t, r);
 	}
-	function Ge(t, n, r) {
-		let i = (e) => !!e.metadata.mask || e.metadata.opacity !== void 0 && e.metadata.opacity < 1 || (e.metadata.blendMode ?? "normal") !== "normal" || hk(e.metadata.transform) || se(e);
+	function Ke(t, n, r) {
+		let i = (e) => !!e.metadata.mask || e.metadata.opacity !== void 0 && e.metadata.opacity < 1 || (e.metadata.blendMode ?? "normal") !== "normal" || w5(e.metadata.transform) || se(e);
 		if (!t.definition.providesUVContextViaCompute || i(t)) return null;
 		let a = [], o = t, s = null, l = n;
 		for (let t = 0; t < 8; t++) {
@@ -46015,29 +46135,29 @@ function Wk(e, t, n) {
 		for (let e of a) c.add(e.id);
 		let u = [], d;
 		for (let e = 0; e < a.length; e++) {
-			let t = a[e], n = Te(t, void 0, { computeOutputs: d ? { _upstreamUVMap: d } : void 0 }), r = ye(t, n);
+			let t = a[e], n = Ee(t, void 0, { computeOutputs: d ? { _upstreamUVMap: d } : void 0 }), r = ye(t, n);
 			if (!r || !r.uvMaskMap) return null;
 			n.computeOutputs = r, u.push(n), d = r.uvMaskMap;
 		}
-		let f = d.sample(C.uv), p = Ak(f.member("r"), f.member("g"), 0, 0).member("xy"), m = Te(s, void 0, { uvContext: p });
+		let f = d.sample(C.uv), p = z5(f.member("r"), f.member("g"), 0, 0).member("xy"), m = Ee(s, void 0, { uvContext: p });
 		m.computeOutputs = ye(s, m);
-		let h = Hk(s, m);
-		for (let e = a.length - 1; e >= 0; e--) u[e].childNode = h, u[e].uvPropagationActive = !0, h = Hk(a[e], u[e]);
+		let h = Z5(s, m);
+		for (let e = a.length - 1; e >= 0; e--) u[e].childNode = h, u[e].uvPropagationActive = !0, h = Z5(a[e], u[e]);
 		let g = se(t) ? me(h, t) : he(h, t);
 		return ae(g, t, r);
 	}
-	let Ke = e.rootId ? Ee(e.rootId) : Pk, qe = i.map((e) => {
-		let { body: n, externals: i } = Bk(e.root, (e) => e, t.flipY ?? !0, r.uniform);
+	let qe = e.rootId ? De(e.rootId) : U5, Je = i.map((e) => {
+		let { body: n, externals: i } = Y5(e.root, (e) => e, t.flipY ?? !0, r.uniform);
 		return {
 			textureKey: e.key,
 			label: e.label,
-			fragment: Kk(n, i, `rtt_${e.key}`, r.sampler, _)
+			fragment: t7(n, i, `rtt_${e.key}`, r.sampler, _)
 		};
-	}), Je = t.toneMapping ?? "linear", Ye = Bk(Ke, (e, n) => Gk(e, n, Je, t.premultiplyAlpha ?? !1), t.flipY ?? !0, r.uniform);
+	}), Ye = t.toneMapping ?? "linear", Xe = Y5(qe, (e, n) => e7(e, n, Ye, t.premultiplyAlpha ?? !1), t.flipY ?? !0, r.uniform);
 	return {
 		computeSteps: s,
-		rttPasses: qe,
-		finalPass: Kk(Ye.body, Ye.externals, "final", r.sampler, _),
+		rttPasses: Je,
+		finalPass: t7(Xe.body, Xe.externals, "final", r.sampler, _),
 		textures: a,
 		externalTextures: o,
 		layouts: {
@@ -46050,39 +46170,40 @@ function Wk(e, t, n) {
 		onCleanup: n,
 		composedNodeIds: c,
 		usesCustomWgsl: Ce,
-		customWgslNodeIds: [...we]
+		customWgslNodeIds: [...we],
+		customWgslSources: [...Te.values()]
 	};
 }
-function Gk(e, t, n, r) {
-	let i = t.external(GO[n] ?? GO.linear, `tone_${n}`), a = t.external(KO, "linearToSrgb"), o = t.freshLocal("composed");
+function e7(e, t, n, r) {
+	let i = t.external(e5[n] ?? e5.linear, `tone_${n}`), a = t.external(t5, "linearToSrgb"), o = t.freshLocal("composed");
 	t.statement(`var ${o} = ${e};`);
 	let s = `${a}(${i}(${o}.rgb))`;
 	return r ? `vec4f(${s} * ${o}.a, ${o}.a)` : `vec4f(${s}, ${o}.a)`;
 }
-function Kk(e, t, n, r, i = /* @__PURE__ */ new Set()) {
-	let a = qk(e, /\btex\.\$\.(\w+)/g), o = qk(e, /\bext\.\$\.(\w+)/g), s = /\bsamp\.\$\./.test(e), c;
+function t7(e, t, n, r, i = /* @__PURE__ */ new Set()) {
+	let a = n7(e, /\btex\.\$\.(\w+)/g), o = n7(e, /\bext\.\$\.(\w+)/g), s = /\bsamp\.\$\./.test(e), c;
 	if (a.length > 0) {
 		let e = {};
 		for (let t of a) e[t] = i.has(t) ? {
 			texture: $o(P),
 			sampleType: "unfilterable-float"
 		} : { texture: $o(P) };
-		c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC(e).$idx(Ek.textures), "textureLayout"), t.tex = c;
+		c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4(e).$idx(F5.textures), "textureLayout"), t.tex = c;
 	}
 	let l;
 	if (o.length > 0) {
 		let e = {};
 		for (let t of o) e[t] = { externalTexture: ls() };
-		let n = /* @__PURE__ */ new Set([Ek.uniforms]);
-		a.length > 0 && n.add(Ek.textures), s && n.add(Ek.samplers);
+		let n = /* @__PURE__ */ new Set([F5.uniforms]);
+		a.length > 0 && n.add(F5.textures), s && n.add(F5.samplers);
 		let r = 0;
 		for (; n.has(r);) r++;
-		l = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC(e).$idx(r), "externalLayout"), t.ext = l;
+		l = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4(e).$idx(r), "externalLayout"), t.ext = l;
 	}
 	return s && (t.samp = r), {
 		body: e,
 		externals: t,
-		entry: $w({
+		entry: c6({
 			in: { uv: F },
 			out: R
 		})(e).$uses(t).$name(n),
@@ -46093,32 +46214,32 @@ function Kk(e, t, n, r, i = /* @__PURE__ */ new Set()) {
 		externalLayout: l
 	};
 }
-function qk(e, t) {
+function n7(e, t) {
 	let n = /* @__PURE__ */ new Set();
 	for (let r of e.matchAll(t)) n.add(r[1]);
 	return [...n];
 }
-function Jk(e, t) {
+function r7(e, t) {
 	switch (t) {
 		case "alpha": return e.member("a");
-		case "alphaInverted": return new xk((t) => `(1.0 - ${e._emit(t)}.a)`);
-		case "luminanceInverted": return new xk((t) => `(1.0 - dot(${e._emit(t)}.rgb, vec3f(0.2126, 0.7152, 0.0722)))`);
-		default: return new xk((t) => `dot(${e._emit(t)}.rgb, vec3f(0.2126, 0.7152, 0.0722))`);
+		case "alphaInverted": return new A5((t) => `(1.0 - ${e._emit(t)}.a)`);
+		case "luminanceInverted": return new A5((t) => `(1.0 - dot(${e._emit(t)}.rgb, vec3f(0.2126, 0.7152, 0.0722)))`);
+		default: return new A5((t) => `dot(${e._emit(t)}.rgb, vec3f(0.2126, 0.7152, 0.0722))`);
 	}
 }
-function Yk(e, t, n, r, i, a) {
-	return new xk((o) => {
-		let s = e._emit(o), c = t._emit(o), l = n._emit(o), u = r._emit(o), d = i._emit(o), f = a._emit(o);
-		return `mix(${u}, ${d}, ${`pow(${`clamp((${s} - ${c}) / max(${l} - ${c}, 0.0001), 0.0, 1.0)`}, pow(2.0, -${f} * 2.0))`})`;
+function i7(e, t, n, r, i, a) {
+	return new A5((o) => {
+		let s = e._emit(o), c = t._emit(o), l = n._emit(o);
+		return `mix(${r._emit(o)}, ${i._emit(o)}, pow(clamp((${s} - ${c}) / max(${l} - ${c}, 0.0001), 0.0, 1.0), pow(2.0, -${a._emit(o)} * 2.0)))`;
 	});
 }
-var Xk = {
+var a7 = {
 	stretch: 0,
 	transparent: 1,
 	mirror: 2,
 	wrap: 3
 };
-function Zk(e) {
+function o7(e) {
 	let t = [], n = /* @__PURE__ */ new Set(), r = (i) => {
 		if (!n.has(i) && e.getNode(i)) {
 			n.add(i), t.push(i);
@@ -46127,12 +46248,12 @@ function Zk(e) {
 	};
 	return e.rootId && r(e.rootId), t;
 }
-var Qk = /* @__PURE__ */ new WeakMap(), $k = 0;
-function eA(e) {
-	let t = Qk.get(e);
-	return t === void 0 && (t = ++$k, Qk.set(e, t)), t;
+var s7 = /* @__PURE__ */ new WeakMap(), c7 = 0;
+function l7(e) {
+	let t = s7.get(e);
+	return t === void 0 && (t = ++c7, s7.set(e, t)), t;
 }
-function tA(e, t = {}, n) {
+function u7(e, t = {}, n) {
 	let r = [], i = (e) => e ? n ? n(e) : e : "", a = (t) => {
 		if (!n || !t) return t ?? "";
 		let r = e.resolveCustomId(t);
@@ -46142,7 +46263,7 @@ function tA(e, t = {}, n) {
 	let o = (t) => {
 		let s = e.getNode(t);
 		if (!s) return;
-		let c = s.metadata, l = s.definition, u = hk(c.transform), d = !!c.boundingBox && !!l.boundingBoxDeclaration && !mk(c.boundingBox), f = (c.opacity ?? 1) === 0 ? "zero" : "nonzero", p = c.mask ? `${a(c.mask.source)}:${c.mask.type}` : "none", m = [];
+		let c = s.metadata, l = s.definition, u = w5(c.transform), d = !!c.boundingBox && !!l.boundingBoxDeclaration && !C5(c.boundingBox), f = (c.opacity ?? 1) === 0 ? "zero" : "nonzero", p = c.mask ? `${a(c.mask.source)}:${c.mask.type}` : "none", m = [];
 		for (let [e, t] of Object.entries(l.props ?? {})) if (t.compileTime) {
 			let t = s.handles[e];
 			m.push(`${e}=${t ? String(t.value) : "?"}`);
@@ -46152,7 +46273,7 @@ function tA(e, t = {}, n) {
 			`parent:${i(s.parentId)}`,
 			`name:${s.componentName}`,
 			`rev:${l.revision ?? ""}`,
-			...n ? [`prog:${eA(l)}`] : [],
+			...n ? [`prog:${l7(l)}`] : [],
 			`blend:${c.blendMode ?? "normal"}`,
 			`mask:${p}`,
 			`order:${c.renderOrder ?? 0}`,
@@ -46172,7 +46293,7 @@ function tA(e, t = {}, n) {
 	};
 	return e.rootId && o(e.rootId), r;
 }
-var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var d7 = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_mul(e, t), r = __tsover_add(W(__tsover_sub(n, .5)), .5), i = __tsover_sub(n, r), a = __tsover_add(1, __tsover_mul(__tsover_mul(i, i), __tsover_add(-2.5, __tsover_mul(1.5, i)))), o = __tsover_mul(i, __tsover_add(.5, __tsover_mul(i, __tsover_sub(2, __tsover_mul(1.5, i))))), s = K(__tsover_add(a, o), 1e-6), c = __tsover_div(o, s);
 	return L(__tsover_div(__tsover_sub(r, 1), t), __tsover_div(__tsover_add(r, c), t), __tsover_div(__tsover_add(r, 2), t));
@@ -46361,7 +46482,7 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), rA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), f7 = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_mul(e, t), r = __tsover_add(W(__tsover_sub(n, .5)), .5), i = __tsover_sub(n, r), a = __tsover_mul(i, __tsover_add(-.5, __tsover_mul(i, __tsover_sub(1, __tsover_mul(.5, i))))), o = __tsover_add(1, __tsover_mul(__tsover_mul(i, i), __tsover_add(-2.5, __tsover_mul(1.5, i)))), s = __tsover_mul(i, __tsover_add(.5, __tsover_mul(i, __tsover_sub(2, __tsover_mul(1.5, i))))), c = __tsover_mul(__tsover_mul(i, i), __tsover_add(-.5, __tsover_mul(.5, i)));
 	return L(a, __tsover_add(o, s), c);
@@ -46563,12 +46684,12 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.floor": () => W,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), iA = 0, aA = (e, t, n = "linearClamp", r = "positive") => {
-	let i = iA++;
-	return new xk((a) => a.memo(`catmullRom:${i}`, () => {
+}) && e.f)({})), p7 = 0, m7 = (e, t, n = "linearClamp", r = "positive") => {
+	let i = p7++;
+	return new A5((a) => a.memo(`catmullRom:${i}`, () => {
 		let i = a.freshLocal("crUV"), o = a.freshLocal("crSize"), s = a.freshLocal("crPosX"), c = a.freshLocal("crPosY"), l = a.freshLocal("crWx"), u = a.freshLocal("crWy"), d = a.freshLocal("crOut");
 		a.statement(`let ${i} = ${t._emit(a)};`), a.statement(`let ${o} = ${e.dimensions()._emit(a)};`);
-		let f = a.external(nA, "catmullRomAxisPositions"), p = a.external(rA, "catmullRomAxisWeights");
+		let f = a.external(d7, "catmullRomAxisPositions"), p = a.external(f7, "catmullRomAxisWeights");
 		a.statement(`let ${s} = ${f}(${i}.x, ${o}.x);`), a.statement(`let ${c} = ${f}(${i}.y, ${o}.y);`), a.statement(`let ${l} = ${p}(${i}.x, ${o}.x);`), a.statement(`let ${u} = ${p}(${i}.y, ${o}.y);`), a.statement(`var ${d} = vec4f(0.0, 0.0, 0.0, 0.0);`);
 		let m = [
 			"x",
@@ -46584,12 +46705,12 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 			1,
 			2
 		]) {
-			let i = new xk(() => `vec2f(${s}.${m[r]}, ${c}.${m[t]})`), o = `(${l}.${m[r]} * ${u}.${m[t]})`;
+			let i = new A5(() => `vec2f(${s}.${m[r]}, ${c}.${m[t]})`), o = `(${l}.${m[r]} * ${u}.${m[t]})`;
 			a.statement(`${d} += ${e.sample(i, n)._emit(a)} * ${o};`);
 		}
 		return a.statement(r === "unit" ? `${d} = clamp(${d}, vec4f(0.0, 0.0, 0.0, 0.0), vec4f(1.0, 1.0, 1.0, 1.0));` : `${d} = max(${d}, vec4f(0.0, 0.0, 0.0, 0.0));`), d;
 	}));
-}, oA = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}, h7 = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return H(e, F(0, 0), F(1, 1));
 }), {
@@ -46622,7 +46743,7 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.clamp": () => H,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), sA = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), g7 = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = Ya(V(e.x), 2), n = Ya(V(e.y), 2);
 	return F(Q(t, __tsover_sub(2, t), t >= 1), Q(n, __tsover_sub(2, n), n >= 1));
@@ -46718,9 +46839,9 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.vec2f": () => F,
 		"std.select": () => Q
 	}
-}) && e.f)({})), cA = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), _7 = z([F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return qb(e);
+	return qv(e);
 }), {
 	v: 2,
 	name: void 0,
@@ -46735,10 +46856,10 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 			["uv"]
 		]]]]
 	},
-	externals: { "std.fract": () => qb }
-}) && e.f)({})), lA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+	externals: { "std.fract": () => qv }
+}) && e.f)({})), v7 = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = __tsover_mul(gx(0, e.x), gx(e.x, 1)), n = __tsover_mul(gx(0, e.y), gx(e.y, 1));
+	let t = __tsover_mul(gy(0, e.x), gy(e.x, 1)), n = __tsover_mul(gy(0, e.y), gy(e.y, 1));
 	return __tsover_mul(t, n);
 }), {
 	v: 2,
@@ -46809,8 +46930,8 @@ var nA = z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 			]]
 		]]
 	},
-	externals: { "std.step": () => gx }
-}) && e.f)({})), uA = 1, dA = 2, fA = 3;
+	externals: { "std.step": () => gy }
+}) && e.f)({})), y7 = 1, b7 = 2, x7 = 3;
 z([R, P], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return R(e.x, e.y, e.z, __tsover_mul(e.w, t));
@@ -46859,32 +46980,32 @@ z([R, P], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: { "d.vec4f": () => R }
 }) && e.f)({}));
-var pA = (e, t) => {
+var S7 = (e, t) => {
 	switch (t) {
-		case uA: return e;
-		case dA: return kk(sA, "edgeMirrorUV", [e]);
-		case fA: return kk(cA, "edgeWrapUV", [e]);
-		default: return kk(oA, "edgeClampUV", [e]);
+		case y7: return e;
+		case b7: return R5(g7, "edgeMirrorUV", [e]);
+		case x7: return R5(_7, "edgeWrapUV", [e]);
+		default: return R5(h7, "edgeClampUV", [e]);
 	}
-}, mA = (e, t, n) => {
-	if (n === uA) {
-		let n = kk(lA, "edgeTransparentMask", [e]);
+}, C7 = (e, t, n) => {
+	if (n === y7) {
+		let n = R5(v7, "edgeTransparentMask", [e]);
 		return {
 			uv: e,
 			mask: t.mul(n)
 		};
 	}
 	return {
-		uv: pA(e, n),
+		uv: S7(e, n),
 		mask: t
 	};
-}, hA = (e, t, n) => {
-	if (n === uA) {
-		let n = t(e), r = kk(lA, "edgeTransparentMask", [e]);
-		return Ak(n.member("rgb"), n.member("a").mul(r));
+}, w7 = (e, t, n) => {
+	if (n === y7) {
+		let n = t(e), r = R5(v7, "edgeTransparentMask", [e]);
+		return z5(n.member("rgb"), n.member("a").mul(r));
 	}
-	return t(n === dA ? kk(sA, "edgeMirrorUV", [e]) : n === fA ? kk(cA, "edgeWrapUV", [e]) : e);
-}, gA = (e, t, n) => hA(t, n === dA ? (t) => e.sample(t) : (t) => aA(e, t, n === fA ? "linearRepeat" : "linearClamp"), n), _A = (/* @__PURE__ */ go({
+	return t(n === b7 ? R5(g7, "edgeMirrorUV", [e]) : n === x7 ? R5(_7, "edgeWrapUV", [e]) : e);
+}, T7 = (e, t, n) => w7(t, n === b7 ? (t) => e.sample(t) : (t) => m7(e, t, n === x7 ? "linearRepeat" : "linearClamp"), n), E7 = (/* @__PURE__ */ go({
 	rUV: F,
 	gUV: F,
 	bUV: F
@@ -46894,10 +47015,10 @@ z([
 	F,
 	P,
 	P
-], _A)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
+], E7)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = t.mul(__tsover_mul(n, .1)), a = .15, o = H(i, F(-.15, -.15), F(a, a)), s = __tsover_mul(r, .1);
-	return _A({
+	return E7({
 		rUV: e.sub(o.mul(__tsover_add(1, s))),
 		gUV: e.sub(o),
 		bUV: e.sub(o.mul(__tsover_sub(1, s)))
@@ -47066,10 +47187,10 @@ z([
 	externals: {
 		"std.clamp": () => H,
 		"d.vec2f": () => F,
-		ChromaticSplitUVs: () => _A
+		ChromaticSplitUVs: () => E7
 	}
 }) && e.f)({}));
-var vA = 1 / 360;
+var D7 = 1 / 360;
 z([
 	F,
 	F,
@@ -47078,7 +47199,7 @@ z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = WE(e), o = WE(t), s = o.sub(a), c = G(s), l = nx(s), u = K(i.y, 1e-6), d = __tsover_div(i.x, u), f = __tsover_mul(__tsover_mul(n, PT), -1), p = U(f), m = Y(f), h = a.add(o).mul(.5), g = r.sub(h), _ = HE(F(__tsover_mul(g.x, d), g.y), p, m), v = Bb(F(__tsover_div(_.x, d), _.y).add(h).sub(a), l);
+	let a = $b(e), o = $b(t), s = o.sub(a), c = G(s), l = ny(s), u = K(i.y, 1e-6), d = __tsover_div(i.x, u), f = __tsover_mul(__tsover_mul(n, U6), -1), p = U(f), m = Y(f), h = a.add(o).mul(.5), g = r.sub(h), _ = Zb(F(__tsover_mul(g.x, d), g.y), p, m), v = Bv(F(__tsover_div(_.x, d), _.y).add(h).sub(a), l);
 	return __tsover_div(v, K(c, 1e-6));
 }), {
 	v: 2,
@@ -47349,16 +47470,16 @@ z([
 		]]
 	},
 	externals: {
-		unflipPosition: () => WE,
+		unflipPosition: () => $b,
 		"std.length": () => G,
-		"std.normalize": () => nx,
+		"std.normalize": () => ny,
 		"std.max": () => K,
-		DEG_TO_RAD: () => PT,
+		DEG_TO_RAD: () => U6,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"geom.rotate2": () => HE,
+		"geom.rotate2": () => Zb,
 		"d.vec2f": () => F,
-		"std.dot": () => Bb
+		"std.dot": () => Bv
 	}
 }) && e.f)({})), z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
@@ -47411,7 +47532,7 @@ z([
 	}
 }) && e.f)({})), z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return qb(e);
+	return qv(e);
 }), {
 	v: 2,
 	name: void 0,
@@ -47426,7 +47547,7 @@ z([
 			["t"]
 		]]]]
 	},
-	externals: { "std.fract": () => qb }
+	externals: { "std.fract": () => qv }
 }) && e.f)({})), z([P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return H(e, 0, 1);
@@ -47535,7 +47656,7 @@ z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = KE(i, e, a), s = __tsover_mul(t, PT), c = HE(o, U(s), -Y(s)), l = G(F(__tsover_mul(c.x, n), c.y)), u = K(r, 1e-6);
+	let o = t8(i, e, a), s = __tsover_mul(t, U6), c = Zb(o, U(s), -Y(s)), l = G(F(__tsover_mul(c.x, n), c.y)), u = K(r, 1e-6);
 	return __tsover_div(l, u);
 }), {
 	v: 2,
@@ -47675,11 +47796,11 @@ z([
 		]]
 	},
 	externals: {
-		aspectCenteredDelta: () => KE,
-		DEG_TO_RAD: () => PT,
+		aspectCenteredDelta: () => t8,
+		DEG_TO_RAD: () => U6,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"geom.rotate2": () => HE,
+		"geom.rotate2": () => Zb,
 		"d.vec2f": () => F,
 		"std.length": () => G,
 		"std.max": () => K
@@ -47691,7 +47812,7 @@ z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = KE(n, e, r), a = Mb(i.y, i.x), o = __tsover_sub(.5, __tsover_div(a, IT)), s = __tsover_mul(t, vA);
+	let i = t8(n, e, r), a = Mv(i.y, i.x), o = __tsover_sub(.5, __tsover_div(a, G6)), s = __tsover_mul(t, D7);
 	return __tsover_add(o, s);
 }), {
 	v: 2,
@@ -47780,10 +47901,10 @@ z([
 		]]
 	},
 	externals: {
-		aspectCenteredDelta: () => KE,
-		"std.atan2": () => Mb,
-		TAU: () => IT,
-		INV_360: () => vA
+		aspectCenteredDelta: () => t8,
+		"std.atan2": () => Mv,
+		TAU: () => G6,
+		INV_360: () => D7
 	}
 }) && e.f)({})), z([
 	F,
@@ -47794,7 +47915,7 @@ z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = KE(i, e, a), s = __tsover_mul(n, PT), c = HE(o, U(s), -Y(s)), l = V(c.x), u = V(c.y), d = J(__tsover_add(l, u), K(l, u), r);
+	let o = t8(i, e, a), s = __tsover_mul(n, U6), c = Zb(o, U(s), -Y(s)), l = V(c.x), u = V(c.y), d = J(__tsover_add(l, u), K(l, u), r);
 	return __tsover_div(d, t);
 }), {
 	v: 2,
@@ -47952,11 +48073,11 @@ z([
 		]]
 	},
 	externals: {
-		aspectCenteredDelta: () => KE,
-		DEG_TO_RAD: () => PT,
+		aspectCenteredDelta: () => t8,
+		DEG_TO_RAD: () => U6,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"geom.rotate2": () => HE,
+		"geom.rotate2": () => Zb,
 		"std.abs": () => V,
 		"std.max": () => K,
 		"std.mix": () => J
@@ -47964,7 +48085,7 @@ z([
 }) && e.f)({})), z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_mul(e, t);
-	return Q(H(n, 0, 1), qb(n), t > 1.0001);
+	return Q(H(n, 0, 1), qv(n), t > 1.0001);
 }), {
 	v: 2,
 	name: void 0,
@@ -48015,11 +48136,11 @@ z([
 	externals: {
 		"std.select": () => Q,
 		"std.clamp": () => H,
-		"std.fract": () => qb
+		"std.fract": () => qv
 	}
 }) && e.f)({})), z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return qb(__tsover_mul(e, t));
+	return qv(__tsover_mul(e, t));
 }), {
 	v: 2,
 	name: void 0,
@@ -48042,7 +48163,7 @@ z([
 			]]
 		]]]]
 	},
-	externals: { "std.fract": () => qb }
+	externals: { "std.fract": () => qv }
 }) && e.f)({})), z([
 	F,
 	F,
@@ -48051,8 +48172,8 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_mul(n, PT), o = VE(t), s = __tsover_add(JE(qE(e, o), U(a), Y(a)), __tsover_mul(o, .5));
-	return qb(__tsover_add(__tsover_mul(__tsover_mul(s, r), .2), i));
+	let a = __tsover_mul(n, U6), o = Xb(t), s = __tsover_add(r8(n8(e, o), U(a), Y(a)), __tsover_mul(o, .5));
+	return qv(__tsover_add(__tsover_mul(__tsover_mul(s, r), .2), i));
 }), {
 	v: 2,
 	name: void 0,
@@ -48157,13 +48278,13 @@ z([
 		]]
 	},
 	externals: {
-		DEG_TO_RAD: () => PT,
-		"geom.aspectOf": () => VE,
-		directionalProjection: () => JE,
-		canvasCentredDelta: () => qE,
+		DEG_TO_RAD: () => U6,
+		"geom.aspectOf": () => Xb,
+		directionalProjection: () => r8,
+		canvasCentredDelta: () => n8,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"std.fract": () => qb
+		"std.fract": () => qv
 	}
 }) && e.f)({})), z([P], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
@@ -48289,7 +48410,7 @@ z([
 }) && e.f)({})), z([P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	let t = __tsover_mul(e, 3);
-	return F(qb(t), W(t));
+	return F(qv(t), W(t));
 }), {
 	v: 2,
 	name: void 0,
@@ -48323,7 +48444,7 @@ z([
 	},
 	externals: {
 		"d.vec2f": () => F,
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"std.floor": () => W
 	}
 }) && e.f)({})), z([
@@ -48333,7 +48454,7 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	return J(J(n, t, gx(r, 1.5)), e, gx(r, .5));
+	return J(J(n, t, gy(r, 1.5)), e, gy(r, .5));
 }), {
 	v: 2,
 	name: void 0,
@@ -48388,10 +48509,10 @@ z([
 	},
 	externals: {
 		"std.mix": () => J,
-		"std.step": () => gx
+		"std.step": () => gy
 	}
 }) && e.f)({}));
-var yA = z([
+var O7 = z([
 	F,
 	P,
 	P,
@@ -48399,8 +48520,8 @@ var yA = z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_div(i.x, i.y), o = __tsover_sub(__tsover_mul(r.x, a), __tsover_mul(e.x, a)), s = __tsover_sub(r.y, __tsover_sub(1, e.y)), c = G(F(o, s)), l = __tsover_sub(Mb(s, o), n);
-	return __tsover_add(__tsover_mul(c, t), __tsover_div(l, LT));
+	let a = __tsover_div(i.x, i.y), o = __tsover_sub(__tsover_mul(r.x, a), __tsover_mul(e.x, a)), s = __tsover_sub(r.y, __tsover_sub(1, e.y)), c = G(F(o, s)), l = __tsover_sub(Mv(s, o), n);
+	return __tsover_add(__tsover_mul(c, t), __tsover_div(l, K6));
 }), {
 	v: 2,
 	name: void 0,
@@ -48545,8 +48666,8 @@ var yA = z([
 	externals: {
 		"std.length": () => G,
 		"d.vec2f": () => F,
-		"std.atan2": () => Mb,
-		TWO_PI: () => LT
+		"std.atan2": () => Mv,
+		TWO_PI: () => K6
 	}
 }) && e.f)({}));
 z([
@@ -48560,7 +48681,7 @@ z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s) => {
 	"use gpu";
-	let c = __tsover_div(s.x, s.y), l = G(F(__tsover_sub(__tsover_mul(o.x, c), __tsover_mul(e.x, c)), __tsover_sub(o.y, __tsover_sub(1, e.y)))), u = yA(e, t, a, o, s), d = qb(u), f = __tsover_mul(V(__tsover_sub(d, .5)), 2), p = H(n, __tsover_mul(r, .005), 1), m = __tsover_sub(1, __tsover_mul(H(r, 0, 1), l)), h = __tsover_mul(p, m), g = aT(u), _ = __tsover_sub(4, __tsover_mul(__tsover_mul(X(.05, .4, __tsover_mul(n, 2)), X(.05, .4, __tsover_mul(__tsover_sub(1, n), 2))), 3)), v = J(__tsover_mul(_, g), aT(f), H(g, 0, 1));
+	let c = __tsover_div(s.x, s.y), l = G(F(__tsover_sub(__tsover_mul(o.x, c), __tsover_mul(e.x, c)), __tsover_sub(o.y, __tsover_sub(1, e.y)))), u = O7(e, t, a, o, s), d = qv(u), f = __tsover_mul(V(__tsover_sub(d, .5)), 2), p = H(n, __tsover_mul(r, .005), 1), m = __tsover_sub(1, __tsover_mul(H(r, 0, 1), l)), h = __tsover_mul(p, m), g = m6(u), _ = __tsover_sub(4, __tsover_mul(__tsover_mul(X(.05, .4, __tsover_mul(n, 2)), X(.05, .4, __tsover_mul(__tsover_sub(1, n), 2))), 3)), v = J(__tsover_mul(_, g), m6(f), H(g, 0, 1));
 	return X(__tsover_sub(__tsover_sub(h, v), i), __tsover_add(__tsover_add(h, v), i), f);
 }), {
 	v: 2,
@@ -48901,23 +49022,23 @@ z([
 	externals: {
 		"std.length": () => G,
 		"d.vec2f": () => F,
-		spiralOffset: () => yA,
-		"std.fract": () => qb,
+		spiralOffset: () => O7,
+		"std.fract": () => qv,
 		"std.abs": () => V,
 		"std.clamp": () => H,
-		"std.fwidth": () => aT,
+		"std.fwidth": () => m6,
 		"std.smoothstep": () => X,
 		"std.mix": () => J
 	}
 }) && e.f)({}));
-var bA = z([
+var k7 = z([
 	F,
 	F,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = __tsover_sub(e.x, t.x), i = __tsover_sub(e.y, t.y), a = __tsover_add(Z(__tsover_add(__tsover_mul(r, r), __tsover_mul(i, i))), .001);
-	return __tsover_div(1, ix(a, n));
+	return __tsover_div(1, iy(a, n));
 }), {
 	v: 2,
 	name: void 0,
@@ -49016,7 +49137,7 @@ var bA = z([
 	},
 	externals: {
 		"std.sqrt": () => Z,
-		"std.pow": () => ix
+		"std.pow": () => iy
 	}
 }) && e.f)({}));
 z([
@@ -49030,7 +49151,7 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s) => {
 	"use gpu";
-	let c = VE(t), l = F(__tsover_mul(e.x, c), e.y), u = GE(n, c), d = GE(r, c), f = GE(i, c), p = GE(a, c), m = GE(o, c), h = q(__tsover_div(8, __tsover_add(s, .5)), 8), g = bA(l, u, h), _ = bA(l, d, h), v = bA(l, f, h), y = bA(l, p, h), b = bA(l, m, h), x = g, S = __tsover_div(_, __tsover_add(x, _)), C = __tsover_add(x, _), w = __tsover_div(v, __tsover_add(C, v)), T = __tsover_add(C, v), E = __tsover_div(y, __tsover_add(T, y)), ee = __tsover_add(T, y);
+	let c = Xb(t), l = F(__tsover_mul(e.x, c), e.y), u = e8(n, c), d = e8(r, c), f = e8(i, c), p = e8(a, c), m = e8(o, c), h = q(__tsover_div(8, __tsover_add(s, .5)), 8), g = k7(l, u, h), _ = k7(l, d, h), v = k7(l, f, h), y = k7(l, p, h), b = k7(l, m, h), x = g, S = __tsover_div(_, __tsover_add(x, _)), C = __tsover_add(x, _), w = __tsover_div(v, __tsover_add(C, v)), T = __tsover_add(C, v), E = __tsover_div(y, __tsover_add(T, y)), ee = __tsover_add(T, y);
 	return R(S, w, E, __tsover_div(b, __tsover_add(ee, b)));
 }), {
 	v: 2,
@@ -49339,11 +49460,11 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"d.vec2f": () => F,
-		aspectCentrePosition: () => GE,
+		aspectCentrePosition: () => e8,
 		"std.min": () => q,
-		mpgWeight: () => bA,
+		mpgWeight: () => k7,
 		"d.vec4f": () => R
 	}
 }) && e.f)({})), z([
@@ -49357,8 +49478,8 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s) => {
 	"use gpu";
-	let c = VE(t), l = F(n.x, __tsover_sub(1, n.y)), u = F(r.x, __tsover_sub(1, r.y)), d = F(__tsover_mul(l.x, c), l.y), f = F(__tsover_mul(u.x, c), u.y), p = vD(F(__tsover_mul(e.x, c), e.y), d, f), m = yD(p.y, p.x, __tsover_mul(i, .25), __tsover_mul(a, .25), o, s), h = m.x, g = m.y;
-	return F(h, g);
+	let c = Xb(t), l = F(n.x, __tsover_sub(1, n.y)), u = F(r.x, __tsover_sub(1, r.y)), d = F(__tsover_mul(l.x, c), l.y), f = F(__tsover_mul(u.x, c), u.y), p = D8(F(__tsover_mul(e.x, c), e.y), d, f), m = O8(p.y, p.x, __tsover_mul(i, .25), __tsover_mul(a, .25), o, s);
+	return F(m.x, m.y);
 }), {
 	v: 2,
 	name: void 0,
@@ -49590,12 +49711,12 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"d.vec2f": () => F,
-		"lightfields.pointToSegment": () => vD,
-		"lightfields.taperedSegmentGlow": () => yD
+		"lightfields.pointToSegment": () => D8,
+		"lightfields.taperedSegmentGlow": () => O8
 	}
-}) && e.f)({})), BE({
+}) && e.f)({})), Yb({
 	domain: "unit",
 	contrastMode: "multiplicative",
 	invert: !0,
@@ -49607,8 +49728,8 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = VE(t);
-	return L(__tsover_mul(e.x, r), e.y, 0).mul(Hb(__tsover_sub(n, 1)));
+	let r = Xb(t);
+	return L(__tsover_mul(e.x, r), e.y, 0).mul(Hv(__tsover_sub(n, 1)));
 }), {
 	v: 2,
 	name: void 0,
@@ -49684,13 +49805,13 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"d.vec3f": () => L,
-		"std.exp": () => Hb
+		"std.exp": () => Hv
 	}
 }) && e.f)({})), z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return __tsover_add(__tsover_mul(cE(e), .5), .5);
+	return __tsover_add(__tsover_mul(_b(e), .5), .5);
 }), {
 	v: 2,
 	name: void 0,
@@ -49715,7 +49836,7 @@ z([
 			[5, "0.5"]
 		]]]]
 	},
-	externals: { "noise.mxNoiseFloat3": () => cE }
+	externals: { "noise.mxNoiseFloat3": () => _b }
 }) && e.f)({})), z([
 	F,
 	P,
@@ -50691,9 +50812,9 @@ z([
 	},
 	externals: { "std.sin": () => Y }
 }) && e.f)({}));
-var xA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var A7 = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return mE(e);
+	return Cb(e);
 }), {
 	v: 2,
 	name: void 0,
@@ -50708,10 +50829,10 @@ var xA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 			["p"]
 		]]]]
 	},
-	externals: { "noise.hash12": () => mE }
-}) && e.f)({})), SA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+	externals: { "noise.hash12": () => Cb }
+}) && e.f)({})), j7 = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = W(e), n = qb(e), r = xA(t), i = xA(F(__tsover_add(t.x, 1), t.y)), a = xA(F(t.x, __tsover_add(t.y, 1))), o = xA(F(__tsover_add(t.x, 1), __tsover_add(t.y, 1))), s = n.mul(n).mul(n.mul(-2).add(3));
+	let t = W(e), n = qv(e), r = A7(t), i = A7(F(__tsover_add(t.x, 1), t.y)), a = A7(F(t.x, __tsover_add(t.y, 1))), o = A7(F(__tsover_add(t.x, 1), __tsover_add(t.y, 1))), s = n.mul(n).mul(n.mul(-2).add(3));
 	return J(J(r, i, s.x), J(a, o, s.x), s.y);
 }), {
 	v: 2,
@@ -50924,12 +51045,12 @@ var xA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	},
 	externals: {
 		"std.floor": () => W,
-		"std.fract": () => qb,
-		godraysHash: () => xA,
+		"std.fract": () => qv,
+		godraysHash: () => A7,
 		"d.vec2f": () => F,
 		"std.mix": () => J
 	}
-}) && e.f)({})), CA = z([
+}) && e.f)({})), M7 = z([
 	P,
 	P,
 	P,
@@ -50938,8 +51059,8 @@ var xA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = ix(SA(F(__tsover_mul(e, i), r)), a);
-	return J(ix(SA(F(__tsover_mul(t, i), r)), a), o, n);
+	let o = iy(j7(F(__tsover_mul(e, i), r)), a);
+	return J(iy(j7(F(__tsover_mul(t, i), r)), a), o, n);
 }), {
 	v: 2,
 	name: void 0,
@@ -51027,8 +51148,8 @@ var xA = z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 		]]
 	},
 	externals: {
-		"std.pow": () => ix,
-		godraysValueNoise: () => SA,
+		"std.pow": () => iy,
+		godraysValueNoise: () => j7,
 		"d.vec2f": () => F,
 		"std.mix": () => J
 	}
@@ -51039,7 +51160,7 @@ z([
 	F
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = VE(t), i = F(n.x, __tsover_sub(1, n.y)), a = e.sub(i), o = F(__tsover_mul(a.x, r), a.y), s = gD(o);
+	let r = Xb(t), i = F(n.x, __tsover_sub(1, n.y)), a = e.sub(i), o = F(__tsover_mul(a.x, r), a.y), s = T8(o);
 	return R(s.x, s.y, s.z, G(o));
 }), {
 	v: 2,
@@ -51164,14 +51285,14 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"d.vec2f": () => F,
-		"lightfields.seamlessAngularField": () => gD,
+		"lightfields.seamlessAngularField": () => T8,
 		"d.vec4f": () => R,
 		"std.length": () => G
 	}
 }) && e.f)({}));
-var wA = z([
+var N7 = z([
 	R,
 	P,
 	P,
@@ -51181,7 +51302,7 @@ var wA = z([
 	F
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = __tsover_sub(__tsover_mul(e.w, a.x), __tsover_mul(t, a.y)), c = __tsover_sub(__tsover_mul(__tsover_mul(e.w, a.z), __tsover_add(1, n)), __tsover_mul(t, a.w)), l = __tsover_mul(i, o.x), u = CA(e.x, e.y, e.z, s, l, r), d = CA(e.x, e.y, e.z, c, __tsover_mul(l, o.y), r);
+	let s = __tsover_sub(__tsover_mul(e.w, a.x), __tsover_mul(t, a.y)), c = __tsover_sub(__tsover_mul(__tsover_mul(e.w, a.z), __tsover_add(1, n)), __tsover_mul(t, a.w)), l = __tsover_mul(i, o.x), u = M7(e.x, e.y, e.z, s, l, r), d = M7(e.x, e.y, e.z, c, __tsover_mul(l, o.y), r);
 	return __tsover_mul(u, d);
 }), {
 	v: 2,
@@ -51379,7 +51500,7 @@ var wA = z([
 			]]
 		]]
 	},
-	externals: { godraysRaysShape: () => CA }
+	externals: { godraysRaysShape: () => M7 }
 }) && e.f)({}));
 z([
 	R,
@@ -51389,7 +51510,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_mul(t, .2), o = __tsover_mul(6.5, V(i)), s = __tsover_sub(4, __tsover_mul(3, H(r, 0, 1))), c = __tsover_mul(6, n), l = wA(e, a, o, s, c, R(1, 3, .5, 2), F(5, 4)), u = wA(e, a, o, s, c, R(1.4, 2.5, .7, 1.8), F(4.5, 3.5));
+	let a = __tsover_mul(t, .2), o = __tsover_mul(6.5, V(i)), s = __tsover_sub(4, __tsover_mul(3, H(r, 0, 1))), c = __tsover_mul(6, n), l = N7(e, a, o, s, c, R(1, 3, .5, 2), F(5, 4)), u = N7(e, a, o, s, c, R(1.4, 2.5, .7, 1.8), F(4.5, 3.5));
 	return H(__tsover_add(l, __tsover_mul(u, .7)), 0, 1);
 }), {
 	v: 2,
@@ -51559,7 +51680,7 @@ z([
 	externals: {
 		"std.abs": () => V,
 		"std.clamp": () => H,
-		godraysRayLayer: () => wA,
+		godraysRayLayer: () => N7,
 		"d.vec4f": () => R,
 		"d.vec2f": () => F
 	}
@@ -51730,8 +51851,8 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = _E(F(__tsover_mul(e, .9), __tsover_add(__tsover_mul(t, .53), 11.7))), i = _E(F(__tsover_add(__tsover_mul(e, 2.7), 41.3), __tsover_add(__tsover_mul(t, .29), 5.1))), a = __tsover_add(__tsover_mul(r, .65), __tsover_mul(i, .35));
-	return R(J(1, __tsover_add(.25, __tsover_mul(1.5, a)), n), _E(F(__tsover_add(__tsover_mul(e, .13), 3.1), __tsover_add(__tsover_mul(t, .41), 27))), _E(F(__tsover_add(__tsover_mul(e, .09), 17.7), __tsover_add(__tsover_mul(t, .61), 8.4))), _E(F(__tsover_add(__tsover_mul(e, .17), 51.2), __tsover_add(__tsover_mul(t, .23), 2.9))));
+	let r = Eb(F(__tsover_mul(e, .9), __tsover_add(__tsover_mul(t, .53), 11.7))), i = Eb(F(__tsover_add(__tsover_mul(e, 2.7), 41.3), __tsover_add(__tsover_mul(t, .29), 5.1))), a = __tsover_add(__tsover_mul(r, .65), __tsover_mul(i, .35));
+	return R(J(1, __tsover_add(.25, __tsover_mul(1.5, a)), n), Eb(F(__tsover_add(__tsover_mul(e, .13), 3.1), __tsover_add(__tsover_mul(t, .41), 27))), Eb(F(__tsover_add(__tsover_mul(e, .09), 17.7), __tsover_add(__tsover_mul(t, .61), 8.4))), Eb(F(__tsover_add(__tsover_mul(e, .17), 51.2), __tsover_add(__tsover_mul(t, .23), 2.9))));
 }), {
 	v: 2,
 	name: void 0,
@@ -51967,7 +52088,7 @@ z([
 		]]
 	},
 	externals: {
-		"noise.value12": () => _E,
+		"noise.value12": () => Eb,
 		"d.vec2f": () => F,
 		"std.mix": () => J,
 		"d.vec4f": () => R
@@ -51980,7 +52101,7 @@ z([
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = r.z, a = K(n, .05), o = __tsover_mul(a, __tsover_add(1.5, __tsover_mul(.7, i))), s = __tsover_div(e, a), c = __tsover_div(t, o);
-	return F(pD(s, c, 1.9), __tsover_mul(pD(s, c, .45), .22));
+	return F(S8(s, c, 1.9), __tsover_mul(S8(s, c, .45), .22));
 }), {
 	v: 2,
 	name: void 0,
@@ -52102,7 +52223,7 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		"lightfields.anisotropicGaussianSpot": () => pD,
+		"lightfields.anisotropicGaussianSpot": () => S8,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([
@@ -52113,7 +52234,7 @@ z([
 	R
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = i.y, o = i.z, s = i.w, c = K(n, .05), l = __tsover_mul(c, __tsover_add(1.5, __tsover_mul(.7, o))), u = __tsover_div(t, l), d = Hb(__tsover_mul(__tsover_mul(u, u), -.55)), f = __tsover_mul(c, __tsover_add(.42, __tsover_mul(.22, a))), p = K(__tsover_mul(c, __tsover_add(.07, __tsover_mul(.07, s))), .008), m = __tsover_mul(bD(e, f, p), d), h = __tsover_mul(c, __tsover_add(.8, __tsover_mul(.3, a))), g = K(__tsover_mul(c, __tsover_add(.16, __tsover_mul(.12, s))), .015), _ = __tsover_mul(__tsover_mul(bD(e, h, g), d), .45);
+	let a = i.y, o = i.z, s = i.w, c = K(n, .05), l = __tsover_mul(c, __tsover_add(1.5, __tsover_mul(.7, o))), u = __tsover_div(t, l), d = Hv(__tsover_mul(__tsover_mul(u, u), -.55)), f = __tsover_mul(c, __tsover_add(.42, __tsover_mul(.22, a))), p = K(__tsover_mul(c, __tsover_add(.07, __tsover_mul(.07, s))), .008), m = __tsover_mul(k8(e, f, p), d), h = __tsover_mul(c, __tsover_add(.8, __tsover_mul(.3, a))), g = K(__tsover_mul(c, __tsover_add(.16, __tsover_mul(.12, s))), .015), _ = __tsover_mul(__tsover_mul(k8(e, h, g), d), .45);
 	return __tsover_mul(__tsover_add(m, _), r);
 }), {
 	v: 2,
@@ -52375,8 +52496,8 @@ z([
 	},
 	externals: {
 		"std.max": () => K,
-		"std.exp": () => Hb,
-		"lightfields.streakBand": () => bD
+		"std.exp": () => Hv,
+		"lightfields.streakBand": () => k8
 	}
 }) && e.f)({})), z([
 	P,
@@ -52384,7 +52505,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return K(__tsover_add(e, __tsover_mul(__tsover_sub(mE(t.mul(1024).add(F(n, __tsover_mul(n, 1.7)))), .5), .012)), 0);
+	return K(__tsover_add(e, __tsover_mul(__tsover_sub(Cb(t.mul(1024).add(F(n, __tsover_mul(n, 1.7)))), .5), .012)), 0);
 }), {
 	v: 2,
 	name: void 0,
@@ -52458,14 +52579,14 @@ z([
 		]]]]
 	},
 	externals: {
-		"noise.hash12": () => mE,
+		"noise.hash12": () => Cb,
 		"d.vec2f": () => F,
 		"std.max": () => K
 	}
 }) && e.f)({})), z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = __tsover_mul(e, t), r = __tsover_mul(qb(__tsover_mul(n, .5)), 2);
-	return J(__tsover_sub(1, V(__tsover_sub(r, 1))), .5, X(.5, 1.5, __tsover_mul(YE(e, 0), t)));
+	let n = __tsover_mul(e, t), r = __tsover_mul(qv(__tsover_mul(n, .5)), 2);
+	return J(__tsover_sub(1, V(__tsover_sub(r, 1))), .5, X(.5, 1.5, __tsover_mul(i8(e, 0), t)));
 }), {
 	v: 2,
 	name: void 0,
@@ -52560,21 +52681,21 @@ z([
 		]]
 	},
 	externals: {
-		"std.fract": () => qb,
+		"std.fract": () => qv,
 		"std.abs": () => V,
-		footprint1: () => YE,
+		footprint1: () => i8,
 		"std.mix": () => J,
 		"std.smoothstep": () => X
 	}
 }) && e.f)({}));
-function TA(e, t) {
+function P7(e, t) {
 	return {
 		guarded: e,
 		with(n) {
-			return TA(e.with(n), t);
+			return P7(e.with(n), t);
 		},
 		withTimestampWrites(n) {
-			return TA(e.withTimestampWrites(n), t);
+			return P7(e.withTimestampWrites(n), t);
 		},
 		dispatch() {
 			if (!t) throw Error("[gpu] KitComputePipeline.dispatch(): no pre-bound size — pass opts.size to createGuardedCompute or call dispatchThreads(...) directly");
@@ -52585,24 +52706,24 @@ function TA(e, t) {
 		}
 	};
 }
-var EA = null;
-function DA(e) {
-	let t = EA, n = [];
-	EA = n;
+var F7 = null;
+function I7(e) {
+	let t = F7, n = [];
+	F7 = n;
 	try {
 		return {
 			result: e(),
 			pipelines: n
 		};
 	} finally {
-		EA = t;
+		F7 = t;
 	}
 }
-function OA(e, t, n = {}) {
+function L7(e, t, n = {}) {
 	let r = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createGuardedComputePipeline(t), "guarded");
-	return EA && typeof r.initAsync == "function" && EA.push(r), n.bindGroup && (r = r.with(n.bindGroup)), TA(r, n.size);
+	return F7 && typeof r.initAsync == "function" && F7.push(r), n.bindGroup && (r = r.with(n.bindGroup)), P7(r, n.size);
 }
-function kA(e) {
+function R7(e) {
 	return { dispatch(e, t) {
 		for (let n of e) {
 			if (typeof n == "function") {
@@ -52614,10 +52735,10 @@ function kA(e) {
 		}
 	} };
 }
-function AA(e, t, n) {
+function z7(e, t, n) {
 	return (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createBuffer(Uo(t, n)), "buffer")).$usage("storage");
 }
-var jA = PT;
+var B7 = U6;
 z([
 	P,
 	P,
@@ -52628,7 +52749,7 @@ z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
 	let o = K(__tsover_sub(n, t), 1e-4);
-	return J(r, i, ix(H(__tsover_div(__tsover_sub(e, t), o), 0, 1), ix(2, __tsover_mul(-a, 2))));
+	return J(r, i, iy(H(__tsover_div(__tsover_sub(e, t), o), 0, 1), iy(2, __tsover_mul(-a, 2))));
 }), {
 	v: 2,
 	name: void 0,
@@ -52738,7 +52859,7 @@ z([
 	externals: {
 		"std.max": () => K,
 		"std.clamp": () => H,
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.mix": () => J
 	}
 }) && e.f)({})).$name("applyRemapWindow"), z([
@@ -52756,7 +52877,7 @@ z([
 		u = u.add($(e, I(M(p), M(m)), 0));
 	}
 	u = u.mul(.0625);
-	let d = __tsover_add(__tsover_mul(a, .5), 1e-4), f = Bb(u.xyz, L(.2126, .7152, .0722)), p = H(__tsover_add(__tsover_sub(f, a), d), 0, __tsover_mul(d, 2)), m = __tsover_div(__tsover_mul(p, p), __tsover_mul(d, 4)), h = __tsover_div(K(m, __tsover_sub(f, a)), K(f, 1e-4));
+	let d = __tsover_add(__tsover_mul(a, .5), 1e-4), f = Bv(u.xyz, L(.2126, .7152, .0722)), p = H(__tsover_add(__tsover_sub(f, a), d), 0, __tsover_mul(d, 2)), m = __tsover_div(__tsover_mul(p, p), __tsover_mul(d, 4)), h = __tsover_div(K(m, __tsover_sub(f, a)), K(f, 1e-4));
 	return R(u.xyz.mul(h), __tsover_mul(u.w, h));
 }), {
 	v: 2,
@@ -53198,7 +53319,7 @@ z([
 		"std.textureLoad": () => $,
 		"d.vec2u": () => I,
 		"d.u32": () => M,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L,
 		"std.max": () => K
 	}
@@ -53210,8 +53331,8 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_mul(n, .1), o = __tsover_mul(r, .1), s = __tsover_mul(i, .1), c = K(K(K(a, o), s), .01), l = __tsover_div(a, c), u = __tsover_div(o, c), d = __tsover_div(s, c);
-	return R(J(e.x, t.x, l), J(e.y, t.y, u), J(e.z, t.z, d), e.w);
+	let a = __tsover_mul(n, .1), o = __tsover_mul(r, .1), s = __tsover_mul(i, .1), c = K(K(K(a, o), s), .01), l = __tsover_div(a, c), u = __tsover_div(o, c), d = __tsover_div(s, c), f = J(e.x, t.x, l), p = J(e.y, t.y, u), m = J(e.z, t.z, d), h = J(e.w, t.w, l), g = J(e.w, t.w, u), _ = J(e.w, t.w, d);
+	return R(f, p, m, K(K(h, g), _));
 }), {
 	v: 2,
 	name: void 0,
@@ -53379,6 +53500,69 @@ z([
 					]
 				]
 			],
+			[
+				13,
+				"alphaR",
+				[
+					6,
+					"std.mix",
+					[
+						[
+							7,
+							"sharp",
+							"w"
+						],
+						[
+							7,
+							"blurred",
+							"w"
+						],
+						"rMix"
+					]
+				]
+			],
+			[
+				13,
+				"alphaG",
+				[
+					6,
+					"std.mix",
+					[
+						[
+							7,
+							"sharp",
+							"w"
+						],
+						[
+							7,
+							"blurred",
+							"w"
+						],
+						"gMix"
+					]
+				]
+			],
+			[
+				13,
+				"alphaB",
+				[
+					6,
+					"std.mix",
+					[
+						[
+							7,
+							"sharp",
+							"w"
+						],
+						[
+							7,
+							"blurred",
+							"w"
+						],
+						"bMix"
+					]
+				]
+			],
 			[10, [
 				6,
 				"d.vec4f",
@@ -53387,9 +53571,13 @@ z([
 					"finalG",
 					"finalB",
 					[
-						7,
-						"sharp",
-						"w"
+						6,
+						"std.max",
+						[[
+							6,
+							"std.max",
+							["alphaR", "alphaG"]
+						], "alphaB"]
 					]
 				]
 			]]
@@ -53409,8 +53597,8 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = __tsover_mul(e, jA), s = F(__tsover_div(U(o), a), Y(o)), c = F(t, __tsover_sub(1, n));
-	return X(0, r, K(0, Bb(i.sub(c), s)));
+	let o = __tsover_mul(e, B7), s = F(__tsover_div(U(o), a), Y(o)), c = F(t, __tsover_sub(1, n));
+	return X(0, r, K(0, Bv(i.sub(c), s)));
 }), {
 	v: 2,
 	name: void 0,
@@ -53526,12 +53714,12 @@ z([
 		]]
 	},
 	externals: {
-		DEG_TO_RAD: () => jA,
+		DEG_TO_RAD: () => B7,
 		"d.vec2f": () => F,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"std.max": () => K,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.smoothstep": () => X
 	}
 }) && e.f)({})).$name("progressiveBlurAmount"), z([
@@ -53543,7 +53731,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = __tsover_mul(e, jA), s = F(__tsover_mul(Y(o), -1), U(o)), c = F(t.x, __tsover_sub(1, t.y)), l = i.sub(c), u = V(Bb(F(__tsover_mul(l.x, a), l.y), s)), d = __tsover_mul(n, .5);
+	let o = __tsover_mul(e, B7), s = F(__tsover_mul(Y(o), -1), U(o)), c = F(t.x, __tsover_sub(1, t.y)), l = i.sub(c), u = V(Bv(F(__tsover_mul(l.x, a), l.y), s)), d = __tsover_mul(n, .5);
 	return X(d, __tsover_add(d, r), u);
 }), {
 	v: 2,
@@ -53709,12 +53897,12 @@ z([
 		]]
 	},
 	externals: {
-		DEG_TO_RAD: () => jA,
+		DEG_TO_RAD: () => B7,
 		"d.vec2f": () => F,
 		"std.sin": () => Y,
 		"std.cos": () => U,
 		"std.abs": () => V,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.smoothstep": () => X
 	}
 }) && e.f)({})).$name("tiltShiftBlurAmount"), z([
@@ -53835,7 +54023,7 @@ z([
 		"d.vec4f": () => R
 	}
 }) && e.f)({})).$name("glowCompose"), Math.PI * (3 - Math.sqrt(5));
-var MA = .35;
+var V7 = .35;
 z([
 	R,
 	P,
@@ -53843,7 +54031,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = Bb(e.xyz, L(.2126, .7152, .0722)), a = X(t, __tsover_add(t, MA), i);
+	let i = Bv(e.xyz, L(.2126, .7152, .0722)), a = X(t, __tsover_add(t, V7), i);
 	return __tsover_mul(__tsover_add(1, __tsover_mul(__tsover_mul(n, a), a)), r);
 }), {
 	v: 2,
@@ -53931,20 +54119,20 @@ z([
 		]]
 	},
 	externals: {
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L,
 		"std.smoothstep": () => X,
-		HIGHLIGHT_KNEE: () => MA
+		HIGHLIGHT_KNEE: () => V7
 	}
 }) && e.f)({})).$name("bokehHighlightWeight");
-function NA(e) {
+function H7(e) {
 	return e.map((e, t) => ({
 		stop: e,
 		index: t
 	})).sort((e, t) => e.stop.position - t.stop.position || e.index - t.index).map(({ stop: e }) => e);
 }
-function PA(e, t) {
-	let n = Array(32).fill(0), r = Array(8).fill(0), i = Array.isArray(e) && e.length > 0 ? NA(e) : [], a = Math.min(i.length, 8);
+function U7(e, t) {
+	let n = Array(32).fill(0), r = Array(8).fill(0), i = Array.isArray(e) && e.length > 0 ? H7(e) : [], a = Math.min(i.length, 8);
 	for (let e = 0; e < a; e++) {
 		let a = t(i[e].color);
 		n[e * 4] = a[0], n[e * 4 + 1] = a[1], n[e * 4 + 2] = a[2], n[e * 4 + 3] = a[3], r[e] = i[e].position;
@@ -53955,17 +54143,17 @@ function PA(e, t) {
 		stopCount: a
 	};
 }
-function FA(e, t, n) {
+function W7(e, t, n) {
 	let r = Array(24).fill(0);
 	for (let i = 0; i < t; i++) {
-		let t = vO(e[i * 4], e[i * 4 + 1], e[i * 4 + 2], n);
+		let t = Dx(e[i * 4], e[i * 4 + 1], e[i * 4 + 2], n);
 		r[i * 3] = t[0], r[i * 3 + 1] = t[1], r[i * 3 + 2] = t[2];
 	}
 	return r;
 }
-z([L, P], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+z([L, P], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return sO({
+	return gx({
 		conv: e,
 		alpha: t
 	});
@@ -53989,18 +54177,18 @@ z([L, P], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE_
 			}]]
 		]]]]
 	},
-	externals: { MixStep: () => sO }
+	externals: { MixStep: () => gx }
 }) && e.f)({})), z([
-	sO,
+	gx,
 	L,
 	P,
 	P,
 	P,
 	P
-], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
+], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
 	let o = H(__tsover_div(__tsover_sub(r, i), K(__tsover_sub(a, i), 1e-6)), 0, 1);
-	return cO(e.conv, e.alpha, t, n, o);
+	return _x(e.conv, e.alpha, t, n, o);
 }), {
 	v: 2,
 	name: void 0,
@@ -54085,18 +54273,18 @@ z([L, P], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE_
 	externals: {
 		"std.clamp": () => H,
 		"std.max": () => K,
-		mixPreconvertedInSpace: () => cO
+		mixPreconvertedInSpace: () => _x
 	}
 }) && e.f)({}));
-function IA(e) {
+function G7(e) {
 	return z([
-		sO,
+		gx,
 		L,
 		P,
 		P,
 		P,
 		P
-	], sO)(/*#__PURE__*/ ((t) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(t.f = ((t, n, r, i, a, o) => {
+	], gx)(/*#__PURE__*/ ((t) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(t.f = ((t, n, r, i, a, o) => {
 		"use gpu";
 		let s = H(__tsover_div(__tsover_sub(i, a), K(__tsover_sub(o, a), 1e-6)), 0, 1);
 		return e(t.conv, t.alpha, n, r, s);
@@ -54188,7 +54376,7 @@ function IA(e) {
 		}
 	}) && t.f)({}));
 }
-IA(lO[1]).$name("gradientSegmentStepOklch"), IA(lO[3]).$name("gradientSegmentStepHsl"), IA(lO[4]).$name("gradientSegmentStepHsv"), IA(lO[5]).$name("gradientSegmentStepLch"), z([sO], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+G7(vx[1]).$name("gradientSegmentStepOklch"), G7(vx[3]).$name("gradientSegmentStepHsl"), G7(vx[4]).$name("gradientSegmentStepHsv"), G7(vx[5]).$name("gradientSegmentStepLch"), z([gx], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return e.conv;
 }), {
@@ -54206,7 +54394,7 @@ IA(lO[1]).$name("gradientSegmentStepOklch"), IA(lO[3]).$name("gradientSegmentSte
 		]]]]
 	},
 	externals: {}
-}) && e.f)({})), z([sO], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+}) && e.f)({})), z([gx], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
 	return e.alpha;
 }), {
@@ -54246,20 +54434,20 @@ IA(lO[1]).$name("gradientSegmentStepOklch"), IA(lO[3]).$name("gradientSegmentSte
 	},
 	externals: { "d.vec4f": () => R }
 }) && e.f)({}));
-var LA = z([
+var K7 = z([
 	P,
 	Uo(R, 8),
 	Uo(R, 2),
 	Uo(L, 8),
 	P
-], sO)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
+], gx)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = H(e, 0, 1), o = N(i), s = r[0], c = L(s.x, s.y, s.z), l = t[0].w;
 	for (let e = 1; e < o; e++) {
-		let i = n[__tsover_sub(e, 1) >> 2], o = n[e >> 2], s = i[__tsover_sub(e, 1) & 3], u = o[e & 3], d = H(__tsover_div(__tsover_sub(a, s), K(__tsover_sub(u, s), 1e-6)), 0, 1), f = cO(c, l, r[e], t[e].w, d);
+		let i = n[__tsover_sub(e, 1) >> 2], o = n[e >> 2], s = i[__tsover_sub(e, 1) & 3], u = o[e & 3], d = H(__tsover_div(__tsover_sub(a, s), K(__tsover_sub(u, s), 1e-6)), 0, 1), f = _x(c, l, r[e], t[e].w, d);
 		c = L(f.conv.x, f.conv.y, f.conv.z), l = f.alpha;
 	}
-	return sO({
+	return gx({
 		conv: c,
 		alpha: l
 	});
@@ -54568,25 +54756,25 @@ var LA = z([
 		"d.i32": () => N,
 		"d.vec3f": () => L,
 		"std.max": () => K,
-		mixPreconvertedInSpace: () => cO,
-		MixStep: () => sO
+		mixPreconvertedInSpace: () => _x,
+		MixStep: () => gx
 	}
 }) && e.f)({}));
-function RA(e) {
+function q7(e) {
 	return z([
 		P,
 		Uo(R, 8),
 		Uo(R, 2),
 		Uo(L, 8),
 		P
-	], sO)(/*#__PURE__*/ ((t) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(t.f = ((t, n, r, i, a) => {
+	], gx)(/*#__PURE__*/ ((t) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(t.f = ((t, n, r, i, a) => {
 		"use gpu";
 		let o = H(t, 0, 1), s = N(a), c = i[0], l = L(c.x, c.y, c.z), u = n[0].w;
 		for (let t = 1; t < s; t++) {
 			let a = r[__tsover_sub(t, 1) >> 2], s = r[t >> 2], c = a[__tsover_sub(t, 1) & 3], d = s[t & 3], f = H(__tsover_div(__tsover_sub(o, c), K(__tsover_sub(d, c), 1e-6)), 0, 1), p = e(l, u, i[t], n[t].w, f);
 			l = L(p.conv.x, p.conv.y, p.conv.z), u = p.alpha;
 		}
-		return sO({
+		return gx({
 			conv: l,
 			alpha: u
 		});
@@ -54896,21 +55084,21 @@ function RA(e) {
 			"d.vec3f": () => L,
 			"std.max": () => K,
 			step: () => e,
-			MixStep: () => sO
+			MixStep: () => gx
 		}
 	}) && t.f)({}));
 }
-var zA = {
-	0: LA,
-	1: RA(lO[1]).$name("gradientStopsInSpaceOklch"),
-	2: LA,
-	3: RA(lO[3]).$name("gradientStopsInSpaceHsl"),
-	4: RA(lO[4]).$name("gradientStopsInSpaceHsv"),
-	5: RA(lO[5]).$name("gradientStopsInSpaceLch")
+var J7 = {
+	0: K7,
+	1: q7(vx[1]).$name("gradientStopsInSpaceOklch"),
+	2: K7,
+	3: q7(vx[3]).$name("gradientStopsInSpaceHsl"),
+	4: q7(vx[4]).$name("gradientStopsInSpaceHsv"),
+	5: q7(vx[5]).$name("gradientStopsInSpaceLch")
 };
 z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = VE(t);
+	let n = Xb(t);
 	return F(__tsover_mul(e.x, n), e.y);
 }), {
 	v: 2,
@@ -54951,7 +55139,7 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]]]
 	},
 	externals: {
-		aspectOf: () => VE,
+		aspectOf: () => Xb,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([
@@ -54962,7 +55150,7 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = __tsover_div(t.x, t.y);
-	return F(__tsover_mul(e.x, i), e.y).mul(Hb(n)).add(r);
+	return F(__tsover_mul(e.x, i), e.y).mul(Hv(n)).add(r);
 }), {
 	v: 2,
 	name: void 0,
@@ -55051,7 +55239,7 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: {
 		"d.vec2f": () => F,
-		"std.exp": () => Hb
+		"std.exp": () => Hv
 	}
 }) && e.f)({})), z([
 	F,
@@ -55059,7 +55247,7 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = VE(t), i = __tsover_mul(n, PT), a = U(i), o = Y(i), s = __tsover_sub(__tsover_mul(e.x, r), __tsover_mul(r, .5)), c = __tsover_sub(e.y, .5);
+	let r = Xb(t), i = __tsover_mul(n, U6), a = U(i), o = Y(i), s = __tsover_sub(__tsover_mul(e.x, r), __tsover_mul(r, .5)), c = __tsover_sub(e.y, .5);
 	return F(__tsover_add(__tsover_mul(s, a), __tsover_mul(c, o)), __tsover_add(__tsover_mul(s, -o), __tsover_mul(c, a)));
 }), {
 	v: 2,
@@ -55207,15 +55395,15 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		]]
 	},
 	externals: {
-		aspectOf: () => VE,
-		DEG_TO_RAD: () => PT,
+		aspectOf: () => Xb,
+		DEG_TO_RAD: () => U6,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return __tsover_div(G(EE(e, t)), 1.414);
+	return __tsover_div(G(Fb(e, t)), 1.414);
 }), {
 	v: 2,
 	name: void 0,
@@ -55244,10 +55432,10 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: {
 		"std.length": () => G,
-		curl22z: () => EE
+		curl22z: () => Fb
 	}
 }) && e.f)({}));
-var BA = $E(sE, {
+var Y7 = c8(gb, {
 	maxOctaves: 8,
 	drift: "goldenAngle",
 	name: "fractalOctaveSum"
@@ -55261,7 +55449,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	return BA(e, 2, t, n, r, F(i, __tsover_mul(i, .7)), a);
+	return Y7(e, 2, t, n, r, F(i, __tsover_mul(i, .7)), a);
 }), {
 	v: 2,
 	name: void 0,
@@ -55316,7 +55504,7 @@ z([
 		]]]]
 	},
 	externals: {
-		fractalOctaveSum: () => BA,
+		fractalOctaveSum: () => Y7,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([F], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
@@ -55365,11 +55553,11 @@ z([
 	},
 	externals: { "std.clamp": () => H }
 }) && e.f)({}));
-var VA = sD({
+var X7 = g8({
 	distance: "selectableSquared",
 	jitter: "mix",
 	name: "worleyNearest2"
-}), HA = $E(z([
+}), Z7 = c8(z([
 	F,
 	P,
 	P,
@@ -55378,8 +55566,8 @@ var VA = sD({
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = VA(e, t, n, r, i);
-	return lD(o.x, o.y, i, a);
+	let o = X7(e, t, n, r, i);
+	return v8(o.x, o.y, i, a);
 }), {
 	v: 2,
 	name: void 0,
@@ -55444,8 +55632,8 @@ var VA = sD({
 		]]]]
 	},
 	externals: {
-		worleyNearest2: () => VA,
-		cellReduceSelectable: () => lD
+		worleyNearest2: () => X7,
+		cellReduceSelectable: () => v8
 	}
 }) && e.f)({})), {
 	maxOctaves: 4,
@@ -55465,7 +55653,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l) => {
 	"use gpu";
-	return HA(e, t, i, a, o, n, L(r, c, l), s);
+	return Z7(e, t, i, a, o, n, L(r, c, l), s);
 }), {
 	v: 2,
 	name: void 0,
@@ -55536,7 +55724,7 @@ z([
 		]]]]
 	},
 	externals: {
-		worleyOctaveSum: () => HA,
+		worleyOctaveSum: () => Z7,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
@@ -55578,18 +55766,18 @@ z([
 		]]]]
 	},
 	externals: { "std.max": () => K }
-}) && e.f)({})), BE({
+}) && e.f)({})), Yb({
 	domain: "unit",
 	contrastMode: "multiplicative",
 	invert: !1
-}), sD({
+}), g8({
 	distance: "length",
 	jitter: "none",
 	name: "voronoiNearest2"
 }), z([F, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_sub(4, __tsover_mul(t, 3));
-	return uD(e.x, e.y, n);
+	return y8(e.x, e.y, n);
 }), {
 	v: 2,
 	name: void 0,
@@ -55633,7 +55821,7 @@ z([
 			]
 		]]]]
 	},
-	externals: { cellRatio: () => uD }
+	externals: { cellRatio: () => y8 }
 }) && e.f)({})), z([
 	F,
 	P,
@@ -55641,7 +55829,7 @@ z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = __tsover_div(__tsover_mul(t, n), 6);
-	return dD(e.x, e.y, r);
+	return b8(e.x, e.y, r);
 }), {
 	v: 2,
 	name: void 0,
@@ -55692,10 +55880,10 @@ z([
 			]
 		]]]]
 	},
-	externals: { cellEdgeMask: () => dD }
+	externals: { cellEdgeMask: () => b8 }
 }) && e.f)({})), z([L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return ix(K(e, L(0, 0, 0)), L(.85, .85, .85));
+	return iy(K(e, L(0, 0, 0)), L(.85, .85, .85));
 }), {
 	v: 2,
 	name: void 0,
@@ -55731,14 +55919,14 @@ z([
 		]]]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.max": () => K,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
-var UA = 8;
-if (UA !== 8) throw Error(`noisePaints: MAX (${UA}) out of sync with MAX_COLOR_STOPS (8)`);
-var WA = z([
+var Q7 = 8;
+if (Q7 !== 8) throw Error(`noisePaints: MAX (${Q7}) out of sync with MAX_COLOR_STOPS (8)`);
+var $7 = z([
 	F,
 	F,
 	F,
@@ -55746,7 +55934,7 @@ var WA = z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_div(t.x, K(t.y, 1e-6)), o = F(__tsover_mul(n.x, a), __tsover_sub(1, n.y)), s = F(__tsover_mul(r.x, a), __tsover_sub(1, r.y)), c = F(__tsover_mul(e.x, a), e.y), l = F(__tsover_sub(s.x, o.x), __tsover_sub(s.y, o.y)), u = K(G(l), 1e-6), d = F(__tsover_div(l.x, u), __tsover_div(l.y, u)), f = F(-d.y, d.x), p = F(__tsover_sub(c.x, o.x), __tsover_sub(c.y, o.y)), m = __tsover_div(Bb(p, d), u), h = Bb(p, f), g = i > 0, _ = H(m, 0, 1), v = Q(P(1), Y(__tsover_mul(_, FT)), g), y = __tsover_mul(X(0, .06, m), __tsover_sub(1, X(.94, 1, m)));
+	let a = __tsover_div(t.x, K(t.y, 1e-6)), o = F(__tsover_mul(n.x, a), __tsover_sub(1, n.y)), s = F(__tsover_mul(r.x, a), __tsover_sub(1, r.y)), c = F(__tsover_mul(e.x, a), e.y), l = F(__tsover_sub(s.x, o.x), __tsover_sub(s.y, o.y)), u = K(G(l), 1e-6), d = F(__tsover_div(l.x, u), __tsover_div(l.y, u)), f = F(-d.y, d.x), p = F(__tsover_sub(c.x, o.x), __tsover_sub(c.y, o.y)), m = __tsover_div(Bv(p, d), u), h = Bv(p, f), g = i > 0, _ = H(m, 0, 1), v = Q(P(1), Y(__tsover_mul(_, W6)), g), y = __tsover_mul(X(0, .06, m), __tsover_sub(1, X(.94, 1, m)));
 	return R(m, h, v, Q(P(1), y, g));
 }), {
 	v: 2,
@@ -56140,12 +56328,12 @@ var WA = z([
 		"std.max": () => K,
 		"d.vec2f": () => F,
 		"std.length": () => G,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.clamp": () => H,
 		"std.select": () => Q,
 		"d.f32": () => P,
 		"std.sin": () => Y,
-		PI: () => FT,
+		PI: () => W6,
 		"std.smoothstep": () => X,
 		"d.vec4f": () => R
 	}
@@ -56158,14 +56346,14 @@ z([
 	R,
 	R,
 	R,
-	Uo(R, UA),
-	Uo(R, UA / 4),
-	Uo(L, UA)
+	Uo(R, Q7),
+	Uo(R, Q7 / 4),
+	Uo(L, Q7)
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l) => {
 	"use gpu";
-	let u = i.x, d = i.y, f = i.z, p = i.w, m = a.x, h = a.y, g = a.z, _ = a.w, v = o.y, y = o.z, b = o.w, x = WA(e, t, n, r, o.x), S = x.x, C = x.y, w = x.z, T = x.w, E = __tsover_mul(p, .07), ee = __tsover_add(__tsover_mul(m, .08), 8e-4), D = K(__tsover_sub(f, 1), 1), te = L(0, 0, 0), O = P(0), k = __tsover_mul(__tsover_mul(S, IT), d), ne = __tsover_add(__tsover_mul(S, 8), __tsover_mul(v, 2)), re = __tsover_add(__tsover_mul(S, g), y), ie = N(sx(f));
+	let u = i.x, d = i.y, f = i.z, p = i.w, m = a.x, h = a.y, g = a.z, _ = a.w, v = o.y, y = o.z, b = o.w, x = $7(e, t, n, r, o.x), S = x.x, C = x.y, w = x.z, T = x.w, E = __tsover_mul(p, .07), ee = __tsover_add(__tsover_mul(m, .08), 8e-4), D = K(__tsover_sub(f, 1), 1), te = L(0, 0, 0), O = P(0), k = __tsover_mul(__tsover_mul(S, G6), d), ne = __tsover_add(__tsover_mul(S, 8), __tsover_mul(v, 2)), re = __tsover_add(__tsover_mul(S, g), y), ie = N(sy(f));
 	for (let e = 0; e < ie; e++) {
-		let t = P(e), n = __tsover_div(t, D), r = __tsover_mul(t, .9), i = __tsover_mul(v, __tsover_add(__tsover_mul(n, .6), .7)), a = __tsover_add(Y(__tsover_add(__tsover_add(k, i), r)), __tsover_mul(Y(__tsover_add(__tsover_sub(__tsover_mul(k, 2.1), __tsover_mul(i, .7)), r)), .5)), o = __tsover_mul(__tsover_mul(a, u), .06), d = __tsover_mul(__tsover_sub(n, .5), h), f = __tsover_mul(__tsover_add(d, o), w), p = V(__tsover_sub(C, f)), m = __tsover_sub(1, X(E, __tsover_add(E, ee), p)), g = __tsover_add(__tsover_mul(Y(__tsover_add(ne, t)), .15), .85), y = __tsover_add(re, __tsover_mul(n, _)), x = LA(__tsover_sub(1, V(__tsover_sub(__tsover_mul(qb(__tsover_mul(y, .5)), 2), 1))), s, c, l, b).conv, S = __tsover_mul(m, g);
+		let t = P(e), n = __tsover_div(t, D), r = __tsover_mul(t, .9), i = __tsover_mul(v, __tsover_add(__tsover_mul(n, .6), .7)), a = __tsover_add(Y(__tsover_add(__tsover_add(k, i), r)), __tsover_mul(Y(__tsover_add(__tsover_sub(__tsover_mul(k, 2.1), __tsover_mul(i, .7)), r)), .5)), o = __tsover_mul(__tsover_mul(a, u), .06), d = __tsover_mul(__tsover_sub(n, .5), h), f = __tsover_mul(__tsover_add(d, o), w), p = V(__tsover_sub(C, f)), m = __tsover_sub(1, X(E, __tsover_add(E, ee), p)), g = __tsover_add(__tsover_mul(Y(__tsover_add(ne, t)), .15), .85), y = __tsover_add(re, __tsover_mul(n, _)), x = K7(__tsover_sub(1, V(__tsover_sub(__tsover_mul(qv(__tsover_mul(y, .5)), 2), 1))), s, c, l, b).conv, S = __tsover_mul(m, g);
 		te = te.add(x.mul(S)), O = __tsover_add(O, S);
 	}
 	return R(te.div(K(O, 1e-4)), H(__tsover_mul(O, T), 0, 1));
@@ -56881,18 +57069,18 @@ z([
 		]]
 	},
 	externals: {
-		ribbonPathFrame: () => WA,
+		ribbonPathFrame: () => $7,
 		"std.max": () => K,
 		"d.vec3f": () => L,
 		"d.f32": () => P,
-		TAU: () => IT,
+		TAU: () => G6,
 		"d.i32": () => N,
-		"std.round": () => sx,
+		"std.round": () => sy,
 		"std.sin": () => Y,
 		"std.abs": () => V,
 		"std.smoothstep": () => X,
-		"std.fract": () => qb,
-		gradientStopsInSpace: () => LA,
+		"std.fract": () => qv,
+		gradientStopsInSpace: () => K7,
 		"std.clamp": () => H,
 		"d.vec4f": () => R
 	}
@@ -57090,7 +57278,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return L(e.x, __tsover_mul(e.y, n), Mb(t.y, t.x));
+	return L(e.x, __tsover_mul(e.y, n), Mv(t.y, t.x));
 }), {
 	v: 2,
 	name: void 0,
@@ -57146,7 +57334,7 @@ z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		"std.atan2": () => Mb
+		"std.atan2": () => Mv
 	}
 }) && e.f)({})).$name("ribbons_meanHueLch"), z([
 	L,
@@ -57154,7 +57342,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return L(Mb(t.y, t.x), __tsover_mul(e.y, n), e.z);
+	return L(Mv(t.y, t.x), __tsover_mul(e.y, n), e.z);
 }), {
 	v: 2,
 	name: void 0,
@@ -57210,7 +57398,7 @@ z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		"std.atan2": () => Mb
+		"std.atan2": () => Mv
 	}
 }) && e.f)({})).$name("ribbons_meanHueHs"), z([
 	F,
@@ -57221,7 +57409,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = F(__tsover_mul(e.x, t), e.y), s = __tsover_mul(n, 6), c = o.mul(s).add(r), l = TE(c).mul(i).mul(.0025), u = e.add(l), d = PE(c, N(6)), f = H(__tsover_add(1, __tsover_mul(__tsover_sub(d, .7), __tsover_mul(a, 1.2))), 0, 1.5);
+	let o = F(__tsover_mul(e.x, t), e.y), s = __tsover_mul(n, 6), c = o.mul(s).add(r), l = Pb(c).mul(i).mul(.0025), u = e.add(l), d = Ub(c, N(6)), f = H(__tsover_add(1, __tsover_mul(__tsover_sub(d, .7), __tsover_mul(a, 1.2))), 0, 1.5);
 	return L(u.x, u.y, f);
 }), {
 	v: 2,
@@ -57412,20 +57600,20 @@ z([
 	},
 	externals: {
 		"d.vec2f": () => F,
-		curl22: () => TE,
-		paper12: () => PE,
+		curl22: () => Pb,
+		paper12: () => Ub,
 		"d.i32": () => N,
 		"std.clamp": () => H,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
-var GA = 1e-5, KA = z([
+var e9 = 1e-5, t9 = z([
 	F,
 	F,
 	F
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = __tsover_sub(e.x, t.x), i = __tsover_sub(e.y, t.y), a = __tsover_sub(n.x, t.x), o = __tsover_sub(n.y, t.y), s = K(G(F(a, o)), P(GA)), c = __tsover_div(__tsover_add(__tsover_mul(r, a), __tsover_mul(i, o)), s), l = K(K(-c, __tsover_sub(c, s)), P(0)), u = H(__tsover_div(c, s), P(0), P(1)), d = G(F(__tsover_sub(r, __tsover_mul(a, u)), __tsover_sub(i, __tsover_mul(o, u))));
+	let r = __tsover_sub(e.x, t.x), i = __tsover_sub(e.y, t.y), a = __tsover_sub(n.x, t.x), o = __tsover_sub(n.y, t.y), s = K(G(F(a, o)), P(e9)), c = __tsover_div(__tsover_add(__tsover_mul(r, a), __tsover_mul(i, o)), s), l = K(K(-c, __tsover_sub(c, s)), P(0)), u = H(__tsover_div(c, s), P(0), P(1)), d = G(F(__tsover_sub(r, __tsover_mul(a, u)), __tsover_sub(i, __tsover_mul(o, u))));
 	return L(c, Z(K(__tsover_sub(__tsover_mul(d, d), __tsover_mul(l, l)), P(0))), s);
 }), {
 	v: 2,
@@ -57697,7 +57885,7 @@ var GA = 1e-5, KA = z([
 		"std.length": () => G,
 		"d.vec2f": () => F,
 		"d.f32": () => P,
-		EPS: () => GA,
+		EPS: () => e9,
 		"std.clamp": () => H,
 		"std.sqrt": () => Z,
 		"d.vec3f": () => L
@@ -57716,7 +57904,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l) => {
 	"use gpu";
-	let u = VE(t), d = KA(UE(e, t), GE(n, u), GE(r, u)), f = d.x, p = d.y, m = d.z, h = __tsover_mul(i, .5), g = __tsover_sub(f, __tsover_mul(m, .5)), _ = __tsover_mul(m, .5), v = K(o, P(GA)), y = __tsover_add(v, s), b = K(W(__tsover_add(__tsover_div(__tsover_add(m, s), y), .5)), P(1)), x = __tsover_div(m, K(__tsover_add(__tsover_mul(b, v), __tsover_mul(__tsover_sub(b, 1), s)), P(GA))), S = __tsover_mul(v, x), C = __tsover_mul(y, x), w = H(W(__tsover_div(f, C)), P(0), __tsover_sub(b, 1)), T = __tsover_sub(f, __tsover_add(__tsover_mul(w, C), __tsover_mul(S, .5))), E = K(__tsover_sub(__tsover_mul(S, .5), h), P(0)), ee = __tsover_mul(S, .5), D = K(__tsover_add(i, s), P(GA)), te = K(W(__tsover_add(__tsover_div(m, D), .5)), P(1)), O = __tsover_div(m, te), k = H(W(__tsover_add(__tsover_div(f, O), .5)), P(0), te), ne = __tsover_sub(f, __tsover_mul(k, O)), re = a >= .5, ie = a >= 1.5, ae = Q(g, Q(T, ne, ie), re), oe = Q(_, Q(E, P(0), ie), re), se = Q(_, Q(ee, h, ie), re), ce = Q(c, l, ae > 0), le = __tsover_sub(G(F(K(__tsover_sub(V(ae), oe), P(0)), p)), h), ue = __tsover_sub(V(ae), se), de = __tsover_sub(p, h), fe = Q(__tsover_add(G(F(K(ue, P(0)), K(de, P(0)))), q(K(ue, de), P(0))), le, ce >= .5), pe = __tsover_div(1, t.y);
+	let u = Xb(t), d = t9(Qb(e, t), e8(n, u), e8(r, u)), f = d.x, p = d.y, m = d.z, h = __tsover_mul(i, .5), g = __tsover_sub(f, __tsover_mul(m, .5)), _ = __tsover_mul(m, .5), v = K(o, P(e9)), y = __tsover_add(v, s), b = K(W(__tsover_add(__tsover_div(__tsover_add(m, s), y), .5)), P(1)), x = __tsover_div(m, K(__tsover_add(__tsover_mul(b, v), __tsover_mul(__tsover_sub(b, 1), s)), P(e9))), S = __tsover_mul(v, x), C = __tsover_mul(y, x), w = H(W(__tsover_div(f, C)), P(0), __tsover_sub(b, 1)), T = __tsover_sub(f, __tsover_add(__tsover_mul(w, C), __tsover_mul(S, .5))), E = K(__tsover_sub(__tsover_mul(S, .5), h), P(0)), ee = __tsover_mul(S, .5), D = K(__tsover_add(i, s), P(e9)), te = K(W(__tsover_add(__tsover_div(m, D), .5)), P(1)), O = __tsover_div(m, te), k = H(W(__tsover_add(__tsover_div(f, O), .5)), P(0), te), ne = __tsover_sub(f, __tsover_mul(k, O)), re = a >= .5, ie = a >= 1.5, ae = Q(g, Q(T, ne, ie), re), oe = Q(_, Q(E, P(0), ie), re), se = Q(_, Q(ee, h, ie), re), ce = Q(c, l, ae > 0), le = __tsover_sub(G(F(K(__tsover_sub(V(ae), oe), P(0)), p)), h), ue = __tsover_sub(V(ae), se), de = __tsover_sub(p, h), fe = Q(__tsover_add(G(F(K(ue, P(0)), K(de, P(0)))), q(K(ue, de), P(0))), le, ce >= .5), pe = __tsover_div(1, t.y);
 	return __tsover_sub(1, X(-pe, pe, fe));
 }), {
 	v: 2,
@@ -58442,13 +58630,13 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
-		"geom.aspectCorrectedUV": () => UE,
-		"geom.aspectCentrePosition": () => GE,
-		segmentArcPerp: () => KA,
+		"geom.aspectOf": () => Xb,
+		"geom.aspectCorrectedUV": () => Qb,
+		"geom.aspectCentrePosition": () => e8,
+		segmentArcPerp: () => t9,
 		"std.max": () => K,
 		"d.f32": () => P,
-		EPS: () => GA,
+		EPS: () => e9,
 		"std.floor": () => W,
 		"std.clamp": () => H,
 		"std.select": () => Q,
@@ -58470,7 +58658,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c) => {
 	"use gpu";
-	let l = KE(e, r, t), u = __tsover_mul(n, PT), d = HE(l, U(u), Y(u)), f = __tsover_add(__tsover_mul(__tsover_mul(d.x, i), IT), c), p = __tsover_mul(Y(f), a), m = V(__tsover_sub(d.y, p)), h = __tsover_mul(o, .5), g = __tsover_mul(s, .5);
+	let l = t8(e, r, t), u = __tsover_mul(n, U6), d = Zb(l, U(u), Y(u)), f = __tsover_add(__tsover_mul(__tsover_mul(d.x, i), G6), c), p = __tsover_mul(Y(f), a), m = V(__tsover_sub(d.y, p)), h = __tsover_mul(o, .5), g = __tsover_mul(s, .5);
 	return __tsover_sub(1, X(__tsover_sub(h, g), __tsover_add(h, g), m));
 }), {
 	v: 2,
@@ -58672,19 +58860,19 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectCenteredDelta": () => KE,
-		DEG_TO_RAD: () => PT,
+		"geom.aspectCenteredDelta": () => t8,
+		DEG_TO_RAD: () => U6,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"geom.rotate2": () => HE,
-		TAU: () => IT,
+		"geom.rotate2": () => Zb,
+		TAU: () => G6,
 		"std.abs": () => V,
 		"std.smoothstep": () => X
 	}
 }) && e.f)({}));
-var qA = z([P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+var n9 = z([P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	return L(__tsover_add(__tsover_mul(U(__tsover_mul(IT, e)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(IT, __tsover_sub(e, .333))), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(IT, __tsover_sub(e, .666))), .5), .5));
+	return L(__tsover_add(__tsover_mul(U(__tsover_mul(G6, e)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(G6, __tsover_sub(e, .333))), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(G6, __tsover_sub(e, .666))), .5), .5));
 }), {
 	v: 2,
 	name: void 0,
@@ -58773,9 +58961,9 @@ var qA = z([P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__
 	externals: {
 		"d.vec3f": () => L,
 		"std.cos": () => U,
-		TAU_FULL: () => IT
+		TAU_FULL: () => G6
 	}
-}) && e.f)({})), JA = (/* @__PURE__ */ go({
+}) && e.f)({})), r9 = (/* @__PURE__ */ go({
 	aspect: P,
 	lightPos: F,
 	flareAxis: F,
@@ -58790,16 +58978,16 @@ z([
 	F,
 	P,
 	P
-], JA)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
+], r9)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = VE(t), s = F(r.x, __tsover_sub(1, r.y)), c = F(__tsover_sub(.5, s.x), __tsover_sub(.5, s.y)), l = __tsover_add(__tsover_add(__tsover_add(__tsover_mul(Y(__tsover_mul(n, 3.7)), .04), __tsover_mul(Y(__tsover_mul(n, 7.3)), .03)), __tsover_mul(Y(__tsover_mul(n, 13.1)), .02)), .97), u = K(__tsover_mul(V(__tsover_sub(s.x, .5)), 2), __tsover_mul(V(__tsover_sub(s.y, .5)), 2)), d = __tsover_sub(1, __tsover_mul(a, .5)), f = J(1, __tsover_sub(1, X(d, 1, u)), a), p = __tsover_mul(__tsover_mul(i, f), l), m = F(__tsover_mul(__tsover_sub(e.x, s.x), o), __tsover_sub(e.y, s.y));
-	return JA({
+	let o = Xb(t), s = F(r.x, __tsover_sub(1, r.y)), c = F(__tsover_sub(.5, s.x), __tsover_sub(.5, s.y)), l = __tsover_add(__tsover_add(__tsover_add(__tsover_mul(Y(__tsover_mul(n, 3.7)), .04), __tsover_mul(Y(__tsover_mul(n, 7.3)), .03)), __tsover_mul(Y(__tsover_mul(n, 13.1)), .02)), .97), u = K(__tsover_mul(V(__tsover_sub(s.x, .5)), 2), __tsover_mul(V(__tsover_sub(s.y, .5)), 2)), d = __tsover_sub(1, __tsover_mul(a, .5)), f = J(1, __tsover_sub(1, X(d, 1, u)), a), p = __tsover_mul(__tsover_mul(i, f), l), m = F(__tsover_mul(__tsover_sub(e.x, s.x), o), __tsover_sub(e.y, s.y));
+	return r9({
 		aspect: o,
 		lightPos: s,
 		flareAxis: c,
 		masterFade: p,
 		lightDist: G(m),
-		lightAngle: Mb(m.y, m.x)
+		lightAngle: Mv(m.y, m.x)
 	});
 }), {
 	v: 2,
@@ -59134,7 +59322,7 @@ z([
 		]]
 	},
 	externals: {
-		"geom.aspectOf": () => VE,
+		"geom.aspectOf": () => Xb,
 		"d.vec2f": () => F,
 		"std.sin": () => Y,
 		"std.max": () => K,
@@ -59142,8 +59330,8 @@ z([
 		"std.mix": () => J,
 		"std.smoothstep": () => X,
 		"std.length": () => G,
-		"std.atan2": () => Mb,
-		FlareFrame: () => JA
+		"std.atan2": () => Mv,
+		FlareFrame: () => r9
 	}
 }) && e.f)({})), z([
 	F,
@@ -59158,7 +59346,7 @@ z([
 	R
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l) => {
 	"use gpu";
-	let u = c.x, d = c.y, f = c.z, p = c.w, m = l.x, h = l.y, g = l.z, _ = l.w, v = n.add(r.mul(__tsover_mul(__tsover_mul(u, a), 2))), y = G(F(__tsover_mul(__tsover_sub(e.x, v.x), t), __tsover_sub(e.y, v.y))), b = d, x = __tsover_sub(1, X(__tsover_mul(b, .12), b, y)), S = __tsover_sub(1, X(__tsover_mul(b, .05), __tsover_mul(b, .45), y)), C = __tsover_mul(x, __tsover_sub(1, __tsover_mul(S, p))), w = __tsover_add(__tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(i, 4.3), _)), .08), __tsover_mul(Y(__tsover_add(__tsover_mul(i, 9.1), __tsover_mul(_, 1.7))), .05)), .95), T = _D(y, __tsover_mul(b, .78), __tsover_mul(__tsover_mul(b, o), .14), __tsover_mul(b, .1)), E = T.x, ee = T.y, D = T.z, te = __tsover_mul(__tsover_mul(f, s), w);
+	let u = c.x, d = c.y, f = c.z, p = c.w, m = l.x, h = l.y, g = l.z, _ = l.w, v = n.add(r.mul(__tsover_mul(__tsover_mul(u, a), 2))), y = G(F(__tsover_mul(__tsover_sub(e.x, v.x), t), __tsover_sub(e.y, v.y))), b = d, x = __tsover_sub(1, X(__tsover_mul(b, .12), b, y)), S = __tsover_sub(1, X(__tsover_mul(b, .05), __tsover_mul(b, .45), y)), C = __tsover_mul(x, __tsover_sub(1, __tsover_mul(S, p))), w = __tsover_add(__tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(i, 4.3), _)), .08), __tsover_mul(Y(__tsover_add(__tsover_mul(i, 9.1), __tsover_mul(_, 1.7))), .05)), .95), T = E8(y, __tsover_mul(b, .78), __tsover_mul(__tsover_mul(b, o), .14), __tsover_mul(b, .1)), E = T.x, ee = T.y, D = T.z, te = __tsover_mul(__tsover_mul(f, s), w);
 	return L(__tsover_mul(__tsover_add(__tsover_mul(C, m), __tsover_mul(E, o)), te), __tsover_mul(__tsover_add(__tsover_mul(C, h), __tsover_mul(ee, o)), te), __tsover_mul(__tsover_add(__tsover_mul(C, g), __tsover_mul(D, o)), te));
 }), {
 	v: 2,
@@ -59660,7 +59848,7 @@ z([
 		"std.length": () => G,
 		"std.smoothstep": () => X,
 		"std.sin": () => Y,
-		"lightfields.chromaticRingBand": () => _D,
+		"lightfields.chromaticRingBand": () => E8,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([
@@ -59674,7 +59862,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s) => {
 	"use gpu";
-	let c = F(__tsover_sub(1, n.x), __tsover_sub(1, n.y)), l = F(__tsover_mul(__tsover_sub(e.x, c.x), t), __tsover_sub(e.y, c.y)), u = _D(G(l), a, __tsover_mul(__tsover_mul(a, o), .06), __tsover_add(__tsover_mul(s, .12), .005)), d = Mb(l.y, l.x), f = __tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(d, 3), __tsover_mul(r, .5))), .12), .88);
+	let c = F(__tsover_sub(1, n.x), __tsover_sub(1, n.y)), l = F(__tsover_mul(__tsover_sub(e.x, c.x), t), __tsover_sub(e.y, c.y)), u = E8(G(l), a, __tsover_mul(__tsover_mul(a, o), .06), __tsover_add(__tsover_mul(s, .12), .005)), d = Mv(l.y, l.x), f = __tsover_add(__tsover_mul(Y(__tsover_add(__tsover_mul(d, 3), __tsover_mul(r, .5))), .12), .88);
 	return u.mul(i).mul(f);
 }), {
 	v: 2,
@@ -59908,8 +60096,8 @@ z([
 	externals: {
 		"d.vec2f": () => F,
 		"std.length": () => G,
-		"lightfields.chromaticRingBand": () => _D,
-		"std.atan2": () => Mb,
+		"lightfields.chromaticRingBand": () => E8,
+		"std.atan2": () => Mv,
 		"std.sin": () => Y
 	}
 }) && e.f)({})), z([
@@ -59922,7 +60110,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = Mb(t.y, __tsover_mul(t.x, n)), c = __tsover_add(__tsover_mul(s, .5), __tsover_mul(r, .06)), l = __tsover_add(e, c), u = hD(l, __tsover_div(a, 2), 3.5), d = __tsover_mul(hD(__tsover_add(l, .25), __tsover_div(a, 2), 7), .4), f = __tsover_div(1, __tsover_add(1, __tsover_mul(__tsover_mul(i, i), 60))), p = qA(__tsover_add(__tsover_div(l, IT), .5));
+	let s = Mv(t.y, __tsover_mul(t.x, n)), c = __tsover_add(__tsover_mul(s, .5), __tsover_mul(r, .06)), l = __tsover_add(e, c), u = w8(l, __tsover_div(a, 2), 3.5), d = __tsover_mul(w8(__tsover_add(l, .25), __tsover_div(a, 2), 7), .4), f = __tsover_div(1, __tsover_add(1, __tsover_mul(__tsover_mul(i, i), 60))), p = n9(__tsover_add(__tsover_div(l, G6), .5));
 	return J(L(1, .97, .92), p, .12).mul(__tsover_mul(__tsover_mul(__tsover_add(u, d), f), o));
 }), {
 	v: 2,
@@ -60149,10 +60337,10 @@ z([
 		]]
 	},
 	externals: {
-		"std.atan2": () => Mb,
-		"lightfields.angularCosineSpikes": () => hD,
-		lensFlareSpectral: () => qA,
-		TAU_FULL: () => IT,
+		"std.atan2": () => Mv,
+		"lightfields.angularCosineSpikes": () => w8,
+		lensFlareSpectral: () => n9,
+		TAU_FULL: () => G6,
 		"std.mix": () => J,
 		"d.vec3f": () => L
 	}
@@ -60163,7 +60351,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = V(__tsover_sub(e.y, t.y)), a = V(__tsover_sub(e.x, t.x)), o = Hb(__tsover_mul(__tsover_mul(-800, i), i)), s = __tsover_add(__tsover_mul(__tsover_mul(n, n), .25), .001), c = Hb(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), __tsover_mul(s, .7))), l = Hb(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), s)), u = Hb(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), __tsover_mul(s, 1.4)));
+	let i = V(__tsover_sub(e.y, t.y)), a = V(__tsover_sub(e.x, t.x)), o = Hv(__tsover_mul(__tsover_mul(-800, i), i)), s = __tsover_add(__tsover_mul(__tsover_mul(n, n), .25), .001), c = Hv(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), __tsover_mul(s, .7))), l = Hv(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), s)), u = Hv(__tsover_div(__tsover_mul(__tsover_mul(-1, a), a), __tsover_mul(s, 1.4)));
 	return L(__tsover_mul(__tsover_mul(o, c), .5), __tsover_mul(__tsover_mul(o, l), .65), __tsover_mul(__tsover_mul(o, u), .9)).mul(r);
 }), {
 	v: 2,
@@ -60420,7 +60608,7 @@ z([
 	},
 	externals: {
 		"std.abs": () => V,
-		"std.exp": () => Hb,
+		"std.exp": () => Hv,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([
@@ -60429,7 +60617,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = fD(e, __tsover_div(1, __tsover_add(__tsover_mul(t, t), .01)));
+	let r = x8(e, __tsover_div(1, __tsover_add(__tsover_mul(t, t), .01)));
 	return L(1, .98, .95).mul(__tsover_mul(r, n));
 }), {
 	v: 2,
@@ -60504,12 +60692,12 @@ z([
 		]]
 	},
 	externals: {
-		"lightfields.radialGaussianFalloff": () => fD,
+		"lightfields.radialGaussianFalloff": () => x8,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([P, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = Hb(__tsover_mul(__tsover_mul(-500, e), e)), r = __tsover_sub(1, X(0, .025, e));
+	let n = Hv(__tsover_mul(__tsover_mul(-500, e), e)), r = __tsover_sub(1, X(0, .025, e));
 	return L(1, .98, .96).mul(__tsover_mul(__tsover_add(n, __tsover_mul(r, 1.5)), t));
 }), {
 	v: 2,
@@ -60599,14 +60787,14 @@ z([
 		]]
 	},
 	externals: {
-		"std.exp": () => Hb,
+		"std.exp": () => Hv,
 		"std.smoothstep": () => X,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([L, P], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = e.mul(t);
-	return R(n, H(__tsover_mul(FE(n), 2), 0, 1));
+	return R(n, H(__tsover_mul(Wb(n), 2), 0, 1));
 }), {
 	v: 2,
 	name: void 0,
@@ -60663,7 +60851,7 @@ z([
 	},
 	externals: {
 		"std.clamp": () => H,
-		"tone.luma601Dot": () => FE,
+		"tone.luma601Dot": () => Wb,
 		"d.vec4f": () => R
 	}
 }) && e.f)({})), z([
@@ -60747,7 +60935,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	return nx(L(H(__tsover_div(__tsover_sub(t.w, e.w), r), __tsover_mul(i, -1), i), H(__tsover_div(__tsover_sub(n.w, e.w), r), __tsover_mul(i, -1), i), -1));
+	return ny(L(H(__tsover_div(__tsover_sub(t.w, e.w), r), __tsover_mul(i, -1), i), H(__tsover_div(__tsover_sub(n.w, e.w), r), __tsover_mul(i, -1), i), -1));
 }), {
 	v: 2,
 	name: void 0,
@@ -60876,7 +61064,7 @@ z([
 	},
 	externals: {
 		"std.clamp": () => H,
-		"std.normalize": () => nx,
+		"std.normalize": () => ny,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([F, P], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
@@ -61101,7 +61289,7 @@ z([
 	},
 	externals: {}
 }) && e.f)({}));
-var YA = z([
+var i9 = z([
 	P,
 	P,
 	P,
@@ -61185,7 +61373,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return nx(L(__tsover_mul(__tsover_mul(__tsover_sub(e.x, .5), t), n), __tsover_mul(__tsover_sub(e.y, .5), n), 1));
+	return ny(L(__tsover_mul(__tsover_mul(__tsover_sub(e.x, .5), t), n), __tsover_mul(__tsover_sub(e.y, .5), n), 1));
 }), {
 	v: 2,
 	name: void 0,
@@ -61252,17 +61440,17 @@ z([
 		]]]]
 	},
 	externals: {
-		"std.normalize": () => nx,
+		"std.normalize": () => ny,
 		"d.vec3f": () => L
 	}
 }) && e.f)({}));
-var XA = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+var a9 = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	tangent: L,
 	bitangent: L
-}), "TangentFrame"), ZA = z([L, L], XA)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}), "TangentFrame"), o9 = z([L, L], a9)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = nx(t.sub(e.mul(Bb(e, t))));
-	return XA({
+	let n = ny(t.sub(e.mul(Bv(e, t))));
+	return a9({
 		tangent: n,
 		bitangent: L(__tsover_sub(__tsover_mul(e.y, n.z), __tsover_mul(e.z, n.y)), __tsover_sub(__tsover_mul(e.z, n.x), __tsover_mul(e.x, n.z)), __tsover_sub(__tsover_mul(e.x, n.y), __tsover_mul(e.y, n.x)))
 	});
@@ -61424,10 +61612,10 @@ var XA = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PUR
 		]]
 	},
 	externals: {
-		"std.normalize": () => nx,
-		"std.dot": () => Bb,
+		"std.normalize": () => ny,
+		"std.dot": () => Bv,
 		"d.vec3f": () => L,
-		TangentFrame: () => XA
+		TangentFrame: () => a9
 	}
 }) && e.f)({}));
 z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
@@ -61439,8 +61627,8 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 	alphaAcross: P
 }), "WardSpecularInput")], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
-	let t = ZA(e.normal, e.tangent), n = nx(e.light.sub(e.view)), r = Bb(n, t.tangent), i = Bb(n, t.bitangent), a = H(V(Bb(n, e.normal)), 1e-4, 1), o = K(e.alphaAlong, 1e-4), s = K(e.alphaAcross, 1e-4), c = __tsover_div(__tsover_add(__tsover_mul(__tsover_div(r, o), __tsover_div(r, o)), __tsover_mul(__tsover_div(i, s), __tsover_div(i, s))), __tsover_mul(__tsover_add(a, 1), .5));
-	return Hb(__tsover_mul(c, -1));
+	let t = o9(e.normal, e.tangent), n = ny(e.light.sub(e.view)), r = Bv(n, t.tangent), i = Bv(n, t.bitangent), a = H(V(Bv(n, e.normal)), 1e-4, 1), o = K(e.alphaAlong, 1e-4), s = K(e.alphaAcross, 1e-4), c = __tsover_div(__tsover_add(__tsover_mul(__tsover_div(r, o), __tsover_div(r, o)), __tsover_mul(__tsover_div(i, s), __tsover_div(i, s))), __tsover_mul(__tsover_add(a, 1), .5));
+	return Hv(__tsover_mul(c, -1));
 }), {
 	v: 2,
 	name: void 0,
@@ -61641,13 +61829,13 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 		]]
 	},
 	externals: {
-		orthonormalTangentFrame: () => ZA,
-		"std.normalize": () => nx,
-		"std.dot": () => Bb,
+		orthonormalTangentFrame: () => o9,
+		"std.normalize": () => ny,
+		"std.dot": () => Bv,
 		"std.clamp": () => H,
 		"std.abs": () => V,
 		"std.max": () => K,
-		"std.exp": () => Hb
+		"std.exp": () => Hv
 	}
 }) && e.f)({})), z([
 	P,
@@ -61656,7 +61844,7 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	return L(__tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, t), LT)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, n), LT)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, r), LT)), .5), .5));
+	return L(__tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, t), K6)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, n), K6)), .5), .5), __tsover_add(__tsover_mul(U(__tsover_mul(__tsover_add(e, r), K6)), .5), .5));
 }), {
 	v: 2,
 	name: void 0,
@@ -61764,7 +61952,7 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 	externals: {
 		"d.vec3f": () => L,
 		"std.cos": () => U,
-		TWO_PI: () => LT
+		TWO_PI: () => K6
 	}
 }) && e.f)({})), z([
 	P,
@@ -61772,7 +61960,7 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return X(0, 1, YA(e, K(__tsover_mul(t, .5), .001), n, 1.5));
+	return X(0, 1, i9(e, K(__tsover_mul(t, .5), .001), n, 1.5));
 }), {
 	v: 2,
 	name: void 0,
@@ -61826,10 +62014,10 @@ z([/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ 
 	externals: {
 		"std.max": () => K,
 		"std.smoothstep": () => X,
-		insideMask: () => YA
+		insideMask: () => i9
 	}
 }) && e.f)({}));
-var QA = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+var s9 = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	L,
 	H: L
 }), "KeyLight");
@@ -61837,12 +62025,12 @@ z([
 	P,
 	P,
 	P
-], QA)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
+], s9)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = nx(L(e, t, n));
-	return QA({
+	let r = ny(L(e, t, n));
+	return s9({
 		L: r,
-		H: nx(r.add(L(0, 0, -1)))
+		H: ny(r.add(L(0, 0, -1)))
 	});
 }), {
 	v: 2,
@@ -61920,9 +62108,9 @@ z([
 		]]
 	},
 	externals: {
-		"std.normalize": () => nx,
+		"std.normalize": () => ny,
 		"d.vec3f": () => L,
-		KeyLight: () => QA
+		KeyLight: () => s9
 	}
 }) && e.f)({})), z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 	"use gpu";
@@ -61970,7 +62158,7 @@ z([
 	R
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return __tsover_mul(ix(e, J(n.x, n.y, t)), J(n.z, n.w, t));
+	return __tsover_mul(iy(e, J(n.x, n.y, t)), J(n.z, n.w, t));
 }), {
 	v: 2,
 	name: void 0,
@@ -62033,12 +62221,12 @@ z([
 		]]]]
 	},
 	externals: {
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.mix": () => J
 	}
 }) && e.f)({})), z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = P(4), r = bE(e);
+	let n = P(4), r = kb(e);
 	return F(H(__tsover_mul(r.y, t), __tsover_mul(n, -1), n), H(__tsover_mul(r.z, t), __tsover_mul(n, -1), n));
 }), {
 	v: 2,
@@ -62131,7 +62319,7 @@ z([
 	},
 	externals: {
 		"d.f32": () => P,
-		perlin12d: () => bE,
+		perlin12d: () => kb,
 		"d.vec2f": () => F,
 		"std.clamp": () => H
 	}
@@ -62141,7 +62329,7 @@ z([
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	return nx(L(__tsover_add(e.x, t), __tsover_add(e.y, n), e.z));
+	return ny(L(__tsover_add(e.x, t), __tsover_add(e.y, n), e.z));
 }), {
 	v: 2,
 	name: void 0,
@@ -62197,7 +62385,7 @@ z([
 		]]]]
 	},
 	externals: {
-		"std.normalize": () => nx,
+		"std.normalize": () => ny,
 		"d.vec3f": () => L
 	}
 }) && e.f)({})), z([P, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
@@ -62292,7 +62480,7 @@ z([
 	}
 }) && e.f)({})), z([P, L], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	return L(Hb(__tsover_mul(__tsover_mul(e, t.x), -1)), Hb(__tsover_mul(__tsover_mul(e, t.y), -1)), Hb(__tsover_mul(__tsover_mul(e, t.z), -1)));
+	return L(Hv(__tsover_mul(__tsover_mul(e, t.x), -1)), Hv(__tsover_mul(__tsover_mul(e, t.y), -1)), Hv(__tsover_mul(__tsover_mul(e, t.z), -1)));
 }), {
 	v: 2,
 	name: void 0,
@@ -62382,7 +62570,7 @@ z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		"std.exp": () => Hb
+		"std.exp": () => Hv
 	}
 }) && e.f)({})), z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
@@ -63034,37 +63222,37 @@ z([
 		"std.length": () => G
 	}
 }) && e.f)({}));
-var $A = /* @__PURE__ */ new Map(), ej = /* @__PURE__ */ new Set();
-function tj(e, t, n) {
+var c9 = /* @__PURE__ */ new Map(), l9 = /* @__PURE__ */ new Set();
+function u9(e, t, n) {
 	if (!e || !(t > 0) || !(n > 0)) return;
-	let r = $A.get(e);
+	let r = c9.get(e);
 	if (!(r && r.width === t && r.height === n)) {
-		$A.set(e, {
+		c9.set(e, {
 			width: t,
 			height: n
 		});
-		for (let e of ej) try {
+		for (let e of l9) try {
 			e();
 		} catch {}
 	}
 }
-function nj(e) {
-	return $A.get(e) ?? null;
+function d9(e) {
+	return c9.get(e) ?? null;
 }
-function rj(e) {
-	return ej.add(e), () => {
-		ej.delete(e);
+function f9(e) {
+	return l9.add(e), () => {
+		l9.delete(e);
 	};
 }
-function ij(e, t) {
+function p9(e, t) {
 	return Math.floor(Math.log2(Math.max(e, t))) + 1;
 }
-function aj(e, t) {
+function m9(e, t) {
 	let { createMediaTexture: n, registerMediaTexture: r, onCleanup: i } = e, a = t.mipmaps ?? !0, o = (e, r) => n({
 		width: e,
 		height: r,
 		label: t.label,
-		...a ? { mipLevelCount: ij(e, r) } : {},
+		...a ? { mipLevelCount: p9(e, r) } : {},
 		...t.format ? { format: t.format } : {}
 	}), s = o(Math.max(1, t.initial?.width ?? 1), Math.max(1, t.initial?.height ?? 1)), c = !1, l = r(() => s.texture);
 	return i(() => {
@@ -63092,7 +63280,7 @@ function aj(e, t) {
 		}
 	};
 }
-function oj(e, t) {
+function h9(e, t) {
 	let { getCpuValue: n, onBeforeRender: r, onCleanup: i } = e, a = "", o = !1, s = !1, c = null, l = (e) => {
 		if (!e || e.trim() === "" || o || s) return;
 		o = !0;
@@ -63126,15 +63314,18 @@ function oj(e, t) {
 		request: l
 	};
 }
-var sj = 2048;
-function cj(e) {
-	return /\.svg($|\?|#)/i.test(e);
+var g9 = 2048;
+function _9(e) {
+	return /\.svg($|\?|#)/i.test(e) || /^data:image\/svg\+xml[;,]/i.test(e.trimStart());
 }
-function lj(e) {
+function v9(e) {
+	return /^image\/svg\+xml\b/i.test(e.trim());
+}
+function y9(e) {
 	return new Promise((t, n) => {
 		let r = new Image();
 		r.crossOrigin = "anonymous", r.onload = () => {
-			let e = r.naturalWidth || sj, i = r.naturalHeight || sj, a = e / i, o = a >= 1 ? sj : Math.round(sj * a), s = a >= 1 ? Math.round(sj / a) : sj, c = document.createElement("canvas");
+			let e = r.naturalWidth || g9, i = r.naturalHeight || g9, a = e / i, o = a >= 1 ? g9 : Math.round(g9 * a), s = a >= 1 ? Math.round(g9 / a) : g9, c = document.createElement("canvas");
 			c.width = o, c.height = s;
 			let l = c.getContext("2d");
 			l ? (l.drawImage(r, 0, 0, o, s), t({
@@ -63148,11 +63339,20 @@ function lj(e) {
 		}, r.onerror = () => n(/* @__PURE__ */ Error(`SVG image failed to load: ${e}`)), r.src = e;
 	});
 }
-async function uj(e) {
-	if (cj(e)) return lj(e);
+async function b9(e) {
+	if (_9(e)) return y9(e);
 	let t = await fetch(e, { mode: "cors" });
 	if (!t.ok) throw Error(`HTTP ${t.status}`);
-	let n = await t.blob(), r = await createImageBitmap(n), i = !1;
+	let n = await t.blob();
+	if (v9(n.type || "")) {
+		let e = URL.createObjectURL(n);
+		try {
+			return await y9(e);
+		} finally {
+			URL.revokeObjectURL(e);
+		}
+	}
+	let r = await createImageBitmap(n), i = !1;
 	return {
 		source: r,
 		width: r.width,
@@ -63164,16 +63364,16 @@ async function uj(e) {
 		}
 	};
 }
-function dj() {
+function x9() {
 	let e = document.createElement("video");
 	return e.playsInline = !0, e.muted = !0, e;
 }
-function fj(e, t) {
+function S9(e, t) {
 	return new Promise((n, r) => {
 		e.onloadedmetadata = () => n(), e.onerror = () => r(/* @__PURE__ */ Error("Failed to load video")), t > 0 && setTimeout(() => r(/* @__PURE__ */ Error("Video load timeout")), t);
 	});
 }
-function pj(e, t) {
+function C9(e, t) {
 	let { getCpuValue: n, onBeforeRender: r, onCleanup: i } = e, a = t.metadataTimeoutMs ?? 0, o = t.autoplayRequired ?? !1, s = null, c = null, l = !1, u = () => {
 		if (!t.loop) return !1;
 		let e = n(t.loop.prop);
@@ -63190,36 +63390,34 @@ function pj(e, t) {
 		if (l) return;
 		s && s !== e && (s.pause(), s.src = ""), s = e;
 		let r = t.naturalSizeKey ?? n;
-		r && tj(r, e.videoWidth, e.videoHeight);
+		r && u9(r, e.videoWidth, e.videoHeight);
 	};
-	if (t.source.kind === "url") {
-		let n = t.source.prop;
-		oj(e, {
-			prop: n,
-			async load(e, t) {
-				let n = dj();
-				n.src = e, n.crossOrigin = "anonymous", n.loop = u();
-				try {
-					await fj(n, a);
-				} catch (e) {
-					throw n.src = "", e;
-				}
-				t.isDisposed() ? n.src = "" : (t.commit(), await d(n, e));
-			},
-			onError(e, n) {
-				t.onError?.(e, {
-					url: n,
-					stage: "acquire"
-				});
+	if (t.source.kind === "url") h9(e, {
+		prop: t.source.prop,
+		async load(e, t) {
+			let n = x9();
+			n.src = e, n.crossOrigin = "anonymous", n.loop = u();
+			try {
+				await S9(n, a);
+			} catch (e) {
+				throw n.src = "", e;
 			}
-		}), t.loop && r(() => {
-			if (!s) return;
-			let e = u();
-			s.loop !== e && (s.loop = e);
-		}), i(() => {
-			l = !0, s &&= (s.pause(), s.src = "", null);
-		});
-	} else {
+			t.isDisposed() ? n.src = "" : (t.commit(), await d(n, e));
+		},
+		onError(e, n) {
+			t.onError?.(e, {
+				url: n,
+				stage: "acquire"
+			});
+		}
+	}), t.loop && r(() => {
+		if (!s) return;
+		let e = u();
+		s.loop !== e && (s.loop = e);
+	}), i(() => {
+		l = !0, s &&= (s.pause(), s.src = "", null);
+	});
+	else {
 		let e = t.source.constraints ?? {
 			video: !0,
 			audio: !1
@@ -63229,8 +63427,8 @@ function pj(e, t) {
 					c.getTracks().forEach((e) => e.stop()), c = null;
 					return;
 				}
-				let t = dj();
-				if (t.srcObject = c, await fj(t, a), l || (await d(t, null), l)) return;
+				let t = x9();
+				if (t.srcObject = c, await S9(t, a), l || (await d(t, null), l)) return;
 				n = !0, Od(`[media] Video source started: ${t.videoWidth}x${t.videoHeight}`);
 			} catch (e) {
 				t.onError?.(e, {
@@ -63250,7 +63448,7 @@ function pj(e, t) {
 		element: () => s
 	};
 }
-function mj(e, t = 400, n = !1) {
+function w9(e, t = 400, n = !1) {
 	if (typeof document > "u" || !document.fonts?.check) return !1;
 	try {
 		return document.fonts.check(`${n ? "italic " : ""}${t} 12px "${e}"`);
@@ -63258,13 +63456,13 @@ function mj(e, t = 400, n = !1) {
 		return !1;
 	}
 }
-function hj() {
+function T9() {
 	if (typeof window > "u") return !1;
 	let e = !!(window.matchMedia && window.matchMedia("(pointer: coarse)").matches), t = Math.max(window.innerWidth || 0, window.innerHeight || 0);
 	return e && t > 0 && t <= 1366;
 }
-function gj() {
-	return hj() ? 1.5 : 2;
+function E9() {
+	return T9() ? 1.5 : 2;
 }
 1 / (1 - Math.exp(-9)), z([
 	F,
@@ -63356,7 +63554,7 @@ function gj() {
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = bE(t), i = F(r.y, r.z).mul(n).mul(.012);
+	let r = kb(t), i = F(r.y, r.z).mul(n).mul(.012);
 	return e.add(i);
 }), {
 	v: 2,
@@ -63431,7 +63629,7 @@ function gj() {
 		]]
 	},
 	externals: {
-		perlin12d: () => bE,
+		perlin12d: () => kb,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([
@@ -63516,13 +63714,13 @@ function gj() {
 	},
 	externals: { "std.clamp": () => H }
 }) && e.f)({}));
-var _j = /* @__PURE__ */ new Float32Array(1), vj = new Int32Array(_j.buffer);
-function yj(e) {
-	_j[0] = Math.max(-65504, Math.min(65504, e));
-	let t = vj[0], n = t >> 16 & 32768, r = t >> 12 & 2047, i = t >> 23 & 255;
+var D9 = /* @__PURE__ */ new Float32Array(1), O9 = new Int32Array(D9.buffer);
+function k9(e) {
+	D9[0] = Math.max(-65504, Math.min(65504, e));
+	let t = O9[0], n = t >> 16 & 32768, r = t >> 12 & 2047, i = t >> 23 & 255;
 	return i < 103 ? n : i > 142 ? (n |= 31744, n |= (i === 255 ? 0 : 1) && t & 8388607, n) : i < 113 ? (r |= 2048, n |= (r >> 114 - i) + (r >> 113 - i & 1), n) : (n |= i - 112 << 10 | r >> 1, n += r & 1, n);
 }
-var bj = 8192, xj = 1 << 18, Sj = .005, Cj = .005, wj = 1, Tj = [1.5, .75], Ej = 2, Dj = 4e5, Oj = "http://www.w3.org/2000/svg", kj = "text, use, image, mask, clipPath, filter, pattern, foreignObject, switch, animate, set, animateTransform, animateMotion", Aj = [
+var A9 = 8192, j9 = 1 << 18, M9 = .005, N9 = .005, P9 = 1, F9 = [1.5, .75], I9 = 2, L9 = 4e5, R9 = "http://www.w3.org/2000/svg", z9 = "text, use, image, mask, clipPath, filter, pattern, foreignObject, switch, animate, set, animateTransform, animateMotion", B9 = [
 	"fill",
 	"fill-rule",
 	"fill-opacity",
@@ -63544,7 +63742,7 @@ var bj = 8192, xj = 1 << 18, Sj = .005, Cj = .005, wj = 1, Tj = [1.5, .75], Ej =
 	"ry",
 	"width",
 	"height"
-], jj = /* @__PURE__ */ new Set([
+], V9 = /* @__PURE__ */ new Set([
 	"fill",
 	"stroke",
 	"marker",
@@ -63556,47 +63754,47 @@ var bj = 8192, xj = 1 << 18, Sj = .005, Cj = .005, wj = 1, Tj = [1.5, .75], Ej =
 	"filter",
 	"cursor"
 ]);
-function Mj(e) {
+function H9(e) {
 	return !/(?:^|[^\w-])(?:var|env|attr)\(/i.test(e) && !/url\(\s*(?!["']?#)/i.test(e);
 }
-function Nj(e) {
+function U9(e) {
 	let t = [];
-	for (let n of Aj) {
+	for (let n of B9) {
 		let r = e.getPropertyValue(n);
-		r && Mj(r) && t.push(`${n}:${r}${e.getPropertyPriority(n) ? " !important" : ""}`);
+		r && H9(r) && t.push(`${n}:${r}${e.getPropertyPriority(n) ? " !important" : ""}`);
 	}
 	return t.join(";");
 }
-function Pj(e) {
+function W9(e) {
 	let t = new CSSStyleSheet();
 	return t.replaceSync(e), t.cssRules;
 }
-function Fj(e) {
-	let t = Pj(`*{${e}}`)[0];
-	return t instanceof CSSStyleRule ? Nj(t.style) : "";
+function G9(e) {
+	let t = W9(`*{${e}}`)[0];
+	return t instanceof CSSStyleRule ? U9(t.style) : "";
 }
-function Ij(e, t) {
-	let n = Pj(`*{${e}:${t}}`)[0], r = n instanceof CSSStyleRule ? n.style.getPropertyValue(e) : "";
-	return r && Mj(r) ? r : "";
+function K9(e, t) {
+	let n = W9(`*{${e}:${t}}`)[0], r = n instanceof CSSStyleRule ? n.style.getPropertyValue(e) : "";
+	return r && H9(r) ? r : "";
 }
-function Lj(e) {
+function q9(e) {
 	if (typeof CSSStyleSheet > "u" || typeof CSSStyleSheet.prototype.replaceSync != "function") return !1;
-	for (let t of Array.from(e.querySelectorAll("*"))) (t.namespaceURI !== Oj || t.localName === "script") && t.remove();
+	for (let t of Array.from(e.querySelectorAll("*"))) (t.namespaceURI !== R9 || t.localName === "script") && t.remove();
 	e.querySelectorAll("style").forEach((e) => {
-		e.textContent = Array.from(Pj(e.textContent ?? "")).flatMap((e) => e instanceof CSSStyleRule ? [`${e.selectorText}{${Nj(e.style)}}`] : []).join("\n");
+		e.textContent = Array.from(W9(e.textContent ?? "")).flatMap((e) => e instanceof CSSStyleRule ? [`${e.selectorText}{${U9(e.style)}}`] : []).join("\n");
 	});
 	for (let t of [e, ...Array.from(e.querySelectorAll("*"))]) for (let e of Array.from(t.attributes)) {
 		let n = e.name.toLowerCase();
 		if (n.startsWith("on") || n === "href" || n === "xlink:href") t.removeAttribute(e.name);
-		else if (n === "style") t.setAttribute(e.name, Fj(e.value));
-		else if (jj.has(n)) {
-			let r = Aj.includes(n) ? Ij(n, e.value) : "";
+		else if (n === "style") t.setAttribute(e.name, G9(e.value));
+		else if (V9.has(n)) {
+			let r = B9.includes(n) ? K9(n, e.value) : "";
 			r ? t.setAttribute(e.name, r) : t.removeAttribute(e.name);
 		}
 	}
 	return !0;
 }
-function Rj(e, t) {
+function J9(e, t) {
 	if (e.length < 3) return e;
 	let n = new Uint8Array(e.length);
 	n[0] = 1, n[e.length - 1] = 1;
@@ -63611,7 +63809,7 @@ function Rj(e, t) {
 	}
 	return e.filter((e, t) => n[t]);
 }
-function zj(e, t, n, r, i, a, o, s, c, l, u) {
+function Y9(e, t, n, r, i, a, o, s, c, l, u) {
 	let d = Math.abs(r), f = Math.abs(i);
 	if (d < 1e-12 || f < 1e-12 || t === c && n === l) {
 		e.push([c, l]);
@@ -63632,14 +63830,14 @@ function zj(e, t, n, r, i, a, o, s, c, l, u) {
 		e.push(t === ne ? [c, l] : [m * r - h * i + E, h * r + m * i + ee]);
 	}
 }
-function Bj(e, t, n, r, i, a) {
+function X9(e, t, n, r, i, a) {
 	let o = Math.max(Math.abs(t[0] - 2 * n[0] + r[0]), Math.abs(n[0] - 2 * r[0] + i[0])), s = Math.max(Math.abs(t[1] - 2 * n[1] + r[1]), Math.abs(n[1] - 2 * r[1] + i[1])), c = Math.min(4096, Math.max(1, Math.ceil(Math.sqrt(6 * Math.hypot(o, s) / (8 * a)))));
 	for (let a = 1; a <= c; a++) {
 		let o = a / c, s = 1 - o, l = s * s * s, u = 3 * s * s * o, d = 3 * s * o * o, f = o * o * o;
 		e.push([l * t[0] + u * n[0] + d * r[0] + f * i[0], l * t[1] + u * n[1] + d * r[1] + f * i[1]]);
 	}
 }
-function Vj(e, t) {
+function Z9(e, t) {
 	let n = e.match(/[a-zA-Z]|[-+]?(?:\d*\.\d+|\d+\.?)(?:[eE][-+]?\d+)?/g) ?? [], r = [], i = [], a = 0, o = 0, s = 0, c = 0, l = null, u = null, d = "", f = 0, p = !1, m = (e) => e !== void 0 && /^[a-zA-Z]$/.test(e), h = "", g = () => Number(n[f++]), _ = () => {
 		h ||= n[f++] ?? "0";
 		let e = h[0];
@@ -63671,15 +63869,15 @@ function Vj(e, t) {
 		else if (r === "V") o = g() + b, i.push([a, o]);
 		else if (r === "C" || r === "S") {
 			let e = r === "C" ? [g() + y, g() + b] : l ? [2 * a - l[0], 2 * o - l[1]] : [a, o], n = [g() + y, g() + b], s = [g() + y, g() + b];
-			Bj(i, [a, o], e, n, s, t), x = n, a = s[0], o = s[1];
+			X9(i, [a, o], e, n, s, t), x = n, a = s[0], o = s[1];
 		} else if (r === "Q" || r === "T") {
 			let e = r === "Q" ? [g() + y, g() + b] : u ? [2 * a - u[0], 2 * o - u[1]] : [a, o], n = [g() + y, g() + b];
-			Bj(i, [a, o], [a + 2 / 3 * (e[0] - a), o + 2 / 3 * (e[1] - o)], [n[0] + 2 / 3 * (e[0] - n[0]), n[1] + 2 / 3 * (e[1] - n[1])], n, t), S = e, a = n[0], o = n[1];
+			X9(i, [a, o], [a + 2 / 3 * (e[0] - a), o + 2 / 3 * (e[1] - o)], [n[0] + 2 / 3 * (e[0] - n[0]), n[1] + 2 / 3 * (e[1] - n[1])], n, t), S = e, a = n[0], o = n[1];
 		} else if (r === "A") {
 			let e = g(), r = g(), s = g(), c = _(), l = _();
 			h &&= (n.splice(f, 0, h), "");
 			let u = g() + y, d = g() + b;
-			zj(i, a, o, e, r, s, c, l, u, d, t), a = u, o = d;
+			Y9(i, a, o, e, r, s, c, l, u, d, t), a = u, o = d;
 		} else break;
 		if (!Number.isFinite(a) || !Number.isFinite(o)) {
 			r === "M" ? i = [] : i.length = C;
@@ -63689,9 +63887,9 @@ function Vj(e, t) {
 	}
 	return v(), r;
 }
-function Hj(e, t) {
+function Q9(e, t) {
 	let n = e.nodeName.toLowerCase(), r = (e) => e.baseVal.value;
-	if (n === "path") return Vj(e.getAttribute("d") ?? "", t);
+	if (n === "path") return Z9(e.getAttribute("d") ?? "", t);
 	if (n === "polygon" || n === "polyline") {
 		let t = Array.from(e.points).map((e) => [e.x, e.y]);
 		return t.length > 2 ? [[...t, t[0]]] : [];
@@ -63700,7 +63898,7 @@ function Hj(e, t) {
 		let i = e, a = r(i.cx), o = r(i.cy), s = r(n === "circle" ? i.r : i.rx), c = r(n === "circle" ? i.r : i.ry);
 		if (!(s > 0 && c > 0)) return [];
 		let l = [[a + s, o]];
-		return zj(l, a + s, o, s, c, 0, !1, !0, a - s, o, t), zj(l, a - s, o, s, c, 0, !1, !0, a + s, o, t), [l];
+		return Y9(l, a + s, o, s, c, 0, !1, !0, a - s, o, t), Y9(l, a - s, o, s, c, 0, !1, !0, a + s, o, t), [l];
 	}
 	if (n === "rect") {
 		let n = e, i = r(n.x), a = r(n.y), o = r(n.width), s = r(n.height);
@@ -63714,14 +63912,14 @@ function Hj(e, t) {
 			[i, a]
 		]];
 		let u = [[i + c, a], [i + o - c, a]];
-		return zj(u, i + o - c, a, c, l, 0, !1, !0, i + o, a + l, t), u.push([i + o, a + s - l]), zj(u, i + o, a + s - l, c, l, 0, !1, !0, i + o - c, a + s, t), u.push([i + c, a + s]), zj(u, i + c, a + s, c, l, 0, !1, !0, i, a + s - l, t), u.push([i, a + l]), zj(u, i, a + l, c, l, 0, !1, !0, i + c, a, t), [u];
+		return Y9(u, i + o - c, a, c, l, 0, !1, !0, i + o, a + l, t), u.push([i + o, a + s - l]), Y9(u, i + o, a + s - l, c, l, 0, !1, !0, i + o - c, a + s, t), u.push([i + c, a + s]), Y9(u, i + c, a + s, c, l, 0, !1, !0, i, a + s - l, t), u.push([i, a + l]), Y9(u, i, a + l, c, l, 0, !1, !0, i + c, a, t), [u];
 	}
 	return null;
 }
-function Uj(e, t, n) {
+function $9(e, t, n) {
 	if (typeof document > "u" || typeof DOMParser > "u") return null;
 	let r = new DOMParser().parseFromString(e, "image/svg+xml"), i = r.documentElement;
-	if (!i || i.nodeName.toLowerCase() !== "svg" || r.querySelector("parsererror") || i.querySelector(kj) || !Lj(i)) return null;
+	if (!i || i.nodeName.toLowerCase() !== "svg" || r.querySelector("parsererror") || i.querySelector(z9) || !q9(i)) return null;
 	let { size: a, width: o, height: s, scale: c } = n, l = (a - o * c) / 2, u = (a - s * c) / 2, d = (e, n) => {
 		let r = Math.min(a - 1, Math.max(0, Math.floor(e)));
 		return t[(Math.min(a - 1, Math.max(0, Math.floor(n))) * a + r) * 4 + 3] / 255;
@@ -63731,7 +63929,7 @@ function Uj(e, t, n) {
 	p.setAttribute("width", `${o}px`), p.setAttribute("height", `${s}px`), f.attachShadow({ mode: "closed" }).appendChild(p), document.body.appendChild(f);
 	let m = [];
 	try {
-		let e = p.getBoundingClientRect(), t = Array.from(p.querySelectorAll("path, rect, circle, ellipse, polygon, polyline, line")), n = Dj;
+		let e = p.getBoundingClientRect(), t = Array.from(p.querySelectorAll("path, rect, circle, ellipse, polygon, polyline, line")), n = L9;
 		for (let r of t) {
 			if (r.closest("defs, symbol, marker")) continue;
 			let t = getComputedStyle(r);
@@ -63740,7 +63938,7 @@ function Uj(e, t, n) {
 			if (t.fill === "none" || r.nodeName.toLowerCase() === "line") continue;
 			let i = r.getScreenCTM();
 			if (!i) continue;
-			let a = Math.sqrt(Math.abs(i.a * i.d - i.b * i.c)) * c, o = Hj(r, Sj / Math.max(a, 1e-9));
+			let a = Math.sqrt(Math.abs(i.a * i.d - i.b * i.c)) * c, o = Q9(r, M9 / Math.max(a, 1e-9));
 			if (!o) return null;
 			let s = ([t, n]) => [l + (i.a * t + i.c * n + i.e - e.left) * c, u + (i.b * t + i.d * n + i.f - e.top) * c];
 			for (let e of o) {
@@ -63751,12 +63949,12 @@ function Uj(e, t, n) {
 				for (let o = 1; o < e.length; o++) {
 					let c = s(e[o]), l = c[0] - a[0], u = c[1] - a[1], f = Math.hypot(l, u);
 					if (f < 1e-9) continue;
-					let p = Math.max(1, Math.ceil(f / wj));
+					let p = Math.max(1, Math.ceil(f / P9));
 					if (n -= p, n < 0) return null;
 					let m = u / f, h = -l / f;
 					for (let e = 0; e < p; e++) {
 						let n = [a[0] + l * e / p, a[1] + u * e / p], o = e === p - 1 ? c : [a[0] + l * (e + 1) / p, a[1] + u * (e + 1) / p], s = (n[0] + o[0]) / 2, f = (n[1] + o[1]) / 2, g = 0, _ = 0;
-						for (let e of Tj) if (g = d(s + m * e, f + h * e), _ = d(s - m * e, f - h * e), Math.abs(g - _) >= .5) break;
+						for (let e of F9) if (g = d(s + m * e, f + h * e), _ = d(s - m * e, f - h * e), Math.abs(g - _) >= .5) break;
 						if (Math.abs(g - _) < .5) {
 							i();
 							continue;
@@ -63772,10 +63970,10 @@ function Uj(e, t, n) {
 	} finally {
 		f.remove();
 	}
-	if (!Wj(m, t, a)) return null;
-	let h = new Float32Array(bj * 4), g = 0;
+	if (!eS(m, t, a)) return null;
+	let h = new Float32Array(A9 * 4), g = 0;
 	for (let e of m) {
-		let t = Rj(e, Cj);
+		let t = J9(e, N9);
 		for (let e = 0; e + 1 < t.length; e++) {
 			if (g >= 8192) return null;
 			h.set([
@@ -63791,8 +63989,8 @@ function Uj(e, t, n) {
 		count: g
 	} : null;
 }
-function Wj(e, t, n) {
-	let r = new Uint8Array(n * n), i = Ej;
+function eS(e, t, n) {
+	let r = new Uint8Array(n * n), i = I9;
 	for (let t of e) for (let e = 0; e + 1 < t.length; e++) {
 		let [a, o] = t[e], [s, c] = t[e + 1], l = Math.max(1, Math.ceil(Math.hypot(s - a, c - o)));
 		for (let e = 0; e <= l; e++) {
@@ -63804,7 +64002,7 @@ function Wj(e, t, n) {
 	for (let e = 0; e < n; e++) for (let t = 0; t < n; t++) if (a(t, e) && !r[e * n + t] && (t > 0 && !a(t - 1, e) || t + 1 < n && !a(t + 1, e) || e > 0 && !a(t, e - 1) || e + 1 < n && !a(t, e + 1))) return !1;
 	return !0;
 }
-function Gj(e, t) {
+function tS(e, t) {
 	let n = 1 / 64, r = n * Math.SQRT1_2, i = Array.from({ length: 4096 }, () => []), a = e.segments;
 	for (let o = 0; o < e.count; o++) {
 		let e = a[o * 4], s = a[o * 4 + 1], c = a[o * 4 + 2], l = a[o * 4 + 3], u = Math.max(0, Math.floor((Math.min(e, c) - t) * 64)), d = Math.min(63, Math.floor((Math.max(e, c) + t) * 64)), f = Math.max(0, Math.floor((Math.min(s, l) - t) * 64)), p = Math.min(63, Math.floor((Math.max(s, l) + t) * 64)), m = c - e, h = l - s, g = m * m + h * h || 1e-12;
@@ -63813,7 +64011,7 @@ function Gj(e, t) {
 			Math.hypot(l - e - m * d, u - s - h * d) <= t + r && i[a * 64 + c].push(o);
 		}
 	}
-	let o = new Uint32Array(xj), s = 8192;
+	let o = new Uint32Array(j9), s = 8192;
 	for (let e = 0; e < 4096; e++) {
 		let t = i[e];
 		if (s + t.length > 262144) return null;
@@ -63821,13 +64019,13 @@ function Gj(e, t) {
 	}
 	return o;
 }
-var Kj = .05, qj = .01, Jj = 8, Yj = `
+var nS = .05, rS = .01, iS = 8, aS = `
 @group(0) @binding(0) var dst: texture_storage_2d<rgba16float, write>;
-@compute @workgroup_size(${Jj}, ${Jj}) fn main(@builtin(global_invocation_id) id: vec3u) {
+@compute @workgroup_size(${iS}, ${iS}) fn main(@builtin(global_invocation_id) id: vec3u) {
   let size = textureDimensions(dst);
   if (id.x >= size.x || id.y >= size.y) { return; }
   textureStore(dst, vec2i(id.xy), vec4f(0.5, 0.0, 0.0, 1.0)); // outside: invisible until ready
-}`, Xj = .5, Zj = `
+}`, oS = .5, sS = `
 @group(0) @binding(0) var coverage: texture_2d<f32>;
 @group(0) @binding(1) var dst: texture_storage_2d<rg32float, write>;
 fn alphaAt(p: vec2i, size: vec2i) -> f32 { return textureLoad(coverage, clamp(p, vec2i(0), size - 1), 0).a; }
@@ -63842,7 +64040,7 @@ fn gradientAt(p: vec2i, size: vec2i) -> vec2f {
 // An anti-aliased edge crosses this texel: partial coverage that changes across it.
 fn edgeTexel(p: vec2i, size: vec2i) -> bool {
   let a = alphaAt(p, size);
-  return a > 0.0 && a < 1.0 && length(gradientAt(p, size)) > ${Xj};
+  return a > 0.0 && a < 1.0 && length(gradientAt(p, size)) > ${oS};
 }
 // Distance from a pixel centre to an anti-aliased edge, from its coverage and the edge direction.
 fn edgeDistance(gIn: vec2f, a: f32) -> f32 {
@@ -63854,7 +64052,7 @@ fn edgeDistance(gIn: vec2f, a: f32) -> f32 {
   if (a < 1.0 - a1) { return (0.5 - a) * g.x; }
   return -0.5 * (g.x + g.y) + sqrt(2.0 * g.x * g.y * (1.0 - a));
 }
-@compute @workgroup_size(${Jj}, ${Jj}) fn main(@builtin(global_invocation_id) id: vec3u) {
+@compute @workgroup_size(${iS}, ${iS}) fn main(@builtin(global_invocation_id) id: vec3u) {
   let size = vec2i(textureDimensions(dst));
   let p = vec2i(id.xy);
   if (p.x >= size.x || p.y >= size.y) { return; }
@@ -63874,7 +64072,7 @@ fn edgeDistance(gIn: vec2f, a: f32) -> f32 {
   let aD = alphaAt(p + vec2i(0, 1), size);
   let aU = alphaAt(p + vec2i(0, -1), size);
   let crosses = (aR >= 0.5) != inside || (aL >= 0.5) != inside || (aD >= 0.5) != inside || (aU >= 0.5) != inside;
-  let edge = a > 0.0 && a < 1.0 && length(g) > ${Xj};
+  let edge = a > 0.0 && a < 1.0 && length(g) > ${oS};
   let neighbourEdge = edgeTexel(p + vec2i(1, 0), size) || edgeTexel(p + vec2i(-1, 0), size)
                    || edgeTexel(p + vec2i(0, 1), size) || edgeTexel(p + vec2i(0, -1), size);
   var seed = vec2f(-1e9); // no edge here
@@ -63885,11 +64083,11 @@ fn edgeDistance(gIn: vec2f, a: f32) -> f32 {
     if (length(g) > 1e-6) { seed = centre + normalize(g) * edgeDistance(g, coverageHere); }
   }
   textureStore(dst, p, vec4f(seed, 0.0, 0.0));
-}`, Qj = `
+}`, cS = `
 @group(0) @binding(0) var src: texture_2d<f32>;
 @group(0) @binding(1) var dst: texture_storage_2d<rg32float, write>;
 @group(0) @binding(2) var<uniform> step: vec4i;
-@compute @workgroup_size(${Jj}, ${Jj}) fn main(@builtin(global_invocation_id) id: vec3u) {
+@compute @workgroup_size(${iS}, ${iS}) fn main(@builtin(global_invocation_id) id: vec3u) {
   let size = vec2i(textureDimensions(dst));
   let p = vec2i(id.xy);
   if (p.x >= size.x || p.y >= size.y) { return; }
@@ -63906,7 +64104,7 @@ fn edgeDistance(gIn: vec2f, a: f32) -> f32 {
     }
   }
   textureStore(dst, p, vec4f(best, 0.0, 0.0));
-}`, $j = `
+}`, lS = `
 @group(0) @binding(0) var seeds: texture_2d<f32>;
 @group(0) @binding(1) var coverage: texture_2d<f32>;
 @group(0) @binding(2) var dst: texture_storage_2d<r32float, write>;
@@ -63919,7 +64117,7 @@ fn edgeNormal(q: vec2i, size: vec2i) -> vec2f {
           + alphaAt(q + vec2i(-1, 1), size) + k * alphaAt(q + vec2i(0, 1), size) + alphaAt(q + vec2i(1, 1), size);
   return vec2f(gx, gy);
 }
-@compute @workgroup_size(${Jj}, ${Jj}) fn main(@builtin(global_invocation_id) id: vec3u) {
+@compute @workgroup_size(${iS}, ${iS}) fn main(@builtin(global_invocation_id) id: vec3u) {
   let size = vec2i(textureDimensions(dst));
   let p = vec2i(id.xy);
   if (p.x >= size.x || p.y >= size.y) { return; }
@@ -63942,7 +64140,7 @@ fn edgeNormal(q: vec2i, size: vec2i) -> vec2f {
   }
   let d = dTexels / f32(size.x);
   textureStore(dst, p, vec4f(select(d, -d, inside), 0.0, 0.0, 1.0));
-}`, eM = `
+}`, uS = `
 @group(0) @binding(0) var dist: texture_2d<f32>;
 @group(0) @binding(1) var dst: texture_storage_2d<rgba16float, write>;
 fn at(uv: vec2f) -> f32 {
@@ -63958,17 +64156,17 @@ fn at(uv: vec2f) -> f32 {
   let d = textureLoad(dist, clamp(i + vec2i(1, 1), lo, hi), 0).x;
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-@compute @workgroup_size(${Jj}, ${Jj}) fn main(@builtin(global_invocation_id) id: vec3u) {
+@compute @workgroup_size(${iS}, ${iS}) fn main(@builtin(global_invocation_id) id: vec3u) {
   let size = textureDimensions(dst);
   if (id.x >= size.x || id.y >= size.y) { return; }
   let uv = (vec2f(id.xy) + 0.5) / vec2f(size);
   let f0 = at(uv);
-  let gx = (at(uv + vec2f(${qj}, 0.0)) - f0) / ${qj};
-  let gy = (at(uv + vec2f(0.0, ${qj})) - f0) / ${qj};
+  let gx = (at(uv + vec2f(${rS}, 0.0)) - f0) / ${rS};
+  let gy = (at(uv + vec2f(0.0, ${rS})) - f0) / ${rS};
   textureStore(dst, vec2i(id.xy), vec4f(f0, gx, gy, 1.0));
-}`, tM = /* @__PURE__ */ new WeakMap();
-function nM(e) {
-	let t = tM.get(e);
+}`, dS = /* @__PURE__ */ new WeakMap();
+function fS(e) {
+	let t = dS.get(e);
 	if (!t) {
 		let n = (t, n) => e.createComputePipeline({
 			label: `svg-sdf-${n}`,
@@ -63982,16 +64180,16 @@ function nM(e) {
 			}
 		});
 		t = {
-			fill: n(Yj, "fill"),
-			seed: n(Zj, "seed"),
-			flood: n(Qj, "flood"),
-			resolve: n($j, "resolve"),
-			finalize: n(eM, "finalize")
-		}, tM.set(e, t);
+			fill: n(aS, "fill"),
+			seed: n(sS, "seed"),
+			flood: n(cS, "flood"),
+			resolve: n(lS, "resolve"),
+			finalize: n(uS, "finalize")
+		}, dS.set(e, t);
 	}
 	return t;
 }
-async function rM(e, t) {
+async function pS(e, t) {
 	if (typeof Image > "u") throw Error("no DOM image decoder");
 	let n = URL.createObjectURL(new Blob([e], { type: "image/svg+xml" }));
 	try {
@@ -64003,7 +64201,7 @@ async function rM(e, t) {
 			height: t
 		}), a = i.getContext("2d", { willReadFrequently: !0 });
 		if (!a) throw Error("no 2D canvas context");
-		let o = t - t * Kj * 2, s = r.naturalWidth || t, c = r.naturalHeight || t, l = o / Math.max(s, c);
+		let o = t - t * nS * 2, s = r.naturalWidth || t, c = r.naturalHeight || t, l = o / Math.max(s, c);
 		return a.clearRect(0, 0, t, t), a.drawImage(r, (t - s * l) / 2, (t - c * l) / 2, s * l, c * l), {
 			canvas: i,
 			svgText: e,
@@ -64016,11 +64214,11 @@ async function rM(e, t) {
 		URL.revokeObjectURL(n);
 	}
 }
-async function iM(e, t) {
+async function mS(e, t) {
 	return e.type.includes("svg") ? !0 : !t.includes(e.size) && (await e.slice(0, 512).text()).replace(/^\uFEFF/, "").trimStart().startsWith("<");
 }
-var aM = 16, oM = .05, sM = 2;
-function cM(e, t) {
+var hS = 16, gS = .05, _S = 2;
+function vS(e, t) {
 	let n = e, r = e, i = -1, a = -1;
 	for (let o = 0; o < e; o++) for (let s = 0; s < e; s++) t(s, o) && (s < n && (n = s), s > i && (i = s), o < r && (r = o), o > a && (a = o));
 	if (i < 0) return null;
@@ -64030,7 +64228,7 @@ function cM(e, t) {
 		hh: Math.max(o - r, a + 1 - o) / e
 	};
 }
-function lM(e, t, n, r) {
+function yS(e, t, n, r) {
 	let i = r / t, a = 0, o = 0;
 	for (let s = 1; s < t; s += 2) for (let c = 1; c < t; c += 2) {
 		let l = e[s * t + c];
@@ -64038,17 +64236,17 @@ function lM(e, t, n, r) {
 		let u = Math.min(r - 1, Math.floor((c + .5) * i)), d = n[(Math.min(r - 1, Math.floor((s + .5) * i)) * r + u) * 4 + 3] >= 128, f = l < 0;
 		(d || f) && (a++, d !== f && o++);
 	}
-	if (a < aM || o / a >= oM) return !1;
-	let s = cM(t, (n, r) => e[r * t + n] < 0), c = cM(r, (e, t) => n[(t * r + e) * 4 + 3] >= 128);
+	if (a < hS || o / a >= gS) return !1;
+	let s = vS(t, (n, r) => e[r * t + n] < 0), c = vS(r, (e, t) => n[(t * r + e) * 4 + 3] >= 128);
 	if (!s || !c) return !1;
-	let l = sM / t;
+	let l = _S / t;
 	return c.hw <= s.hw + l && c.hh <= s.hh + l;
 }
-function uM(e, t, n, r, i, a) {
-	let o = e.device, s = nM(o), c = e.createTexture({
+function bS(e, t, n, r, i, a) {
+	let o = e.device, s = fS(o), c = e.createTexture({
 		size: [n, n],
 		format: "rgba16float"
-	}).$usage("sampled", "storage"), l = e.unwrap(c), u = 0, d = !1, f = Math.ceil(n / Jj), p = (e, t) => o.createBindGroup({
+	}).$usage("sampled", "storage"), l = e.unwrap(c), u = 0, d = !1, f = Math.ceil(n / iS), p = (e, t) => o.createBindGroup({
 		layout: e.getBindGroupLayout(0),
 		entries: t.map((e, t) => ({
 			binding: t,
@@ -64151,7 +64349,7 @@ function uM(e, t, n, r, i, a) {
 			});
 		}), i = null;
 		try {
-			i = Uj(e.svgText, e.pixels(), {
+			i = $9(e.svgText, e.pixels(), {
 				size: n,
 				width: e.width,
 				height: e.height,
@@ -64181,7 +64379,7 @@ function uM(e, t, n, r, i, a) {
 	}, S = (async () => {
 		try {
 			let e = null, o = null, s = t.sdfUrl ? await x(t.sdfUrl) : null;
-			if (s && await iM(s, a)) e = await rM(await s.text(), n).catch(() => null);
+			if (s && await mS(s, a)) e = await pS(await s.text(), n).catch(() => null);
 			else if (s) {
 				o = new Float32Array(i * i).fill(.5);
 				try {
@@ -64191,8 +64389,8 @@ function uM(e, t, n, r, i, a) {
 				}
 			}
 			if (!e && t.svgUrl) {
-				let r = await x(t.svgUrl), a = r ? await rM(await r.text(), n).catch(() => null) : null;
-				a && (!o || lM(o, i, a.pixels(), n)) && (e = a);
+				let r = await x(t.svgUrl), a = r ? await pS(await r.text(), n).catch(() => null) : null;
+				a && (!o || yS(o, i, a.pixels(), n)) && (e = a);
 			}
 			if (d) return "none";
 			if (e && await y(e)) return d ? "none" : (u++, "svg");
@@ -64212,7 +64410,7 @@ function uM(e, t, n, r, i, a) {
 		}
 	};
 }
-var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM = .017453292519943295, hM = z([
+var xS = 3.141592653589793, SS = 6.283185307179586, CS = .35355339059327373, wS = .017453292519943295, TS = z([
 	P,
 	P,
 	P
@@ -64264,14 +64462,14 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		]]]]
 	},
 	externals: { "std.sqrt": () => Z }
-}) && e.f)({})), gM = z([
+}) && e.f)({})), ES = z([
 	P,
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), a = Mb(t, e), o = __tsover_div(fM, r), s = W(__tsover_add(__tsover_div(a, o), .5)), c = __tsover_sub(a, __tsover_mul(s, o));
+	let i = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), a = Mv(t, e), o = __tsover_div(SS, r), s = W(__tsover_add(__tsover_div(a, o), .5)), c = __tsover_sub(a, __tsover_mul(s, o));
 	return __tsover_sub(__tsover_mul(i, U(c)), n);
 }), {
 	v: 2,
@@ -64392,12 +64590,12 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	},
 	externals: {
 		"std.sqrt": () => Z,
-		"std.atan2": () => Mb,
-		TWO_PI: () => fM,
+		"std.atan2": () => Mv,
+		TWO_PI: () => SS,
 		"std.floor": () => W,
 		"std.cos": () => U
 	}
-}) && e.f)({})), _M = z([
+}) && e.f)({})), DS = z([
 	P,
 	P,
 	P,
@@ -64405,7 +64603,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = Mb(t, e), o = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), s = __tsover_mul(n, i), c = __tsover_div(__tsover_mul(a, r), fM), l = __tsover_sub(c, W(c)), u = V(__tsover_sub(__tsover_mul(l, 2), 1)), d = __tsover_add(s, __tsover_mul(__tsover_sub(n, s), u));
+	let a = Mv(t, e), o = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), s = __tsover_mul(n, i), c = __tsover_div(__tsover_mul(a, r), SS), l = __tsover_sub(c, W(c)), u = V(__tsover_sub(__tsover_mul(l, 2), 1)), d = __tsover_add(s, __tsover_mul(__tsover_sub(n, s), u));
 	return __tsover_sub(o, d);
 }), {
 	v: 2,
@@ -64554,13 +64752,13 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		]]
 	},
 	externals: {
-		"std.atan2": () => Mb,
+		"std.atan2": () => Mv,
 		"std.sqrt": () => Z,
-		TWO_PI: () => fM,
+		TWO_PI: () => SS,
 		"std.floor": () => W,
 		"std.abs": () => V
 	}
-}) && e.f)({})), vM = z([
+}) && e.f)({})), OS = z([
 	P,
 	P,
 	P,
@@ -64568,8 +64766,8 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = __tsover_mul(n, i), o = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), s = Mb(t, e), c = __tsover_div(fM, r), l = W(__tsover_add(__tsover_div(s, c), .5)), u = __tsover_sub(s, __tsover_mul(l, c)), d = V(__tsover_mul(o, Y(u))), f = __tsover_mul(o, U(u)), p = __tsover_div(dM, r), m = Y(p), h = U(p), g = __tsover_mul(a, m), _ = __tsover_sub(__tsover_mul(a, h), n), v = d, y = __tsover_sub(f, n), b = __tsover_add(__tsover_mul(v, g), __tsover_mul(y, _)), x = __tsover_add(__tsover_mul(g, g), __tsover_mul(_, _)), S = H(__tsover_div(b, x), 0, 1), C = __tsover_sub(d, __tsover_mul(g, S)), w = __tsover_sub(f, __tsover_add(n, __tsover_mul(_, S))), T = Z(__tsover_add(__tsover_mul(C, C), __tsover_mul(w, w))), E = __tsover_sub(__tsover_mul(g, y), __tsover_mul(_, v));
-	return __tsover_mul(T, lx(E));
+	let a = __tsover_mul(n, i), o = Z(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t))), s = Mv(t, e), c = __tsover_div(SS, r), l = W(__tsover_add(__tsover_div(s, c), .5)), u = __tsover_sub(s, __tsover_mul(l, c)), d = V(__tsover_mul(o, Y(u))), f = __tsover_mul(o, U(u)), p = __tsover_div(xS, r), m = Y(p), h = U(p), g = __tsover_mul(a, m), _ = __tsover_sub(__tsover_mul(a, h), n), v = d, y = __tsover_sub(f, n), b = __tsover_add(__tsover_mul(v, g), __tsover_mul(y, _)), x = __tsover_add(__tsover_mul(g, g), __tsover_mul(_, _)), S = H(__tsover_div(b, x), 0, 1), C = __tsover_sub(d, __tsover_mul(g, S)), w = __tsover_sub(f, __tsover_add(n, __tsover_mul(_, S))), T = Z(__tsover_add(__tsover_mul(C, C), __tsover_mul(w, w))), E = __tsover_sub(__tsover_mul(g, y), __tsover_mul(_, v));
+	return __tsover_mul(T, ly(E));
 }), {
 	v: 2,
 	name: void 0,
@@ -64935,17 +65133,17 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	},
 	externals: {
 		"std.sqrt": () => Z,
-		"std.atan2": () => Mb,
-		TWO_PI: () => fM,
+		"std.atan2": () => Mv,
+		TWO_PI: () => SS,
 		"std.floor": () => W,
 		"std.abs": () => V,
 		"std.sin": () => Y,
 		"std.cos": () => U,
-		PI: () => dM,
+		PI: () => xS,
 		"std.clamp": () => H,
-		"std.sign": () => lx
+		"std.sign": () => ly
 	}
-}) && e.f)({})), yM = z([
+}) && e.f)({})), kS = z([
 	P,
 	P,
 	P,
@@ -65019,7 +65217,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.abs": () => V
 	}
-}) && e.f)({})), bM = z([
+}) && e.f)({})), AS = z([
 	P,
 	P,
 	P,
@@ -65129,7 +65327,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.max": () => K,
 		"std.min": () => q
 	}
-}) && e.f)({})), xM = z([
+}) && e.f)({})), jS = z([
 	P,
 	P,
 	P,
@@ -65278,7 +65476,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.min": () => q
 	}
-}) && e.f)({})), SM = z([
+}) && e.f)({})), MS = z([
 	P,
 	P,
 	P,
@@ -65375,7 +65573,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.min": () => q
 	}
-}) && e.f)({})), CM = z([
+}) && e.f)({})), NS = z([
 	P,
 	P,
 	P,
@@ -65578,7 +65776,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.max": () => K,
 		"std.select": () => Q
 	}
-}) && e.f)({})), wM = z([
+}) && e.f)({})), PS = z([
 	P,
 	P,
 	P,
@@ -65922,7 +66120,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.select": () => Q
 	}
-}) && e.f)({})), TM = z([
+}) && e.f)({})), FS = z([
 	P,
 	P,
 	P,
@@ -66283,13 +66481,13 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"d.f32": () => P,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), EM = z([
+}) && e.f)({})), IS = z([
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = __tsover_div(n, .75), i = __tsover_div(V(e), r), a = __tsover_add(__tsover_div(__tsover_mul(t, -1), r), .6), o = __tsover_sub(i, .25), s = __tsover_sub(a, .75), c = __tsover_sub(Z(__tsover_add(__tsover_mul(o, o), __tsover_mul(s, s))), pM), l = __tsover_sub(a, 1), u = __tsover_add(__tsover_mul(i, i), __tsover_mul(l, l)), d = __tsover_mul(K(__tsover_add(i, a), 0), .5), f = __tsover_sub(i, d), p = __tsover_sub(a, d), m = __tsover_add(__tsover_mul(f, f), __tsover_mul(p, p)), h = __tsover_mul(Z(q(u, m)), lx(__tsover_sub(i, a)));
+	let r = __tsover_div(n, .75), i = __tsover_div(V(e), r), a = __tsover_add(__tsover_div(__tsover_mul(t, -1), r), .6), o = __tsover_sub(i, .25), s = __tsover_sub(a, .75), c = __tsover_sub(Z(__tsover_add(__tsover_mul(o, o), __tsover_mul(s, s))), CS), l = __tsover_sub(a, 1), u = __tsover_add(__tsover_mul(i, i), __tsover_mul(l, l)), d = __tsover_mul(K(__tsover_add(i, a), 0), .5), f = __tsover_sub(i, d), p = __tsover_sub(a, d), m = __tsover_add(__tsover_mul(f, f), __tsover_mul(p, p)), h = __tsover_mul(Z(q(u, m)), ly(__tsover_sub(i, a)));
 	return __tsover_mul(Q(h, c, __tsover_add(i, a) > 1), r);
 }), {
 	v: 2,
@@ -66552,13 +66750,13 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	externals: {
 		"std.abs": () => V,
 		"std.sqrt": () => Z,
-		SQRT2_OVER_4: () => pM,
+		SQRT2_OVER_4: () => CS,
 		"std.max": () => K,
 		"std.min": () => q,
-		"std.sign": () => lx,
+		"std.sign": () => ly,
 		"std.select": () => Q
 	}
-}) && e.f)({})), DM = z([
+}) && e.f)({})), LS = z([
 	P,
 	P,
 	P,
@@ -66566,7 +66764,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = V(e), a = Y(r), o = U(r), s = __tsover_sub(Z(__tsover_add(__tsover_mul(i, i), __tsover_mul(t, t))), n), c = H(__tsover_add(__tsover_mul(i, a), __tsover_mul(t, o)), 0, n), l = __tsover_sub(i, __tsover_mul(a, c)), u = __tsover_sub(t, __tsover_mul(o, c)), d = Z(__tsover_add(__tsover_mul(l, l), __tsover_mul(u, u)));
-	return K(s, __tsover_mul(d, lx(__tsover_sub(__tsover_mul(o, i), __tsover_mul(a, t)))));
+	return K(s, __tsover_mul(d, ly(__tsover_sub(__tsover_mul(o, i), __tsover_mul(a, t)))));
 }), {
 	v: 2,
 	name: void 0,
@@ -66766,9 +66964,9 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.clamp": () => H,
 		"std.max": () => K,
-		"std.sign": () => lx
+		"std.sign": () => ly
 	}
-}) && e.f)({})), OM = z([
+}) && e.f)({})), RS = z([
 	P,
 	P,
 	P,
@@ -67042,7 +67240,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.sqrt": () => Z,
 		"std.select": () => Q
 	}
-}) && e.f)({})), kM = z([
+}) && e.f)({})), zS = z([
 	P,
 	P,
 	P,
@@ -67051,7 +67249,7 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
 	let a = i, o = r, s = t < 0, c = Q(e, __tsover_mul(e, -1), s), l = Q(t, __tsover_mul(t, -1), s), u = __tsover_sub(c, a), d = __tsover_sub(l, o), f = __tsover_sub(u, H(u, __tsover_mul(n, -1), n)), p = __tsover_add(__tsover_mul(f, f), __tsover_mul(d, d)), m = __tsover_mul(d, -1), h = __tsover_sub(__tsover_mul(c, o), __tsover_mul(l, a)), g = h < 0, _ = Q(c, __tsover_mul(c, -1), g), v = Q(l, __tsover_mul(l, -1), g), y = __tsover_sub(_, n), b = __tsover_add(__tsover_mul(y, a), __tsover_mul(v, o)), x = K(__tsover_add(__tsover_mul(a, a), __tsover_mul(o, o)), 1e-4), S = H(__tsover_div(b, x), -1, 1), C = __tsover_sub(y, __tsover_mul(a, S)), w = __tsover_sub(v, __tsover_mul(o, S)), T = q(p, __tsover_add(__tsover_mul(C, C), __tsover_mul(w, w))), E = q(m, __tsover_sub(__tsover_mul(n, r), V(h)));
-	return __tsover_mul(Z(T), lx(__tsover_mul(E, -1)));
+	return __tsover_mul(Z(T), ly(__tsover_mul(E, -1)));
 }), {
 	v: 2,
 	name: void 0,
@@ -67483,16 +67681,16 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.min": () => q,
 		"std.abs": () => V,
 		"std.sqrt": () => Z,
-		"std.sign": () => lx
+		"std.sign": () => ly
 	}
-}) && e.f)({})), AM = z([
+}) && e.f)({})), BS = z([
 	F,
 	P,
 	F,
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = F(__tsover_mul(n.x, r), n.y), a = F(__tsover_mul(e.x, r), __tsover_sub(1, e.y)), o = __tsover_sub(i.x, a.x), s = __tsover_sub(i.y, a.y), c = __tsover_mul(t, mM), l = U(c), u = Y(c);
+	let i = F(__tsover_mul(n.x, r), n.y), a = F(__tsover_mul(e.x, r), __tsover_sub(1, e.y)), o = __tsover_sub(i.x, a.x), s = __tsover_sub(i.y, a.y), c = __tsover_mul(t, wS), l = U(c), u = Y(c);
 	return F(__tsover_add(__tsover_mul(o, l), __tsover_mul(s, u)), __tsover_sub(__tsover_mul(s, l), __tsover_mul(o, u)));
 }), {
 	v: 2,
@@ -67679,22 +67877,22 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 	},
 	externals: {
 		"d.vec2f": () => F,
-		DEG_TO_RAD: () => mM,
+		DEG_TO_RAD: () => wS,
 		"std.cos": () => U,
 		"std.sin": () => Y
 	}
-}) && e.f)({})), jM = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}) && e.f)({})), VS = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	overallMask: P,
 	strokeBlend: P
-}), "ShapeMask"), MM = z([
+}), "ShapeMask"), HS = z([
 	P,
 	P,
 	P,
 	P
-], jM)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
+], VS)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = n > 0, a = r >= 1.5, o = r >= .5, s = __tsover_mul(n, .5), c = __tsover_mul(n, -1), l = __tsover_mul(s, -1), u = Q(Q(P(0), l, o), c, a), d = Q(Q(n, s, o), P(0), a), f = __tsover_sub(1, X(__tsover_sub(d, t), d, e)), p = X(__tsover_sub(u, t), u, e);
-	return jM({
+	return VS({
 		overallMask: f,
 		strokeBlend: Q(P(0), p, i)
 	});
@@ -67911,24 +68109,24 @@ var dM = 3.141592653589793, fM = 6.283185307179586, pM = .35355339059327373, mM 
 		"std.select": () => Q,
 		"d.f32": () => P,
 		"std.smoothstep": () => X,
-		ShapeMask: () => jM
+		ShapeMask: () => VS
 	}
 }) && e.f)({}));
-function NM(e, t, n, r) {
-	let i = kk(oO[r] ?? aO, "mixColors", [
+function US(e, t, n, r) {
+	let i = R5(hx[r] ?? mx, "mixColors", [
 		t,
 		n,
 		e.member("strokeBlend")
 	]);
-	return Ak(i.member("rgb"), i.member("a").mul(e.member("overallMask")));
+	return z5(i.member("rgb"), i.member("a").mul(e.member("overallMask")));
 }
-async function PM(e, t) {
+async function WS(e, t) {
 	let n = await fetch(e, { mode: "cors" });
 	if (!n.ok) throw Error(`SDF fetch failed: HTTP ${n.status}`);
-	IM(await n.arrayBuffer(), t);
+	KS(await n.arrayBuffer(), t);
 }
-var FM = [524288, 1048576];
-function IM(e, t) {
+var GS = [524288, 1048576];
+function KS(e, t) {
 	let n = 262144;
 	if (e.byteLength === n * 2) {
 		let n = new Uint16Array(e), r = Math.min(n.length, t.length);
@@ -67938,25 +68136,25 @@ function IM(e, t) {
 		for (let e = 0; e < r; e++) t[e] = n[e];
 	} else throw Error(`SDF binary has unexpected size (${e.byteLength} bytes); expected ${n * 2} (compact) or ${n * 4} (legacy). The URL may point to a non-SDF file (e.g. the raw SVG).`);
 }
-function LM() {
-	return hj() ? 1024 : 2048;
+function qS() {
+	return T9() ? 1024 : 2048;
 }
-function RM(e) {
-	let t = JM(e.getCpuValue?.("shape"));
+function JS(e) {
+	let t = iC(e.getCpuValue?.("shape"));
 	return typeof t.svgUrl == "string" ? t.svgUrl : "";
 }
-function zM(e, t) {
-	let n = e.gpu?.root, r = RM(e);
+function YS(e, t) {
+	let n = e.gpu?.root, r = JS(e);
 	if (!n?.device || !r && !t) return null;
-	let i = uM(n, {
+	let i = bS(n, {
 		svgUrl: r,
 		sdfUrl: t
-	}, LM(), IM, 512, FM);
+	}, qS(), KS, 512, GS);
 	return e.onCleanup(() => i.destroy()), i.ready.then((e) => {
 		e !== "svg" && Od(`[SDF] Could not generate from the SVG; ${e === "bin" ? "using the .bin fallback" : "no field"}:`, r);
 	}), i;
 }
-function BM(e, t) {
+function XS(e, t) {
 	let n = e.gpu.root;
 	return {
 		texture: t.texture,
@@ -67968,15 +68166,15 @@ function BM(e, t) {
 		destroy: () => t.destroy()
 	};
 }
-function VM(e, t) {
-	let n = zM(e, t);
+function ZS(e, t) {
+	let n = YS(e, t);
 	if (n) return {
 		kitTexture: e.registerMediaTexture(() => n.texture),
-		texture: BM(e, n),
+		texture: XS(e, n),
 		getVersion: n.getVersion,
 		outline: n.outline
 	};
-	let r = 262144, i = new Float32Array(r).fill(.5), a = new Uint16Array(r), o = yj(.5);
+	let r = 262144, i = new Float32Array(r).fill(.5), a = new Uint16Array(r), o = k9(.5);
 	for (let e = 0; e < r; e++) a[e] = o;
 	let s = e.createDataTexture({
 		width: 512,
@@ -67987,8 +68185,8 @@ function VM(e, t) {
 	});
 	e.onCleanup(() => s.destroy());
 	let c = !1, l = 0;
-	return t && PM(t, i).then(() => {
-		for (let e = 0; e < r; e++) a[e] = yj(i[e]);
+	return t && WS(t, i).then(() => {
+		for (let e = 0; e < r; e++) a[e] = k9(i[e]);
 		c = !0;
 	}).catch((e) => Od("[SDF] Failed to load SDF texture:", e)), e.onBeforeRender(() => {
 		c && (c = !1, s.write(a), l++);
@@ -67998,17 +68196,17 @@ function VM(e, t) {
 		getVersion: () => l
 	};
 }
-function HM(e, t) {
-	let { kitTexture: n } = VM(e, t);
+function QS(e, t) {
+	let { kitTexture: n } = ZS(e, t);
 	return Object.assign((e) => n.sampleLevel(e), { kitTexture: n });
 }
-function UM(e, t) {
-	let n = zM(e, t);
+function $S(e, t) {
+	let n = YS(e, t);
 	if (n) {
 		let t = e.registerMediaTexture(() => n.texture);
 		return Object.assign((e) => t.sampleLevel(e), { kitTexture: t });
 	}
-	let r = 262144, i = new Float32Array(r).fill(.5), a = new Uint16Array(r * 4), o = yj(.5), s = yj(1);
+	let r = 262144, i = new Float32Array(r).fill(.5), a = new Uint16Array(r * 4), o = k9(.5), s = k9(1);
 	for (let e = 0; e < r; e++) a[e * 4] = o, a[e * 4 + 3] = s;
 	let c = e.createMediaTexture({
 		width: 512,
@@ -68023,10 +68221,10 @@ function UM(e, t) {
 	}, u = .01, d = u * 512, f = () => {
 		for (let e = 0; e < 512; e++) for (let t = 0; t < 512; t++) {
 			let n = e * 512 + t, r = i[n], o = (l(t + d, e) - r) / u, s = (l(t, e + d) - r) / u;
-			a[n * 4] = yj(r), a[n * 4 + 1] = yj(o), a[n * 4 + 2] = yj(s);
+			a[n * 4] = k9(r), a[n * 4 + 1] = k9(o), a[n * 4 + 2] = k9(s);
 		}
 	}, p = !1;
-	t && PM(t, i).then(() => {
+	t && WS(t, i).then(() => {
 		f(), p = !0;
 	}).catch((e) => Od("[SDF] Failed to load SDF texture:", e)), e.onBeforeRender(() => {
 		p && (p = !1, c.write(a));
@@ -68034,7 +68232,7 @@ function UM(e, t) {
 	let m = e.registerMediaTexture(() => c.texture);
 	return Object.assign((e) => m.sampleLevel(e), { kitTexture: m });
 }
-function WM(e) {
+function eC(e) {
 	return z([
 		F,
 		P,
@@ -68047,8 +68245,8 @@ function WM(e) {
 		P
 	], R)(/*#__PURE__*/ ((t) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(t.f = ((t, n, r, i, a, o, s, c, l) => {
 		"use gpu";
-		let u = __tsover_sub(t.x, .5), d = __tsover_sub(t.y, .5), f = __tsover_mul(o, mM), p = U(f), m = Y(f), h = __tsover_add(__tsover_mul(u, p), __tsover_mul(d, m)), g = __tsover_sub(__tsover_mul(d, p), __tsover_mul(u, m)), _ = P(0);
-		return _ = e === "polygonSDF" ? J(gM(h, g, n, r), hM(h, g, n), i) : e === "flowerSDF" ? _M(h, g, n, r, a) : e === "ringSDF" ? yM(h, g, n, a) : e === "crossSDF" ? bM(h, g, n, a, i) : e === "starSDF" ? vM(h, g, n, r, a) : e === "roundedRectSDF" ? xM(h, g, n, s, i) : e === "ellipseSDF" ? SM(h, g, n, s) : e === "vesicaSDF" ? CM(h, g, n, a) : e === "crescentSDF" ? wM(h, g, n, a, c) : e === "trapezoidSDF" ? TM(h, g, a, n, s) : e === "heartSDF" ? EM(h, g, n) : e === "arcSDF" ? DM(h, g, n, __tsover_mul(l, .008726646259971648)) : e === "teardropSDF" ? OM(h, g, n, s) : e === "parallelogramSDF" ? kM(h, g, n, s, c) : hM(h, g, n), R(_, 0, 0, 1);
+		let u = __tsover_sub(t.x, .5), d = __tsover_sub(t.y, .5), f = __tsover_mul(o, wS), p = U(f), m = Y(f), h = __tsover_add(__tsover_mul(u, p), __tsover_mul(d, m)), g = __tsover_sub(__tsover_mul(d, p), __tsover_mul(u, m)), _ = P(0);
+		return _ = e === "polygonSDF" ? J(ES(h, g, n, r), TS(h, g, n), i) : e === "flowerSDF" ? DS(h, g, n, r, a) : e === "ringSDF" ? kS(h, g, n, a) : e === "crossSDF" ? AS(h, g, n, a, i) : e === "starSDF" ? OS(h, g, n, r, a) : e === "roundedRectSDF" ? jS(h, g, n, s, i) : e === "ellipseSDF" ? MS(h, g, n, s) : e === "vesicaSDF" ? NS(h, g, n, a) : e === "crescentSDF" ? PS(h, g, n, a, c) : e === "trapezoidSDF" ? FS(h, g, a, n, s) : e === "heartSDF" ? IS(h, g, n) : e === "arcSDF" ? LS(h, g, n, __tsover_mul(l, .008726646259971648)) : e === "teardropSDF" ? RS(h, g, n, s) : e === "parallelogramSDF" ? zS(h, g, n, s, c) : TS(h, g, n), R(_, 0, 0, 1);
 	}), {
 		v: 2,
 		name: void 0,
@@ -68587,35 +68785,35 @@ function WM(e) {
 			]]
 		},
 		externals: {
-			DEG_TO_RAD: () => mM,
+			DEG_TO_RAD: () => wS,
 			"std.cos": () => U,
 			"std.sin": () => Y,
 			"d.f32": () => P,
 			shapeType: () => e,
 			"std.mix": () => J,
-			polygonSdf: () => gM,
-			circleSdf: () => hM,
-			flowerSdf: () => _M,
-			ringSdf: () => yM,
-			crossSdf: () => bM,
-			starSdf: () => vM,
-			roundedRectSdf: () => xM,
-			ellipseSdf: () => SM,
-			vesicaSdf: () => CM,
-			crescentSdf: () => wM,
-			trapezoidSdf: () => TM,
-			heartSdf: () => EM,
-			arcSdf: () => DM,
+			polygonSdf: () => ES,
+			circleSdf: () => TS,
+			flowerSdf: () => DS,
+			ringSdf: () => kS,
+			crossSdf: () => AS,
+			starSdf: () => OS,
+			roundedRectSdf: () => jS,
+			ellipseSdf: () => MS,
+			vesicaSdf: () => NS,
+			crescentSdf: () => PS,
+			trapezoidSdf: () => FS,
+			heartSdf: () => IS,
+			arcSdf: () => LS,
 			APERTURE_TO_HALFANGLE: () => .008726646259971648,
-			teardropSdf: () => OM,
-			parallelogramSdf: () => kM,
+			teardropSdf: () => RS,
+			parallelogramSdf: () => zS,
 			"d.vec4f": () => R
 		}
 	}) && t.f)({})).$name(`analyticSdf_${e}`);
 }
-function GM(e, t, n = "none") {
-	let r = t.radius ?? Ok(0), i = t.sides ?? Ok(0), a = t.rounding ?? Ok(0), o = t.innerRatio ?? Ok(0), s = t.rotation ?? Ok(0), c = t.height ?? Ok(0), l = t.offset ?? Ok(0), u = t.aperture ?? Ok(0), d = WM(e);
-	return (t) => kk(d, `analyticSdf_${e}`, [
+function tC(e, t, n = "none") {
+	let r = t.radius ?? L5(0), i = t.sides ?? L5(0), a = t.rounding ?? L5(0), o = t.innerRatio ?? L5(0), s = t.rotation ?? L5(0), c = t.height ?? L5(0), l = t.offset ?? L5(0), u = t.aperture ?? L5(0), d = eC(e);
+	return (t) => R5(d, `analyticSdf_${e}`, [
 		t,
 		r,
 		i,
@@ -68627,7 +68825,7 @@ function GM(e, t, n = "none") {
 		u
 	]);
 }
-var KM = {
+var nC = {
 	_saRadius: {
 		schema: P,
 		initial: .35
@@ -68661,7 +68859,7 @@ var KM = {
 		initial: 270
 	}
 };
-function qM(e) {
+function rC(e) {
 	let t = (e, t) => typeof e == "number" ? e : t;
 	return {
 		radius: t(e.radius, t(e.width, t(e.bottomWidth, .35))),
@@ -68674,7 +68872,7 @@ function qM(e) {
 		aperture: t(e.aperture, 270)
 	};
 }
-function JM(e) {
+function iC(e) {
 	if (e && typeof e == "object") return e;
 	if (typeof e == "string") try {
 		return JSON.parse(e);
@@ -68683,9 +68881,9 @@ function JM(e) {
 	}
 	return {};
 }
-function YM(e, t) {
-	let n = "", r = JM(t()), i = () => {
-		let t = qM(r);
+function aC(e, t) {
+	let n = "", r = iC(t()), i = () => {
+		let t = rC(r);
 		e.setExtraField("_saRadius", t.radius), e.setExtraField("_saSides", t.sides), e.setExtraField("_saRounding", t.rounding), e.setExtraField("_saInnerRatio", t.innerRatio), e.setExtraField("_saRotation", t.rotation), e.setExtraField("_saHeight", t.height), e.setExtraField("_saOffset", t.offset), e.setExtraField("_saAperture", t.aperture);
 	};
 	e.onBeforeRender(() => {
@@ -68713,55 +68911,55 @@ function YM(e, t) {
 		aperture: a._saAperture
 	};
 }
-var XM = 512;
-function ZM(e, t, n, r, i) {
+var oC = 512;
+function sC(e, t, n, r, i) {
 	let a = i / 2;
 	return {
 		hwf: Math.max(a - e, t + 1 - a) / i,
 		hhf: Math.max(a - n, r + 1 - a) / i
 	};
 }
-var QM = {}, $M = /* @__PURE__ */ new Set(), eN = {};
-function tN(e, t) {
-	return e ? e in QM ? QM[e] : (t && (eN[e] ??= []).push(t), $M.has(e) || ($M.add(e), iN(e)), null) : null;
+var cC = {}, lC = /* @__PURE__ */ new Set(), uC = {};
+function dC(e, t) {
+	return e ? e in cC ? cC[e] : (t && (uC[e] ??= []).push(t), lC.has(e) || (lC.add(e), mC(e)), null) : null;
 }
-var nN = .05;
-async function rN(e) {
+var fC = .05;
+async function pC(e) {
 	if (typeof Image > "u") return null;
 	let t = URL.createObjectURL(e);
 	try {
 		let e = await new Promise((e, n) => {
 			let r = new Image();
 			r.onload = () => e(r), r.onerror = () => n(/* @__PURE__ */ Error("SVG failed to decode")), r.src = t;
-		}), n = XM, r = (typeof OffscreenCanvas < "u" ? new OffscreenCanvas(n, n) : Object.assign(document.createElement("canvas"), {
+		}), n = oC, r = (typeof OffscreenCanvas < "u" ? new OffscreenCanvas(n, n) : Object.assign(document.createElement("canvas"), {
 			width: n,
 			height: n
 		})).getContext("2d", { willReadFrequently: !0 });
 		if (!r) return null;
-		let i = n * (1 - 2 * nN), a = e.naturalWidth || n, o = e.naturalHeight || n, s = i / Math.max(a, o);
+		let i = n * (1 - 2 * fC), a = e.naturalWidth || n, o = e.naturalHeight || n, s = i / Math.max(a, o);
 		r.drawImage(e, (n - a * s) / 2, (n - o * s) / 2, a * s, o * s);
 		let c = r.getImageData(0, 0, n, n).data, l = n, u = n, d = -1, f = -1;
 		for (let e = 0; e < n; e++) for (let t = 0; t < n; t++) c[(e * n + t) * 4 + 3] >= 128 && (t < l && (l = t), t > d && (d = t), e < u && (u = e), e > f && (f = e));
-		return d < 0 ? null : ZM(l, d, u, f, n);
+		return d < 0 ? null : sC(l, d, u, f, n);
 	} finally {
 		URL.revokeObjectURL(t);
 	}
 }
-async function iN(e) {
+async function mC(e) {
 	try {
 		let t = await fetch(e, { mode: "cors" });
 		if (!t.ok) {
-			QM[e] = null;
+			cC[e] = null;
 			return;
 		}
-		let n = await t.blob(), r = [XM * XM * 2, XM * XM * 4];
+		let n = await t.blob(), r = [oC * oC * 2, oC * oC * 4];
 		if (n.type.includes("svg") || !r.includes(n.size) && (await n.slice(0, 512).text()).replace(/^\uFEFF/, "").trimStart().startsWith("<")) {
-			QM[e] = await rN(n.type.includes("svg") ? n : new Blob([n], { type: "image/svg+xml" }));
+			cC[e] = await pC(n.type.includes("svg") ? n : new Blob([n], { type: "image/svg+xml" }));
 			return;
 		}
-		let i = await n.arrayBuffer(), a = XM * XM;
+		let i = await n.arrayBuffer(), a = oC * oC;
 		if (i.byteLength !== a * 2 && i.byteLength !== a * 4) {
-			QM[e] = null;
+			cC[e] = null;
 			return;
 		}
 		let o = i.byteLength === a * 2 ? (() => {
@@ -68770,60 +68968,60 @@ async function iN(e) {
 		})() : (() => {
 			let e = new Float32Array(i);
 			return (t) => e[t];
-		})(), s = XM, c = XM, l = -1, u = -1;
-		for (let e = 0; e < XM; e++) {
-			let t = e * XM;
-			for (let n = 0; n < XM; n++) o(t + n) < 0 && (n < s && (s = n), n > l && (l = n), e < c && (c = e), e > u && (u = e));
+		})(), s = oC, c = oC, l = -1, u = -1;
+		for (let e = 0; e < oC; e++) {
+			let t = e * oC;
+			for (let n = 0; n < oC; n++) o(t + n) < 0 && (n < s && (s = n), n > l && (l = n), e < c && (c = e), e > u && (u = e));
 		}
-		QM[e] = l < 0 ? null : ZM(s, l, c, u, XM);
+		cC[e] = l < 0 ? null : sC(s, l, c, u, oC);
 	} catch {
-		QM[e] = null;
+		cC[e] = null;
 	} finally {
-		$M.delete(e);
-		let t = eN[e];
+		lC.delete(e);
+		let t = uC[e];
 		if (t) {
-			delete eN[e];
+			delete uC[e];
 			for (let e of t) e();
 		}
 	}
 }
-function aN(e) {
-	return !!e && e in QM;
+function hC(e) {
+	return !!e && e in cC;
 }
-var oN = 1 / 60;
-function sN(e, t, n, r, i, a) {
+var gC = 1 / 60;
+function _C(e, t, n, r, i, a) {
 	if (r === 0 && i === 0) return [n, 0];
-	let o = 200 * .01 ** r, s = 2 * Math.sqrt(o) * (1 - i * .85), c = a > oN ? Math.ceil(a / oN) : 1, l = a / c, u = e, d = t;
+	let o = 200 * .01 ** r, s = 2 * Math.sqrt(o) * (1 - i * .85), c = a > gC ? Math.ceil(a / gC) : 1, l = a / c, u = e, d = t;
 	for (let e = 0; e < c; e++) {
 		let e = o * (n - u);
 		d += (e - s * d) * l, u += d * l;
 	}
 	return [u, d];
 }
-function cN(e) {
+function vC(e) {
 	let t = 7.5625, n = 2.75;
 	return e < 1 / n ? t * e * e : e < 2 / n ? (e -= 1.5 / n, t * e * e + .75) : e < 2.5 / n ? (e -= 2.25 / n, t * e * e + .9375) : (e -= 2.625 / n, t * e * e + .984375);
 }
-function lN(e, t) {
+function yC(e, t) {
 	switch (t) {
 		case "linear": return e;
 		case "quad": return e < .5 ? 2 * e * e : 1 - (-2 * e + 2) ** 2 / 2;
 		case "expo": return e === 0 ? 0 : e === 1 ? 1 : e < .5 ? 2 ** (20 * e - 10) / 2 : (2 - 2 ** (-20 * e + 10)) / 2;
-		case "bounce": return cN(e);
+		case "bounce": return vC(e);
 		default: return (1 - Math.cos(Math.PI * e)) / 2;
 	}
 }
-function uN(e, t, n) {
+function bC(e, t, n) {
 	let r = n.pixelRatio || 1, i = Math.max(1, Math.floor(n.maxTextureDim / r) - 1), a = Math.min(e, n.viewportWidth, i), o = Math.min(t, n.viewportHeight, i), s = Math.min(a / e, o / t, 1);
 	return {
 		width: Math.max(1, Math.round(e * s)),
 		height: Math.max(1, Math.round(t * s))
 	};
 }
-function dN(e, t, n, r) {
+function xC(e, t, n, r) {
 	return e == null ? t + n : (r - e) / 1e3;
 }
-function fN(e, t) {
+function SC(e, t) {
 	let { lastRenderTime: n, isVisible: r, forceFullFrameRate: i, minInterval: a = 0 } = t, o = n > 0 ? (e - n) / 1e3 : .016;
 	if (n > 0) {
 		let t = e - n;
@@ -68837,7 +69035,7 @@ function fN(e, t) {
 		deltaTime: Math.min(o, .1)
 	};
 }
-async function pN(e) {
+async function CC(e) {
 	try {
 		let t = e.device?.queue;
 		if (t && typeof t.onSubmittedWorkDone == "function") {
@@ -68847,10 +69045,10 @@ async function pN(e) {
 	} catch {}
 	await new Promise((e) => setTimeout(e, 16));
 }
-function mN(e) {
+function wC(e) {
 	e.updateDrivers(), e.ensureComposition() && (e.beforeRender(), e.flush(), e.render() !== !1 && e.markReady(), e.afterRender());
 }
-function hN(e) {
+function TC(e) {
 	let t = null, n = (e) => typeof requestAnimationFrame == "function" ? requestAnimationFrame(e) : setTimeout(() => e(performance.now()), 16), r = (e) => {
 		typeof cancelAnimationFrame == "function" ? cancelAnimationFrame(e) : clearTimeout(e);
 	}, i = (r) => {
@@ -68868,34 +69066,34 @@ function hN(e) {
 		}
 	};
 }
-function gN(e) {
+function EC(e) {
 	return e === "mesh3D";
 }
-var _N = {
+var DC = {
 	size: .42,
 	rotX: 0,
 	rotY: 0,
 	rotZ: 0
-}, vN = /* @__PURE__ */ new Map();
-function yN(e) {
+}, OC = /* @__PURE__ */ new Map();
+function kC(e) {
 	if (e && typeof e == "object") return e;
 	if (typeof e != "string" || !e) return {};
-	let t = vN.get(e);
+	let t = OC.get(e);
 	if (!t) {
 		try {
 			t = JSON.parse(e);
 		} catch {
 			t = {};
 		}
-		vN.size >= 64 && vN.clear(), vN.set(e, t);
+		OC.size >= 64 && OC.clear(), OC.set(e, t);
 	}
 	return t;
 }
-function bN(e) {
-	let t = yN(e).meshUrl;
+function AC(e) {
+	let t = kC(e).meshUrl;
 	return typeof t == "string" ? t : "";
 }
-var xN = [
+var jC = [
 	"sphere3D",
 	"cube3D",
 	"torus3D",
@@ -68917,35 +69115,35 @@ var xN = [
 	"blob3D",
 	"gyroscope3D"
 ];
-function SN(e) {
-	return xN.includes(e);
+function MC(e) {
+	return jC.includes(e);
 }
-function CN(e) {
+function NC(e) {
 	return e === "svgExtrude3D";
 }
-var wN = {
+var PC = {
 	depth: .12,
 	bevel: .02,
 	rotX: 15,
 	rotY: 30,
 	rotZ: 0
-}, TN = (e) => {
+}, FC = (e) => {
 	let t = 7.5625, n = 2.75;
 	return e < 1 / n ? t * e * e : e < 2 / n ? (e -= 1.5 / n, t * e * e + .75) : e < 2.5 / n ? (e -= 2.25 / n, t * e * e + .9375) : (e -= 2.625 / n, t * e * e + .984375);
-}, EN = (e, t) => {
+}, IC = (e, t) => {
 	switch (t) {
 		case "linear": return e;
 		case "quad": return e < .5 ? 2 * e * e : 1 - (-2 * e + 2) ** 2 / 2;
 		case "expo": return e === 0 ? 0 : e === 1 ? 1 : e < .5 ? 2 ** (20 * e - 10) / 2 : (2 - 2 ** (-20 * e + 10)) / 2;
-		case "bounce": return TN(e);
+		case "bounce": return FC(e);
 		default: return (1 - Math.cos(Math.PI * e)) / 2;
 	}
 };
-function DN(e, t, n, r) {
+function LC(e, t, n, r) {
 	if (typeof e == "number") return e;
 	if (e && typeof e == "object") {
 		if (e.type === "auto-animate") {
-			let r = (n.elapsed * (e.speed ?? 1) * .2 % 1 + 1) % 1, i = EN(e.mode === "loop" ? r : r < .5 ? r * 2 : (1 - r) * 2, e.easing ?? e.waveform ?? "sine"), a = typeof e.outputMin == "number" ? e.outputMin : t;
+			let r = (n.elapsed * (e.speed ?? 1) * .2 % 1 + 1) % 1, i = IC(e.mode === "loop" ? r : r < .5 ? r * 2 : (1 - r) * 2, e.easing ?? e.waveform ?? "sine"), a = typeof e.outputMin == "number" ? e.outputMin : t;
 			return a + i * ((typeof e.outputMax == "number" ? e.outputMax : t) - a);
 		}
 		if (e.type === "mouse") {
@@ -68954,15 +69152,15 @@ function DN(e, t, n, r) {
 				current: i,
 				velocity: 0
 			}, n.springs.set(r, a));
-			let [o, s] = sN(a.current, a.velocity, i, e.smoothing ?? 0, e.momentum ?? 0, n.deltaTime);
+			let [o, s] = _C(a.current, a.velocity, i, e.smoothing ?? 0, e.momentum ?? 0, n.deltaTime);
 			a.current = o, a.velocity = s;
-			let c = Math.max(.001, o), l = typeof e.outputMin == "number" ? e.outputMin : t, u = typeof e.outputMax == "number" ? e.outputMax : t;
+			let c = Math.min(Math.max(.001, o), 1), l = typeof e.outputMin == "number" ? e.outputMin : t, u = typeof e.outputMax == "number" ? e.outputMax : t;
 			return l + c ** +(2 ** (-(e.curve ?? 0) * 2)) * (u - l);
 		}
 	}
 	return t;
 }
-function ON(e, t) {
+function RC(e, t) {
 	if (typeof e == "number") return e;
 	if (e && typeof e == "object" && (e.type === "auto-animate" || e.type === "mouse")) {
 		let n = typeof e.outputMin == "number" ? e.outputMin : t, r = typeof e.outputMax == "number" ? e.outputMax : t;
@@ -68970,7 +69168,7 @@ function ON(e, t) {
 	}
 	return t;
 }
-var kN = {
+var zC = {
 	sphere3D: {
 		radius: .35,
 		rotX: 0,
@@ -69131,8 +69329,8 @@ var kN = {
 		rotZ: 0
 	}
 };
-function AN(e) {
-	let t = kN[e.type] ?? {}, n = (n, r = .3) => ON(e[n], t[n] ?? r);
+function BC(e) {
+	let t = zC[e.type] ?? {}, n = (n, r = .3) => RC(e[n], t[n] ?? r);
 	switch (e.type) {
 		case "cube3D": return Math.hypot(n("sizeX"), n("sizeY"), n("sizeZ")) + n("rounding", 0);
 		case "torus3D": return n("radius") + n("tube");
@@ -69155,32 +69353,32 @@ function AN(e) {
 		default: return n("radius", .35);
 	}
 }
-var jN = /* @__PURE__ */ new Map();
-function MN(e) {
+var VC = /* @__PURE__ */ new Map();
+function HC(e) {
 	if (e && typeof e == "object") return e;
 	if (typeof e != "string" || !e) return {};
-	let t = jN.get(e);
+	let t = VC.get(e);
 	if (!t) {
 		try {
 			t = JSON.parse(e);
 		} catch {
 			t = {};
 		}
-		jN.size >= 64 && jN.clear(), jN.set(e, t);
+		VC.size >= 64 && VC.clear(), VC.set(e, t);
 	}
 	return t;
 }
-function NN(e) {
-	let t = MN(e).svgUrl;
+function UC(e) {
+	let t = HC(e).svgUrl;
 	return typeof t == "string" ? t : "";
 }
-function PN(e, t) {
-	return typeof e == "string" && e !== "" || NN(t) !== "";
+function WC(e, t) {
+	return typeof e == "string" && e !== "" || UC(t) !== "";
 }
-function FN(e, t) {
-	return typeof e == "string" && e || NN(t);
+function GC(e, t) {
+	return typeof e == "string" && e || UC(t);
 }
-var IN = {
+var KC = {
 	propBindings: {
 		x: {
 			prop: "center",
@@ -69196,7 +69394,7 @@ var IN = {
 		}
 	},
 	computeBounds(e, t, n) {
-		let r = e.scale ?? 1, i = typeof e.center?.x == "number" ? e.center.x : .5, a = typeof e.center?.y == "number" ? e.center.y : .5, { hwf: o, hhf: s } = BN(e), c = r * n;
+		let r = e.scale ?? 1, i = typeof e.center?.x == "number" ? e.center.x : .5, a = typeof e.center?.y == "number" ? e.center.y : .5, { hwf: o, hhf: s } = XC(e), c = r * n;
 		return {
 			centerXPx: i * t,
 			centerYPx: a * n,
@@ -69213,7 +69411,7 @@ var IN = {
 			},
 			x: e.centerXPx / n,
 			y: e.centerYPx / r
-		}, a = t.scale ?? 1, o = zN(t) ? RN(t.shape) : null;
+		}, a = t.scale ?? 1, o = YC(t) ? JC(t.shape) : null;
 		if (o && a > 0) return {
 			center: i,
 			rotation: e.rotationDeg,
@@ -69223,41 +69421,41 @@ var IN = {
 				height: Math.max(.001, e.heightPx / (2 * a * r))
 			})
 		};
-		let { hwf: s } = BN(t);
+		let { hwf: s } = XC(t);
 		return {
 			center: i,
 			scale: s > 0 ? Math.max(.01, e.widthPx / (2 * s * r)) : .01,
 			rotation: e.rotationDeg
 		};
 	}
-}, LN = /* @__PURE__ */ new Map();
-function RN(e) {
+}, qC = /* @__PURE__ */ new Map();
+function JC(e) {
 	if (typeof e != "string") return e ?? null;
-	if (LN.has(e)) return LN.get(e);
+	if (qC.has(e)) return qC.get(e);
 	let t = null;
 	try {
 		t = JSON.parse(e);
 	} catch {
 		t = null;
 	}
-	return LN.size >= 64 && LN.clear(), LN.set(e, t), t;
+	return qC.size >= 64 && qC.clear(), qC.set(e, t), t;
 }
-function zN(e) {
-	if (PN(e.shapeSdfUrl, e.shape)) return !1;
-	let t = RN(e.shape)?.type;
+function YC(e) {
+	if (WC(e.shapeSdfUrl, e.shape)) return !1;
+	let t = JC(e.shape)?.type;
 	return t === "roundedRectSDF" || t === "ellipseSDF";
 }
-function BN(e) {
-	if (PN(e.shapeSdfUrl, e.shape)) {
-		let t = e._shapeBounds ?? tN(FN(e.shapeSdfUrl, e.shape)), n = t && typeof t.hwf == "number" && typeof t.hhf == "number" ? {
+function XC(e) {
+	if (WC(e.shapeSdfUrl, e.shape)) {
+		let t = e._shapeBounds ?? dC(GC(e.shapeSdfUrl, e.shape)), n = t && typeof t.hwf == "number" && typeof t.hhf == "number" ? {
 			hwf: t.hwf,
 			hhf: t.hhf
 		} : {
 			hwf: .5,
 			hhf: .5
 		}, r = e.shapeType;
-		if (typeof r == "string" && CN(r)) {
-			let t = RN(e.shape) ?? {}, r = (e) => ON(t[e], wN[e] ?? 0), i = Math.hypot(n.hwf, n.hhf, r("depth") * .5) + r("bevel") + .02;
+		if (typeof r == "string" && NC(r)) {
+			let t = JC(e.shape) ?? {}, r = (e) => RC(t[e], PC[e] ?? 0), i = Math.hypot(n.hwf, n.hhf, r("depth") * .5) + r("bevel") + .02;
 			return {
 				hwf: i,
 				hhf: i
@@ -69265,20 +69463,20 @@ function BN(e) {
 		}
 		return n;
 	}
-	let t = RN(e.shape);
+	let t = JC(e.shape);
 	if (!t || typeof t != "object") return {
 		hwf: .5,
 		hhf: .5
 	};
-	if (gN(t.type)) {
-		let e = Math.min(1, ON(t.size, _N.size)) + .02;
+	if (EC(t.type)) {
+		let e = Math.min(1, RC(t.size, DC.size)) + .02;
 		return {
 			hwf: e,
 			hhf: e
 		};
 	}
-	if (typeof t.type == "string" && SN(t.type)) {
-		let e = AN(t);
+	if (typeof t.type == "string" && MC(t.type)) {
+		let e = BC(t);
 		return {
 			hwf: e,
 			hhf: e
@@ -69329,7 +69527,7 @@ function BN(e) {
 		};
 	}
 }
-function VN(e, t) {
+function ZC(e, t) {
 	if (e) return e;
 	let n = t;
 	if (typeof t == "string") try {
@@ -69343,20 +69541,20 @@ function VN(e, t) {
 	}
 	return "circleSDF";
 }
-var HN = 2e6, UN = HN * 3, WN = UN;
-function GN(e, t) {
+var QC = 2e6, $C = QC * 3, ew = $C;
+function tw(e, t) {
 	return t === 4 ? Math.floor(e / 3) : Math.max(0, e - 2);
 }
-var KN = class extends Error {
+var nw = class extends Error {
 	code;
 	constructor(e, t) {
 		super(e), this.code = t, this.name = "MeshParseError";
 	}
-}, qN = () => new KN(`This model has more than ${HN.toLocaleString("en-US")} triangles. Simplify it and try again.`, "TOO_MANY_TRIANGLES"), JN = () => new KN(`This model has more than ${UN.toLocaleString("en-US")} vertices. Simplify it and try again.`, "TOO_MANY_VERTICES"), YN = 1179937895, XN = 1313821514, ZN = 5130562, QN = {
+}, rw = () => new nw(`This model has more than ${QC.toLocaleString("en-US")} triangles. Simplify it and try again.`, "TOO_MANY_TRIANGLES"), iw = () => new nw(`This model has more than ${$C.toLocaleString("en-US")} vertices. Simplify it and try again.`, "TOO_MANY_VERTICES"), aw = 0x46546c67, ow = 0x4e4f534a, sw = 5130562, cw = {
 	KHR_draco_mesh_compression: "Draco",
 	EXT_meshopt_compression: "meshopt",
 	KHR_meshopt_compression: "meshopt"
-}, $N = {
+}, lw = {
 	SCALAR: 1,
 	VEC2: 2,
 	VEC3: 3,
@@ -69364,7 +69562,7 @@ var KN = class extends Error {
 	MAT2: 4,
 	MAT3: 9,
 	MAT4: 16
-}, eP = {
+}, uw = {
 	5120: 1,
 	5121: 1,
 	5122: 2,
@@ -69372,17 +69570,17 @@ var KN = class extends Error {
 	5125: 4,
 	5126: 4
 };
-function tP(e) {
-	return e.byteLength >= 12 && new DataView(e).getUint32(0, !0) === YN;
+function dw(e) {
+	return e.byteLength >= 12 && new DataView(e).getUint32(0, !0) === aw;
 }
-function nP(e) {
+function fw(e) {
 	let t = e.indexOf(",");
-	if (!e.startsWith("data:") || t < 0 || !e.slice(0, t).endsWith(";base64")) throw new KN("This model keeps its geometry in a separate file. Export it as a single .glb.", "EXTERNAL_BUFFER");
+	if (!e.startsWith("data:") || t < 0 || !e.slice(0, t).endsWith(";base64")) throw new nw("This model keeps its geometry in a separate file. Export it as a single .glb.", "EXTERNAL_BUFFER");
 	let n = atob(e.slice(t + 1)), r = new Uint8Array(n.length);
 	for (let e = 0; e < n.length; e++) r[e] = n.charCodeAt(e);
 	return r;
 }
-function rP(e, t, n, r) {
+function pw(e, t, n, r) {
 	switch (n) {
 		case 5126: return e.getFloat32(t, !0);
 		case 5120: {
@@ -69402,116 +69600,116 @@ function rP(e, t, n, r) {
 			return r ? n / 65535 : n;
 		}
 		case 5125: return e.getUint32(t, !0);
-		default: throw new KN(`Unknown accessor component type ${n}.`, "MALFORMED");
+		default: throw new nw(`Unknown accessor component type ${n}.`, "MALFORMED");
 	}
 }
-function iP(e) {
-	if (!tP(e)) throw new KN("Not a GLB file. Export the model as binary glTF (.glb).", "NOT_GLB");
+function mw(e) {
+	if (!dw(e)) throw new nw("Not a GLB file. Export the model as binary glTF (.glb).", "NOT_GLB");
 	let t = new DataView(e), n = t.getUint32(4, !0);
-	if (n !== 2) throw new KN(`GLB version ${n} isn't supported. Export as glTF 2.0.`, "UNSUPPORTED_VERSION");
+	if (n !== 2) throw new nw(`GLB version ${n} isn't supported. Export as glTF 2.0.`, "UNSUPPORTED_VERSION");
 	let r = Math.min(t.getUint32(8, !0), e.byteLength), i = null, a = null, o = 12;
 	for (; o + 8 <= r;) {
 		let n = t.getUint32(o, !0), s = t.getUint32(o + 4, !0), c = o + 8;
-		if (c + n > r) throw new KN("The GLB file is truncated.", "MALFORMED");
-		if (s === XN && !i) try {
+		if (c + n > r) throw new nw("The GLB file is truncated.", "MALFORMED");
+		if (s === ow && !i) try {
 			i = JSON.parse(new TextDecoder().decode(new Uint8Array(e, c, n)));
 		} catch {
-			throw new KN("The GLB file has an unreadable header.", "MALFORMED");
+			throw new nw("The GLB file has an unreadable header.", "MALFORMED");
 		}
-		else s === ZN && !a && (a = new Uint8Array(e, c, n));
+		else s === sw && !a && (a = new Uint8Array(e, c, n));
 		o = c + n + (4 - n % 4) % 4;
 	}
-	if (!i) throw new KN("The GLB file has no glTF header.", "MALFORMED");
+	if (!i) throw new nw("The GLB file has no glTF header.", "MALFORMED");
 	let s = i;
 	for (let e of [...s.extensionsRequired ?? [], ...s.extensionsUsed ?? []]) {
-		let t = QN[e];
-		if (t) throw new KN(`This model uses ${t} compression, which isn't supported. Export it again without mesh compression.`, "COMPRESSED");
+		let t = cw[e];
+		if (t) throw new nw(`This model uses ${t} compression, which isn't supported. Export it again without mesh compression.`, "COMPRESSED");
 	}
 	let c = (s.buffers ?? []).map((e, t) => {
 		if (e.uri === void 0) {
-			if (t !== 0 || !a) throw new KN("The GLB file is missing its binary data.", "MALFORMED");
+			if (t !== 0 || !a) throw new nw("The GLB file is missing its binary data.", "MALFORMED");
 			return a;
 		}
-		return nP(e.uri);
+		return fw(e.uri);
 	}), l = (e) => {
 		let t = s.bufferViews?.[e];
-		if (!t) throw new KN(`Missing buffer view ${e}.`, "MALFORMED");
+		if (!t) throw new nw(`Missing buffer view ${e}.`, "MALFORMED");
 		let n = c[t.buffer];
-		if (!n) throw new KN(`Missing buffer ${t.buffer}.`, "MALFORMED");
+		if (!n) throw new nw(`Missing buffer ${t.buffer}.`, "MALFORMED");
 		let r = t.byteOffset ?? 0;
-		if (r + t.byteLength > n.byteLength) throw new KN("A buffer view runs past its buffer.", "MALFORMED");
+		if (r + t.byteLength > n.byteLength) throw new nw("A buffer view runs past its buffer.", "MALFORMED");
 		return {
 			bytes: n.subarray(r, r + t.byteLength),
 			stride: t.byteStride ?? 0
 		};
 	}, u = (e) => {
-		if (e.bufferView === void 0 && e.count > WN) throw qN();
+		if (e.bufferView === void 0 && e.count > ew) throw rw();
 	}, d = (e, t, n) => {
 		let r = e.sparse;
 		if (!r || !(r.count > 0)) return;
 		let i = r.indices.componentType;
-		if (i !== 5121 && i !== 5123 && i !== 5125) throw new KN("Unsupported sparse index type.", "MALFORMED");
-		let a = l(r.indices.bufferView), o = l(r.values.bufferView), s = eP[i], c = r.indices.byteOffset ?? 0, u = r.values.byteOffset ?? 0;
-		if (c + r.count * s > a.bytes.byteLength || u + r.count * t > o.bytes.byteLength) throw new KN("A sparse accessor runs past its buffer view.", "MALFORMED");
+		if (i !== 5121 && i !== 5123 && i !== 5125) throw new nw("Unsupported sparse index type.", "MALFORMED");
+		let a = l(r.indices.bufferView), o = l(r.values.bufferView), s = uw[i], c = r.indices.byteOffset ?? 0, u = r.values.byteOffset ?? 0;
+		if (c + r.count * s > a.bytes.byteLength || u + r.count * t > o.bytes.byteLength) throw new nw("A sparse accessor runs past its buffer view.", "MALFORMED");
 		let d = new DataView(a.bytes.buffer, a.bytes.byteOffset, a.bytes.byteLength), f = new DataView(o.bytes.buffer, o.bytes.byteOffset, o.bytes.byteLength);
 		for (let a = 0; a < r.count; a++) {
-			let r = rP(d, c + a * s, i, !1);
-			if (r >= e.count) throw new KN("A sparse accessor points past its elements.", "MALFORMED");
+			let r = pw(d, c + a * s, i, !1);
+			if (r >= e.count) throw new nw("A sparse accessor points past its elements.", "MALFORMED");
 			n(r, f, u + a * t);
 		}
 	}, f = (e) => {
 		let t = s.accessors?.[e];
-		if (!t) throw new KN(`Missing accessor ${e}.`, "MALFORMED");
-		let n = $N[t.type], r = eP[t.componentType];
-		if (!n || !r) throw new KN(`Unsupported accessor type ${t.type}.`, "MALFORMED");
+		if (!t) throw new nw(`Missing accessor ${e}.`, "MALFORMED");
+		let n = lw[t.type], r = uw[t.componentType];
+		if (!n || !r) throw new nw(`Unsupported accessor type ${t.type}.`, "MALFORMED");
 		u(t);
 		let i = new Float32Array(t.count * n), a = t.normalized === !0;
 		if (t.bufferView !== void 0) {
 			let { bytes: e, stride: o } = l(t.bufferView), s = n * r, c = o || s, u = t.byteOffset ?? 0;
-			if (t.count > 0 && u + c * (t.count - 1) + s > e.byteLength) throw new KN("An accessor runs past its buffer view.", "MALFORMED");
+			if (t.count > 0 && u + c * (t.count - 1) + s > e.byteLength) throw new nw("An accessor runs past its buffer view.", "MALFORMED");
 			let d = e.byteOffset + u;
 			if (t.componentType === 5126 && c === s && d % 4 == 0) i.set(new Float32Array(e.buffer, d, t.count * n));
 			else {
 				let o = new DataView(e.buffer, e.byteOffset, e.byteLength);
 				for (let e = 0; e < t.count; e++) {
 					let s = u + e * c;
-					for (let c = 0; c < n; c++) i[e * n + c] = rP(o, s + c * r, t.componentType, a);
+					for (let c = 0; c < n; c++) i[e * n + c] = pw(o, s + c * r, t.componentType, a);
 				}
 			}
 		}
 		return d(t, n * r, (e, o, s) => {
-			for (let c = 0; c < n; c++) i[e * n + c] = rP(o, s + c * r, t.componentType, a);
+			for (let c = 0; c < n; c++) i[e * n + c] = pw(o, s + c * r, t.componentType, a);
 		}), {
 			data: i,
 			size: n
 		};
 	}, p = (e) => {
 		let t = s.accessors?.[e];
-		if (!t || t.bufferView === void 0 && !(t.sparse && t.sparse.count > 0)) throw new KN(`Missing index accessor ${e}.`, "MALFORMED");
-		let n = eP[t.componentType];
-		if (t.componentType !== 5121 && t.componentType !== 5123 && t.componentType !== 5125) throw new KN("Unsupported index type.", "MALFORMED");
+		if (!t || t.bufferView === void 0 && !(t.sparse && t.sparse.count > 0)) throw new nw(`Missing index accessor ${e}.`, "MALFORMED");
+		let n = uw[t.componentType];
+		if (t.componentType !== 5121 && t.componentType !== 5123 && t.componentType !== 5125) throw new nw("Unsupported index type.", "MALFORMED");
 		u(t);
 		let r = new Uint32Array(t.count);
 		if (t.bufferView !== void 0) {
 			let { bytes: e, stride: i } = l(t.bufferView), a = i || n, o = t.byteOffset ?? 0;
-			if (t.count > 0 && o + a * (t.count - 1) + n > e.byteLength) throw new KN("An index accessor runs past its buffer view.", "MALFORMED");
+			if (t.count > 0 && o + a * (t.count - 1) + n > e.byteLength) throw new nw("An index accessor runs past its buffer view.", "MALFORMED");
 			let s = new DataView(e.buffer, e.byteOffset, e.byteLength);
-			for (let e = 0; e < t.count; e++) r[e] = rP(s, o + e * a, t.componentType, !1);
+			for (let e = 0; e < t.count; e++) r[e] = pw(s, o + e * a, t.componentType, !1);
 		}
 		return d(t, n, (e, n, i) => {
-			r[e] = rP(n, i, t.componentType, !1);
+			r[e] = pw(n, i, t.componentType, !1);
 		}), r;
 	}, m = s.nodes ?? [], h = [], g = /* @__PURE__ */ new Set(), _ = (e) => {
 		let t = [{
 			index: e,
-			parent: cP()
+			parent: vw()
 		}];
 		for (; t.length;) {
 			let { index: e, parent: n } = t.pop(), r = m[e];
 			if (!r) continue;
-			if (g.has(e)) throw new KN("The model's node hierarchy isn't a tree (a node is used twice). Export it again.", "MALFORMED");
+			if (g.has(e)) throw new nw("The model's node hierarchy isn't a tree (a node is used twice). Export it again.", "MALFORMED");
 			g.add(e);
-			let i = lP(n, uP(r));
+			let i = yw(n, bw(r));
 			r.mesh !== void 0 && h.push({
 				mesh: r.mesh,
 				matrix: i
@@ -69531,22 +69729,22 @@ function iP(e) {
 		});
 	} else (s.meshes ?? []).forEach((e, t) => h.push({
 		mesh: t,
-		matrix: cP()
+		matrix: vw()
 	}));
 	let y = [], b = [], x = [], S = 0, C = 0;
 	for (let e of h) {
 		let t = s.meshes?.[e.mesh];
 		if (!t) continue;
-		let n = e.matrix, r = dP(n);
+		let n = e.matrix, r = xw(n);
 		for (let e of t.primitives ?? []) {
 			let t = e.mode ?? 4;
 			if (t !== 4 && t !== 5 && t !== 6) continue;
-			for (let t of Object.keys(e.extensions ?? {})) if (QN[t]) throw new KN(`This model uses ${QN[t]} compression, which isn't supported. Export it again without mesh compression.`, "COMPRESSED");
+			for (let t of Object.keys(e.extensions ?? {})) if (cw[t]) throw new nw(`This model uses ${cw[t]} compression, which isn't supported. Export it again without mesh compression.`, "COMPRESSED");
 			let i = e.attributes?.POSITION;
 			if (i === void 0) continue;
 			let a = s.accessors?.[i];
 			if (a && a.type !== "VEC3") continue;
-			if (S + (a?.count ?? 0) > UN) throw JN();
+			if (S + (a?.count ?? 0) > $C) throw iw();
 			let o = f(i), c = o.data.length / 3, l = e.attributes.NORMAL, u = l === void 0 ? void 0 : s.accessors?.[l], d = u && u.type === "VEC3" && u.count === c ? f(l) : null, m = new Float32Array(c * 3), h = new Float32Array(c * 3);
 			for (let e = 0; e < c; e++) {
 				let t = o.data[e * 3], i = o.data[e * 3 + 1], a = o.data[e * 3 + 2];
@@ -69560,29 +69758,29 @@ function iP(e) {
 				h[e * 3] = NaN, h[e * 3 + 1] = NaN, h[e * 3 + 2] = NaN;
 			}
 			let g = e.indices === void 0 ? c : s.accessors?.[e.indices]?.count ?? 0;
-			if (C + GN(g, t) > 2e6) throw qN();
+			if (C + tw(g, t) > 2e6) throw rw();
 			let _;
 			if (e.indices !== void 0) _ = p(e.indices);
 			else {
 				_ = new Uint32Array(c);
 				for (let e = 0; e < c; e++) _[e] = e;
 			}
-			let v = aP(_, t);
+			let v = hw(_, t);
 			for (let e = 0; e < v.length; e++) {
-				if (v[e] >= c) throw new KN("A triangle points at a vertex that does not exist.", "MALFORMED");
+				if (v[e] >= c) throw new nw("A triangle points at a vertex that does not exist.", "MALFORMED");
 				v[e] += S;
 			}
 			C += v.length / 3, y.push(m), b.push(h), x.push(v), S += c;
 		}
 	}
-	if (C === 0) throw new KN("This model has no triangles to draw.", "NO_TRIANGLES");
+	if (C === 0) throw new nw("This model has no triangles to draw.", "NO_TRIANGLES");
 	return {
-		positions: oP(y, S * 3),
-		normals: oP(b, S * 3),
-		indices: sP(x, C * 3)
+		positions: gw(y, S * 3),
+		normals: gw(b, S * 3),
+		indices: _w(x, C * 3)
 	};
 }
-function aP(e, t) {
+function hw(e, t) {
 	if (t === 4) return e.slice(0, e.length - e.length % 3);
 	let n = Math.max(0, e.length - 2), r = new Uint32Array(n * 3);
 	for (let i = 0; i < n; i++) if (t === 5) {
@@ -69591,26 +69789,26 @@ function aP(e, t) {
 	} else r[i * 3] = e[0], r[i * 3 + 1] = e[i + 1], r[i * 3 + 2] = e[i + 2];
 	return r;
 }
-function oP(e, t) {
+function gw(e, t) {
 	let n = new Float32Array(t), r = 0;
 	for (let t of e) n.set(t, r), r += t.length;
 	return n;
 }
-function sP(e, t) {
+function _w(e, t) {
 	let n = new Uint32Array(t), r = 0;
 	for (let t of e) n.set(t, r), r += t.length;
 	return n;
 }
-function cP() {
+function vw() {
 	let e = /* @__PURE__ */ new Float64Array(16);
 	return e[0] = e[5] = e[10] = e[15] = 1, e;
 }
-function lP(e, t) {
+function yw(e, t) {
 	let n = /* @__PURE__ */ new Float64Array(16);
 	for (let r = 0; r < 4; r++) for (let i = 0; i < 4; i++) n[r * 4 + i] = e[i] * t[r * 4] + e[4 + i] * t[r * 4 + 1] + e[8 + i] * t[r * 4 + 2] + e[12 + i] * t[r * 4 + 3];
 	return n;
 }
-function uP(e) {
+function bw(e) {
 	if (e.matrix && e.matrix.length === 16) return Float64Array.from(e.matrix);
 	let [t, n, r] = e.translation ?? [
 		0,
@@ -69628,22 +69826,22 @@ function uP(e) {
 	], d = /* @__PURE__ */ new Float64Array(16);
 	return d[0] = (1 - 2 * (a * a + o * o)) * c, d[1] = 2 * (i * a + o * s) * c, d[2] = 2 * (i * o - a * s) * c, d[4] = 2 * (i * a - o * s) * l, d[5] = (1 - 2 * (i * i + o * o)) * l, d[6] = 2 * (a * o + i * s) * l, d[8] = 2 * (i * o + a * s) * u, d[9] = 2 * (a * o - i * s) * u, d[10] = (1 - 2 * (i * i + a * a)) * u, d[12] = t, d[13] = n, d[14] = r, d[15] = 1, d;
 }
-function dP(e) {
+function xw(e) {
 	let t = e[0], n = e[4], r = e[8], i = e[1], a = e[5], o = e[9], s = e[2], c = e[6], l = e[10], u = t * (a * l - o * c) - n * (i * l - o * s) + r * (i * c - a * s) < 0 ? -1 : 1, d = /* @__PURE__ */ new Float64Array(9);
 	return d[0] = u * (a * l - o * c), d[3] = u * -(i * l - o * s), d[6] = u * (i * c - a * s), d[1] = u * -(n * l - r * c), d[4] = u * (t * l - r * s), d[7] = u * -(t * c - n * s), d[2] = u * (n * o - r * a), d[5] = u * -(t * o - r * i), d[8] = u * (t * a - n * i), d;
 }
-var fP = 64;
-function pP(e) {
+var Sw = 64;
+function Cw(e) {
 	return e.enabledFeatures.has("timestamp-query");
 }
-function mP(e) {
+function ww(e) {
 	let t = e.createQuerySet("timestamp", 128), n = 0, r = 0, i = [];
 	return {
 		begin() {
 			n = 0, r = 0, i.length = 0;
 		},
 		next(e) {
-			if (n >= fP) return r++, null;
+			if (n >= Sw) return r++, null;
 			let a = n++;
 			return i[a] = e ?? "unnamed pass", {
 				querySet: t,
@@ -69679,7 +69877,7 @@ function mP(e) {
 		}
 	};
 }
-function hP(e, t, n) {
+function Tw(e, t, n) {
 	let r = t?.next(n);
 	if (r) return {
 		querySet: e.unwrap(r.querySet),
@@ -69687,11 +69885,11 @@ function hP(e, t, n) {
 		endOfPassWriteIndex: r.endOfPassWriteIndex
 	};
 }
-function gP(e, t) {
+function Ew(e, t) {
 	if (e) return { next: (n) => e.next(n ? `${t} · ${n}` : t) };
 }
-var _P = Math.cos(60 * Math.PI / 180);
-function vP(e, t, n) {
+var Dw = Math.cos(60 * Math.PI / 180);
+function Ow(e, t, n) {
 	let r = Math.abs(e) + Math.abs(t) + Math.abs(n) || 1, i = e / r, a = t / r;
 	if (n < 0) {
 		let e = (1 - Math.abs(a)) * (i >= 0 ? 1 : -1), t = (1 - Math.abs(i)) * (a >= 0 ? 1 : -1);
@@ -69699,7 +69897,7 @@ function vP(e, t, n) {
 	}
 	return (Math.round(Math.max(-1, Math.min(1, i)) * 32767) & 65535 | (Math.round(Math.max(-1, Math.min(1, a)) * 32767) & 65535) << 16) >>> 0;
 }
-function yP(e, t) {
+function kw(e, t) {
 	let n = e.length / 3, r = 1;
 	for (; r < n * 2;) r <<= 1;
 	let i = r - 1, a = new Int32Array(r).fill(-1), o = new Int32Array(n * 3), s = new Int32Array(n), c = 1 / t;
@@ -69722,8 +69920,8 @@ function yP(e, t) {
 	}
 	return s;
 }
-var bP = 64, xP = 8, SP = 1e4, CP = 20001;
-function wP(e, t, n) {
+var Aw = 64, jw = 8, Mw = 1e4, Nw = 20001;
+function Pw(e, t, n) {
 	let r = Math.abs(e) + Math.abs(t) + Math.abs(n);
 	if (r < 1e-12) return -1;
 	let i = e / r, a = t / r;
@@ -69731,14 +69929,14 @@ function wP(e, t, n) {
 		let e = (1 - Math.abs(a)) * (i >= 0 ? 1 : -1);
 		a = (1 - Math.abs(i)) * (a >= 0 ? 1 : -1), i = e;
 	}
-	let o = Math.min(7, Math.floor((i + 1) / 2 * xP));
-	return Math.min(7, Math.floor((a + 1) / 2 * xP)) * xP + o;
+	let o = Math.min(7, Math.floor((i + 1) / 2 * jw));
+	return Math.min(7, Math.floor((a + 1) / 2 * jw)) * jw + o;
 }
-function TP(e, t, n, r, i, a, o, s) {
+function Fw(e, t, n, r, i, a, o, s) {
 	let c = e.length / 3, l = n.length - 1, u = new Float64Array(c);
 	for (let e = 0; e < c; e++) {
-		let t = Math.round(a[e * 3] * SP) + SP, n = Math.round(a[e * 3 + 1] * SP) + SP, r = Math.round(a[e * 3 + 2] * SP) + SP;
-		u[e] = (t * CP + n) * CP + r;
+		let t = Math.round(a[e * 3] * Mw) + Mw, n = Math.round(a[e * 3 + 1] * Mw) + Mw, r = Math.round(a[e * 3 + 2] * Mw) + Mw;
+		u[e] = (t * Nw + n) * Nw + r;
 	}
 	let d = 0;
 	for (let e = 0; e < l; e++) d = Math.max(d, n[e + 1] - n[e]);
@@ -69754,7 +69952,7 @@ function TP(e, t, n, r, i, a, o, s) {
 		let y = !1;
 		for (let e = l; e < d; e++) {
 			let t = r[e];
-			if (!g.has(u[t]) && _ === bP) {
+			if (!g.has(u[t]) && _ === Aw) {
 				y = !0;
 				break;
 			}
@@ -69764,7 +69962,7 @@ function TP(e, t, n, r, i, a, o, s) {
 		if (y) {
 			g.clear(), _ = 0;
 			for (let e = l; e < d; e++) {
-				let t = r[e], n = v(wP(a[t * 3], a[t * 3 + 1], a[t * 3 + 2]));
+				let t = r[e], n = v(Pw(a[t * 3], a[t * 3 + 1], a[t * 3 + 2]));
 				f[e - l] = n, p[n * 3] += a[t * 3], p[n * 3 + 1] += a[t * 3 + 1], p[n * 3 + 2] += a[t * 3 + 2];
 			}
 			for (let e = 0; e < _; e++) {
@@ -69780,7 +69978,7 @@ function TP(e, t, n, r, i, a, o, s) {
 			let t = 0, n = 0, r = 0;
 			for (let i = 0; i < _; i++) {
 				let a = p[e * 3] * p[i * 3] + p[e * 3 + 1] * p[i * 3 + 1] + p[e * 3 + 2] * p[i * 3 + 2];
-				if (Math.abs(a) < _P) continue;
+				if (Math.abs(a) < Dw) continue;
 				let o = a < 0 ? -1 : 1;
 				t += m[i * 3] * o, n += m[i * 3 + 1] * o, r += m[i * 3 + 2] * o;
 			}
@@ -69790,20 +69988,20 @@ function TP(e, t, n, r, i, a, o, s) {
 			let i = r[n], u = f[n - l], d = h[u * 3], p = h[u * 3 + 1], m = h[u * 3 + 2], g = Math.hypot(d, p, m);
 			for (let n = 0; n < 3; n++) {
 				let r = e[i * 3 + n];
-				t[r] === c && Number.isNaN(o[r * 3]) && (s[i * 3 + n] = g > 1e-20 ? vP(d / g, p / g, m / g) : vP(a[i * 3], a[i * 3 + 1], a[i * 3 + 2] || 1));
+				t[r] === c && Number.isNaN(o[r * 3]) && (s[i * 3 + n] = g > 1e-20 ? Ow(d / g, p / g, m / g) : Ow(a[i * 3], a[i * 3 + 1], a[i * 3 + 2] || 1));
 			}
 		}
 	}
 }
-function EP(e) {
+function Iw(e) {
 	let t = e.positions, n = t.length / 3, r = e.indices.length / 3, i = [
-		Infinity,
-		Infinity,
-		Infinity
+		1e400,
+		1e400,
+		1e400
 	], a = [
-		-Infinity,
-		-Infinity,
-		-Infinity
+		-1e400,
+		-1e400,
+		-1e400
 	];
 	for (let e = 0; e < n; e++) for (let n = 0; n < 3; n++) {
 		let r = t[e * 3 + n];
@@ -69827,7 +70025,7 @@ function EP(e) {
 	for (let e = 0; e < n && !g; e++) Number.isNaN(h[e * 3]) && (g = !0);
 	let _ = null, v = null, y = null;
 	if (g) {
-		_ = yP(d, 1e-6);
+		_ = kw(d, 1e-6);
 		let e = new Int32Array(n + 1);
 		for (let t = 0; t < f.length; t++) e[_[f[t]] + 1]++;
 		v = new Int32Array(n + 1);
@@ -69839,9 +70037,9 @@ function EP(e) {
 	let b = new Uint32Array(r * 3);
 	for (let e = 0; e < r * 3; e++) {
 		let t = f[e] * 3;
-		Number.isNaN(h[t]) || (b[e] = vP(h[t], h[t + 1], -h[t + 2]));
+		Number.isNaN(h[t]) || (b[e] = Ow(h[t], h[t + 1], -h[t + 2]));
 	}
-	return g && TP(f, _, v, y, p, m, h, b), {
+	return g && Fw(f, _, v, y, p, m, h, b), {
 		positions: d,
 		indices: f,
 		cornerNormals: b,
@@ -69853,23 +70051,23 @@ function EP(e) {
 		triangles: r
 	};
 }
-var DP = /* @__PURE__ */ new Map(), OP = 8, kP = /* @__PURE__ */ new Set();
-function AP(e) {
-	let t = DP.get(e);
+var Lw = /* @__PURE__ */ new Map(), Rw = 8, zw = /* @__PURE__ */ new Set();
+function Bw(e) {
+	let t = Lw.get(e);
 	if (t) return t;
-	let n = jP(e).catch((t) => (DP.get(e) === n && DP.delete(e), kP.has(e) || (kP.add(e), console.warn(`[shaders] Couldn't load the 3D model ${e}: ${t instanceof Error ? t.message : String(t)}`)), null));
-	if (DP.size >= OP) {
-		let e = DP.keys().next().value;
-		e !== void 0 && DP.delete(e);
+	let n = Vw(e).catch((t) => (Lw.get(e) === n && Lw.delete(e), zw.has(e) || (zw.add(e), console.warn(`[shaders] Couldn't load the 3D model ${e}: ${t instanceof Error ? t.message : String(t)}`)), null));
+	if (Lw.size >= Rw) {
+		let e = Lw.keys().next().value;
+		e !== void 0 && Lw.delete(e);
 	}
-	return DP.set(e, n), n;
+	return Lw.set(e, n), n;
 }
-async function jP(e) {
+async function Vw(e) {
 	let t = await fetch(e, { mode: "cors" });
 	if (!t.ok) throw Error(`HTTP ${t.status}`);
-	return EP(iP(await t.arrayBuffer()));
+	return Iw(mw(await t.arrayBuffer()));
 }
-var MP = 80, NP = 3, PP = .75, FP = (e) => e === "raw" ? "let pattern = vec2f(v.local.x + v.local.z * 0.7, v.local.y + v.local.z * 0.5);" : e === "triplanar" ? "let faceN = cross(dpdx(v.local), dpdy(v.local));\n  let an = abs(faceN);\n  let hp = v.local;\n  let b1 = vec2f(hp.y + 2.17, hp.z + 5.31);\n  let b2 = vec2f(hp.z + 7.73, hp.x + 1.13);\n  let b3 = vec2f(hp.x, hp.y);\n  let b23 = select(b3, b2, an.y >= an.z);\n  let inner = select(b23, b1, an.x >= an.z);\n  let pattern = select(b23, inner, an.x >= an.y);" : "let pattern = vec2f(0.0, 0.0);", IP = (e) => `
+var Hw = 80, Uw = 3, Ww = .75, Gw = (e) => e === "raw" ? "let pattern = vec2f(v.local.x + v.local.z * 0.7, v.local.y + v.local.z * 0.5);" : e === "triplanar" ? "let faceN = cross(dpdx(v.local), dpdy(v.local));\n  let an = abs(faceN);\n  let hp = v.local;\n  let b1 = vec2f(hp.y + 2.17, hp.z + 5.31);\n  let b2 = vec2f(hp.z + 7.73, hp.x + 1.13);\n  let b3 = vec2f(hp.x, hp.y);\n  let b23 = select(b3, b2, an.y >= an.z);\n  let inner = select(b23, b1, an.x >= an.z);\n  let pattern = select(b23, inner, an.x >= an.y);" : "let pattern = vec2f(0.0, 0.0);", Kw = (e) => `
 struct Raster {
   row0: vec4f,
   row1: vec4f,
@@ -69959,7 +70157,7 @@ struct Front {
 }
 
 @fragment fn fsFront(v: V) -> Front {
-  ${FP(e)}
+  ${Gw(e)}
   let t = surfaceT(v.bary, v.p0, v.p1, v.p2, v.n0, v.n1, v.n2);
   var o: Front;
   o.value = vec4f(t, pattern.x, pattern.y, 1.0);
@@ -69979,7 +70177,7 @@ struct Back {
   o.depth = clamp(t / R.misc.x, 0.0, 1.0);
   return o;
 }
-`, LP = "\nstruct Params {\n  res: u32,\n  step: i32,\n  texel: vec2f,\n  origin: vec2f,\n  rBound: f32,\n  pad: f32,\n}\nconst NONE: u32 = 0xffffffffu;\nfn seedDistance(p: vec2i, s: u32, texel: vec2f) -> f32 {\n  let q = vec2i(i32(s & 0xffffu), i32(s >> 16u));\n  return length(vec2f(p - q) * texel);\n}\n", RP = 32, zP = `${LP}
+`, qw = "\nstruct Params {\n  res: u32,\n  step: i32,\n  texel: vec2f,\n  origin: vec2f,\n  rBound: f32,\n  pad: f32,\n}\nconst NONE: u32 = 0xffffffffu;\nfn seedDistance(p: vec2i, s: u32, texel: vec2f) -> f32 {\n  let q = vec2i(i32(s & 0xffffu), i32(s >> 16u));\n  return length(vec2f(p - q) * texel);\n}\n", Jw = 32, Yw = `${qw}
 @group(0) @binding(0) var front: texture_2d<f32>;
 @group(0) @binding(1) var seeds: texture_storage_2d<r32uint, write>;
 @group(0) @binding(2) var<uniform> P: Params;
@@ -69989,7 +70187,7 @@ struct Back {
   let covered = textureLoad(front, p, 0).w > 0.5;
   textureStore(seeds, p, vec4u(select(NONE, id.x | (id.y << 16u), covered), 0u, 0u, 0u));
 }
-`, BP = `${LP}
+`, Xw = `${qw}
 @group(0) @binding(0) var src: texture_2d<u32>;
 @group(0) @binding(1) var dst: texture_storage_2d<r32uint, write>;
 @group(0) @binding(2) var<uniform> P: Params;
@@ -70015,7 +70213,7 @@ struct Back {
   }
   textureStore(dst, p, vec4u(best, 0u, 0u, 0u));
 }
-`, VP = `${LP}
+`, Zw = `${qw}
 @group(0) @binding(0) var front: texture_2d<f32>;
 @group(0) @binding(1) var back: texture_2d<f32>;
 @group(0) @binding(2) var seeds: texture_2d<u32>;
@@ -70040,15 +70238,15 @@ struct Back {
   let viewDepth = 1.2 + sqrt(max(P.rBound * P.rBound - dot(rel, rel), 0.0)) + 0.41;
   textureStore(field, p, vec4f(dist, 0.0, 0.0, viewDepth));
 }
-`, HP = /* @__PURE__ */ new WeakMap();
-function UP(e, t) {
-	let n = HP.get(e);
-	n || HP.set(e, n = /* @__PURE__ */ new Map());
+`, Qw = /* @__PURE__ */ new WeakMap();
+function $w(e, t) {
+	let n = Qw.get(e);
+	n || Qw.set(e, n = /* @__PURE__ */ new Map());
 	let r = n.get(t);
 	if (r) return r;
 	e.pushErrorScope("validation");
 	let i = e.createShaderModule({
-		code: IP(t),
+		code: Kw(t),
 		label: `mesh-field-raster-${t}`
 	}), a = e.createBindGroupLayout({
 		label: "mesh-field-raster",
@@ -70110,13 +70308,13 @@ function UP(e, t) {
 		rasterLayout: a,
 		front: s("fsFront", "rgba32float", "less"),
 		back: s("fsBack", "r32float", "greater"),
-		seed: c(zP, "seed"),
-		flood: c(BP, "flood"),
-		resolve: c(VP, "resolve")
+		seed: c(Yw, "seed"),
+		flood: c(Xw, "flood"),
+		resolve: c(Zw, "resolve")
 	}, e.popErrorScope().then((e) => e && Dd(`[shaders] 3D model field: ${e.message.split("\n")[0]}`)), n.set(t, r), r;
 }
-var WP = Math.PI / 180;
-function GP(e, t, n, r, i, a, o, s, c) {
+var eT = Math.PI / 180;
+function tT(e, t, n, r, i, a, o, s, c) {
 	let l = e * a + n * o, u = -e * o + n * a, d = t * r - u * i, f = t * i + u * r;
 	return [
 		l * s - d * c,
@@ -70124,8 +70322,8 @@ function GP(e, t, n, r, i, a, o, s, c) {
 		f
 	];
 }
-function KP(e) {
-	let { root: t, fieldTexture: n, maxRes: r, meshUrl: i, getShapeConfig: a, patternMode: o, onCleanup: s } = e, c = t.device, l = UP(c, o), u = GPUTextureUsage, d = c.createTexture({
+function nT(e) {
+	let { root: t, fieldTexture: n, maxRes: r, meshUrl: i, getShapeConfig: a, patternMode: o, onCleanup: s } = e, c = t.device, l = $w(c, o), u = GPUTextureUsage, d = c.createTexture({
 		label: "mesh-field-front",
 		size: [r, r],
 		format: "rgba32float",
@@ -70152,13 +70350,13 @@ function KP(e) {
 		usage: u.TEXTURE_BINDING | u.STORAGE_BINDING
 	}), g = c.createBuffer({
 		label: "mesh-field-raster",
-		size: MP,
+		size: Hw,
 		usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
 	}), _ = 1;
 	for (let e = 1; e < r; e <<= 1) _++;
 	let v = Array.from({ length: _ + 2 }, () => c.createBuffer({
 		label: "mesh-field-params",
-		size: RP,
+		size: Jw,
 		usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST
 	})), y = {
 		front: d.createView(),
@@ -70201,7 +70399,7 @@ function KP(e) {
 		for (let e of v) e.destroy();
 		for (let e of w?.buffers ?? []) e.destroy();
 		w = null;
-	}), AP(i).then((e) => {
+	}), Bw(i).then((e) => {
 		if (!e || E) return;
 		let t = (e, t) => {
 			let n = c.createBuffer({
@@ -70242,7 +70440,7 @@ function KP(e) {
 			halfExtents: e.halfExtents
 		}, T++;
 	});
-	let ee = 0, D = "", te = {}, O = /* @__PURE__ */ new Map(), k = _N.size, ne = [
+	let ee = 0, D = "", te = {}, O = /* @__PURE__ */ new Map(), k = DC.size, ne = [
 		[
 			1,
 			0,
@@ -70275,13 +70473,13 @@ function KP(e) {
 			pointerX: e?.pointer?.x ?? .5,
 			pointerY: e?.pointer?.y ?? .5,
 			springs: O
-		}, i = (e) => DN(te[e], _N[e] ?? 0, r, e);
+		}, i = (e) => LC(te[e], DC[e] ?? 0, r, e);
 		k = Math.min(1, Math.max(.02, i("size")));
-		let o = i("rotX") * WP, s = i("rotY") * WP, c = i("rotZ") * WP, l = Math.cos(o), u = Math.sin(o), d = Math.cos(s), f = Math.sin(s), p = Math.cos(c), m = Math.sin(c);
+		let o = i("rotX") * eT, s = i("rotY") * eT, c = i("rotZ") * eT, l = Math.cos(o), u = Math.sin(o), d = Math.cos(s), f = Math.sin(s), p = Math.cos(c), m = Math.sin(c);
 		ne = [
-			GP(1, 0, 0, l, u, d, f, p, m),
-			GP(0, 1, 0, l, u, d, f, p, m),
-			GP(0, 0, 1, l, u, d, f, p, m)
+			tT(1, 0, 0, l, u, d, f, p, m),
+			tT(0, 1, 0, l, u, d, f, p, m),
+			tT(0, 0, 1, l, u, d, f, p, m)
 		], re = `${l},${u},${d},${f},${p},${m}`;
 		let [h, g, _] = w?.halfExtents ?? [
 			1,
@@ -70320,8 +70518,8 @@ function KP(e) {
 				se,
 				ie,
 				ae,
-				NP,
-				PP,
+				Uw,
+				Ww,
 				0,
 				0
 			]));
@@ -70330,7 +70528,7 @@ function KP(e) {
 			for (; a >= 1; a >>= 1) i.push(a);
 			i.push(1);
 			let o = ie / e, s = ae / e, u = (t, n) => {
-				let r = /* @__PURE__ */ new ArrayBuffer(RP);
+				let r = /* @__PURE__ */ new ArrayBuffer(Jw);
 				new Uint32Array(r, 0, 1)[0] = e, new Int32Array(r, 4, 1)[0] = n, new Float32Array(r, 8, 5).set([
 					o,
 					s,
@@ -70360,14 +70558,14 @@ function KP(e) {
 						depthClearValue: a,
 						depthStoreOp: "discard"
 					},
-					timestampWrites: hP(t, n, o)
+					timestampWrites: Tw(t, n, o)
 				});
 				w && (s.setViewport(0, 0, e, e, 0, 1), s.setScissorRect(0, 0, e, e), s.setPipeline(i), s.setBindGroup(0, w.group), s.draw(w.vertices)), s.end();
 			};
 			f(y.front, l.front, 1, "mesh-field-front"), f(y.back, l.back, 0, "mesh-field-back");
 			let p = Math.ceil(e / 8), m = d.beginComputePass({
 				label: "mesh-field-flood",
-				timestampWrites: hP(t, n, "mesh-field-flood")
+				timestampWrites: Tw(t, n, "mesh-field-flood")
 			});
 			m.setPipeline(l.seed), m.setBindGroup(0, x), m.dispatchWorkgroups(p, p), m.setPipeline(l.flood), i.forEach((e, t) => {
 				m.setBindGroup(0, S[t]), m.dispatchWorkgroups(p, p);
@@ -70375,7 +70573,7 @@ function KP(e) {
 		}
 	};
 }
-var qP = 3.141592653589793, JP = 6.283185307179586, YP = [
+var rT = 3.141592653589793, iT = 6.283185307179586, aT = [
 	"sphere3D",
 	"cube3D",
 	"torus3D",
@@ -70397,38 +70595,38 @@ var qP = 3.141592653589793, JP = 6.283185307179586, YP = [
 	"blob3D",
 	"gyroscope3D"
 ];
-function XP(e) {
-	return YP.includes(e);
+function oT(e) {
+	return aT.includes(e);
 }
-function ZP(e) {
+function sT(e) {
 	return e === "svgExtrude3D";
 }
-function QP(e) {
-	return XP(e) || ZP(e) || gN(e);
+function cT(e) {
+	return oT(e) || sT(e) || EC(e);
 }
-var $P = {
+var lT = {
 	depth: .12,
 	bevel: .02,
 	rotX: 15,
 	rotY: 30,
 	rotZ: 0
-}, eF = (e) => {
+}, uT = (e) => {
 	let t = 7.5625, n = 2.75;
 	return e < 1 / n ? t * e * e : e < 2 / n ? (e -= 1.5 / n, t * e * e + .75) : e < 2.5 / n ? (e -= 2.25 / n, t * e * e + .9375) : (e -= 2.625 / n, t * e * e + .984375);
-}, tF = (e, t) => {
+}, dT = (e, t) => {
 	switch (t) {
 		case "linear": return e;
 		case "quad": return e < .5 ? 2 * e * e : 1 - (-2 * e + 2) ** 2 / 2;
 		case "expo": return e === 0 ? 0 : e === 1 ? 1 : e < .5 ? 2 ** (20 * e - 10) / 2 : (2 - 2 ** (-20 * e + 10)) / 2;
-		case "bounce": return eF(e);
+		case "bounce": return uT(e);
 		default: return (1 - Math.cos(Math.PI * e)) / 2;
 	}
 };
-function nF(e, t, n, r) {
+function fT(e, t, n, r) {
 	if (typeof e == "number") return e;
 	if (e && typeof e == "object") {
 		if (e.type === "auto-animate") {
-			let r = (n.elapsed * (e.speed ?? 1) * .2 % 1 + 1) % 1, i = tF(e.mode === "loop" ? r : r < .5 ? r * 2 : (1 - r) * 2, e.easing ?? e.waveform ?? "sine"), a = typeof e.outputMin == "number" ? e.outputMin : t;
+			let r = (n.elapsed * (e.speed ?? 1) * .2 % 1 + 1) % 1, i = dT(e.mode === "loop" ? r : r < .5 ? r * 2 : (1 - r) * 2, e.easing ?? e.waveform ?? "sine"), a = typeof e.outputMin == "number" ? e.outputMin : t;
 			return a + i * ((typeof e.outputMax == "number" ? e.outputMax : t) - a);
 		}
 		if (e.type === "mouse") {
@@ -70437,15 +70635,15 @@ function nF(e, t, n, r) {
 				current: i,
 				velocity: 0
 			}, n.springs.set(r, a));
-			let [o, s] = sN(a.current, a.velocity, i, e.smoothing ?? 0, e.momentum ?? 0, n.deltaTime);
+			let [o, s] = _C(a.current, a.velocity, i, e.smoothing ?? 0, e.momentum ?? 0, n.deltaTime);
 			a.current = o, a.velocity = s;
-			let c = Math.max(.001, o), l = typeof e.outputMin == "number" ? e.outputMin : t, u = typeof e.outputMax == "number" ? e.outputMax : t;
+			let c = Math.min(Math.max(.001, o), 1), l = typeof e.outputMin == "number" ? e.outputMin : t, u = typeof e.outputMax == "number" ? e.outputMax : t;
 			return l + c ** +(2 ** (-(e.curve ?? 0) * 2)) * (u - l);
 		}
 	}
 	return t;
 }
-function rF(e, t) {
+function pT(e, t) {
 	if (typeof e == "number") return e;
 	if (e && typeof e == "object" && (e.type === "auto-animate" || e.type === "mouse")) {
 		let n = typeof e.outputMin == "number" ? e.outputMin : t, r = typeof e.outputMax == "number" ? e.outputMax : t;
@@ -70453,7 +70651,7 @@ function rF(e, t) {
 	}
 	return t;
 }
-var iF = {
+var mT = {
 	sphere3D: {
 		radius: .35,
 		rotX: 0,
@@ -70614,8 +70812,8 @@ var iF = {
 		rotZ: 0
 	}
 };
-function aF(e) {
-	let t = iF[e.type] ?? {}, n = (n, r = .3) => rF(e[n], t[n] ?? r);
+function hT(e) {
+	let t = mT[e.type] ?? {}, n = (n, r = .3) => pT(e[n], t[n] ?? r);
 	switch (e.type) {
 		case "cube3D": return Math.hypot(n("sizeX"), n("sizeY"), n("sizeZ")) + n("rounding", 0);
 		case "torus3D": return n("radius") + n("tube");
@@ -70638,7 +70836,7 @@ function aF(e) {
 		default: return n("radius", .35);
 	}
 }
-function oF(e, t, n, r) {
+function gT(e, t, n, r) {
 	let i = e * r.cy + n * r.sy, a = -e * r.sy + n * r.cy, o = t * r.cx - a * r.sx, s = t * r.sx + a * r.cx;
 	return {
 		x: i * r.cz - o * r.sz,
@@ -70646,7 +70844,7 @@ function oF(e, t, n, r) {
 		z: s
 	};
 }
-var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var _T = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return __tsover_sub(G(e), t);
 }), {
@@ -70672,7 +70870,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]]]
 	},
 	externals: { "std.length": () => G }
-}) && e.f)({})), cF = z([
+}) && e.f)({})), vT = z([
 	L,
 	P,
 	P,
@@ -70844,7 +71042,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"std.min": () => q
 	}
-}) && e.f)({})), lF = z([
+}) && e.f)({})), yT = z([
 	L,
 	P,
 	P
@@ -70918,7 +71116,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.length": () => G,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), uF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), bT = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	return __tsover_mul(__tsover_sub(__tsover_add(__tsover_add(V(e.x), V(e.y)), V(e.z)), t), .57735027);
 }), {
@@ -70979,7 +71177,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]]]
 	},
 	externals: { "std.abs": () => V }
-}) && e.f)({})), dF = z([
+}) && e.f)({})), xT = z([
 	L,
 	P,
 	P,
@@ -71119,7 +71317,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.min": () => q,
 		"std.max": () => K
 	}
-}) && e.f)({})), fF = z([
+}) && e.f)({})), ST = z([
 	L,
 	P,
 	P
@@ -71211,7 +71409,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.length": () => G,
 		"d.vec3f": () => L
 	}
-}) && e.f)({})), pF = z([
+}) && e.f)({})), CT = z([
 	L,
 	P,
 	P,
@@ -71565,7 +71763,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.f32": () => P,
 		"std.sqrt": () => Z
 	}
-}) && e.f)({})), mF = z([
+}) && e.f)({})), wT = z([
 	L,
 	P,
 	P
@@ -71749,13 +71947,13 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.abs": () => V,
 		"std.max": () => K
 	}
-}) && e.f)({})), hF = z([
+}) && e.f)({})), TT = z([
 	L,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
-	let r = -.8660254, i = .5, a = .57735, o = V(e.x), s = V(e.y), c = V(e.z), l = __tsover_mul(q(__tsover_add(__tsover_mul(r, o), __tsover_mul(i, s)), 0), 2), u = __tsover_sub(o, __tsover_mul(l, r)), d = __tsover_sub(s, __tsover_mul(l, i)), f = H(u, __tsover_mul(__tsover_mul(a, t), -1), __tsover_mul(a, t)), p = __tsover_sub(u, f), m = __tsover_sub(d, t), h = __tsover_mul(Z(__tsover_add(__tsover_mul(p, p), __tsover_mul(m, m))), lx(__tsover_sub(d, t))), g = __tsover_sub(c, n), _ = q(K(h, g), 0), v = G(F(K(h, 0), K(g, 0)));
+	let r = -.8660254, i = .5, a = .57735, o = V(e.x), s = V(e.y), c = V(e.z), l = __tsover_mul(q(__tsover_add(__tsover_mul(r, o), __tsover_mul(i, s)), 0), 2), u = __tsover_sub(o, __tsover_mul(l, r)), d = __tsover_sub(s, __tsover_mul(l, i)), f = H(u, __tsover_mul(__tsover_mul(a, t), -1), __tsover_mul(a, t)), p = __tsover_sub(u, f), m = __tsover_sub(d, t), h = __tsover_mul(Z(__tsover_add(__tsover_mul(p, p), __tsover_mul(m, m))), ly(__tsover_sub(d, t))), g = __tsover_sub(c, n), _ = q(K(h, g), 0), v = G(F(K(h, 0), K(g, 0)));
 	return __tsover_add(_, v);
 }), {
 	v: 2,
@@ -72040,12 +72238,12 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.min": () => q,
 		"std.clamp": () => H,
 		"std.sqrt": () => Z,
-		"std.sign": () => lx,
+		"std.sign": () => ly,
 		"std.max": () => K,
 		"std.length": () => G,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), gF = z([
+}) && e.f)({})), ET = z([
 	L,
 	P,
 	P,
@@ -72207,14 +72405,14 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.vec3f": () => L,
 		"std.max": () => K
 	}
-}) && e.f)({})), _F = z([
+}) && e.f)({})), DT = z([
 	L,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = G(F(e.x, e.z)), i = V(e.y), a = __tsover_mul(t, -1), o = n, s = __tsover_sub(r, t), c = i, l = K(__tsover_add(__tsover_mul(a, a), __tsover_mul(o, o)), 1e-6), u = H(__tsover_div(__tsover_add(__tsover_mul(s, a), __tsover_mul(c, o)), l), 0, 1), d = __tsover_sub(s, __tsover_mul(a, u)), f = __tsover_sub(c, __tsover_mul(o, u)), p = Z(__tsover_add(__tsover_mul(d, d), __tsover_mul(f, f)));
-	return __tsover_mul(p, lx(__tsover_sub(__tsover_add(__tsover_mul(n, r), __tsover_mul(t, i)), __tsover_mul(t, n))));
+	return __tsover_mul(p, ly(__tsover_sub(__tsover_add(__tsover_mul(n, r), __tsover_mul(t, i)), __tsover_mul(t, n))));
 }), {
 	v: 2,
 	name: void 0,
@@ -72457,9 +72655,9 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"std.clamp": () => H,
 		"std.sqrt": () => Z,
-		"std.sign": () => lx
+		"std.sign": () => ly
 	}
-}) && e.f)({})), vF = z([
+}) && e.f)({})), OT = z([
 	L,
 	P,
 	P,
@@ -72561,7 +72759,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.length": () => G,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), yF = z([
+}) && e.f)({})), kT = z([
 	P,
 	P,
 	P
@@ -72653,14 +72851,14 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.clamp": () => H,
 		"std.mix": () => J
 	}
-}) && e.f)({})), bF = z([
+}) && e.f)({})), AT = z([
 	L,
 	P,
 	P,
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = _F(e, t, n), a = G(F(e.x, e.z)), o = Mb(e.z, e.x), s = __tsover_div(JP, r), c = W(__tsover_add(__tsover_div(o, s), .5)), l = __tsover_sub(o, __tsover_mul(c, s)), u = __tsover_mul(t, U(__tsover_div(qP, r)));
+	let i = DT(e, t, n), a = G(F(e.x, e.z)), o = Mv(e.z, e.x), s = __tsover_div(iT, r), c = W(__tsover_add(__tsover_div(o, s), .5)), l = __tsover_sub(o, __tsover_mul(c, s)), u = __tsover_mul(t, U(__tsover_div(rT, r)));
 	return K(K(i, __tsover_sub(__tsover_mul(a, U(l)), u)), __tsover_sub(e.y, __tsover_mul(n, .45)));
 }), {
 	v: 2,
@@ -72854,17 +73052,17 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]
 	},
 	externals: {
-		sdBicone: () => _F,
+		sdBicone: () => DT,
 		"std.length": () => G,
 		"d.vec2f": () => F,
-		"std.atan2": () => Mb,
-		TWO_PI: () => JP,
+		"std.atan2": () => Mv,
+		TWO_PI: () => iT,
 		"std.floor": () => W,
 		"std.cos": () => U,
-		PI: () => qP,
+		PI: () => rT,
 		"std.max": () => K
 	}
-}) && e.f)({})), xF = z([
+}) && e.f)({})), jT = z([
 	L,
 	P,
 	P,
@@ -72872,7 +73070,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = Mb(e.z, e.x), o = W(__tsover_add(__tsover_sub(__tsover_div(e.y, r), __tsover_div(a, JP)), .5)), s = __tsover_add(a, __tsover_mul(JP, o)), c = __tsover_mul(t, U(s)), l = __tsover_div(__tsover_mul(r, s), JP), u = __tsover_mul(t, Y(s));
+	let a = Mv(e.z, e.x), o = W(__tsover_add(__tsover_sub(__tsover_div(e.y, r), __tsover_div(a, iT)), .5)), s = __tsover_add(a, __tsover_mul(iT, o)), c = __tsover_mul(t, U(s)), l = __tsover_div(__tsover_mul(r, s), iT), u = __tsover_mul(t, Y(s));
 	return K(__tsover_sub(G(L(__tsover_sub(e.x, c), __tsover_sub(e.y, l), __tsover_sub(e.z, u))), n), __tsover_sub(V(e.y), __tsover_mul(__tsover_mul(r, i), .5)));
 }), {
 	v: 2,
@@ -73094,9 +73292,9 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]
 	},
 	externals: {
-		"std.atan2": () => Mb,
+		"std.atan2": () => Mv,
 		"std.floor": () => W,
-		TWO_PI: () => JP,
+		TWO_PI: () => iT,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"std.length": () => G,
@@ -73104,7 +73302,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.abs": () => V,
 		"std.max": () => K
 	}
-}) && e.f)({})), SF = Uo(L, 8), CF = 8, wF = z([
+}) && e.f)({})), MT = Uo(L, 8), NT = 8, PT = z([
 	L,
 	L,
 	L,
@@ -73118,10 +73316,10 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l, u) => {
 	"use gpu";
-	let d = SF();
+	let d = MT();
 	d[0] = L(t), d[1] = L(n), d[2] = L(r), d[3] = L(i), d[4] = L(a), d[5] = L(o), d[6] = L(s), d[7] = L(c);
 	let f = __tsover_sub(G(e.sub(d[0])), l);
-	for (let t = 1; t < CF; t++) f = yF(f, __tsover_sub(G(e.sub(d[t])), l), u);
+	for (let t = 1; t < NT; t++) f = kT(f, __tsover_sub(G(e.sub(d[t])), l), u);
 	return f;
 }), {
 	v: 2,
@@ -73379,15 +73577,15 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]
 	},
 	externals: {
-		MetaballArray: () => SF,
+		MetaballArray: () => MT,
 		"d.vec3f": () => L,
 		"std.length": () => G,
-		METABALL_COUNT: () => CF,
-		smin: () => yF
+		METABALL_COUNT: () => NT,
+		smin: () => kT
 	}
-}) && e.f)({})), TF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), FT = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = L(V(e.x), V(e.y), V(e.z)), r = Bb(n, L(0, .5257311, .8506508)), i = Bb(n, L(.8506508, 0, .5257311)), a = Bb(n, L(.5257311, .8506508, 0));
+	let n = L(V(e.x), V(e.y), V(e.z)), r = Bv(n, L(0, .5257311, .8506508)), i = Bv(n, L(.8506508, 0, .5257311)), a = Bv(n, L(.5257311, .8506508, 0));
 	return __tsover_sub(K(K(r, i), a), t);
 }), {
 	v: 2,
@@ -73508,10 +73706,10 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	externals: {
 		"d.vec3f": () => L,
 		"std.abs": () => V,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.max": () => K
 	}
-}) && e.f)({})), EF = z([
+}) && e.f)({})), IT = z([
 	L,
 	P,
 	P
@@ -73757,7 +73955,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"d.vec2f": () => F,
 		"std.select": () => Q
 	}
-}) && e.f)({})), DF = z([
+}) && e.f)({})), LT = z([
 	L,
 	P,
 	P,
@@ -74151,7 +74349,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"std.min": () => q
 	}
-}) && e.f)({})), OF = z([
+}) && e.f)({})), RT = z([
 	L,
 	P,
 	P,
@@ -74356,7 +74554,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.sin": () => Y,
 		"std.length": () => G
 	}
-}) && e.f)({})), kF = z([
+}) && e.f)({})), zT = z([
 	P,
 	P,
 	P,
@@ -74495,7 +74693,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"std.min": () => q
 	}
-}) && e.f)({})), AF = z([
+}) && e.f)({})), BT = z([
 	L,
 	P,
 	P,
@@ -74510,7 +74708,7 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l, u, d) => {
 	"use gpu";
-	let f = __tsover_mul(n, .5), p = __tsover_mul(r, .5), m = __tsover_sub(G(e), a), h = __tsover_add(__tsover_mul(e.y, o), __tsover_mul(e.z, s)), g = __tsover_sub(__tsover_mul(e.z, o), __tsover_mul(e.y, s)), _ = kF(G(F(e.x, g)), h, t, p, f, i), v = __tsover_sub(__tsover_mul(e.x, c), __tsover_mul(e.z, l)), y = __tsover_add(__tsover_mul(e.z, c), __tsover_mul(e.x, l)), b = kF(G(F(v, e.y)), y, __tsover_mul(t, .78), p, f, i), x = __tsover_add(__tsover_mul(e.x, u), __tsover_mul(e.y, d)), S = kF(G(F(__tsover_sub(__tsover_mul(e.y, u), __tsover_mul(e.x, d)), e.z)), x, __tsover_mul(t, .56), p, f, i);
+	let f = __tsover_mul(n, .5), p = __tsover_mul(r, .5), m = __tsover_sub(G(e), a), h = __tsover_add(__tsover_mul(e.y, o), __tsover_mul(e.z, s)), g = __tsover_sub(__tsover_mul(e.z, o), __tsover_mul(e.y, s)), _ = zT(G(F(e.x, g)), h, t, p, f, i), v = __tsover_sub(__tsover_mul(e.x, c), __tsover_mul(e.z, l)), y = __tsover_add(__tsover_mul(e.z, c), __tsover_mul(e.x, l)), b = zT(G(F(v, e.y)), y, __tsover_mul(t, .78), p, f, i), x = __tsover_add(__tsover_mul(e.x, u), __tsover_mul(e.y, d)), S = zT(G(F(__tsover_sub(__tsover_mul(e.y, u), __tsover_mul(e.x, d)), e.z)), x, __tsover_mul(t, .56), p, f, i);
 	return q(q(m, _), q(b, S));
 }), {
 	v: 2,
@@ -74880,18 +75078,18 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	},
 	externals: {
 		"std.length": () => G,
-		sdFlatBand: () => kF,
+		sdFlatBand: () => zT,
 		"d.vec2f": () => F,
 		"std.min": () => q
 	}
-}) && e.f)({})), jF = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}) && e.f)({})), VT = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	cx: P,
 	sx: P,
 	cy: P,
 	sy: P,
 	cz: P,
 	sz: P
-}), "RotStruct"), MF = z([L, jF], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}), "RotStruct"), HT = z([L, VT], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_add(__tsover_mul(e.x, t.cy), __tsover_mul(e.z, t.sy)), r = __tsover_sub(__tsover_mul(e.z, t.cy), __tsover_mul(e.x, t.sy)), i = __tsover_sub(__tsover_mul(e.y, t.cx), __tsover_mul(r, t.sx)), a = __tsover_add(__tsover_mul(e.y, t.sx), __tsover_mul(r, t.cx));
 	return L(__tsover_sub(__tsover_mul(n, t.cz), __tsover_mul(i, t.sz)), __tsover_add(__tsover_mul(n, t.sz), __tsover_mul(i, t.cz)), a);
@@ -75112,15 +75310,15 @@ var sF = z([L, P], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 	},
 	externals: { "d.vec3f": () => L }
 }) && e.f)({}));
-function NF(e, t = "none", n = "span") {
-	let r = hj() ? 64 : 96, i = hj() ? 224 : 384, a = hj() ? 140 : 220;
+function UT(e, t = "none", n = "span") {
+	let r = T9() ? 64 : 96, i = T9() ? 224 : 384, a = T9() ? 140 : 220;
 	return z([
 		F,
-		jF,
+		VT,
 		P
 	], R)(/*#__PURE__*/ ((o) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(o.f = ((o, s, c) => {
 		"use gpu";
-		let l = L(__tsover_sub(o.x, .5), __tsover_sub(.5, o.y), -1.2), u = L(0, 0, 1), d = MF(l, s), f = MF(u, s), p = N(H(__tsover_mul(c, P(a)), P(r), P(i))), m = Bb(d, f), h = Z(K(__tsover_sub(Bb(d, d), __tsover_mul(m, m)), 0)), g = Z(K(__tsover_sub(__tsover_mul(c, c), __tsover_mul(h, h)), 0)), _ = K(__tsover_sub(__tsover_mul(m, -1), g), 0), v = __tsover_add(__tsover_add(__tsover_mul(m, -1), g), .01), y = _, b = _, x = P(10), S = _, C = _, w = P(0);
+		let l = L(__tsover_sub(o.x, .5), __tsover_sub(.5, o.y), -1.2), u = L(0, 0, 1), d = HT(l, s), f = HT(u, s), p = N(H(__tsover_mul(c, P(a)), P(r), P(i))), m = Bv(d, f), h = Z(K(__tsover_sub(Bv(d, d), __tsover_mul(m, m)), 0)), g = Z(K(__tsover_sub(__tsover_mul(c, c), __tsover_mul(h, h)), 0)), _ = K(__tsover_sub(__tsover_mul(m, -1), g), 0), v = __tsover_add(__tsover_add(__tsover_mul(m, -1), g), .01), y = _, b = _, x = P(10), S = _, C = _, w = P(0);
 		for (let t = 0; t < p; t++) {
 			let t = e(d.add(f.mul(y)));
 			if (t < x && (x = t, S = y, C = b), t < 0) {
@@ -77445,14 +77643,14 @@ function NF(e, t = "none", n = "span") {
 		},
 		externals: {
 			"d.vec3f": () => L,
-			rotateVec3: () => MF,
+			rotateVec3: () => HT,
 			"d.i32": () => N,
 			"std.clamp": () => H,
 			"d.f32": () => P,
 			STEP_SCALE: () => a,
 			STEP_MIN: () => r,
 			STEP_MAX: () => i,
-			"std.dot": () => Bb,
+			"std.dot": () => Bv,
 			"std.sqrt": () => Z,
 			"std.max": () => K,
 			sdfFn: () => e,
@@ -77466,11 +77664,11 @@ function NF(e, t = "none", n = "span") {
 		}
 	}) && o.f)({})).$name("raymarchedField");
 }
-var PF = "rgba32float", FF = 1536;
-function IF() {
-	return hj() ? 768 : FF;
+var WT = "rgba32float", GT = 1536;
+function KT() {
+	return T9() ? 768 : GT;
 }
-var LF = [
+var qT = [
 	256,
 	320,
 	384,
@@ -77482,10 +77680,10 @@ var LF = [
 	1280,
 	1536
 ];
-function RF(e, t, n, r, i, a) {
+function JT(e, t, n, r, i, a) {
 	if (!(r > 0) || !(n > 0)) return i;
-	let o = hj() ? .5 : 1, s = Math.max(e, t) * n * r * o, c = i;
-	for (let e of LF) {
+	let o = T9() ? .5 : 1, s = Math.max(e, t) * n * r * o, c = i;
+	for (let e of qT) {
 		if (e > i) break;
 		if (e >= s) {
 			c = e;
@@ -77494,8 +77692,8 @@ function RF(e, t, n, r, i, a) {
 	}
 	return a > 0 && c < a && s > a * .78 && (c = Math.min(a, i)), c;
 }
-var zF = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
-	rot: Cs(16, ws(32, jF)),
+var YT = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+	rot: Cs(16, ws(32, VT)),
 	rBound: P,
 	spanX: P,
 	spanY: P,
@@ -77515,20 +77713,20 @@ var zF = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PUR
 	mb6: L,
 	mb7: L
 }), "MarchParams");
-function BF() {
+function XT() {
 	return {
-		layout: /* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC({
-			field: { storageTexture: os(PF, "write-only") },
-			params: { uniform: zF }
+		layout: /* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4({
+			field: { storageTexture: os(WT, "write-only") },
+			params: { uniform: YT }
 		}), "layout"),
-		MarchParams: zF
+		MarchParams: YT
 	};
 }
-function VF(e, t) {
+function ZT(e, t) {
 	return z([M, M])(/*#__PURE__*/ ((n) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(n.f = ((n, r) => {
 		"use gpu";
 		let i = e.$.params, a = P(i.activeRes), o = t(F(__tsover_add(i.originX, __tsover_mul(__tsover_div(__tsover_add(P(n), .5), a), i.spanX)), __tsover_add(i.originY, __tsover_mul(__tsover_div(__tsover_add(P(r), .5), a), i.spanY))), i.rot, i.rBound);
-		lT(e.$.field, I(n, r), o);
+		v6(e.$.field, I(n, r), o);
 	}), {
 		v: 2,
 		name: void 0,
@@ -77689,23 +77887,23 @@ function VF(e, t) {
 			"d.f32": () => P,
 			"d.vec2f": () => F,
 			marchFn: () => t,
-			"std.textureStore": () => lT,
+			"std.textureStore": () => v6,
 			"d.vec2u": () => I
 		}
 	}) && n.f)({})).$name("volumetricFieldMarch");
 }
-function HF(e, t, n, r, i = {}) {
-	let a = IF(), o = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createTexture({
+function QT(e, t, n, r, i = {}) {
+	let a = KT(), o = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createTexture({
 		size: [a, a],
-		format: PF
-	}).$usage("storage", "sampled"), "fieldTexture"), s = i.paramsUniform ?? e.createUniform(zF);
+		format: WT
+	}).$usage("storage", "sampled"), "fieldTexture"), s = i.paramsUniform ?? e.createUniform(YT);
 	r(() => o.destroy());
 	let c = e.createBindGroup(t, {
 		field: o,
 		params: s.buffer,
 		...i.sdfSourceTexture ? { sdfSource: i.sdfSourceTexture } : {},
 		...i.svgOutlineBuffers ?? {}
-	}), l = OA(e, /*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+	}), l = L7(e, /*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 		"use gpu";
 		n(e, t);
 	}), {
@@ -77746,25 +77944,25 @@ function HF(e, t, n, r, i = {}) {
 		}
 	};
 }
-function UF() {
+function $T() {
 	return {
-		layout: /* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(qC({
-			field: { storageTexture: os(PF, "write-only") },
-			params: { uniform: zF },
+		layout: /* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(q4({
+			field: { storageTexture: os(WT, "write-only") },
+			params: { uniform: YT },
 			sdfSource: { texture: $o(P) },
 			svgSegs: {
-				storage: Uo(R, bj),
+				storage: Uo(R, A9),
 				access: "readonly"
 			},
 			svgGrid: {
-				storage: Uo(M, xj),
+				storage: Uo(M, j9),
 				access: "readonly"
 			}
 		}), "layout"),
-		MarchParams: zF
+		MarchParams: YT
 	};
 }
-function WF() {
+function eE() {
 	return {
 		fieldSampleArg: z([
 			F,
@@ -85341,7 +85539,7 @@ function WF() {
 		}) && e.f)({})).$name("fieldTexelSpan")
 	};
 }
-var GF = {
+var tE = {
 	_vfOriginX: {
 		schema: P,
 		initial: 0
@@ -85367,8 +85565,8 @@ var GF = {
 		initial: .6
 	}
 };
-function KF(e, t) {
-	let { fieldSampleArg: n, fieldSampleGradArg: r, fieldSampleFastArg: i, fieldSampleTexelArg: a, fieldDepthSlopeArg: o, texelSpanFn: s } = WF(), c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.accessor(), "acc"), l = (e) => [
+function nE(e, t) {
+	let { fieldSampleArg: n, fieldSampleGradArg: r, fieldSampleFastArg: i, fieldSampleTexelArg: a, fieldDepthSlopeArg: o, texelSpanFn: s } = eE(), c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.accessor(), "acc"), l = (e) => [
 		e,
 		c,
 		t.originX,
@@ -85379,16 +85577,16 @@ function KF(e, t) {
 		t.rBound
 	];
 	return {
-		volumetricFieldSampler: (e) => kk(n, "vfSample", l(e)),
-		volumetricFieldSamplerGrad: (e) => kk(r, "vfSampleGrad", l(e)),
-		volumetricFieldSamplerFast: (e) => kk(i, "vfSampleFast", l(e)),
-		volumetricFieldSamplerTexel: (e) => kk(a, "vfSampleTexel", l(e)),
-		volumetricFieldTexelSpan: kk(s, "vfTexelSpan", [
+		volumetricFieldSampler: (e) => R5(n, "vfSample", l(e)),
+		volumetricFieldSamplerGrad: (e) => R5(r, "vfSampleGrad", l(e)),
+		volumetricFieldSamplerFast: (e) => R5(i, "vfSampleFast", l(e)),
+		volumetricFieldSamplerTexel: (e) => R5(a, "vfSampleTexel", l(e)),
+		volumetricFieldTexelSpan: R5(s, "vfTexelSpan", [
 			t.spanX,
 			t.spanY,
 			t.activeResF
 		]),
-		volumetricFieldDepthSlope: (e) => kk(o, "vfDepthSlope", [
+		volumetricFieldDepthSlope: (e) => R5(o, "vfDepthSlope", [
 			e,
 			c,
 			t.originX,
@@ -85399,11 +85597,11 @@ function KF(e, t) {
 		])
 	};
 }
-var qF, JF = /* @__PURE__ */ new Map();
-function YF(e, t = {}) {
+var rE, iE = /* @__PURE__ */ new Map();
+function aE(e, t = {}) {
 	let { patternMode: n = "none", gradSampler: r = "fast", bakedGradients: i = "none" } = t, { computeOutputs: a, uniforms: o, propValues: s, getCpuValue: c } = e, l = a?.volumetricFieldTexture;
 	if (l) {
-		let e = KF(l, {
+		let e = nE(l, {
 			originX: o._vfOriginX,
 			originY: o._vfOriginY,
 			spanX: o._vfSpanX,
@@ -85411,7 +85609,7 @@ function YF(e, t = {}) {
 			activeResF: o._vfActiveRes,
 			rBound: o._vfRBound
 		}), t = i !== "none", n = t ? e.volumetricFieldSamplerGrad : e.volumetricFieldSampler;
-		qF ??= WF().fieldSampleFastArg;
+		rE ??= eE().fieldSampleFastArg;
 		let a = [
 			o._vfOriginX,
 			o._vfOriginY,
@@ -85437,19 +85635,19 @@ function YF(e, t = {}) {
 					value: e,
 					type: "f32"
 				}))],
-				uses: { vfSampleFast: qF },
+				uses: { vfSampleFast: rE },
 				sample: (e, t) => `vfSampleFast(${t}, ${e.join(", ")})`
 			}
 		};
 	}
 	let u = s.shapeSdfUrl || "", d = s.shapeType || "";
-	if (PN(u, s.shape ?? e.getCpuValue?.("shape"))) {
-		let t = i === "all", n = t ? UM(e, u) : HM(e, u);
+	if (WC(u, s.shape ?? e.getCpuValue?.("shape"))) {
+		let t = i === "all", n = t ? $S(e, u) : QS(e, u);
 		return {
 			sampler: n,
 			gradSampler: n,
 			texelSampler: n,
-			volumetric: QP(d),
+			volumetric: cT(d),
 			bakedGradients: t,
 			portable: {
 				key: "svg",
@@ -85457,7 +85655,7 @@ function YF(e, t = {}) {
 					value: /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(n.kitTexture.accessor(), "value"),
 					type: "texture_2d<f32>"
 				}, {
-					value: Dk("samp.$.linearClamp"),
+					value: I5("samp.$.linearClamp"),
 					type: "sampler"
 				}],
 				uses: {},
@@ -85465,8 +85663,8 @@ function YF(e, t = {}) {
 			}
 		};
 	}
-	let f = VN(d, c("shape")), p = YM(e, () => c("shape")), m = GM(f, p, n), h = JF.get(f);
-	h || JF.set(f, h = WM(f));
+	let f = ZC(d, c("shape")), p = aC(e, () => c("shape")), m = tC(f, p, n), h = iE.get(f);
+	h || iE.set(f, h = eC(f));
 	let g = [
 		p.radius,
 		p.sides,
@@ -85481,12 +85679,12 @@ function YF(e, t = {}) {
 		sampler: m,
 		gradSampler: m,
 		texelSampler: m,
-		volumetric: XP(f),
+		volumetric: oT(f),
 		bakedGradients: !1,
 		portable: {
 			key: `analytic:${f}`,
 			args: g.map((e) => ({
-				value: e ?? Ok(0),
+				value: e ?? L5(0),
 				type: "f32"
 			})),
 			uses: { analyticSdf: h },
@@ -85494,8 +85692,8 @@ function YF(e, t = {}) {
 		}
 	};
 }
-var XF = Math.PI / 180;
-function ZF(e) {
+var oE = Math.PI / 180;
+function sE(e) {
 	if (e && typeof e == "object") return e;
 	if (typeof e == "string") try {
 		return JSON.parse(e);
@@ -85504,11 +85702,11 @@ function ZF(e) {
 	}
 	return {};
 }
-function QF(e, t, n, r, i = {}) {
-	let a = iF[t] ?? iF.sphere3D, o = i.extraPad ?? (() => 0), { layout: s } = BF(), c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createUniform(zF), "marchParamsBuffer"), l = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
+function cE(e, t, n, r, i = {}) {
+	let a = mT[t] ?? mT.sphere3D, o = i.extraPad ?? (() => 0), { layout: s } = XT(), c = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(e.createUniform(YT), "marchParamsBuffer"), l = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 		"use gpu";
 		let n = s.$.params;
-		return t === "cube3D" ? cF(e, n.pA, n.pB, n.pC, n.pD) : t === "torus3D" ? lF(e, n.pA, n.pB) : t === "octahedron3D" ? uF(e, n.pA) : t === "cylinder3D" ? dF(e, n.pA, n.pB, n.pD) : t === "capsule3D" ? fF(e, n.pA, n.pB) : t === "cone3D" ? pF(e, n.pA, n.pC, n.pB) : t === "pyramid3D" ? mF(e, n.pA, n.pB) : t === "prism3D" ? hF(e, n.pA, n.pB) : t === "ellipsoid3D" ? gF(e, n.pA, n.pB, n.pC) : t === "diamond3D" ? _F(e, n.pA, n.pB) : t === "link3D" ? vF(e, n.pB, n.pA, n.pC) : t === "gem3D" ? bF(e, n.pA, n.pB, n.pC) : t === "helix3D" ? xF(e, n.pA, n.pB, n.pC, P(3)) : t === "metaballs3D" ? wF(e, n.mb0, n.mb1, n.mb2, n.mb3, n.mb4, n.mb5, n.mb6, n.mb7, n.pA, n.pD) : t === "dodecahedron3D" ? TF(e, n.pA) : t === "hemisphere3D" ? EF(e, n.pA, n.pB) : t === "ribbon3D" ? DF(e, n.pA, n.pB, n.pC, n.mb0.x, n.mb0.y, n.mb0.z, n.mb1.x, n.mb1.y, n.mb1.z, n.mb2.x) : t === "blob3D" ? OF(e, n.pA, n.mb0.x, n.mb0.y, n.mb0.z, n.mb1.x, n.mb2.x) : t === "gyroscope3D" ? AF(e, n.pA, n.pB, n.pD, n.mb3.x, n.pC, n.mb0.x, n.mb0.y, n.mb1.x, n.mb1.y, n.mb2.x, n.mb2.y) : sF(e, n.pA);
+		return t === "cube3D" ? vT(e, n.pA, n.pB, n.pC, n.pD) : t === "torus3D" ? yT(e, n.pA, n.pB) : t === "octahedron3D" ? bT(e, n.pA) : t === "cylinder3D" ? xT(e, n.pA, n.pB, n.pD) : t === "capsule3D" ? ST(e, n.pA, n.pB) : t === "cone3D" ? CT(e, n.pA, n.pC, n.pB) : t === "pyramid3D" ? wT(e, n.pA, n.pB) : t === "prism3D" ? TT(e, n.pA, n.pB) : t === "ellipsoid3D" ? ET(e, n.pA, n.pB, n.pC) : t === "diamond3D" ? DT(e, n.pA, n.pB) : t === "link3D" ? OT(e, n.pB, n.pA, n.pC) : t === "gem3D" ? AT(e, n.pA, n.pB, n.pC) : t === "helix3D" ? jT(e, n.pA, n.pB, n.pC, P(3)) : t === "metaballs3D" ? PT(e, n.mb0, n.mb1, n.mb2, n.mb3, n.mb4, n.mb5, n.mb6, n.mb7, n.pA, n.pD) : t === "dodecahedron3D" ? FT(e, n.pA) : t === "hemisphere3D" ? IT(e, n.pA, n.pB) : t === "ribbon3D" ? LT(e, n.pA, n.pB, n.pC, n.mb0.x, n.mb0.y, n.mb0.z, n.mb1.x, n.mb1.y, n.mb1.z, n.mb2.x) : t === "blob3D" ? RT(e, n.pA, n.mb0.x, n.mb0.y, n.mb0.z, n.mb1.x, n.mb2.x) : t === "gyroscope3D" ? BT(e, n.pA, n.pB, n.pD, n.mb3.x, n.pC, n.mb0.x, n.mb0.y, n.mb1.x, n.mb1.y, n.mb2.x, n.mb2.y) : _T(e, n.pA);
 	}), {
 		v: 2,
 		name: void 0,
@@ -86286,30 +86484,30 @@ function QF(e, t, n, r, i = {}) {
 		externals: {
 			layout: () => s,
 			shapeType: () => t,
-			sdRoundBox: () => cF,
-			sdTorus: () => lF,
-			sdOctahedron: () => uF,
-			sdRoundCylinder: () => dF,
-			sdCapsule: () => fF,
-			sdCappedCone: () => pF,
-			sdPyramid: () => mF,
-			sdHexPrism: () => hF,
-			sdEllipsoid: () => gF,
-			sdBicone: () => _F,
-			sdLink: () => vF,
-			sdGem: () => bF,
-			sdHelix: () => xF,
+			sdRoundBox: () => vT,
+			sdTorus: () => yT,
+			sdOctahedron: () => bT,
+			sdRoundCylinder: () => xT,
+			sdCapsule: () => ST,
+			sdCappedCone: () => CT,
+			sdPyramid: () => wT,
+			sdHexPrism: () => TT,
+			sdEllipsoid: () => ET,
+			sdBicone: () => DT,
+			sdLink: () => OT,
+			sdGem: () => AT,
+			sdHelix: () => jT,
 			"d.f32": () => P,
 			HELIX_TURNS: () => 3,
-			sdMetaballs: () => wF,
-			sdDodecahedron: () => TF,
-			sdCutSphere: () => EF,
-			sdRibbon: () => DF,
-			sdWobbleBlob: () => OF,
-			sdGyroscope: () => AF,
-			sdSphere: () => sF
+			sdMetaballs: () => PT,
+			sdDodecahedron: () => FT,
+			sdCutSphere: () => IT,
+			sdRibbon: () => LT,
+			sdWobbleBlob: () => RT,
+			sdGyroscope: () => BT,
+			sdSphere: () => _T
 		}
-	}) && e.f)({})), u = 0, d = "", f = n, p = /* @__PURE__ */ new Map(), m = .35, h = .3, g = .3, _ = 0, v = .6, y = 1, b = 0, x = 1, S = 0, C = 1, w = 0, T = 1, E = 1, ee = 0, D = 0, te = IF(), O = Array.from({ length: 8 }, () => [
+	}) && e.f)({})), u = 0, d = "", f = n, p = /* @__PURE__ */ new Map(), m = .35, h = .3, g = .3, _ = 0, v = .6, y = 1, b = 0, x = 1, S = 0, C = 1, w = 0, T = 1, E = 1, ee = 0, D = 0, te = KT(), O = Array.from({ length: 8 }, () => [
 		0,
 		0,
 		0
@@ -86359,7 +86557,7 @@ function QF(e, t, n, r, i = {}) {
 			pointerX: e?.pointer?.x ?? .5,
 			pointerY: e?.pointer?.y ?? .5,
 			springs: p
-		}, c = (e) => nF(f[e], a[e] ?? 0, s, e);
+		}, c = (e) => fT(f[e], a[e] ?? 0, s, e);
 		h = .3, g = .3, _ = 0;
 		for (let e = 0; e < O.length; e++) O[e] = [
 			0,
@@ -86413,7 +86611,7 @@ function QF(e, t, n, r, i = {}) {
 						];
 						continue;
 					}
-					let i = JP / e * r, a = i + n, o = .75 + .25 * Math.sin(n * 1.3 + r * 1.7);
+					let i = iT / e * r, a = i + n, o = .75 + .25 * Math.sin(n * 1.3 + r * 1.7);
 					O[r] = [
 						t * Math.cos(a) * o,
 						t * .6 * Math.sin(n * .9 + i * 1.5),
@@ -86427,7 +86625,7 @@ function QF(e, t, n, r, i = {}) {
 				break;
 			case "ribbon3D": {
 				m = c("width"), h = c("thickness"), g = c("length");
-				let e = u * c("speed"), t = c("wave") * (.8 + .2 * Math.sin(e * .9)), n = c("waveFrequency"), r = c("twist") * XF / Math.max(g * 2, .01);
+				let e = u * c("speed"), t = c("wave") * (.8 + .2 * Math.sin(e * .9)), n = c("waveFrequency"), r = c("twist") * oE / Math.max(g * 2, .01);
 				O[0] = [
 					t,
 					n,
@@ -86487,11 +86685,11 @@ function QF(e, t, n, r, i = {}) {
 			}
 			default: m = c("radius");
 		}
-		v = aF({
+		v = hT({
 			...f,
 			type: t
 		}) + .02 + o();
-		let l = c("rotX") * XF, te = c("rotY") * XF, ne = c("rotZ") * XF;
+		let l = c("rotX") * oE, te = c("rotY") * oE, ne = c("rotZ") * oE;
 		y = Math.cos(l), b = Math.sin(l), x = Math.cos(te), S = Math.sin(te), C = Math.cos(ne), w = Math.sin(ne);
 		let re = v + .05;
 		T = re * 2, E = re * 2, ee = .5 - re, D = .5 - re, k();
@@ -86525,15 +86723,15 @@ function QF(e, t, n, r, i = {}) {
 		getGeometryKey: ie
 	};
 }
-function $F(e, t, n, r = {}) {
-	let i = e.gpu.root, a = r.extraPad ?? (() => 0), { texture: o, getVersion: s, outline: c } = VM(e, t), { layout: l } = UF(), u = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.createUniform(zF), "marchParamsBuffer"), d = AA(i, R, bj), f = AA(i, M, xj);
+function lE(e, t, n, r = {}) {
+	let i = e.gpu.root, a = r.extraPad ?? (() => 0), { texture: o, getVersion: s, outline: c } = ZS(e, t), { layout: l } = $T(), u = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.createUniform(YT), "marchParamsBuffer"), d = z7(i, R, A9), f = z7(i, M, j9);
 	e.onCleanup(() => {
 		d.destroy(), f.destroy();
 	});
 	let p = i.device, m = (e) => i.unwrap(e), h = null, g = -1, _ = 0, v = o.width, y = (e) => {
 		if (!h) return !1;
 		if (e <= g) return !0;
-		let t = Math.ceil((e + 1e-6) / .005) * .005, n = Gj(h, t + 14 / v);
+		let t = Math.ceil((e + 1e-6) / .005) * .005, n = tS(h, t + 14 / v);
 		return n ? (p.queue.writeBuffer(m(f), 0, n), g = t, !0) : (h = null, !1);
 	};
 	c?.then((e) => {
@@ -86541,7 +86739,7 @@ function $F(e, t, n, r = {}) {
 	});
 	let b = z([L], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e) => {
 		"use gpu";
-		let t = P(dT(l.$.sdfSource).x), n = __tsover_sub(t, 1), r = l.$.params, i = r.pA, a = r.pB, o = __tsover_sub(__tsover_mul(__tsover_add(e.x, .5), t), .5), s = __tsover_sub(__tsover_mul(__tsover_sub(.5, e.y), t), .5), c = W(o), u = W(s), d = __tsover_sub(o, c), f = __tsover_sub(s, u), p = M(H(c, P(0), n)), m = M(H(__tsover_add(c, 1), P(0), n)), h = M(H(u, P(0), n)), g = M(H(__tsover_add(u, 1), P(0), n)), _ = $(l.$.sdfSource, I(p, h), 0).r, v = $(l.$.sdfSource, I(m, h), 0).r, y = $(l.$.sdfSource, I(p, g), 0).r, b = $(l.$.sdfSource, I(m, g), 0).r, x = J(J(_, v, d), J(y, b, d), f), S = __tsover_div(1, t), C = __tsover_mul(__tsover_sub(1, X(__tsover_mul(6, S), __tsover_mul(10, S), x)), __tsover_sub(1, X(__tsover_mul(6, S), __tsover_mul(10, S), __tsover_sub(__tsover_mul(x, -1), a)))), w = x;
+		let t = P(b6(l.$.sdfSource).x), n = __tsover_sub(t, 1), r = l.$.params, i = r.pA, a = r.pB, o = __tsover_sub(__tsover_mul(__tsover_add(e.x, .5), t), .5), s = __tsover_sub(__tsover_mul(__tsover_sub(.5, e.y), t), .5), c = W(o), u = W(s), d = __tsover_sub(o, c), f = __tsover_sub(s, u), p = M(H(c, P(0), n)), m = M(H(__tsover_add(c, 1), P(0), n)), h = M(H(u, P(0), n)), g = M(H(__tsover_add(u, 1), P(0), n)), _ = $(l.$.sdfSource, I(p, h), 0).r, v = $(l.$.sdfSource, I(m, h), 0).r, y = $(l.$.sdfSource, I(p, g), 0).r, b = $(l.$.sdfSource, I(m, g), 0).r, x = J(J(_, v, d), J(y, b, d), f), S = __tsover_div(1, t), C = __tsover_mul(__tsover_sub(1, X(__tsover_mul(6, S), __tsover_mul(10, S), x)), __tsover_sub(1, X(__tsover_mul(6, S), __tsover_mul(10, S), __tsover_sub(__tsover_mul(x, -1), a)))), w = x;
 		if (C > 0) {
 			if (r.pC > .5) {
 				let t = __tsover_add(e.x, .5), n = __tsover_sub(.5, e.y), r = P(64), i = M(H(W(__tsover_mul(t, r)), P(0), __tsover_sub(r, 1))), a = M(H(W(__tsover_mul(n, r)), P(0), __tsover_sub(r, 1))), o = __tsover_add(__tsover_mul(a, M(64)), i), s = l.$.svgGrid[__tsover_mul(o, 2)], c = l.$.svgGrid[__tsover_add(__tsover_mul(o, 2), 1)], u = P(1e3), d = P(0);
@@ -88705,7 +88903,7 @@ function $F(e, t, n, r = {}) {
 		},
 		externals: {
 			"d.f32": () => P,
-			"std.textureDimensions": () => dT,
+			"std.textureDimensions": () => b6,
 			layout: () => l,
 			"std.floor": () => W,
 			"d.u32": () => M,
@@ -88723,7 +88921,7 @@ function $F(e, t, n, r = {}) {
 			"std.length": () => G,
 			"d.vec2f": () => F
 		}
-	}) && e.f)({})), x = 0, S = "", C = ZF(n()), w = /* @__PURE__ */ new Map(), T = .06, E = .02, ee = .75, D = 1, te = 0, O = 1, k = 0, ne = 1, re = 0, ie = 1, ae = 1, oe = 0, se = 0, ce = IF(), le = () => {
+	}) && e.f)({})), x = 0, S = "", C = sE(n()), w = /* @__PURE__ */ new Map(), T = .06, E = .02, ee = .75, D = 1, te = 0, O = 1, k = 0, ne = 1, re = 0, ie = 1, ae = 1, oe = 0, se = 0, ce = KT(), le = () => {
 		u.write({
 			rot: {
 				cx: D,
@@ -88769,11 +88967,11 @@ function $F(e, t, n, r = {}) {
 			pointerX: e?.pointer?.x ?? .5,
 			pointerY: e?.pointer?.y ?? .5,
 			springs: w
-		}, s = (e) => nF(C[e], $P[e] ?? 0, o, e);
+		}, s = (e) => fT(C[e], lT[e] ?? 0, o, e);
 		T = Math.max(.001, s("depth") * .5), E = Math.min(Math.max(0, s("bevel")), T);
-		let c = tN(FN(t, C)), l = c ? Math.min(.5, c.hwf + .02) : .5, u = c ? Math.min(.5, c.hhf + .02) : .5, d = a();
+		let c = dC(GC(t, C)), l = c ? Math.min(.5, c.hwf + .02) : .5, u = c ? Math.min(.5, c.hhf + .02) : .5, d = a();
 		ee = Math.hypot(l, u, T) + E + .03 + d;
-		let f = s("rotX") * XF, p = s("rotY") * XF, m = s("rotZ") * XF;
+		let f = s("rotX") * oE, p = s("rotY") * oE, m = s("rotZ") * oE;
 		D = Math.cos(f), te = Math.sin(f), O = Math.cos(p), k = Math.sin(p), ne = Math.cos(m), re = Math.sin(m);
 		let h = {
 			cx: D,
@@ -88782,7 +88980,7 @@ function $F(e, t, n, r = {}) {
 			sy: k,
 			cz: ne,
 			sz: re
-		}, g = oF(1, 0, 0, h), _ = oF(0, 1, 0, h), v = E + .03 + d, y = Math.abs(g.x) * l + Math.abs(g.y) * u + Math.abs(g.z) * T + v, b = Math.abs(_.x) * l + Math.abs(_.y) * u + Math.abs(_.z) * T + v, ce = y + .05, ue = b + .05;
+		}, g = gT(1, 0, 0, h), _ = gT(0, 1, 0, h), v = E + .03 + d, y = Math.abs(g.x) * l + Math.abs(g.y) * u + Math.abs(g.z) * T + v, b = Math.abs(_.x) * l + Math.abs(_.y) * u + Math.abs(_.z) * T + v, ce = y + .05, ue = b + .05;
 		ie = ce * 2, ae = ue * 2, oe = .5 - ce, se = .5 - ue, le();
 	};
 	ue();
@@ -88819,18 +89017,18 @@ function $F(e, t, n, r = {}) {
 		getGeometryKey: fe
 	};
 }
-function eI(e, t, n = "none", r = "span") {
+function uE(e, t, n = "none", r = "span") {
 	let i = e.gpu?.root;
 	if (!i) return null;
-	let a = ZF(t()), o = e.getCpuValue("shapeSdfUrl") || "", s = e.getCpuValue("shapeType") || a.type || "", c = null, l = bN(a);
-	if (gN(s)) {
+	let a = sE(t()), o = e.getCpuValue("shapeSdfUrl") || "", s = e.getCpuValue("shapeType") || a.type || "", c = null, l = AC(a);
+	if (EC(s)) {
 		if (!l) return null;
-		let r = IF(), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.createTexture({
+		let r = KT(), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.createTexture({
 			size: [r, r],
-			format: PF
+			format: WT
 		}).$usage("storage", "sampled"), "tex");
 		e.onCleanup(() => a.destroy());
-		let o = KP({
+		let o = nT({
 			root: i,
 			fieldTexture: i.unwrap(a),
 			maxRes: r,
@@ -88848,9 +89046,9 @@ function eI(e, t, n = "none", r = "span") {
 			stepFor: (e) => (t) => o.encode(e, t)
 		};
 	} else {
-		let l = PN(o, a), u = null;
-		if (l && ZP(s) ? u = $F(e, o, t) : !l && XP(s) && (u = QF(i, s, a, t)), !u) return null;
-		let d = NF(u.sdfFn, n, r), f = VF(u.layout, d), p = HF(i, u.layout, f, e.onCleanup, {
+		let l = WC(o, a), u = null;
+		if (l && sT(s) ? u = lE(e, o, t) : !l && oT(s) && (u = cE(i, s, a, t)), !u) return null;
+		let d = UT(u.sdfFn, n, r), f = ZT(u.layout, d), p = QT(i, u.layout, f, e.onCleanup, {
 			paramsUniform: u.marchParamsBuffer,
 			sdfSourceTexture: u.sdfSourceTexture,
 			svgOutlineBuffers: u.svgOutlineBuffers
@@ -88864,7 +89062,7 @@ function eI(e, t, n = "none", r = "span") {
 			stepFor: (e) => (m.setActiveRes(e), (t) => p.dispatch(e, t))
 		};
 	}
-	let u = c, d = e.registerComputeTexture(u.fieldTexture), f = u.maxRes, p = "", m = hj() ? 2 : 1, h = 0, g = {
+	let u = c, d = e.registerComputeTexture(u.fieldTexture), f = u.maxRes, p = "", m = T9() ? 2 : 1, h = 0, g = {
 		originX: 0,
 		originY: 0,
 		spanX: 1,
@@ -88877,7 +89075,7 @@ function eI(e, t, n = "none", r = "span") {
 		getComputeNodes: (t) => {
 			u.update(t);
 			let n = u.getFootprint(), r = e.getCpuValue("scale") ?? 1, i = e.dimensions.height;
-			f = RF(n.spanX, n.spanY, r, i, u.maxRes, f);
+			f = JT(n.spanX, n.spanY, r, i, u.maxRes, f);
 			let a = `${u.getStateKey()},${f}`;
 			if (a === p || (h++, m > 1 && h % m !== 0)) return null;
 			p = a;
@@ -88888,7 +89086,7 @@ function eI(e, t, n = "none", r = "span") {
 		getFieldDomain: () => ({ ...g })
 	};
 }
-var tI = .08, nI = z([
+var dE = .08, fE = z([
 	L,
 	R,
 	R
@@ -89175,7 +89373,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	return __tsover_sub(G(nI(e, t, n)), n.z);
+	return __tsover_sub(G(fE(e, t, n)), n.z);
 }), {
 	v: 2,
 	name: void 0,
@@ -89227,7 +89425,7 @@ z([
 	},
 	externals: {
 		"std.length": () => G,
-		eulerRotatePacked: () => nI
+		eulerRotatePacked: () => fE
 	}
 }) && e.f)({})).$name("paramSphereSdf"), z([
 	L,
@@ -89238,8 +89436,8 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = nx(nI(e, n, r));
-	return F(__tsover_add(__tsover_div(Mb(o.z, o.x), 6.283185307179586), .5), __tsover_mul(__tsover_add(o.y, 1), .5));
+	let o = ny(fE(e, n, r));
+	return F(__tsover_add(__tsover_div(Mv(o.z, o.x), 6.283185307179586), .5), __tsover_mul(__tsover_add(o.y, 1), .5));
 }), {
 	v: 2,
 	name: void 0,
@@ -89329,10 +89527,10 @@ z([
 		]]]]
 	},
 	externals: {
-		"std.normalize": () => nx,
-		eulerRotatePacked: () => nI,
+		"std.normalize": () => ny,
+		eulerRotatePacked: () => fE,
 		"d.vec2f": () => F,
-		"std.atan2": () => Mb
+		"std.atan2": () => Mv
 	}
 }) && e.f)({})).$name("sphereSurfaceUV"), z([
 	L,
@@ -89342,7 +89540,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = nI(e, t, n), o = F(__tsover_sub(G(F(a.x, a.z)), n.z), a.y);
+	let a = fE(e, t, n), o = F(__tsover_sub(G(F(a.x, a.z)), n.z), a.y);
 	return __tsover_sub(G(o), n.w);
 }), {
 	v: 2,
@@ -89439,7 +89637,7 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
+		eulerRotatePacked: () => fE,
 		"d.vec2f": () => F,
 		"std.length": () => G
 	}
@@ -89452,8 +89650,8 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = nI(e, n, r), s = __tsover_add(__tsover_div(Mb(o.z, o.x), 6.283185307179586), .5), c = __tsover_sub(G(F(o.x, o.z)), r.z);
-	return F(s, __tsover_add(__tsover_div(Mb(o.y, c), 6.283185307179586), .5));
+	let o = fE(e, n, r), s = __tsover_add(__tsover_div(Mv(o.z, o.x), 6.283185307179586), .5), c = __tsover_sub(G(F(o.x, o.z)), r.z);
+	return F(s, __tsover_add(__tsover_div(Mv(o.y, c), 6.283185307179586), .5));
 }), {
 	v: 2,
 	name: void 0,
@@ -89581,8 +89779,8 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
-		"std.atan2": () => Mb,
+		eulerRotatePacked: () => fE,
+		"std.atan2": () => Mv,
 		"std.length": () => G,
 		"d.vec2f": () => F
 	}
@@ -89594,7 +89792,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = nI(e, t, n), o = r.y, s = __tsover_add(__tsover_sub(V(a.x), n.z), o), c = __tsover_add(__tsover_sub(V(a.y), n.w), o), l = __tsover_add(__tsover_sub(V(a.z), r.x), o), u = G(L(K(s, P(0)), K(c, P(0)), K(l, P(0)))), d = q(K(s, K(c, l)), P(0));
+	let a = fE(e, t, n), o = r.y, s = __tsover_add(__tsover_sub(V(a.x), n.z), o), c = __tsover_add(__tsover_sub(V(a.y), n.w), o), l = __tsover_add(__tsover_sub(V(a.z), r.x), o), u = G(L(K(s, P(0)), K(c, P(0)), K(l, P(0)))), d = q(K(s, K(c, l)), P(0));
 	return __tsover_sub(__tsover_add(u, d), o);
 }), {
 	v: 2,
@@ -89802,7 +90000,7 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
+		eulerRotatePacked: () => fE,
 		"std.abs": () => V,
 		"std.length": () => G,
 		"d.vec3f": () => L,
@@ -89819,7 +90017,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = nI(e, n, r), s = nI(t, n, r), c = L(V(s.x), V(s.y), V(s.z)), l = r.z, u = r.w, d = i.x, f = __tsover_div(.5, K(u, d)), p = __tsover_div(.5, K(l, d)), m = __tsover_div(.5, K(l, u)), h = F(__tsover_add(__tsover_mul(o.z, f), .5), __tsover_add(__tsover_mul(o.y, f), .5)), g = F(__tsover_add(__tsover_mul(o.x, p), .5), __tsover_add(__tsover_mul(o.z, p), .5)), _ = F(__tsover_add(__tsover_mul(o.x, m), .5), __tsover_add(__tsover_mul(o.y, m), .5)), v = Q(_, h, c.x > c.z);
+	let o = fE(e, n, r), s = fE(t, n, r), c = L(V(s.x), V(s.y), V(s.z)), l = r.z, u = r.w, d = i.x, f = __tsover_div(.5, K(u, d)), p = __tsover_div(.5, K(l, d)), m = __tsover_div(.5, K(l, u)), h = F(__tsover_add(__tsover_mul(o.z, f), .5), __tsover_add(__tsover_mul(o.y, f), .5)), g = F(__tsover_add(__tsover_mul(o.x, p), .5), __tsover_add(__tsover_mul(o.z, p), .5)), _ = F(__tsover_add(__tsover_mul(o.x, m), .5), __tsover_add(__tsover_mul(o.y, m), .5)), v = Q(_, h, c.x > c.z);
 	return Q(Q(_, g, c.y > c.z), v, c.x > c.y);
 }), {
 	v: 2,
@@ -90172,7 +90370,7 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
+		eulerRotatePacked: () => fE,
 		"d.vec3f": () => L,
 		"std.abs": () => V,
 		"std.max": () => K,
@@ -90187,7 +90385,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = nI(e, t, n), o = n.z, s = n.w, c = H(a.y, __tsover_mul(s, -1), s);
+	let a = fE(e, t, n), o = n.z, s = n.w, c = H(a.y, __tsover_mul(s, -1), s);
 	return __tsover_sub(G(L(a.x, __tsover_sub(a.y, c), a.z)), o);
 }), {
 	v: 2,
@@ -90311,7 +90509,7 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
+		eulerRotatePacked: () => fE,
 		"std.clamp": () => H,
 		"std.length": () => G,
 		"d.vec3f": () => L
@@ -90325,7 +90523,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = nI(e, n, r), s = __tsover_add(__tsover_div(Mb(o.z, o.x), 6.283185307179586), .5), c = __tsover_add(r.w, r.z);
+	let o = fE(e, n, r), s = __tsover_add(__tsover_div(Mv(o.z, o.x), 6.283185307179586), .5), c = __tsover_add(r.w, r.z);
 	return F(s, H(__tsover_add(__tsover_mul(__tsover_div(o.y, c), .5), .5), 0, 1));
 }), {
 	v: 2,
@@ -90451,8 +90649,8 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
-		"std.atan2": () => Mb,
+		eulerRotatePacked: () => fE,
+		"std.atan2": () => Mv,
 		"d.vec2f": () => F,
 		"std.clamp": () => H
 	}
@@ -90464,7 +90662,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = nI(e, t, n), o = n.z, s = n.w, c = r.x, l = Mb(a.z, a.x), u = L(__tsover_mul(U(l), o), 0, __tsover_mul(Y(l), o)), d = L(__tsover_sub(a.x, u.x), __tsover_sub(a.y, u.y), __tsover_sub(a.z, u.z)), f = __tsover_mul(l, .5), p = L(__tsover_mul(U(l), U(f)), Y(f), __tsover_mul(Y(l), U(f))), m = Bb(d, p), h = K(__tsover_sub(V(m), s), P(0)), g = L(__tsover_sub(d.x, __tsover_mul(p.x, m)), __tsover_sub(d.y, __tsover_mul(p.y, m)), __tsover_sub(d.z, __tsover_mul(p.z, m)));
+	let a = fE(e, t, n), o = n.z, s = n.w, c = r.x, l = Mv(a.z, a.x), u = L(__tsover_mul(U(l), o), 0, __tsover_mul(Y(l), o)), d = L(__tsover_sub(a.x, u.x), __tsover_sub(a.y, u.y), __tsover_sub(a.z, u.z)), f = __tsover_mul(l, .5), p = L(__tsover_mul(U(l), U(f)), Y(f), __tsover_mul(Y(l), U(f))), m = Bv(d, p), h = K(__tsover_sub(V(m), s), P(0)), g = L(__tsover_sub(d.x, __tsover_mul(p.x, m)), __tsover_sub(d.y, __tsover_mul(p.y, m)), __tsover_sub(d.z, __tsover_mul(p.z, m)));
 	return __tsover_sub(G(F(h, G(g))), c);
 }), {
 	v: 2,
@@ -90805,12 +91003,12 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
-		"std.atan2": () => Mb,
+		eulerRotatePacked: () => fE,
+		"std.atan2": () => Mv,
 		"d.vec3f": () => L,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.max": () => K,
 		"std.abs": () => V,
 		"d.f32": () => P,
@@ -90826,7 +91024,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = nI(e, n, r), s = r.z, c = r.w, l = Mb(o.z, o.x), u = L(__tsover_mul(U(l), s), 0, __tsover_mul(Y(l), s)), d = L(__tsover_sub(o.x, u.x), __tsover_sub(o.y, u.y), __tsover_sub(o.z, u.z)), f = __tsover_mul(l, .5), p = Bb(d, L(__tsover_mul(U(l), U(f)), Y(f), __tsover_mul(Y(l), U(f))));
+	let o = fE(e, n, r), s = r.z, c = r.w, l = Mv(o.z, o.x), u = L(__tsover_mul(U(l), s), 0, __tsover_mul(Y(l), s)), d = L(__tsover_sub(o.x, u.x), __tsover_sub(o.y, u.y), __tsover_sub(o.z, u.z)), f = __tsover_mul(l, .5), p = Bv(d, L(__tsover_mul(U(l), U(f)), Y(f), __tsover_mul(Y(l), U(f))));
 	return F(__tsover_add(__tsover_div(l, 6.283185307179586), .5), __tsover_add(__tsover_mul(__tsover_div(p, c), .5), .5));
 }), {
 	v: 2,
@@ -91085,12 +91283,12 @@ z([
 		]]
 	},
 	externals: {
-		eulerRotatePacked: () => nI,
-		"std.atan2": () => Mb,
+		eulerRotatePacked: () => fE,
+		"std.atan2": () => Mv,
 		"d.vec3f": () => L,
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})).$name("mobiusSurfaceUV"), z([
@@ -91101,7 +91299,7 @@ z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = t.x, o = t.y, s = t.z, c = n.x, l = n.y, u = n.z, d = U(a), f = Y(a), p = __tsover_add(__tsover_mul(e.x, d), __tsover_mul(e.y, f)), m = __tsover_add(__tsover_mul(__tsover_mul(e.x, f), -1), __tsover_mul(e.y, d)), h = __tsover_add(__tsover_add(__tsover_mul(p, o), l), __tsover_mul(i, tI)), g = U(h), _ = Y(h), v = __tsover_add(__tsover_mul(m, g), __tsover_mul(e.z, _)), y = __tsover_add(__tsover_mul(__tsover_mul(m, _), -1), __tsover_mul(e.z, g)), b = K(__tsover_sub(V(v), s), P(0));
+	let a = t.x, o = t.y, s = t.z, c = n.x, l = n.y, u = n.z, d = U(a), f = Y(a), p = __tsover_add(__tsover_mul(e.x, d), __tsover_mul(e.y, f)), m = __tsover_add(__tsover_mul(__tsover_mul(e.x, f), -1), __tsover_mul(e.y, d)), h = __tsover_add(__tsover_add(__tsover_mul(p, o), l), __tsover_mul(i, dE)), g = U(h), _ = Y(h), v = __tsover_add(__tsover_mul(m, g), __tsover_mul(e.z, _)), y = __tsover_add(__tsover_mul(__tsover_mul(m, _), -1), __tsover_mul(e.z, g)), b = K(__tsover_sub(V(v), s), P(0));
 	return __tsover_div(__tsover_sub(G(F(b, y)), c), u);
 }), {
 	v: 2,
@@ -91413,7 +91611,7 @@ z([
 	externals: {
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		TWISTED_RIBBON_TWIST_RATE: () => tI,
+		TWISTED_RIBBON_TWIST_RATE: () => dE,
 		"std.max": () => K,
 		"std.abs": () => V,
 		"d.f32": () => P,
@@ -91429,7 +91627,7 @@ z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = n.x, s = n.y, c = n.z, l = n.w, u = r.y, d = U(o), f = Y(o), p = __tsover_add(__tsover_mul(e.x, d), __tsover_mul(e.y, f)), m = __tsover_add(__tsover_mul(__tsover_mul(e.x, f), -1), __tsover_mul(e.y, d)), h = __tsover_add(__tsover_add(__tsover_mul(p, s), u), __tsover_mul(a, tI)), g = U(h), _ = Y(h), v = K(q(__tsover_add(__tsover_mul(m, g), __tsover_mul(e.z, _)), c), __tsover_mul(c, -1));
+	let o = n.x, s = n.y, c = n.z, l = n.w, u = r.y, d = U(o), f = Y(o), p = __tsover_add(__tsover_mul(e.x, d), __tsover_mul(e.y, f)), m = __tsover_add(__tsover_mul(__tsover_mul(e.x, f), -1), __tsover_mul(e.y, d)), h = __tsover_add(__tsover_add(__tsover_mul(p, s), u), __tsover_mul(a, dE)), g = U(h), _ = Y(h), v = K(q(__tsover_add(__tsover_mul(m, g), __tsover_mul(e.z, _)), c), __tsover_mul(c, -1));
 	return F(__tsover_add(__tsover_mul(p, .15), .5), __tsover_add(__tsover_div(v, l), .5));
 }), {
 	v: 2,
@@ -91709,7 +91907,7 @@ z([
 	externals: {
 		"std.cos": () => U,
 		"std.sin": () => Y,
-		TWISTED_RIBBON_TWIST_RATE: () => tI,
+		TWISTED_RIBBON_TWIST_RATE: () => dE,
 		"std.max": () => K,
 		"std.min": () => q,
 		"d.vec2f": () => F
@@ -91810,12 +92008,12 @@ z([
 		"d.f32": () => P
 	}
 }) && e.f)({}));
-var rI = .017453292519943295, iI = .4472135954999579, aI = 2.3999632297286535, oI = 9, sI = [];
-for (let e = 0; e < oI; e++) {
-	let t = e * aI, n = Math.sqrt(e / oI);
-	sI.push([Math.cos(t) * n, Math.sin(t) * n]);
+var pE = .017453292519943295, mE = .4472135954999579, hE = 2.3999632297286535, gE = 9, _E = [];
+for (let e = 0; e < gE; e++) {
+	let t = e * hE, n = Math.sqrt(e / gE);
+	_E.push([Math.cos(t) * n, Math.sin(t) * n]);
 }
-var cI = z([
+var vE = z([
 	F,
 	P,
 	P,
@@ -91823,7 +92021,7 @@ var cI = z([
 	P
 ], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i) => {
 	"use gpu";
-	let a = e.x, o = __tsover_sub(1, e.y), s = __tsover_mul(__tsover_sub(r.x, a), i), c = __tsover_sub(r.y, o), l = __tsover_mul(n, rI), u = U(l), d = Y(l), f = __tsover_add(__tsover_mul(s, u), __tsover_mul(c, d)), p = __tsover_sub(__tsover_mul(c, u), __tsover_mul(s, d));
+	let a = e.x, o = __tsover_sub(1, e.y), s = __tsover_mul(__tsover_sub(r.x, a), i), c = __tsover_sub(r.y, o), l = __tsover_mul(n, pE), u = U(l), d = Y(l), f = __tsover_add(__tsover_mul(s, u), __tsover_mul(c, d)), p = __tsover_sub(__tsover_mul(c, u), __tsover_mul(s, d));
 	return F(__tsover_add(__tsover_div(f, t), .5), __tsover_add(__tsover_div(p, t), .5));
 }), {
 	v: 2,
@@ -92004,12 +92202,12 @@ var cI = z([
 		]]
 	},
 	externals: {
-		DEG_TO_RAD: () => rI,
+		DEG_TO_RAD: () => pE,
 		"std.cos": () => U,
 		"std.sin": () => Y,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), lI = z([
+}) && e.f)({})), yE = z([
 	F,
 	P,
 	P
@@ -92118,7 +92316,7 @@ z([
 	},
 	externals: { "d.vec2f": () => F }
 }) && e.f)({}));
-var uI = z([
+var bE = z([
 	P,
 	P,
 	P
@@ -92241,7 +92439,7 @@ var uI = z([
 		"std.smoothstep": () => X,
 		"std.select": () => Q
 	}
-}) && e.f)({})), dI = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}) && e.f)({})), xE = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	lensUV: F,
 	rUV: F,
 	bUV: F
@@ -92259,10 +92457,10 @@ z([
 	P,
 	P,
 	P
-], dI)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l, u, d) => {
+], xE)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l, u, d) => {
 	"use gpu";
-	let f = uI(__tsover_div(n, r), c, d), p = __tsover_mul(o, .15), m = K(Z(__tsover_add(__tsover_mul(i, i), __tsover_mul(a, a))), 1e-4), h = q(P(1), __tsover_div(12, m)), g = __tsover_div(__tsover_mul(__tsover_mul(__tsover_mul(__tsover_mul(i, h), -1), p), f), u), _ = __tsover_mul(__tsover_mul(__tsover_mul(__tsover_mul(a, h), -1), p), f), v = t.x, y = __tsover_sub(1, t.y), b = __tsover_add(v, __tsover_div(__tsover_sub(e.x, v), s)), x = __tsover_add(y, __tsover_div(__tsover_sub(e.y, y), s)), S = __tsover_add(b, g), C = __tsover_add(x, _), w = __tsover_mul(l, .06), T = __tsover_mul(g, w), E = __tsover_mul(_, w);
-	return dI({
+	let f = bE(__tsover_div(n, r), c, d), p = __tsover_mul(o, .15), m = K(Z(__tsover_add(__tsover_mul(i, i), __tsover_mul(a, a))), 1e-4), h = q(P(1), __tsover_div(12, m)), g = __tsover_div(__tsover_mul(__tsover_mul(__tsover_mul(__tsover_mul(i, h), -1), p), f), u), _ = __tsover_mul(__tsover_mul(__tsover_mul(__tsover_mul(a, h), -1), p), f), v = t.x, y = __tsover_sub(1, t.y), b = __tsover_add(v, __tsover_div(__tsover_sub(e.x, v), s)), x = __tsover_add(y, __tsover_div(__tsover_sub(e.y, y), s)), S = __tsover_add(b, g), C = __tsover_add(x, _), w = __tsover_mul(l, .06), T = __tsover_mul(g, w), E = __tsover_mul(_, w);
+	return xE({
 		lensUV: F(S, C),
 		rUV: F(__tsover_add(S, T), __tsover_add(C, E)),
 		bUV: F(__tsover_sub(S, T), __tsover_sub(C, E))
@@ -92629,12 +92827,12 @@ z([
 		]]
 	},
 	externals: {
-		glassRefrStrength: () => uI,
+		glassRefrStrength: () => bE,
 		"std.max": () => K,
 		"std.sqrt": () => Z,
 		"std.min": () => q,
 		"d.f32": () => P,
-		GlassLensUVs: () => dI,
+		GlassLensUVs: () => xE,
 		"d.vec2f": () => F
 	}
 }) && e.f)({})), z([
@@ -92713,14 +92911,14 @@ z([
 	},
 	externals: { "d.vec2f": () => F }
 }) && e.f)({}));
-var fI = z([
+var SE = z([
 	L,
 	L,
 	P,
 	P
 ], L)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
-	let i = L(.299, .587, .114), a = Bb(e, i), o = J(e, t, n), s = Bb(o, i);
+	let i = L(.299, .587, .114), a = Bv(e, i), o = J(e, t, n), s = Bv(o, i);
 	return J(o, o.mul(__tsover_div(a, K(s, 1e-4))), Q(P(0), P(1), r > .5));
 }), {
 	v: 2,
@@ -92850,13 +93048,13 @@ var fI = z([
 	},
 	externals: {
 		"d.vec3f": () => L,
-		"std.dot": () => Bb,
+		"std.dot": () => Bv,
 		"std.mix": () => J,
 		"std.max": () => K,
 		"std.select": () => Q,
 		"d.f32": () => P
 	}
-}) && e.f)({})), pI = z([
+}) && e.f)({})), CE = z([
 	P,
 	P,
 	P,
@@ -92866,7 +93064,7 @@ var fI = z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = K(__tsover_mul(t, .5), .001), c = K(__tsover_mul(s, .0625), __tsover_mul(n, 1.5)), l = __tsover_sub(e, n), u = __tsover_sub(H(__tsover_div(__tsover_mul(l, -1), c), 0, 1), H(__tsover_div(__tsover_mul(e, -1), c), 0, 1)), d = U(__tsover_mul(a, rI)), f = Y(__tsover_mul(a, rI)), p = __tsover_add(__tsover_mul(r, d), __tsover_mul(i, f)), m = H(__tsover_add(__tsover_mul(p, .5), .5), 0, 1);
+	let s = K(__tsover_mul(t, .5), .001), c = K(__tsover_mul(s, .0625), __tsover_mul(n, 1.5)), l = __tsover_sub(e, n), u = __tsover_sub(H(__tsover_div(__tsover_mul(l, -1), c), 0, 1), H(__tsover_div(__tsover_mul(e, -1), c), 0, 1)), d = U(__tsover_mul(a, pE)), f = Y(__tsover_mul(a, pE)), p = __tsover_add(__tsover_mul(r, d), __tsover_mul(i, f)), m = H(__tsover_add(__tsover_mul(p, .5), .5), 0, 1);
 	return __tsover_mul(__tsover_mul(u, m), o);
 }), {
 	v: 2,
@@ -93088,10 +93286,10 @@ var fI = z([
 		"std.max": () => K,
 		"std.clamp": () => H,
 		"std.cos": () => U,
-		DEG_TO_RAD: () => rI,
+		DEG_TO_RAD: () => pE,
 		"std.sin": () => Y
 	}
-}) && e.f)({})), mI = z([
+}) && e.f)({})), wE = z([
 	P,
 	P,
 	P,
@@ -93100,8 +93298,8 @@ var fI = z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a) => {
 	"use gpu";
-	let o = U(__tsover_mul(n, rI)), s = Y(__tsover_mul(n, rI)), c = P(2), l = Z(__tsover_add(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t)), __tsover_mul(c, c))), u = __tsover_div(e, l), d = __tsover_div(t, l), f = __tsover_div(c, l), p = __tsover_add(__tsover_add(__tsover_mul(u, __tsover_mul(o, iI)), __tsover_mul(d, __tsover_mul(s, iI))), __tsover_mul(f, __tsover_mul(2, iI))), m = Wb(__tsover_sub(8, __tsover_mul(i, 7)));
-	return __tsover_mul(__tsover_mul(ix(H(p, 0, 1), m), r), a);
+	let o = U(__tsover_mul(n, pE)), s = Y(__tsover_mul(n, pE)), c = P(2), l = Z(__tsover_add(__tsover_add(__tsover_mul(e, e), __tsover_mul(t, t)), __tsover_mul(c, c))), u = __tsover_div(e, l), d = __tsover_div(t, l), f = __tsover_div(c, l), p = __tsover_add(__tsover_add(__tsover_mul(u, __tsover_mul(o, mE)), __tsover_mul(d, __tsover_mul(s, mE))), __tsover_mul(f, __tsover_mul(2, mE))), m = Wv(__tsover_sub(8, __tsover_mul(i, 7)));
+	return __tsover_mul(__tsover_mul(iy(H(p, 0, 1), m), r), a);
 }), {
 	v: 2,
 	name: void 0,
@@ -93325,16 +93523,16 @@ var fI = z([
 	},
 	externals: {
 		"std.cos": () => U,
-		DEG_TO_RAD: () => rI,
+		DEG_TO_RAD: () => pE,
 		"std.sin": () => Y,
 		"d.f32": () => P,
 		"std.sqrt": () => Z,
-		INV_HLEN_GLASS: () => iI,
-		"std.exp2": () => Wb,
-		"std.pow": () => ix,
+		INV_HLEN_GLASS: () => mE,
+		"std.exp2": () => Wv,
+		"std.pow": () => iy,
 		"std.clamp": () => H
 	}
-}) && e.f)({})), hI = z([
+}) && e.f)({})), TE = z([
 	P,
 	P,
 	P,
@@ -93344,7 +93542,7 @@ var fI = z([
 	P
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o) => {
 	"use gpu";
-	let s = __tsover_add(__tsover_mul(t, t), __tsover_mul(n, n)), c = __tsover_div(1, Z(__tsover_add(s, 1))), l = J(6, 1.5, H(i, 0, 1)), u = __tsover_mul(__tsover_mul(__tsover_mul(ix(__tsover_sub(1, c), l), r), 2), a), d = K(__tsover_mul(i, .06), .001), f = H(__tsover_div(__tsover_mul(e, -1), d), 0, 1);
+	let s = __tsover_add(__tsover_mul(t, t), __tsover_mul(n, n)), c = __tsover_div(1, Z(__tsover_add(s, 1))), l = J(6, 1.5, H(i, 0, 1)), u = __tsover_mul(__tsover_mul(__tsover_mul(iy(__tsover_sub(1, c), l), r), 2), a), d = K(__tsover_mul(i, .06), .001), f = H(__tsover_div(__tsover_mul(e, -1), d), 0, 1);
 	return Q(__tsover_mul(__tsover_mul(__tsover_mul(__tsover_sub(1, f), __tsover_sub(1, f)), r), a), u, o > .5);
 }), {
 	v: 2,
@@ -93561,7 +93759,7 @@ var fI = z([
 		"std.sqrt": () => Z,
 		"std.mix": () => J,
 		"std.clamp": () => H,
-		"std.pow": () => ix,
+		"std.pow": () => iy,
 		"std.max": () => K,
 		"std.select": () => Q
 	}
@@ -93590,7 +93788,7 @@ z([
 	P
 ], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r, i, a, o, s, c, l, u, d, f, p, m, h, g, _, v, y, b) => {
 	"use gpu";
-	let x = K(__tsover_mul(s, .5), .001), S = __tsover_div(1, o.y), C = __tsover_div(n, r), w = K(__tsover_mul(x, .03125), __tsover_mul(S, 1.5)), T = H(__tsover_div(__tsover_mul(C, -1), w), 0, 1), E = uI(C, h, b), ee = pI(C, s, S, i, a, c, l), D = fI(L(t.x, t.y, t.z), g, _, v), te = mI(i, a, c, l, d, E), O = hI(C, i, a, f, m, T, b), k = R(__tsover_add(__tsover_add(__tsover_add(D.x, __tsover_mul(u.x, ee)), __tsover_mul(u.x, te)), __tsover_mul(p.x, O)), __tsover_add(__tsover_add(__tsover_add(D.y, __tsover_mul(u.y, ee)), __tsover_mul(u.y, te)), __tsover_mul(p.y, O)), __tsover_add(__tsover_add(__tsover_add(D.z, __tsover_mul(u.z, ee)), __tsover_mul(u.z, te)), __tsover_mul(p.z, O)), __tsover_add(t.w, ee)), ne = X(0, 1, T), re = J(e, k, ne), ie = Q(P(1), ne, y > .5);
+	let x = K(__tsover_mul(s, .5), .001), S = __tsover_div(1, o.y), C = __tsover_div(n, r), w = K(__tsover_mul(x, .03125), __tsover_mul(S, 1.5)), T = H(__tsover_div(__tsover_mul(C, -1), w), 0, 1), E = bE(C, h, b), ee = CE(C, s, S, i, a, c, l), D = SE(L(t.x, t.y, t.z), g, _, v), te = wE(i, a, c, l, d, E), O = TE(C, i, a, f, m, T, b), k = R(__tsover_add(__tsover_add(__tsover_add(D.x, __tsover_mul(u.x, ee)), __tsover_mul(u.x, te)), __tsover_mul(p.x, O)), __tsover_add(__tsover_add(__tsover_add(D.y, __tsover_mul(u.y, ee)), __tsover_mul(u.y, te)), __tsover_mul(p.y, O)), __tsover_add(__tsover_add(__tsover_add(D.z, __tsover_mul(u.z, ee)), __tsover_mul(u.z, te)), __tsover_mul(p.z, O)), __tsover_add(t.w, ee)), ne = X(0, 1, T), re = J(e, k, ne), ie = Q(P(1), ne, y > .5);
 	return R(re.x, re.y, re.z, __tsover_mul(re.w, ie));
 }), {
 	v: 2,
@@ -94134,12 +94332,12 @@ z([
 	externals: {
 		"std.max": () => K,
 		"std.clamp": () => H,
-		glassRefrStrength: () => uI,
-		glassBorderHighlight: () => pI,
+		glassRefrStrength: () => bE,
+		glassBorderHighlight: () => CE,
 		"d.vec3f": () => L,
-		glassTint: () => fI,
-		glassSpecular: () => mI,
-		glassFresnelRim: () => hI,
+		glassTint: () => SE,
+		glassSpecular: () => wE,
+		glassFresnelRim: () => TE,
 		"d.vec4f": () => R,
 		"std.smoothstep": () => X,
 		"std.mix": () => J,
@@ -94147,7 +94345,7 @@ z([
 		"d.f32": () => P
 	}
 }) && e.f)({}));
-var gI = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var EE = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_div(e.x, e.y), r = __tsover_div(t.x, t.y), i = K(__tsover_div(r, n), 1);
 	return F(__tsover_mul(__tsover_div(n, r), i), i);
@@ -94234,7 +94432,7 @@ var gI = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		"std.max": () => K,
 		"d.vec2f": () => F
 	}
-}) && e.f)({})), _I = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+}) && e.f)({})), DE = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = __tsover_div(e.x, e.y), r = __tsover_div(t.x, t.y), i = q(__tsover_div(r, n), 1);
 	return F(__tsover_mul(__tsover_div(n, r), i), i);
@@ -94577,7 +94775,7 @@ z([], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ 
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var vI = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var OE = z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
 	let n = e.sub(F(.5, .5));
 	return F(__tsover_div(n.x, t.x), __tsover_div(n.y, t.y)).add(F(.5, .5));
@@ -94721,9 +94919,9 @@ z([F, P], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 		"d.vec2f": () => F
 	}
 }) && e.f)({}));
-var yI = z([R, F], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
+var kE = z([R, F], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t) => {
 	"use gpu";
-	let n = qO(L(e.x, e.y, e.z)), r = t.x < 0 || t.x > 1 || t.y < 0 || t.y > 1, i = Q(e.w, 0, r);
+	let n = n5(L(e.x, e.y, e.z)), r = t.x < 0 || t.x > 1 || t.y < 0 || t.y > 1, i = Q(e.w, 0, r);
 	return R(n.x, n.y, n.z, i);
 }), {
 	v: 2,
@@ -94864,12 +95062,12 @@ var yI = z([R, F], R)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* 
 		]]
 	},
 	externals: {
-		srgbToLinear: () => qO,
+		srgbToLinear: () => n5,
 		"d.vec3f": () => L,
 		"std.select": () => Q,
 		"d.vec4f": () => R
 	}
-}) && e.f)({})), bI = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
+}) && e.f)({})), AE = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(/* @__PURE__ */ go({
 	time: P,
 	viewportSize: F,
 	logicalViewportSize: F,
@@ -94926,8 +95124,8 @@ z([F, F], F)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__
 	},
 	externals: {}
 }) && e.f)({}));
-var xI = (e) => e, SI = (e) => e;
-function CI(e) {
+var jE = (e) => e, ME = (e) => e;
+function NE(e) {
 	let t = e?.ui;
 	return !t || t.type !== "list" || !t.item || typeof t.maxItems != "number" ? null : {
 		item: t.item,
@@ -94936,12 +95134,12 @@ function CI(e) {
 		itemLabel: t.itemLabel
 	};
 }
-var wI = (e, t) => `${e}_${t}`, TI = (e) => `${e}Count`;
-function EI(e) {
+var PE = (e, t) => `${e}_${t}`, FE = (e) => `${e}Count`;
+function IE(e) {
 	return !!e && typeof e == "object" && e.type === "mouse-position";
 }
-var DI = (e, t, n) => `${e}.${t}.${n}`;
-function OI(e) {
+var LE = (e, t, n) => `${e}.${t}.${n}`;
+function RE(e) {
 	let t = /^([^.]+)\.(\d+)\.([^.]+)$/.exec(e);
 	return t ? {
 		prop: t[1],
@@ -94949,24 +95147,24 @@ function OI(e) {
 		field: t[3]
 	} : null;
 }
-function kI(e, t, n) {
+function zE(e, t, n) {
 	return (Array.isArray(e) ? e.slice(0, t.maxItems) : []).map((e, r) => {
 		let i = e && typeof e == "object" ? e : {}, a = {};
 		for (let [e, o] of Object.entries(t.item)) {
 			let t = i[e] === void 0 || i[e] === null ? o.default : i[e];
-			a[e] = AI(o.kind, t, r, e, n);
+			a[e] = BE(o.kind, t, r, e, n);
 		}
 		return a;
 	});
 }
-function AI(e, t, n, r, i) {
+function BE(e, t, n, r, i) {
 	switch (e) {
 		case "position": {
-			if (EI(t)) return i.drivenPosition?.(n, r, t) || {
+			if (IE(t)) return i.drivenPosition?.(n, r, t) || {
 				x: typeof t.x == "number" ? t.x : t.originX ?? .5,
 				y: 1 - (typeof t.y == "number" ? t.y : t.originY ?? .5)
 			};
-			let e = ky(t);
+			let e = k0(t);
 			return {
 				x: e.x,
 				y: e.y
@@ -94977,7 +95175,7 @@ function AI(e, t, n, r, i) {
 		default: return typeof t == "number" ? t : 0;
 	}
 }
-function jI(e) {
+function VE(e) {
 	return typeof e == "number" ? [
 		e,
 		0,
@@ -94990,12 +95188,12 @@ function jI(e) {
 		0
 	];
 }
-function MI(e, t) {
+function HE(e, t) {
 	let n = {};
 	for (let r of Object.keys(t.item)) {
 		let i = Array(t.maxItems * 4).fill(0);
 		for (let n = 0; n < Math.min(e.length, t.maxItems); n++) {
-			let t = jI(e[n][r]);
+			let t = VE(e[n][r]);
 			i[n * 4] = t[0], i[n * 4 + 1] = t[1], i[n * 4 + 2] = t[2], i[n * 4 + 3] = t[3];
 		}
 		n[r] = i;
@@ -95005,23 +95203,23 @@ function MI(e, t) {
 		fields: n
 	};
 }
-function NI(e, t) {
-	return Array.isArray(e) ? e.some((e) => e && typeof e == "object" && Object.entries(t.item).some(([t, n]) => n.kind === "position" && EI(e[t]))) : !1;
+function UE(e, t) {
+	return Array.isArray(e) ? e.some((e) => e && typeof e == "object" && Object.entries(t.item).some(([t, n]) => n.kind === "position" && IE(e[t]))) : !1;
 }
-var PI = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, FI = "p3-linear";
-function II(e) {
-	FI = e;
+var WE = (e) => typeof e == "number" && Number.isFinite(e) ? e : 0, GE = "p3-linear";
+function KE(e) {
+	GE = e;
 	try {
-		wy(e);
+		w0(e);
 	} catch {}
 }
-function LI(e) {
+function qE(e) {
 	try {
-		let t = new xy(e), n = FI === "srgb" ? "srgb-linear" : "p3-linear", r = t.to(n).coords, i = Number(t.alpha);
+		let t = new x0(e), n = GE === "srgb" ? "srgb-linear" : "p3-linear", r = t.to(n).coords, i = Number(t.alpha);
 		return {
-			r: PI(r?.[0]),
-			g: PI(r?.[1]),
-			b: PI(r?.[2]),
+			r: WE(r?.[0]),
+			g: WE(r?.[1]),
+			b: WE(r?.[2]),
 			a: Number.isFinite(i) ? i : 1
 		};
 	} catch {
@@ -95033,12 +95231,12 @@ function LI(e) {
 		};
 	}
 }
-function RI(e) {
-	let { r: t, g: n, b: r, a: i } = LI(e);
+function JE(e) {
+	let { r: t, g: n, b: r, a: i } = qE(e);
 	return R(t, n, r, i);
 }
-function zI(e) {
-	let t = RI(e);
+function YE(e) {
+	let t = JE(e);
 	return [
 		t.x,
 		t.y,
@@ -95046,7 +95244,7 @@ function zI(e) {
 		t.w
 	];
 }
-function BI(e, t) {
+function XE(e, t) {
 	if (typeof e == "number") return e;
 	if (typeof e == "object" && e) return e.value;
 	let n = e.toLowerCase().trim();
@@ -95061,29 +95259,62 @@ function BI(e, t) {
 	}
 	return console.warn(`Invalid position value: ${e}. Defaulting to center.`), .5;
 }
-function VI(e) {
+function ZE(e) {
 	let t = .5, n = .5;
 	if (typeof e == "string") {
 		let r = e.toLowerCase().trim().split(/\s+/);
 		r.includes("left") ? t = 0 : r.includes("right") ? t = 1 : (r.includes("center") || r.length === 1 && (r[0] === "top" || r[0] === "bottom")) && (t = .5), r.includes("top") ? n = 0 : r.includes("bottom") ? n = 1 : (r.includes("center") || r.length === 1 && (r[0] === "left" || r[0] === "right")) && (n = .5), r.length === 1 && r[0] === "center" && (t = .5, n = .5);
-	} else typeof e == "object" && e ? (t = BI(e.x, !1), n = BI(e.y, !0)) : console.warn(`Invalid position value provided: ${e}. Defaulting to center.`);
+	} else typeof e == "object" && e ? (t = XE(e.x, !1), n = XE(e.y, !0)) : console.warn(`Invalid position value provided: ${e}. Defaulting to center.`);
 	return F(t, 1 - n);
 }
-function HI(e) {
-	if (e) return e === Oy ? RI : e === ky ? VI : e === xI ? xI : e === SI ? SI : e;
+function QE(e) {
+	if (e) return e === O0 ? JE : e === k0 ? ZE : e === jE ? jE : e === ME ? ME : e;
 }
-var UI = /* @__PURE__ */ new Set([
+var $E = [
+	-1e3,
+	-2.5,
+	.37,
+	3,
+	1e3
+], eD = /* @__PURE__ */ new WeakMap(), tD = (e) => {
+	try {
+		let t = e(0), n = e(1);
+		if (typeof t != "number" || typeof n != "number") return null;
+		let r = n - t;
+		if (!Number.isFinite(t) || !Number.isFinite(r) || r === 0) return null;
+		for (let n of $E) {
+			let i = e(n);
+			if (typeof i != "number" || !Number.isFinite(i)) return null;
+			let a = t + r * n;
+			if (Math.abs(i - a) > 1e-9 * Math.max(1, Math.abs(a))) return null;
+		}
+		return {
+			scale: r,
+			offset: t
+		};
+	} catch {
+		return null;
+	}
+};
+function nD(e) {
+	if (typeof e != "function") return null;
+	let t = eD.get(e);
+	if (t !== void 0) return t;
+	let n = tD(e);
+	return eD.set(e, n), n;
+}
+var rD = /* @__PURE__ */ new Set([
 	"canvas-height",
 	"half-canvas-height",
 	"canvas-width",
 	"count-canvas-height"
 ]);
-function WI(e) {
+function iD(e) {
 	if (!e) return;
 	let t;
 	for (let [n, r] of Object.entries(e)) {
 		let e = r?.ui?.dimensional;
-		if (e && UI.has(e)) {
+		if (e && rD.has(e)) {
 			let i = r.ui?.dimensionalAxis ?? (e === "canvas-width" ? "x" : "none");
 			(t ??= /* @__PURE__ */ new Map()).set(n, {
 				conversion: e,
@@ -95093,15 +95324,15 @@ function WI(e) {
 	}
 	return t;
 }
-var GI = (e) => typeof e == "string" ? {
+var aD = (e) => typeof e == "string" ? {
 	conversion: e,
 	axis: e === "canvas-width" ? "x" : "none"
 } : e;
-function KI(e, t) {
+function oD(e, t) {
 	let n = e?.width?.prop === t, r = e?.height?.prop === t;
 	return n && !r ? "x" : r && !n ? "y" : "none";
 }
-function qI(e, t) {
+function sD(e, t) {
 	let n = e?.propBindings, r = /* @__PURE__ */ new Set(), i = /* @__PURE__ */ new Map(), a = /* @__PURE__ */ new Map();
 	if (n) for (let e of [
 		"x",
@@ -95110,10 +95341,10 @@ function qI(e, t) {
 		"height"
 	]) {
 		let t = n[e];
-		t && (t.as === "position-x" || t.as === "position-y" ? r.add(t.prop) : (t.as === "canvas-height" || t.as === "half-canvas-height") && (i.set(t.prop, t.as), a.set(t.prop, KI(n, t.prop))));
+		t && (t.as === "position-x" || t.as === "position-y" ? r.add(t.prop) : (t.as === "canvas-height" || t.as === "half-canvas-height") && (i.set(t.prop, t.as), a.set(t.prop, oD(n, t.prop))));
 	}
 	if (t) for (let [e, n] of t) {
-		let t = GI(n);
+		let t = aD(n);
 		i.set(e, t.conversion), a.set(e, t.axis);
 	}
 	return r.size > 0 || i.size > 0 ? {
@@ -95122,23 +95353,23 @@ function qI(e, t) {
 		sizeAxes: a
 	} : null;
 }
-var JI = (e) => ({
+var cD = (e) => ({
 	ox: e.includes("left") ? "start" : e.includes("right") ? "end" : "center",
 	oy: e.includes("top") ? "start" : e.includes("bottom") ? "end" : "center"
-}), YI = (e, t, n) => t === "start" ? e + n : t === "end" ? e - n : e;
-function XI(e, t, n, r, i) {
+}), lD = (e, t, n) => t === "start" ? e + n : t === "end" ? e - n : e;
+function uD(e, t, n, r, i) {
 	if (typeof e == "number") return Number.isFinite(e) ? e * t : null;
-	let a = ek(e);
-	return a ? a.unit === "uv" ? a.value * t : uk(a, n, {
+	let a = l5(e);
+	return a ? a.unit === "uv" ? a.value * t : y5(a, n, {
 		canvasWidth: r,
 		canvasHeight: i
 	}) : null;
 }
-function ZI(e, t, n, r, i = "none") {
+function dD(e, t, n, r, i = "none") {
 	let a = e.as === "canvas-height" ? r : e.as === "half-canvas-height" ? 2 * r : e.as === "canvas-width" ? n : 0;
-	return a === 0 ? 0 : XI(t, a, i, n, r) ?? 0;
+	return a === 0 ? 0 : uD(t, a, i, n, r) ?? 0;
 }
-function QI(e, t, n, r) {
+function fD(e, t, n, r) {
 	if (e?.computeBounds) {
 		let i = e.computeBounds(t, n, r);
 		return {
@@ -95147,15 +95378,15 @@ function QI(e, t, n, r) {
 		};
 	}
 	let i = e?.propBindings, a = 0, o = 0;
-	return i?.width && n > 0 && (a = ZI(i.width, t[i.width.prop], n, r, KI(i, i.width.prop)) / (2 * n)), i?.height && r > 0 && (o = ZI(i.height, t[i.height.prop], n, r, KI(i, i.height.prop)) / (2 * r)), {
+	return i?.width && n > 0 && (a = dD(i.width, t[i.width.prop], n, r, oD(i, i.width.prop)) / (2 * n)), i?.height && r > 0 && (o = dD(i.height, t[i.height.prop], n, r, oD(i, i.height.prop)) / (2 * r)), {
 		hwx: a,
 		hhy: o
 	};
 }
-function $I(e, t, n, r, i, a, o) {
-	let s, c = ek(e);
+function pD(e, t, n, r, i, a, o) {
+	let s, c = l5(e);
 	if (c && c.unit !== "uv") {
-		let e = uk(c, i, {
+		let e = y5(c, i, {
 			canvasWidth: a,
 			canvasHeight: o
 		}) ?? 0, r = t > 0 ? e / t : 0;
@@ -95163,45 +95394,45 @@ function $I(e, t, n, r, i, a, o) {
 	} else if (c) s = c.value;
 	else if (typeof e == "number") s = e;
 	else return e;
-	return YI(s, n, r);
+	return lD(s, n, r);
 }
-function eL(e, t, n, r, i, a) {
+function mD(e, t, n, r, i, a) {
 	if (t.unit === "uv") return t.value;
-	let o = uk(t, r, {
+	let o = y5(t, r, {
 		canvasWidth: i,
 		canvasHeight: a
 	});
-	if (o == null) lk(`"${t.unit}" isn't supported on "${e}" — % only works on props tied to an axis (x, y, width, height). Using the default instead.`);
+	if (o == null) v5(`"${t.unit}" isn't supported on "${e}" — % only works on props tied to an axis (x, y, width, height). Using the default instead.`);
 	else return n === "canvas-width" ? i > 0 ? o / i : t.value : a <= 0 ? t.value : n === "count-canvas-height" ? o > 0 ? a / o : t.value : n === "canvas-height" ? o / a : o / (2 * a);
 }
-function tL(e, t, n, r, i, a, o, s) {
-	let c = qI(e, o);
+function hD(e, t, n, r, i, a, o, s) {
+	let c = sD(e, o);
 	if (!c) return n;
-	let { ox: l, oy: u } = JI(r);
+	let { ox: l, oy: u } = cD(r);
 	if (c.positionProps.has(t)) return !n || typeof n != "object" ? n : {
 		...n,
-		x: $I(n.x, i, l, s?.hwx ?? 0, "x", i, a),
-		y: $I(n.y, a, u, s?.hhy ?? 0, "y", i, a)
+		x: pD(n.x, i, l, s?.hwx ?? 0, "x", i, a),
+		y: pD(n.y, a, u, s?.hhy ?? 0, "y", i, a)
 	};
 	let d = c.sizeProps.get(t);
 	if (!d) return n;
-	let f = ek(n);
-	return f ? eL(t, f, d, c.sizeAxes.get(t) ?? "none", i, a) : n;
+	let f = l5(n);
+	return f ? mD(t, f, d, c.sizeAxes.get(t) ?? "none", i, a) : n;
 }
-function nL(e, t, n) {
-	let r = qI(e, n);
+function gD(e, t, n) {
+	let r = sD(e, n);
 	return r ? r.positionProps.has(t) || r.sizeProps.has(t) : !1;
 }
-function rL(e, t, n) {
-	let r = {}, i = e.boundingBoxDeclaration, a = WI(e.props), o = iL(e.props, t);
+function _D(e, t, n) {
+	let r = {}, i = e.boundingBoxDeclaration, a = iD(e.props), o = vD(e.props, t);
 	for (let [n, s] of Object.entries(e.props)) {
 		let e = s.transform;
-		if (e === xI) {
-			aL(r, n, s, t[n], o);
+		if (e === jE) {
+			yD(r, n, s, t[n], o);
 			continue;
 		}
-		if (e === SI) {
-			oL(r, n, s, t[n]);
+		if (e === ME) {
+			bD(r, n, s, t[n]);
 			continue;
 		}
 		let c = t[n], l = c;
@@ -95211,7 +95442,7 @@ function rL(e, t, n) {
 			default: s.default,
 			hasTransform: !!e
 		}), 0);
-		let u = HI(e), d = nL(i, n, a), f = !u && !d && (typeof l == "string" || typeof l == "object" && !!l && !Array.isArray(l));
+		let u = QE(e), d = gD(i, n, a), f = !u && !d && (typeof l == "string" || typeof l == "object" && !!l && !Array.isArray(l));
 		r[n] = {
 			value: l,
 			transform: u,
@@ -95226,18 +95457,18 @@ function rL(e, t, n) {
 	}
 	return r;
 }
-function iL(e, t) {
-	for (let [n, r] of Object.entries(e)) if (r.transform === My) {
+function vD(e, t) {
+	for (let [n, r] of Object.entries(e)) if (r.transform === M0) {
 		let e = t[n] ?? r.default;
-		return typeof e == "string" ? My(e) : 0;
+		return typeof e == "string" ? M0(e) : 0;
 	}
 	return 0;
 }
-function aL(e, t, n, r, i) {
-	let a = r ?? null, o = PA(a, zI), s = FA(o.colors, o.stopCount, i);
+function yD(e, t, n, r, i) {
+	let a = r ?? null, o = U7(a, YE), s = W7(o.colors, o.stopCount, i);
 	e[t] = {
 		value: a,
-		transform: xI,
+		transform: jE,
 		cpu: !0,
 		compileTime: n.compileTime || !1,
 		...n.compileTimeWhen ? {
@@ -95258,51 +95489,51 @@ function aL(e, t, n, r, i) {
 		schema: P
 	};
 }
-function oL(e, t, n, r) {
-	let i = CI(n);
+function bD(e, t, n, r) {
+	let i = NE(n);
 	if (!i) {
 		console.error(`[Shaders] List prop "${t}" has no item spec in its ui config`);
 		return;
 	}
-	let a = kI(r ?? n.default, i, { color: zI }), o = MI(a, i);
+	let a = zE(r ?? n.default, i, { color: YE }), o = HE(a, i);
 	e[t] = {
 		value: a,
-		transform: SI,
+		transform: ME,
 		cpu: !0,
 		compileTime: n.compileTime || !1,
 		_rawList: r ?? n.default,
 		_listSpec: i
 	};
-	for (let [n, r] of Object.entries(o.fields)) e[wI(t, n)] = {
+	for (let [n, r] of Object.entries(o.fields)) e[PE(t, n)] = {
 		value: r,
 		schema: Uo(R, i.maxItems)
 	};
-	e[TI(t)] = {
+	e[FE(t)] = {
 		value: o.count,
 		schema: P
 	};
 }
-function sL(e) {
+function xD(e) {
 	return "uv" in e ? e : { uv: e };
 }
-function cL(e, t = {}) {
+function SD(e, t = {}) {
 	let n = typeof e == "function" ? e : () => e, r = t.edges ?? "prop", i = (e) => r === "none" ? null : typeof r == "number" ? r : e.edges ?? 0;
 	return {
 		fragment: (e) => {
 			let { childNode: r, ctx: a, convertToTexture: o, propValues: s } = e;
-			if (!r) return t.requireChildMessage && console.error(t.requireChildMessage), Pk;
-			let c = o(r), l = i(s), u = sL(n(e).map(a.uv, a.aspect)), d = l === null ? c.sample(u.uv) : t.resample === "bilinear" ? hA(u.uv, (e) => c.sample(e), l) : gA(c, u.uv, l);
-			return kk(wO, "unpremultiplyAlpha", [u.coverage ? Ak(d.member("rgb"), d.member("a").mul(u.coverage)) : d]);
+			if (!r) return t.requireChildMessage && console.error(t.requireChildMessage), U5;
+			let c = o(r), l = i(s), u = xD(n(e).map(a.uv, a.aspect)), d = l === null ? c.sample(u.uv) : t.resample === "bilinear" ? w7(u.uv, (e) => c.sample(e), l) : T7(c, u.uv, l);
+			return R5(Nx, "unpremultiplyAlpha", [u.coverage ? z5(d.member("rgb"), d.member("a").mul(u.coverage)) : d]);
 		},
 		uvRemap: (e) => {
 			if (t.uvRemapIdentityWhen?.(e)) return {
 				uv: e.uv,
 				mask: e.mask
 			};
-			let r = i(e.propValues), a = sL(n(e).map(e.uv, e.aspect)), o = r === null ? {
+			let r = i(e.propValues), a = xD(n(e).map(e.uv, e.aspect)), o = r === null ? {
 				uv: a.uv,
 				mask: e.mask
-			} : mA(a.uv, e.mask, r);
+			} : C7(a.uv, e.mask, r);
 			return a.coverage ? {
 				uv: o.uv,
 				mask: o.mask.mul(a.coverage)
@@ -95310,7 +95541,7 @@ function cL(e, t = {}) {
 		}
 	};
 }
-function lL(e, t) {
+function CD(e, t) {
 	let n = {
 		type: "position",
 		label: t?.label ?? "Center",
@@ -95321,15 +95552,15 @@ function lL(e, t) {
 			x: .5,
 			y: .5
 		},
-		transform: ky,
+		transform: k0,
 		description: e,
 		ui: n
 	};
 }
-function uL() {
+function wD() {
 	return {
 		default: "center",
-		description: "Reference edge the center position is measured from (center default). Lets you pin the shape relative to a corner or the canvas centre.",
+		description: "Which point of the shape's box the center position pins: top-left, top-center, top-right, center-left, center (default), center-right, bottom-left, bottom-center or bottom-right. A center with a unit (%, px) is a gap measured in from that edge, or an offset from the canvas centre on a centred axis; a plain 0-1 number or a uv value stays an absolute canvas position.",
 		ui: {
 			type: "origin",
 			label: "Origin",
@@ -95337,7 +95568,7 @@ function uL() {
 		}
 	};
 }
-function dL(e) {
+function TD(e) {
 	return {
 		softness: {
 			default: 0,
@@ -95365,7 +95596,7 @@ function dL(e) {
 		},
 		strokeColor: {
 			default: "#000000",
-			transform: Oy,
+			transform: O0,
 			description: e?.strokeColorDescription ?? "Color of the stroke outline",
 			ui: {
 				type: "color",
@@ -95375,7 +95606,7 @@ function dL(e) {
 		},
 		strokePosition: {
 			default: "center",
-			transform: Ay,
+			transform: A0,
 			description: e?.strokePositionDescription ?? "Position of the stroke relative to the shape edge",
 			ui: {
 				type: "select",
@@ -95399,21 +95630,21 @@ function dL(e) {
 		}
 	};
 }
-function fL(e) {
+function ED(e) {
 	return {
 		default: "linear",
-		transform: My,
+		transform: M0,
 		compileTime: !0,
 		description: e?.description ?? "Color space for blending fill and stroke colors",
 		ui: {
 			type: "select",
-			options: jy,
+			options: j0,
 			label: "Color Blending",
 			group: "Colors"
 		}
 	};
 }
-function pL(e) {
+function DD(e) {
 	return {
 		default: 0,
 		description: e,
@@ -95427,10 +95658,10 @@ function pL(e) {
 		}
 	};
 }
-function mL(e) {
+function OD(e) {
 	return {
 		default: "#ffffff",
-		transform: Oy,
+		transform: O0,
 		description: e,
 		ui: {
 			type: "color",
@@ -95439,7 +95670,7 @@ function mL(e) {
 		}
 	};
 }
-function hL(e, t) {
+function kD(e, t) {
 	if (e.custom) return e.custom;
 	let n = e.size.as ?? "half-canvas-height", r = {
 		x: {
@@ -95464,7 +95695,7 @@ function hL(e, t) {
 		as: "degrees"
 	}), { propBindings: r };
 }
-function gL(e, t, n) {
+function AD(e, t, n) {
 	if (!t) return e;
 	let r = Object.keys(e).filter((e) => !t.includes(e)), i = t.filter((t) => !(t in e));
 	if (r.length || i.length) throw Error(`defineSdfShapeShader(${n}): propOrder must list every prop exactly once (missing: ${r.join(", ") || "none"}; unknown: ${i.join(", ") || "none"})`);
@@ -95472,21 +95703,21 @@ function gL(e, t, n) {
 	for (let n of t) a[n] = e[n];
 	return a;
 }
-function _L(e) {
-	let t = e.rotatable !== !1, n = dL(e.stroke), r = {
-		origin: uL(),
-		color: mL(e.colorDescription),
-		center: lL(e.centerDescription, {
+function jD(e) {
+	let t = e.rotatable !== !1, n = TD(e.stroke), r = {
+		origin: wD(),
+		color: OD(e.colorDescription),
+		center: CD(e.centerDescription, {
 			units: ["%", "px"],
 			...e.centerLabel ? { label: e.centerLabel } : {}
 		}),
 		...e.shapeProps,
-		...t ? { rotation: pL(e.rotationDescription ?? "Rotation in degrees") } : {},
+		...t ? { rotation: DD(e.rotationDescription ?? "Rotation in degrees") } : {},
 		softness: n.softness,
 		strokeThickness: n.strokeThickness,
 		strokeColor: n.strokeColor,
 		strokePosition: n.strokePosition,
-		colorSpace: fL(e.colorSpaceDescription ? { description: e.colorSpaceDescription } : void 0),
+		colorSpace: ED(e.colorSpaceDescription ? { description: e.colorSpaceDescription } : void 0),
 		...e.propOverrides
 	};
 	return {
@@ -95494,22 +95725,22 @@ function _L(e) {
 		category: e.category ?? "Shapes",
 		description: e.description,
 		acceptsUVContext: !0,
-		boundingBoxDeclaration: hL(e.bounds, t),
-		props: gL(r, e.propOrder, e.name),
+		boundingBoxDeclaration: kD(e.bounds, t),
+		props: AD(r, e.propOrder, e.name),
 		fragment: (t) => {
 			let { uniforms: n, ctx: r, propValues: i } = t, a = t.uvContext ?? r.uv, o = i.colorSpace ?? 0;
-			return NM(Nk(vL(e, n, a, r.aspect), "shapeMask"), n.color, n.strokeColor, o);
+			return US(H5(MD(e, n, a, r.aspect), "shapeMask"), n.color, n.strokeColor, o);
 		}
 	};
 }
-function vL(e, t, n, r) {
-	let i = t.rotation ?? Dk("0f"), a = Nk(kk(AM, "shapeLocalCoords", [
+function MD(e, t, n, r) {
+	let i = t.rotation ?? I5("0f"), a = H5(R5(BS, "shapeLocalCoords", [
 		t.center,
 		i,
 		n,
 		r
 	]), "shapeLocal");
-	return kk(MM, "strokeMaskFromSdf", [
+	return R5(HS, "strokeMaskFromSdf", [
 		e.distance({
 			x: a.member("x"),
 			y: a.member("y")
@@ -95523,19 +95754,19 @@ function vL(e, t, n, r) {
 		t.strokePosition
 	]);
 }
-function yL(e) {
+function ND(e) {
 	let { body: t, build: n, args: r, compose: i, identity: a, missingChildMessage: o, setup: s, ...c } = e;
 	if (!t && !n) throw Error(`definePointwiseFilter(${e.name}): needs a body or a build`);
 	let l = (e) => {
-		if (!e.childNode) return o && console.error(o), Pk;
+		if (!e.childNode) return o && console.error(o), U5;
 		let c = e;
-		if (bL(a, c)) return c.childNode;
+		if (PD(a, c)) return c.childNode;
 		s?.(c);
 		let l;
 		if (n) l = n(c);
 		else {
 			let { fn: e, hint: n } = typeof t == "function" ? t(c.propValues) : t;
-			l = kk(e, n, [c.childNode, ...r?.(c) ?? []]);
+			l = R5(e, n, [c.childNode, ...r?.(c) ?? []]);
 		}
 		return i ? i(l, c) : l;
 	};
@@ -95545,24 +95776,24 @@ function yL(e) {
 		fragment: l
 	};
 }
-function bL(e, t) {
+function PD(e, t) {
 	if (!e) return !1;
 	for (let n of e.props) if (t.getMapInfo?.(n)) return !1;
 	return e.when(t.propValues);
 }
-function xL(e) {
+function FD(e) {
 	let { build: t, resultAlpha: n, identity: r, missingChildMessage: i, setup: a, ...o } = e, s = (e) => {
-		if (!e.childNode) return i && console.error(i), Pk;
-		let o = e.convertToTexture(e.childNode), s = (e) => kk(wO, "unpremultiplyAlpha", [o.sample(e)]), c = {
+		if (!e.childNode) return i && console.error(i), U5;
+		let o = e.convertToTexture(e.childNode), s = (e) => R5(Nx, "unpremultiplyAlpha", [o.sample(e)]), c = {
 			...e,
 			childNode: e.childNode,
 			texture: o,
 			sampleStraight: s
 		};
-		if (bL(r, e)) return s(e.ctx.uv);
+		if (PD(r, e)) return s(e.ctx.uv);
 		a?.(c);
 		let l = t(c);
-		return n === "straight" ? l : kk(wO, "unpremultiplyAlpha", [l]);
+		return n === "straight" ? l : R5(Nx, "unpremultiplyAlpha", [l]);
 	};
 	return {
 		...o,
@@ -95571,12 +95802,12 @@ function xL(e) {
 		fragment: s
 	};
 }
-var SL = {
+var ID = {
 	name: "Root",
 	props: {},
-	fragment: ({ childNode: e }) => e ?? Dk("vec4f(0.0, 0.0, 0.0, 0.0)")
+	fragment: ({ childNode: e }) => e ?? I5("vec4f(0.0, 0.0, 0.0, 0.0)")
 };
-function CL(e, t, n = "_animTime") {
+function LD(e, t, n = "_animTime") {
 	let r = e.props.member(n);
 	if (t) {
 		let n = e.uniforms[t];
@@ -95584,7 +95815,7 @@ function CL(e, t, n = "_animTime") {
 	}
 	return r;
 }
-var wL = class e {
+var RD = class e {
 	node;
 	constructor(e) {
 		this.node = e;
@@ -95597,59 +95828,59 @@ var wL = class e {
 		});
 	}
 };
-function TL(e, t) {
+function zD(e, t) {
 	let n = t.uniforms[e.name];
 	if (!n) throw Error(`std: effect binds unknown prop '${e.name}'`);
 	return n;
 }
-function EL(e, t) {
-	let n = e instanceof wL ? e.node : e;
+function BD(e, t) {
+	let n = e instanceof RD ? e.node : e;
 	switch (n.kind) {
-		case "prop": return TL(n, t);
-		case "mul": return EL(n.a, t).mul(EL(n.b, t));
+		case "prop": return zD(n, t);
+		case "mul": return BD(n.a, t).mul(BD(n.b, t));
 		case "radialMask":
 			if (!t.ctx) throw Error("std: radialMask needs a fragment host (warp slots have no ctx)");
-			return kk(tD, "radialFalloffMask", [
+			return R5(u8, "radialFalloffMask", [
 				t.ctx.uv,
 				t.ctx.aspect,
-				TL(n.center, t),
-				TL(n.radius, t),
-				TL(n.falloff, t)
+				zD(n.center, t),
+				zD(n.radius, t),
+				zD(n.falloff, t)
 			]);
 		case "signal": return n.build(t);
 	}
 }
-function DL(e, t) {
-	if (typeof e == "number") return Ok(e);
-	if (e instanceof wL) return EL(e, t);
+function VD(e, t) {
+	if (typeof e == "number") return L5(e);
+	if (e instanceof RD) return BD(e, t);
 	switch (e.kind) {
-		case "prop": return TL(e, t);
+		case "prop": return zD(e, t);
 		case "ctx":
 			if (!t.ctx) throw Error(`std: ctx.${e.name} needs a fragment host (warp slots have no ctx)`);
 			return t.ctx[e.name];
-		default: return EL(e, t);
+		default: return BD(e, t);
 	}
 }
-var OL = /* @__PURE__ */ new WeakMap();
-function kL(e, t, n) {
-	let r = OL.get(e);
-	return r || OL.set(e, r = /* @__PURE__ */ new Map()), r.has(t) || r.set(t, n()), r.get(t);
+var HD = /* @__PURE__ */ new WeakMap();
+function UD(e, t, n) {
+	let r = HD.get(e);
+	return r || HD.set(e, r = /* @__PURE__ */ new Map()), r.has(t) || r.set(t, n()), r.get(t);
 }
-function AL(e, t) {
-	return kL(e, `image:${t}`, () => {
-		let n = aj(e, { label: t });
-		return oj(e, {
+function WD(e, t) {
+	return UD(e, `image:${t}`, () => {
+		let n = m9(e, { label: t });
+		return h9(e, {
 			prop: t,
 			async load(e, t) {
-				let r = await uj(e);
+				let r = await b9(e);
 				t.isDisposed() || (t.commit(), n.ensureSize(r.width, r.height), n.write(r.source)), r.close();
 			}
 		}), n.kit;
 	});
 }
-function jL(e, t, n) {
-	return kL(e, `video:${t}`, () => {
-		let r = pj(e, {
+function GD(e, t, n) {
+	return UD(e, `video:${t}`, () => {
+		let r = C9(e, {
 			source: {
 				kind: "url",
 				prop: t
@@ -95660,27 +95891,27 @@ function jL(e, t, n) {
 		return e.registerExternalTexture(r.getSource);
 	});
 }
-function ML(e, t) {
-	return kL(e, `layer:${t}`, () => e.getLayerTexture(t) ?? aj(e, {
+function KD(e, t) {
+	return UD(e, `layer:${t}`, () => e.getLayerTexture(t) ?? m9(e, {
 		label: `${t} (no layer)`,
 		mipmaps: !1
 	}).kit);
 }
-var NL = /* @__PURE__ */ new Map();
-function PL(e, t) {
-	return NL.has(e) || NL.set(e, t()), {
+var qD = /* @__PURE__ */ new Map();
+function JD(e, t) {
+	return qD.has(e) || qD.set(e, t()), {
 		key: e,
-		fn: NL.get(e)
+		fn: qD.get(e)
 	};
 }
-var FL = (e, t) => z(e, t);
-function IL(e, t) {
-	return PL(`media:${e}:${t ? "ext" : "tex"}`, () => {
+var YD = (e, t) => z(e, t);
+function XD(e, t) {
+	return JD(`media:${e}:${t ? "ext" : "tex"}`, () => {
 		let n = e === "fill" ? "vec2f(1.0)" : "fitScale(dims, viewport)", r = t ? "textureSampleBaseClampToEdge(tex, samp, q)" : "textureSampleLevel(tex, samp, q, log2(max(1.0, dims.x / max(viewport.x * s.x, 1.0))))", i = {
-			sampleUV: vI,
-			alphaCut: yI
+			sampleUV: OE,
+			alphaCut: kE
 		};
-		return e !== "fill" && (i.fitScale = e === "cover" ? gI : _I), FL([
+		return e !== "fill" && (i.fitScale = e === "cover" ? EE : DE), YD([
 			t ? ls() : $o(P),
 			ps(),
 			F,
@@ -95693,14 +95924,14 @@ function IL(e, t) {
 }`).$uses(i);
 	});
 }
-function LL() {
-	return PL("layer", () => FL([
+function ZD() {
+	return JD("layer", () => YD([
 		$o(P),
 		ps(),
 		F
 	], R)("(tex: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  let c = textureSampleLevel(tex, samp, p, 0.0);\n  return select(vec4f(c.rgb / c.a, c.a), vec4f(0.0), c.a <= 0.0);\n}").$uses({}));
 }
-var RL = {
+var QD = {
 	0: "s.conv",
 	1: "sRGBToP3(oklabToRgb(oklchToOklab(s.conv)))",
 	2: "sRGBToP3(oklabToRgb(s.conv))",
@@ -95708,9 +95939,9 @@ var RL = {
 	4: "sRGBToP3(hsvToRgb(s.conv))",
 	5: "sRGBToP3(labToRgb(lchToLab(s.conv)))"
 };
-function zL(e) {
-	let t = RL[e] ?? RL[0];
-	return PL(`gradient:${e}`, () => FL([
+function $D(e) {
+	let t = QD[e] ?? QD[0];
+	return JD(`gradient:${e}`, () => YD([
 		Uo(R, 8),
 		Uo(R, 2),
 		Uo(L, 8),
@@ -95720,42 +95951,42 @@ function zL(e) {
   let s = stops(t, colors, positions, converted, count);
   return vec4f(${t}, s.alpha);
 }`).$uses({
-		stops: zA[e] ?? LA,
-		sRGBToP3: zD,
-		oklabToRgb: VD,
-		oklchToOklab: UD,
-		hslToRgb: KD,
-		hsvToRgb: JD,
-		labToRgb: XD,
-		lchToLab: QD
+		stops: J7[e] ?? K7,
+		sRGBToP3: J8,
+		oklabToRgb: X8,
+		oklchToOklab: Q8,
+		hslToRgb: tx,
+		hsvToRgb: rx,
+		labToRgb: ax,
+		lchToLab: sx
 	}));
 }
-function BL(e) {
+function eO(e) {
 	let t = e.propValues.colorSpace;
-	return typeof t == "number" ? t : typeof t == "string" && Number(My(t)) || 0;
+	return typeof t == "number" ? t : typeof t == "string" && Number(M0(t)) || 0;
 }
-var VL = () => Dk("samp.$.linearClamp");
-function HL(e, t) {
-	return kk(LL().fn, "sampleStraight", [
+var tO = () => I5("samp.$.linearClamp");
+function nO(e, t) {
+	return R5(ZD().fn, "sampleStraight", [
 		e.accessor(),
-		VL(),
+		tO(),
 		t
 	]);
 }
-function UL(e) {
+function rO(e) {
 	let t = Array.isArray(e.ui?.type) ? e.ui?.type[0] : e.ui?.type;
-	return t === "image-upload" || t === "video-upload" || t === "layer" || e.transform === xI || e.transform === SI;
+	return t === "image-upload" || t === "video-upload" || t === "layer" || e.transform === jE || e.transform === ME;
 }
-function WL(e, t, n, r) {
+function iO(e, t, n, r) {
 	let i = Array.isArray(t.ui?.type) ? t.ui?.type[0] : t.ui?.type, a = `shaders_${e}`;
 	if (i === "image-upload" || i === "video-upload" || i === "layer") {
-		let o = t.ui?.fit ?? "cover", s = i === "video-upload", c = n[`${e}Loop`] ? `${e}Loop` : null, l = (t) => i === "image-upload" ? AL(t, e) : i === "video-upload" ? jL(t, e, c) : ML(t, e), u = i === "layer" ? (e, t) => kk(LL().fn, "layerSample", [
+		let o = t.ui?.fit ?? "cover", s = i === "video-upload", c = n[`${e}Loop`] ? `${e}Loop` : null, l = (t) => i === "image-upload" ? WD(t, e) : i === "video-upload" ? GD(t, e, c) : KD(t, e), u = i === "layer" ? (e, t) => R5(ZD().fn, "layerSample", [
 			l(e).accessor(),
-			VL(),
+			tO(),
 			t
-		]) : (e, t) => kk(IL(o, s).fn, "mediaSample", [
+		]) : (e, t) => R5(XD(o, s).fn, "mediaSample", [
 			l(e).accessor(),
-			VL(),
+			tO(),
 			r.viewport(e),
 			t
 		]);
@@ -95774,7 +96005,7 @@ function WL(e, t, n, r) {
 				{
 					name: `${e}Sampler`,
 					type: "sampler",
-					value: VL
+					value: tO
 				},
 				{
 					name: `${e}_viewport`,
@@ -95790,12 +96021,12 @@ function WL(e, t, n, r) {
 					`${e}Sampler`,
 					`${e}_viewport`
 				],
-				helper: () => i === "layer" ? LL() : IL(o, s)
+				helper: () => i === "layer" ? ZD() : XD(o, s)
 			}],
 			bareValues: [e]
 		};
 	}
-	if (t.transform === xI) {
+	if (t.transform === jE) {
 		let t = (e) => (t) => t.uniforms[e];
 		return {
 			bindings: [
@@ -95829,22 +96060,22 @@ function WL(e, t, n, r) {
 					`${e}_stopConverted`,
 					`${e}_stopCount`
 				],
-				helper: (e) => zL(BL(e))
+				helper: (e) => $D(eO(e))
 			}],
 			bareValues: []
 		};
 	}
-	if (t.transform === SI) {
-		let n = CI(t);
+	if (t.transform === ME) {
+		let n = NE(t);
 		return n ? {
 			bindings: [...Object.keys(n.item).map((t) => ({
-				name: wI(e, t),
+				name: PE(e, t),
 				type: `array<vec4f, ${n.maxItems}>`,
-				value: (n) => n.uniforms[wI(e, t)]
+				value: (n) => n.uniforms[PE(e, t)]
 			})), {
-				name: TI(e),
+				name: FE(e),
 				type: "f32",
-				value: (t) => t.uniforms[TI(e)]
+				value: (t) => t.uniforms[FE(e)]
 			}],
 			callables: [],
 			bareValues: []
@@ -95852,23 +96083,23 @@ function WL(e, t, n, r) {
 	}
 	return null;
 }
-function GL(e) {
+function aO(e) {
 	let t = /^array<(vec4f|vec3f), (\d+)>$/.exec(e);
 	return t ? Uo(t[1] === "vec4f" ? R : L, Number(t[2])) : null;
 }
-var KL = 1 / 20, qL = .25, JL = /* @__PURE__ */ new WeakMap();
-function YL(e, t) {
-	let n = JL.get(e);
+var oO = .05, sO = .25, cO = /* @__PURE__ */ new WeakMap();
+function lO(e, t) {
+	let n = cO.get(e);
 	if (n) return n;
-	n = ZL(e, t), JL.set(e, n);
+	n = dO(e, t), cO.set(e, n);
 	let r = n;
 	return e.onBeforeRender((e) => r.update(e)), n;
 }
-function XL(e) {
-	let t = e * 2654435761 >>> 0;
-	return t ^= t >>> 15, t = Math.imul(t, 2246822519) >>> 0, t ^= t >>> 13, (t >>> 0) / 4294967296;
+function uO(e) {
+	let t = e * 0x9e3779b1 >>> 0;
+	return t ^= t >>> 15, t = Math.imul(t, 0x85ebca77) >>> 0, t ^= t >>> 13, (t >>> 0) / 4294967296;
 }
-function ZL(e, t) {
+function dO(e, t) {
 	let n = {
 		time: 0,
 		dt: 0,
@@ -95900,7 +96131,7 @@ function ZL(e, t) {
 					x: n.x,
 					y: n.y,
 					age: r,
-					seed: XL(i),
+					seed: uO(i),
 					id: i
 				});
 			}
@@ -95910,16 +96141,16 @@ function ZL(e, t) {
 			let m = p.elapsed ?? NaN, h = p.frameId ?? m;
 			if (Number.isFinite(h) && h === r) return;
 			r = h;
-			let g = Math.min(Math.max(p.deltaTime ?? 0, 0), KL);
+			let g = Math.min(Math.max(p.deltaTime ?? 0, 0), oO);
 			if (n.dt = g, n.frame += 1, s += g, t) {
 				let t = e.getCpuValue("_animTime"), r = typeof t == "number" ? t : s;
-				a && (n.dt = Math.min(Math.max(r - i, 0), KL)), i = r, a = !0, n.time = r;
+				a && (n.dt = Math.min(Math.max(r - i, 0), oO)), i = r, a = !0, n.time = r;
 			} else n.time = Number.isFinite(m) ? m : s;
 			n.viewport = [o.width, o.height], n.aspect = o.width / o.height;
 			let _ = p.pointer?.x ?? .5, v = p.pointer?.y ?? .5;
 			if (_ >= -.5 && _ <= 1.5 && v >= -.5 && v <= 1.5) {
 				let e = _ - n.pointer[0], t = v - n.pointer[1], r = Math.hypot(e, t);
-				if (!c || r > qL || g <= 0) n.pointerVelocity = [0, 0];
+				if (!c || r > sO || g <= 0) n.pointerVelocity = [0, 0];
 				else {
 					let r = 1 - Math.exp(-18 * g);
 					n.pointerVelocity = [n.pointerVelocity[0] + (e / g - n.pointerVelocity[0]) * r, n.pointerVelocity[1] + (t / g - n.pointerVelocity[1]) * r];
@@ -95930,62 +96161,90 @@ function ZL(e, t) {
 		}
 	};
 }
-var QL = /* @__PURE__ */ new WeakMap();
-function $L(e) {
-	let t = QL.get(e);
-	return t || QL.set(e, t = {
+var fO = /* @__PURE__ */ new WeakMap();
+function pO(e) {
+	let t = fO.get(e);
+	return t || fO.set(e, t = {
 		key: null,
 		texture: null
 	}), t;
 }
-var eR = /* @__PURE__ */ new WeakMap();
-function tR(e) {
-	let t = eR.get(e);
-	return t || eR.set(e, t = /* @__PURE__ */ new Set()), t;
+var mO = /* @__PURE__ */ new WeakMap();
+function hO(e) {
+	let t = mO.get(e);
+	return t || mO.set(e, t = /* @__PURE__ */ new Set()), t;
 }
-var nR = class {
+var gO = class {
 	kind = "wgsl";
 	spec;
 	identifiers;
 	constructor(e) {
 		if (typeof e.body != "string" || e.body.trim() === "") throw Error("wgsl: the body must be a non-empty WGSL string");
-		this.spec = e, this.identifiers = sR(e.body);
+		this.spec = e, this.identifiers = wO(e.body);
 	}
 	get samplesChild() {
 		return this.identifiers.has("childTexture");
 	}
 };
-function rR(e) {
-	return e instanceof nR;
+function _O(e, t, n) {
+	if (n.some((t) => e.identifiers.has(t))) return !0;
+	if (!t) return !1;
+	let r;
+	try {
+		r = tl(t);
+	} catch {
+		return !1;
+	}
+	let i = new Map(r.fns.map((e) => [e.name, e])), a = new Set([
+		...r.fns,
+		...r.structs,
+		...r.consts
+	].map((e) => e.name)), o = /* @__PURE__ */ new Set(), s = [...ul(e.spec.body)];
+	for (; s.length;) {
+		let e = i.get(s.pop());
+		if (!e || o.has(e.name)) continue;
+		o.add(e.name);
+		let t = yl(e.body, e.params.map((e) => e.name));
+		if (n.some((e) => t.has(e) && !a.has(e))) return !0;
+		s.push(...ul(e.body));
+	}
+	return !1;
 }
-function iR(e, ...t) {
-	if (typeof e == "string") return new nR({ body: e });
-	if (aR(e)) {
+var vO = /* @__PURE__ */ new WeakMap();
+function yO(e) {
+	return vO.get(e);
+}
+function bO(e) {
+	return e instanceof gO;
+}
+function xO(e, ...t) {
+	if (typeof e == "string") return new gO({ body: e });
+	if (SO(e)) {
 		let n = "";
 		return e.forEach((e, r) => {
-			n += e, r < t.length && (n += oR(t[r]));
-		}), new nR({ body: n });
+			n += e, r < t.length && (n += CO(t[r]));
+		}), new gO({ body: n });
 	}
-	return new nR(e);
+	return new gO(e);
 }
-function aR(e) {
+function SO(e) {
 	return Array.isArray(e) && "raw" in e;
 }
-function oR(e) {
-	if (e instanceof nR) throw Error("wgsl: a body cannot be spliced into another body");
+function CO(e) {
+	if (e instanceof gO) throw Error("wgsl: a body cannot be spliced into another body");
 	return String(e);
 }
-function sR(e) {
+function wO(e) {
 	return ll(e);
 }
-function cR(e) {
+function TO(e) {
 	let t = e.transform;
-	if (t === Oy) return "vec4f";
-	if (t === ky) return "vec2f";
-	if (t === xI || t === SI) return null;
+	if (t === O0) return "vec4f";
+	if (t === k0) return "vec2f";
+	if (t === jE || t === ME) return null;
 	let n = e.default;
-	if (QO(n)) return "f32";
-	let r = HI(t);
+	if (s5(n)) return "f32";
+	let r = QE(t);
 	if (!r && (typeof n == "string" || typeof n == "object" && n && !Array.isArray(n))) return null;
 	let i = n;
 	if (r) try {
@@ -95993,7 +96252,7 @@ function cR(e) {
 	} catch {
 		i = n;
 	}
-	switch (i && typeof i == "object" && "data" in i && (i = i.data), xT(i).type) {
+	switch (i && typeof i == "object" && "data" in i && (i = i.data), A6(i).type) {
 		case "f32": return "f32";
 		case "vec2f": return "vec2f";
 		case "vec3f": return "vec3f";
@@ -96001,7 +96260,7 @@ function cR(e) {
 		default: return null;
 	}
 }
-var lR = {
+var EO = {
 	f32: P,
 	vec2f: F,
 	vec3f: L,
@@ -96010,12 +96269,12 @@ var lR = {
 	texture_external: ls(),
 	sampler: ps()
 };
-function uR(e) {
-	let t = lR[e] ?? GL(e);
+function DO(e) {
+	let t = EO[e] ?? aO(e);
 	if (!t) throw Error(`wgsl: no schema for binding type ${e}`);
 	return t;
 }
-var dR = /* @__PURE__ */ new Set([
+var OO = /* @__PURE__ */ new Set([
 	"viewport",
 	"dt",
 	"frame",
@@ -96033,7 +96292,7 @@ var dR = /* @__PURE__ */ new Set([
 	"shapeDepth",
 	"shapeField",
 	"shapeAt"
-]), fR = {
+]), kO = {
 	uv: "vec2f",
 	aspect: "f32",
 	time: "f32",
@@ -96041,33 +96300,33 @@ var dR = /* @__PURE__ */ new Set([
 	logicalViewportSize: "vec2f",
 	pointer: "vec2f"
 };
-function pR(e) {
+function AO(e) {
 	return /^[A-Za-z_][A-Za-z0-9_]*$/.test(e) ? e : e.replace(/[^A-Za-z0-9_]/g, "_");
 }
-function mR(e, t = "") {
+function jO(e, t = "") {
 	return RegExp(`(?<![\\w.])${e}\\s*\\(`, t);
 }
-function hR(e) {
+function MO(e) {
 	return RegExp(`(?<![\\w.])${e}\\b(?!\\s*\\()`);
 }
-function gR(e, t, n) {
+function NO(e, t, n) {
 	if (!/\breturn\b/.test(Xc(e.spec.body))) throw Error("wgsl: the body must `return` a vec4f color");
-	let r = pR(e.spec.name ?? LR(n.name) + RR(t)), i = n.inputs, a = i?.reads ?? [], o = (e) => a.filter((e) => e.call.includes(".")).reduce((e, t) => e.replace(RegExp(`(?<![\\w.])${t.call.replace(".", "\\s*\\.\\s*")}\\s*\\(`, "g"), `${_R(t.call)}(`), e), s = n.helpers ? tl(o(n.helpers)) : null, c = o(e.spec.body), { automatic: l, callables: u, bareOnly: d } = tz(t, n), f = nz(e.spec.inputs ?? {}, n.props), p = /* @__PURE__ */ new Map();
+	let r = AO(e.spec.name ?? ek(n.name) + tk(t)), i = n.inputs, a = i?.reads ?? [], o = (e) => a.filter((e) => e.call.includes(".")).reduce((e, t) => e.replace(RegExp(`(?<![\\w.])${t.call.replace(".", "\\s*\\.\\s*")}\\s*\\(`, "g"), `${PO(t.call)}(`), e), s = n.helpers ? tl(o(n.helpers)) : null, c = o(e.spec.body), { automatic: l, callables: u, bareOnly: d } = vk(t, n), f = yk(e.spec.inputs ?? {}, n.props), p = /* @__PURE__ */ new Map();
 	for (let e of l) p.set(e.name, e);
 	for (let e of f) p.set(e.name, e);
-	let m = Xc(c), h = s ? s.fns.map((e) => Xc(e.body)).join("\n") : "", g = u.filter((e) => mR(e.name).test(m) || h && mR(e.name).test(h)), _ = new Set(g.map((e) => e.name)), v = new Map(l.map((e) => [e.name, e])), y = vR(c);
-	xR(f, y);
+	let m = Xc(c), h = s ? s.fns.map((e) => Xc(e.body)).join("\n") : "", g = u.filter((e) => jO(e.name).test(m) || h && jO(e.name).test(h)), _ = new Set(g.map((e) => e.name)), v = new Map(l.map((e) => [e.name, e])), y = FO(c);
+	RO(f, y);
 	let b = /* @__PURE__ */ new Map();
-	for (let e of l) y.free.has(e.name) && !y.owned.has(e.name) && (d.has(e.name) && _.has(e.name) && !hR(e.name).test(m) || b.set(e.name, e));
-	for (let e of g) for (let t of e.leading) mR(e.name).test(m) && b.set(t, v.get(t));
+	for (let e of l) y.free.has(e.name) && !y.owned.has(e.name) && (d.has(e.name) && _.has(e.name) && !MO(e.name).test(m) || b.set(e.name, e));
+	for (let e of g) for (let t of e.leading) jO(e.name).test(m) && b.set(t, v.get(t));
 	for (let e of f) b.set(e.name, e);
 	let x = (e) => {
 		let t = e;
-		for (let e of g) t = t.replace(mR(e.name, "g"), `${e.alias}(${e.leading.map(pR).join(", ")}, `);
+		for (let e of g) t = t.replace(jO(e.name, "g"), `${e.alias}(${e.leading.map(AO).join(", ")}, `);
 		return t;
-	}, S = s ? SR(s, x, p) : null, C = ul(c), w = S ? S.fns.filter((e) => C.has(e.name)) : [], T = x(c), E = /* @__PURE__ */ new Set();
+	}, S = s ? zO(s, x, p) : null, C = ul(c), w = S ? S.fns.filter((e) => C.has(e.name)) : [], T = x(c), E = /* @__PURE__ */ new Set();
 	if (S) {
-		let e = yR(y, bR(m, p, s));
+		let e = IO(y, LO(m, p, s));
 		for (let t of w) {
 			let n = S.needs.get(t.name);
 			if (n.length === 0) continue;
@@ -96082,9 +96341,29 @@ function gR(e, t, n) {
 		}
 		T = wl(T, S.consts);
 	}
-	let ee = [...b.values()], D = w.filter((e) => S.shapeAt.has(e.name)), te = t === "surface" && (C.has(jR) || D.length > 0), O = i?.lib.length ? Ml(i.lib) : {}, k = i?.lib.length ? Nl(i.lib) : /* @__PURE__ */ new Map(), ne = TR.filter((e) => b.has(e) || E.has(e)), re = i?.inputs.some((e) => e.node.kind === "previousFrame") ?? !1, ie = /* @__PURE__ */ new Map();
+	let ee = [...b.values()], D = w.filter((e) => S.shapeAt.has(e.name)), te = t === "surface" && (C.has(JO) || D.length > 0), O = i?.lib.length ? Ml(i.lib) : {}, k = i?.lib.length ? Nl(i.lib) : /* @__PURE__ */ new Map(), ne = HO.filter((e) => b.has(e) || E.has(e)), re = i?.inputs.some((e) => e.node.kind === "previousFrame") ?? !1, ie = /* @__PURE__ */ new Map(), ae = t === "generator" ? "paint" : t === "surface" ? "surface" : "effect", oe = S ? S.fns.map((e) => ({
+		label: `fn ${e.name}`,
+		locate: { fn: e.name },
+		insertedLines: Math.max(0, S.bodies.get(e.name).split("\n").length - e.body.split("\n").length),
+		block: "helpers",
+		blockLine: e.bodyLine ?? 1,
+		...n.helpersLine === void 0 ? {} : { fileLine: n.helpersLine }
+	})) : [], se = /* @__PURE__ */ new Map(), ce = yO(e), le = (e, t) => {
+		let r = se.get(e);
+		return r || (r = {
+			component: n.name,
+			fn: e,
+			regions: [{
+				label: ae,
+				locate: { body: t },
+				block: ae,
+				blockLine: 1,
+				...ce === void 0 ? {} : { fileLine: ce }
+			}, ...oe]
+		}, se.set(e, r)), r;
+	};
 	return (e, i) => {
-		wd(), e.noteCustomWgsl?.(), ne.length && AR(e, n, ne);
+		wd(), e.noteCustomWgsl?.(), ne.length && qO(e, n, ne);
 		let a = g.map((t) => ({
 			alias: t.alias,
 			...t.helper(e)
@@ -96092,48 +96371,49 @@ function gR(e, t, n) {
 		if (te) {
 			let e = i?.portable;
 			if (!e) throw Error("wgsl: shapeAt(p) is only available in a shape material");
-			let t = e.args.map((e, t) => `${NR}${t}`);
+			let t = e.args.map((e, t) => `${XO}${t}`);
 			c = [...e.args.map((e, n) => ({
 				name: t[n],
 				type: e.type,
 				value: () => e.value
 			})), {
-				name: PR,
+				name: ZO,
 				type: "f32",
 				value: (e) => e.uniforms.scale
-			}], o = [...ee, ...c], s = wR(s, c);
+			}], o = [...ee, ...c], s = VO(s, c);
 			for (let e of D) s = pl(s, e.name, c.map((e) => e.name));
 			a.push({
-				alias: MR,
-				...IR(e, t)
+				alias: YO,
+				...$O(e, t)
 			});
 		}
-		let l = `(${o.map((e) => `${pR(e.name)}: ${e.type}`).join(", ")}) -> vec4f`, u = o.map((e) => `${e.name}:${e.type}`).join(",") + a.map((e) => `|${e.alias}=${e.key}`).join(""), d = ie.get(u);
+		let l = `(${o.map((e) => `${AO(e.name)}: ${e.type}`).join(", ")}) -> vec4f`, u = o.map((e) => `${e.name}:${e.type}`).join(",") + a.map((e) => `|${e.alias}=${e.key}`).join(""), d = ie.get(u);
 		if (!d) {
-			let e = new Map([...Object.entries(O), ...a.map((e) => [e.alias, e.fn])]), t = S ? CR(S, e, k, c) : {}, n = (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z(o.map((e) => uR(e.type)), R), "shell"))(`${l} {\n${s}\n}`), r = {
+			let e = new Map([...Object.entries(O), ...a.map((e) => [e.alias, e.fn])]), t = S ? BO(S, e, k, c) : {}, n = (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z(o.map((e) => DO(e.type)), R), "shell"))(`${l} {\n${s}\n}`), r = {
 				...Object.fromEntries(a.map((e) => [e.alias, e.fn])),
 				...O,
 				...t
 			};
 			d = Object.keys(r).length ? n.$uses(r) : n, ie.set(u, d);
 		}
-		let f = kk(d, r, o.map((t) => t.value(e, i)));
+		e.noteCustomWgsl?.(le(d, s));
+		let f = R5(d, r, o.map((t) => t.value(e, i)));
 		if (!re) return f;
 		let p = e.convertToTexture(f);
-		return $L(e).key = p.key, p.sample(zR(t).uv(e));
+		return pO(e).key = p.key, p.sample(nk(t).uv(e));
 	};
 }
-function _R(e) {
+function PO(e) {
 	return e.replace(".", "__");
 }
-function vR(e, t = [], n = e) {
+function FO(e, t = [], n = e) {
 	return {
 		free: yl(e, t),
 		declared: ml(e),
 		owned: _l(n)
 	};
 }
-function yR(e, t) {
+function IO(e, t) {
 	let n = /* @__PURE__ */ new Map();
 	return (r) => {
 		if (!e.owned.has(r) && !e.declared.has(r)) return r;
@@ -96146,7 +96426,7 @@ function yR(e, t) {
 		return i;
 	};
 }
-function bR(e, t, n, r = []) {
+function LO(e, t, n, r = []) {
 	return /* @__PURE__ */ new Set([
 		...ll(e),
 		...t.keys(),
@@ -96158,14 +96438,14 @@ function bR(e, t, n, r = []) {
 		].map((e) => e.name) : []
 	]);
 }
-function xR(e, t) {
+function RO(e, t) {
 	for (let n of e) if (t.owned.has(n.name)) throw Error(`wgsl: input '${n.name}' is also declared by the body (let/var/const ${n.name}); rename one of them`);
 }
-function SR(e, t, n) {
+function zO(e, t, n) {
 	let r = Al(e.fns), i = new Set(r.map((e) => e.name));
 	for (let e of r) if (n.has(e.name)) throw Error(`helpers: fn ${e.name} has the same name as a prop or built-in; rename it`);
 	let a = new Map(r.map((e) => [e.name, t(e.body)])), o = new Map(r.map((e) => {
-		let t = a.get(e.name), n = e.params.map((e) => e.name), r = vR(t, n, t.slice(1, -1));
+		let t = a.get(e.name), n = e.params.map((e) => e.name), r = FO(t, n, t.slice(1, -1));
 		for (let e of n) r.owned.add(e);
 		return [e.name, {
 			...r,
@@ -96174,7 +96454,7 @@ function SR(e, t, n) {
 	})), s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Set();
 	for (let e of r) {
 		let t = o.get(e.name), r = new Set([...t.free].filter((e) => n.has(e) && !t.owned.has(e)));
-		t.calls.has(jR) && c.add(e.name);
+		t.calls.has(JO) && c.add(e.name);
 		for (let n of t.calls) if (i.has(n) && n !== e.name) {
 			for (let e of s.get(n) ?? []) r.add(e);
 			c.has(n) && c.add(e.name);
@@ -96182,7 +96462,7 @@ function SR(e, t, n) {
 		s.set(e.name, [...r].sort());
 	}
 	let l = new Map(r.map((t) => {
-		let r = yR(o.get(t.name), bR(a.get(t.name), n, e, t.params.map((e) => e.name)));
+		let r = IO(o.get(t.name), LO(a.get(t.name), n, e, t.params.map((e) => e.name)));
 		return [t.name, s.get(t.name).map(r)];
 	})), u = /* @__PURE__ */ new Map();
 	for (let e of r) {
@@ -96202,7 +96482,7 @@ function SR(e, t, n) {
 		shapeAt: c
 	};
 }
-function CR(e, t, n, r = []) {
+function BO(e, t, n, r = []) {
 	let i = al(e.structs, n), a = {};
 	for (let [e, t] of i) n.has(e) || (a[e] = t);
 	let o = new Map(t);
@@ -96211,17 +96491,17 @@ function CR(e, t, n, r = []) {
 		let n = e.paramNames.get(t.name), s = e.needs.get(t.name).map((t, r) => {
 			let i = e.bindings.get(t);
 			return {
-				name: pR(n[r]),
+				name: AO(n[r]),
 				type: i.type,
-				schema: uR(i.type)
+				schema: DO(i.type)
 			};
 		}), c = e.bodies.get(t.name);
 		if (r.length && e.shapeAt.has(t.name)) {
 			s.push(...r.map((e) => ({
 				name: e.name,
 				type: e.type,
-				schema: uR(e.type)
-			}))), c = wR(c, r);
+				schema: DO(e.type)
+			}))), c = VO(c, r);
 			for (let n of e.fns) n !== t && e.shapeAt.has(n.name) && (c = pl(c, n.name, r.map((e) => e.name)));
 		}
 		let l = [...t.params.map((e) => e.name), ...s.map((e) => e.name)], u = jl(t, e.consts, i, o, s, () => wl(c, e.consts, l));
@@ -96229,17 +96509,17 @@ function CR(e, t, n, r = []) {
 	}
 	return a;
 }
-function wR(e, t) {
-	return e.replace(mR(jR, "g"), `${MR}(${t.map((e) => e.name).join(", ")}, `);
+function VO(e, t) {
+	return e.replace(jO(JO, "g"), `${YO}(${t.map((e) => e.name).join(", ")}, `);
 }
-var TR = [
+var HO = [
 	"dt",
 	"frame",
 	"pointerVelocity",
 	"pointerDown",
 	"idle",
 	"pointerOver"
-], ER = {
+], UO = {
 	dt: "f32",
 	frame: "f32",
 	pointerVelocity: "vec2f",
@@ -96247,14 +96527,14 @@ var TR = [
 	idle: "f32",
 	pointerOver: "f32"
 };
-function DR(e) {
+function WO(e) {
 	return `_b_${e}`;
 }
-function OR(e) {
+function GO(e) {
 	let t = {};
 	for (let n of e) {
-		let e = ER[n];
-		e && (t[DR(n)] = e === "vec2f" ? {
+		let e = UO[n];
+		e && (t[WO(n)] = e === "vec2f" ? {
 			schema: F,
 			initial: [0, 0]
 		} : {
@@ -96264,128 +96544,128 @@ function OR(e) {
 	}
 	return t;
 }
-var kR = /* @__PURE__ */ new WeakSet();
-function AR(e, t, n) {
-	if (kR.has(e)) return;
-	kR.add(e);
-	let r = YL(e, !!t.animatedTime);
+var KO = /* @__PURE__ */ new WeakSet();
+function qO(e, t, n) {
+	if (KO.has(e)) return;
+	KO.add(e);
+	let r = lO(e, !!t.animatedTime);
 	e.onBeforeRender(() => {
 		let t = r.values;
 		for (let r of n) {
 			let n = r === "pointerVelocity" ? t.pointerVelocity : t[r];
-			e.setExtraField(DR(r), n);
+			e.setExtraField(WO(r), n);
 		}
 	});
 }
-var jR = "shapeAt", MR = "_shapeAtFn", NR = "_shapeArg", PR = "_shapeScale", FR = /* @__PURE__ */ new Map();
-function IR(e, t) {
-	let n = `shapeAt:${e.key}`, r = FR.get(n);
+var JO = "shapeAt", YO = "_shapeAtFn", XO = "_shapeArg", ZO = "_shapeScale", QO = /* @__PURE__ */ new Map();
+function $O(e, t) {
+	let n = `shapeAt:${e.key}`, r = QO.get(n);
 	if (!r) {
 		let i = (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
-			...e.args.map((e) => uR(e.type)),
+			...e.args.map((e) => DO(e.type)),
 			P,
 			F
 		], P), "shell"))(`(${[
 			...e.args.map((e, n) => `${t[n]}: ${e.type}`),
-			`${PR}: f32`,
+			`${ZO}: f32`,
 			"p: vec2f"
-		].join(", ")}) -> f32 {\n  return ${e.sample(t, "p")}.x / ${PR};\n}`);
-		r = Object.keys(e.uses).length ? i.$uses(e.uses) : i, FR.set(n, r);
+		].join(", ")}) -> f32 {\n  return ${e.sample(t, "p")}.x / ${ZO};\n}`);
+		r = Object.keys(e.uses).length ? i.$uses(e.uses) : i, QO.set(n, r);
 	}
 	return {
 		key: n,
 		fn: r
 	};
 }
-function LR(e) {
+function ek(e) {
 	return e ? e[0].toLowerCase() + e.slice(1) : "custom";
 }
-function RR(e) {
+function tk(e) {
 	return e === "generator" ? "Paint" : e === "surface" ? "Surface" : "Filter";
 }
-function zR(e) {
+function nk(e) {
 	let t = e === "generator";
 	return {
 		uv: (e) => t ? e.uvContext ?? e.ctx.uv : e.ctx.uv,
 		viewport: (e) => t ? e.effectiveViewportSize ?? e.ctx.viewportSize : e.ctx.viewportSize
 	};
 }
-var BR = /* @__PURE__ */ new WeakMap();
-function VR(e, t) {
+var rk = /* @__PURE__ */ new WeakMap();
+function ik(e, t) {
 	if (!t?.sdfUV) throw Error("wgsl: shapeSlope is only available in a surface body");
-	let n = BR.get(t);
+	let n = rk.get(t);
 	if (!n) {
-		let r = t.sdfUV, i = .002, a = (e, n) => t.gradSampler(new xk((t) => `(${r._emit(t)} + vec2f(${e}, ${n}))`)).member("x"), o = new xk((e) => `(vec2f(${a(i, 0)._emit(e)} - ${a(-.002, 0)._emit(e)}, ${a(0, i)._emit(e)} - ${a(0, -.002)._emit(e)}) / ${2 * i})`), s = e.uniforms.rotation;
-		n = Nk(s ? new xk((e) => {
+		let r = t.sdfUV, i = .002, a = (e, n) => t.gradSampler(new A5((t) => `(${r._emit(t)} + vec2f(${e}, ${n}))`)).member("x"), o = new A5((e) => `(vec2f(${a(i, 0)._emit(e)} - ${a(-.002, 0)._emit(e)}, ${a(0, i)._emit(e)} - ${a(0, -.002)._emit(e)}) / ${2 * i})`), s = e.uniforms.rotation;
+		n = H5(s ? new A5((e) => {
 			let t = `radians(${s._emit(e)})`, n = o._emit(e);
 			return `vec2f(cos(${t}) * ${n}.x - sin(${t}) * ${n}.y, sin(${t}) * ${n}.x + cos(${t}) * ${n}.y)`;
-		}) : o, "shapeSlope"), BR.set(t, n);
+		}) : o, "shapeSlope"), rk.set(t, n);
 	}
 	return n;
 }
-var HR = /* @__PURE__ */ new WeakMap();
-function UR(e) {
+var ak = /* @__PURE__ */ new WeakMap();
+function ok(e) {
 	if (!e?.surf0) throw Error("wgsl: shape values are only available in a surface body");
-	let t = HR.get(e);
-	return t || HR.set(e, t = Nk(e.surf0, "surf0")), t;
+	let t = ak.get(e);
+	return t || ak.set(e, t = H5(e.surf0, "surf0")), t;
 }
-function WR(e, t) {
-	return e.computeOutputs?.[t] || KR(e, t);
+function sk(e, t) {
+	return e.computeOutputs?.[t] || lk(e, t);
 }
-var GR = /* @__PURE__ */ new WeakMap();
-function KR(e, t) {
-	let n = GR.get(e);
-	n || GR.set(e, n = /* @__PURE__ */ new Map());
+var ck = /* @__PURE__ */ new WeakMap();
+function lk(e, t) {
+	let n = ck.get(e);
+	n || ck.set(e, n = /* @__PURE__ */ new Map());
 	let r = n.get(t);
 	return r || n.set(t, r = e.registerMediaTexture(() => null)), r;
 }
-var qR = null;
-function JR() {
-	return qR ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
+var uk = null;
+function dk() {
+	return uk ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
 		$o(P),
 		ps(),
 		N
 	], R), "shell"))("(tex: texture_2d<f32>, samp: sampler, i: i32) -> vec4f {\n  return textureLoad(tex, vec2i(clamp(i, 0, i32(textureDimensions(tex).x) - 1), 0), 0);\n}").$uses({}), {
 		key: "input:index",
-		fn: qR
+		fn: uk
 	};
 }
-var YR = null;
-function XR() {
-	return YR ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
+var fk = null;
+function pk() {
+	return fk ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
 		$o(P),
 		ps(),
 		F
 	], R), "shell"))("(t: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  let size = vec2i(textureDimensions(t));\n  return textureLoad(t, clamp(vec2i(floor(p * vec2f(size))), vec2i(0), size - vec2i(1)), 0);\n}").$uses({}), {
 		key: "input:texel",
-		fn: YR
+		fn: fk
 	};
 }
-var ZR = null;
-function QR() {
-	return ZR ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
+var mk = null;
+function hk() {
+	return mk ||= (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
 		$o(P),
 		ps(),
 		F
 	], R), "shell"))("(t: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  let size = vec2i(textureDimensions(t));\n  let q = p * vec2f(size) - 0.5;\n  let i = vec2i(floor(q));\n  let f = q - floor(q);\n  let m = size - vec2i(1);\n  let a = textureLoad(t, clamp(i, vec2i(0), m), 0);\n  let b = textureLoad(t, clamp(i + vec2i(1, 0), vec2i(0), m), 0);\n  let c = textureLoad(t, clamp(i + vec2i(0, 1), vec2i(0), m), 0);\n  let e = textureLoad(t, clamp(i + vec2i(1, 1), vec2i(0), m), 0);\n  return mix(mix(a, b, f.x), mix(c, e, f.x), f.y);\n}").$uses({}), {
 		key: "input:exact",
-		fn: ZR
+		fn: mk
 	};
 }
-var $R = /* @__PURE__ */ new Map();
-function ez(e) {
-	let t = e ? "input:pm" : "input", n = $R.get(t);
+var gk = /* @__PURE__ */ new Map();
+function _k(e) {
+	let t = e ? "input:pm" : "input", n = gk.get(t);
 	return n || (n = (/* @__PURE__ */ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(z([
 		$o(P),
 		ps(),
 		F
-	], R), "shell"))(e ? "(tex: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  let c = textureSampleLevel(tex, samp, p, 0.0);\n  return select(vec4f(c.rgb / c.a, c.a), vec4f(0.0), c.a <= 0.0001);\n}" : "(tex: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  return textureSampleLevel(tex, samp, p, 0.0);\n}").$uses({}), $R.set(t, n)), {
+	], R), "shell"))(e ? "(tex: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  let c = textureSampleLevel(tex, samp, p, 0.0);\n  return select(vec4f(c.rgb / c.a, c.a), vec4f(0.0), c.a <= 0.0001);\n}" : "(tex: texture_2d<f32>, samp: sampler, p: vec2f) -> vec4f {\n  return textureSampleLevel(tex, samp, p, 0.0);\n}").$uses({}), gk.set(t, n)), {
 		key: t,
 		fn: n
 	};
 }
-function tz(e, t) {
-	let n = [], r = [], i = /* @__PURE__ */ new Set(), a = zR(e);
+function vk(e, t) {
+	let n = [], r = [], i = /* @__PURE__ */ new Set(), a = nk(e);
 	n.push({
 		name: "uv",
 		type: "vec2f",
@@ -96393,7 +96673,7 @@ function tz(e, t) {
 	}), n.push({
 		name: "time",
 		type: "f32",
-		value: (e) => t.animatedTime ? CL(e) : e.ctx.time
+		value: (e) => t.animatedTime ? LD(e) : e.ctx.time
 	}), n.push({
 		name: "aspect",
 		type: "f32",
@@ -96407,32 +96687,32 @@ function tz(e, t) {
 		type: "vec2f",
 		value: (e) => e.ctx.pointer
 	});
-	for (let e of TR) n.push({
+	for (let e of HO) n.push({
 		name: e,
-		type: ER[e],
+		type: UO[e],
 		value: (t) => {
-			let n = t.uniforms[DR(e)];
+			let n = t.uniforms[WO(e)];
 			if (!n) throw Error(`wgsl: '${e}' needs its frame field; define the shader with defineShader`);
 			return n;
 		}
 	});
 	for (let e of t.inputs?.reads ?? []) {
-		let t = _R(e.call);
+		let t = PO(e.call);
 		n.push({
 			name: `_inTex_${t}`,
 			type: "texture_2d<f32>",
-			value: (t) => WR(t, e.key).accessor()
+			value: (t) => sk(t, e.key).accessor()
 		}), r.push({
 			name: t,
 			alias: `_inRead_${t}`,
 			leading: [`_inTex_${t}`, "_inSamp"],
-			helper: (t) => e.by === "index" ? JR() : e.by === "texel" ? XR() : e.unfilterable ? QR() : ez(tR(t).has(e.key))
+			helper: (t) => e.by === "index" ? dk() : e.by === "texel" ? pk() : e.unfilterable ? hk() : _k(hO(t).has(e.key))
 		});
 	}
 	if (t.inputs?.reads.length && n.push({
 		name: "_inSamp",
 		type: "sampler",
-		value: () => Dk("samp.$.linearClamp")
+		value: () => I5("samp.$.linearClamp")
 	}), e === "pointwise" && n.push({
 		name: "child",
 		type: "vec4f",
@@ -96444,13 +96724,13 @@ function tz(e, t) {
 	}), n.push({
 		name: "childSampler",
 		type: "sampler",
-		value: () => Dk("samp.$.linearClamp")
+		value: () => I5("samp.$.linearClamp")
 	}), n.push({
 		name: "child",
 		type: "vec4f",
-		value: (e) => HL(e.texture, e.ctx.uv)
+		value: (e) => nO(e.texture, e.ctx.uv)
 	})), e === "surface") {
-		let e = (e, t) => new xk((n) => `(${UR(t).member("x")._emit(n)} / ${e.uniforms.scale._emit(n)})`);
+		let e = (e, t) => new A5((n) => `(${ok(t).member("x")._emit(n)} / ${e.uniforms.scale._emit(n)})`);
 		n.push({
 			name: "shapeDistance",
 			type: "f32",
@@ -96462,15 +96742,15 @@ function tz(e, t) {
 		}), n.push({
 			name: "shapeSlope",
 			type: "vec2f",
-			value: (e, t) => VR(e, t)
+			value: (e, t) => ik(e, t)
 		}), n.push({
 			name: "shapeDepth",
 			type: "f32",
-			value: (e, t) => UR(t).member("w")
+			value: (e, t) => ok(t).member("w")
 		}), n.push({
 			name: "shapeField",
 			type: "vec4f",
-			value: (e, t) => UR(t)
+			value: (e, t) => ok(t)
 		}), n.push({
 			name: "shapeUV",
 			type: "vec2f",
@@ -96482,32 +96762,32 @@ function tz(e, t) {
 		}), n.push({
 			name: "childSampler",
 			type: "sampler",
-			value: () => Dk("samp.$.linearClamp")
+			value: () => I5("samp.$.linearClamp")
 		}), n.push({
 			name: "child",
 			type: "vec4f",
-			value: (e, t) => HL(t.childTexture, e.ctx.uv)
+			value: (e, t) => nO(t.childTexture, e.ctx.uv)
 		});
 	}
 	for (let [e, o] of Object.entries(t.props)) {
-		if (fR[e] || dR.has(e)) continue;
-		if (UL(o)) {
-			let s = WL(e, o, t.props, a);
+		if (kO[e] || OO.has(e)) continue;
+		if (rO(o)) {
+			let s = iO(e, o, t.props, a);
 			if (!s) continue;
 			n.push(...s.bindings), r.push(...s.callables);
 			for (let e of s.bareValues) i.add(e);
 			continue;
 		}
-		let s = cR(o);
+		let s = TO(o);
 		if (!s) continue;
-		let c = o.transform === ky;
+		let c = o.transform === k0;
 		n.push({
 			name: e,
 			type: s,
 			value: (t) => {
 				let n = t.uniforms[e];
 				if (!n) throw Error(`wgsl: prop '${e}' has no GPU uniform (is it CPU-only?)`);
-				return c ? new xk((e) => `vec2f(${n.member("x")._emit(e)}, 1.0 - ${n.member("y")._emit(e)})`) : n;
+				return c ? new A5((e) => `vec2f(${n.member("x")._emit(e)}, 1.0 - ${n.member("y")._emit(e)})`) : n;
 			}
 		});
 	}
@@ -96517,44 +96797,44 @@ function tz(e, t) {
 		bareOnly: i
 	};
 }
-function nz(e, t) {
+function yk(e, t) {
 	let n = [];
 	for (let [r, i] of Object.entries(e)) {
-		let e = rz(i), a = iz(i), o = az(a, t), s = e ? i.type : o;
+		let e = bk(i), a = xk(i), o = Sk(a, t), s = e ? i.type : o;
 		if (e && s !== o) throw Error(`wgsl: input '${r}' is declared ${s} but its source is ${o}`);
 		n.push({
 			name: r,
 			type: s,
-			value: (e) => typeof a == "number" ? Ok(a) : DL(a, e)
+			value: (e) => typeof a == "number" ? L5(a) : VD(a, e)
 		});
 	}
 	return n;
 }
-function rz(e) {
+function bk(e) {
 	return typeof e == "object" && !!e && "value" in e && "type" in e;
 }
-function iz(e) {
-	return rz(e) ? e.value : e;
+function xk(e) {
+	return bk(e) ? e.value : e;
 }
-function az(e, t) {
-	if (typeof e == "number" || e instanceof wL) return "f32";
-	if (e.kind === "ctx") return fR[e.name] ?? "f32";
+function Sk(e, t) {
+	if (typeof e == "number" || e instanceof RD) return "f32";
+	if (e.kind === "ctx") return kO[e.name] ?? "f32";
 	if (e.kind === "prop") {
 		let n = t[e.name];
 		if (!n) throw Error(`wgsl: input binds unknown prop '${e.name}'`);
-		let r = cR(n);
+		let r = TO(n);
 		if (!r) throw Error(`wgsl: prop '${e.name}' is CPU-only and cannot be bound as a WGSL parameter`);
 		return r;
 	}
 	return "f32";
 }
-function oz(e, t, n) {
+function Ck(e, t, n) {
 	if (!/\breturn\b/.test(Xc(e.spec.body))) throw Error(`wgsl: the ${n.name} body must return a ${n.ret}`);
 	let r = new Set(n.args.map((e) => e.name)), i = /* @__PURE__ */ new Map();
 	for (let [e, a] of Object.entries(t.props)) {
 		if (r.has(e)) continue;
 		if (e === "time" || e === "aspect") throw Error(`wgsl: prop '${e}' has the name of a value the ${n.name} body is given (the layer's ${e}); rename the prop`);
-		let t = cR(a);
+		let t = TO(a);
 		t && i.set(e, {
 			name: e,
 			type: t,
@@ -96566,29 +96846,29 @@ function oz(e, t, n) {
 	r.has("time") || i.set("time", {
 		name: "time",
 		type: "f32",
-		value: () => Dk("0.0")
+		value: () => I5("0.0")
 	}), r.has("aspect") || i.set("aspect", {
 		name: "aspect",
 		type: "f32",
-		value: () => Dk("1.0")
+		value: () => I5("1.0")
 	});
 	let a = /* @__PURE__ */ new Map();
-	for (let o of nz(e.spec.inputs ?? {}, t.props)) {
+	for (let o of yk(e.spec.inputs ?? {}, t.props)) {
 		if (r.has(o.name)) throw Error(`wgsl: input '${o.name}' has the name of the ${n.name} body's own argument`);
-		let t = iz(e.spec.inputs[o.name]);
-		if (typeof t == "number") a.set(o.name, () => Ok(t));
-		else if (!(t instanceof wL) && t.kind === "prop") a.set(o.name, (e) => e(t.name));
-		else if (!(t instanceof wL) && t.kind === "ctx" && (t.name === "time" || t.name === "aspect")) a.set(o.name, (e) => e(t.name));
+		let t = xk(e.spec.inputs[o.name]);
+		if (typeof t == "number") a.set(o.name, () => L5(t));
+		else if (!(t instanceof RD) && t.kind === "prop") a.set(o.name, (e) => e(t.name));
+		else if (!(t instanceof RD) && t.kind === "ctx" && (t.name === "time" || t.name === "aspect")) a.set(o.name, (e) => e(t.name));
 		else throw Error(`wgsl: input '${o.name}' of a ${n.name} body must be a number, a prop, ctx.time or ctx.aspect`);
 		i.set(o.name, o);
 	}
-	let o = t.helpers ? tl(t.helpers) : null, s = o ? SR(o, (e) => e, i) : null, c = e.spec.body, l = vR(c, [...r]);
-	xR([...a.keys()].map((e) => i.get(e)), l);
+	let o = t.helpers ? tl(t.helpers) : null, s = o ? zO(o, (e) => e, i) : null, c = e.spec.body, l = FO(c, [...r]);
+	RO([...a.keys()].map((e) => i.get(e)), l);
 	let u = new Set([...l.free].filter((e) => i.has(e) && !l.owned.has(e)));
 	for (let e of a.keys()) u.add(e);
 	let d = /* @__PURE__ */ new Map();
 	if (s) {
-		let e = ul(c), t = yR(l, bR(c, i, o, [...r]));
+		let e = ul(c), t = IO(l, LO(c, i, o, [...r]));
 		for (let n of s.fns) {
 			let r = s.needs.get(n.name);
 			if (r.length === 0 || !e.has(n.name)) continue;
@@ -96606,12 +96886,12 @@ function oz(e, t, n) {
 		name: e,
 		type: i.get(e).type
 	}))], _ = null, v = () => {
-		let e = s ? CR(s, new Map(Object.entries(m)), h) : {}, t = n.ret === "f32" ? P : F, r = z(g.map((e) => uR(e.type)), t)(`(${g.map((e) => `${pR(e.name)}: ${e.type}`).join(", ")}) -> ${n.ret} {\n${c}\n}`), i = {
+		let e = s ? BO(s, new Map(Object.entries(m)), h) : {}, t = n.ret === "f32" ? P : F, r = z(g.map((e) => DO(e.type)), t)(`(${g.map((e) => `${AO(e.name)}: ${e.type}`).join(", ")}) -> ${n.ret} {\n${c}\n}`), i = {
 			...m,
 			...e
 		};
 		return Object.keys(i).length ? r.$uses(i) : r;
-	}, y = pR(LR(t.name) + (n.ret === "f32" ? "Distance" : "Map"));
+	}, y = AO(ek(t.name) + (n.ret === "f32" ? "Distance" : "Map"));
 	return (e, t) => {
 		wd(), _ ??= v();
 		let r = f.map((e) => {
@@ -96619,10 +96899,10 @@ function oz(e, t, n) {
 			if (!i) throw Error(`wgsl: '${r}' cannot be read in a ${n.name} body`);
 			return i;
 		});
-		return kk(_, y, [...e, ...r]);
+		return R5(_, y, [...e, ...r]);
 	};
 }
-function sz(e, t) {
+function wk(e, t) {
 	let n = ll(t), r = /* @__PURE__ */ new Set();
 	if (!e) return {
 		fns: r,
@@ -96646,25 +96926,25 @@ function sz(e, t) {
 		text: [t, ...i.fns.filter((e) => r.has(e.name)).map((e) => e.text)].join("\n")
 	};
 }
-var cz = Symbol.for("shaders.std.buildInput");
+var Tk = Symbol.for("shaders.std.buildInput");
 Object.freeze({ kind: "child" });
-function lz(e) {
-	return typeof e == "object" && !!e && typeof e[cz] == "function";
+function Ek(e) {
+	return typeof e == "object" && !!e && typeof e[Tk] == "function";
 }
-function uz(e) {
+function Dk(e) {
 	return typeof e == "object" && !!e && e.kind === "child";
 }
-function dz(e) {
+function Ok(e) {
 	return typeof e == "object" && !!e && e.kind === "prop";
 }
-function fz(e, t = "") {
+function kk(e, t = "") {
 	return `${e}:${t}`;
 }
-function pz(e) {
+function Ak(e) {
 	let t = [], n = (e, r) => {
 		if (!(r > 6)) {
 			if (typeof e == "string") t.push(e);
-			else if (e && typeof e == "object" && !lz(e)) {
+			else if (e && typeof e == "object" && !Ek(e)) {
 				let i = e.spec;
 				i && typeof i.body == "string" && t.push(i.body);
 				for (let t of Array.isArray(e) ? e : Object.values(e)) n(t, r + 1);
@@ -96674,10 +96954,10 @@ function pz(e) {
 	for (let t of Object.values(e)) n(t, 0);
 	return t.join("\n");
 }
-function mz(e) {
+function jk(e) {
 	let t = [], n = (r, i) => {
 		if (!(i > 6 || typeof r != "object" || !r)) {
-			if (r !== e && lz(r)) t.push(r);
+			if (r !== e && Ek(r)) t.push(r);
 			else if (Array.isArray(r)) for (let e of r) n(e, i + 1);
 			else for (let e of Object.values(r)) n(e, i + 1);
 		}
@@ -96685,12 +96965,12 @@ function mz(e) {
 	for (let t of Object.values(e)) n(t, 0);
 	return t;
 }
-function hz(e) {
+function Mk(e) {
 	let t = [], n = [], r = /* @__PURE__ */ new Map();
 	for (let [i, a] of Object.entries(e ?? {})) if (Sl(a)) {
 		if (a.name !== i) throw Error(`inputs: '${i}' is the library function ${a.name}; list it under its own name ({${a.name}})`);
 		t.push(a);
-	} else if (lz(a)) {
+	} else if (Ek(a)) {
 		if (r.has(a)) throw Error(`inputs: '${i}' and '${r.get(a)}' are the same input; list it once`);
 		r.set(a, i);
 	} else n.push(i);
@@ -96698,8 +96978,8 @@ function hz(e) {
 		if (a.has(e)) return;
 		if (t.has(e)) throw Error("inputs: an input reads itself through another input (a loop)");
 		t.add(e);
-		for (let n of mz(e)) c(n, t);
-		let n = ll(pz(e));
+		for (let n of jk(e)) c(n, t);
+		let n = ll(Ak(e));
 		for (let [r, i] of s) i !== e && n.has(r) && c(i, t);
 		t.delete(e);
 		let l = r.get(e);
@@ -96719,13 +96999,13 @@ function hz(e) {
 		let t = (t) => e.node.outputReads?.[t] ?? e.node.readBy ?? "uv", n = (t) => !!e.node.unfilterable || !!e.node.unfilterableOutputs?.includes(t);
 		l.push({
 			call: e.name,
-			key: fz(e.name),
+			key: kk(e.name),
 			by: t(""),
 			unfilterable: n("")
 		});
 		for (let r of e.node.outputNames ?? []) l.push({
 			call: `${e.name}.${r}`,
-			key: fz(e.name, r),
+			key: kk(e.name, r),
 			by: t(r),
 			unfilterable: n(r)
 		});
@@ -96734,37 +97014,37 @@ function hz(e) {
 		inputs: i,
 		lib: t,
 		reads: l,
-		readsChild: i.some((e) => e.node.readsChild || gz(e.node)),
+		readsChild: i.some((e) => e.node.readsChild || Nk(e.node)),
 		invalid: n
 	};
 }
-function gz(e) {
-	return Object.values(e).some((e) => uz(e));
+function Nk(e) {
+	return Object.values(e).some((e) => Dk(e));
 }
-function _z(e, t) {
+function Pk(e, t) {
 	if (!t) return e;
 	let n = new Map(e.map((e) => [e.node, e])), r = e.filter((e) => !e.nested), i = [], a = /* @__PURE__ */ new Set(), o = (e, s) => {
 		if (a.has(e)) return;
 		if (s.has(e)) throw Error("inputs: an input reads itself through a helper (a loop)");
 		s.add(e);
-		for (let t of mz(e.node)) {
+		for (let t of jk(e.node)) {
 			let e = n.get(t);
 			e && o(e, s);
 		}
-		let { ids: c } = sz(t, pz(e.node));
+		let { ids: c } = wk(t, Ak(e.node));
 		for (let t of r) t !== e && c.has(t.name) && o(t, s);
 		s.delete(e), a.add(e), i.push(e);
 	};
 	for (let t of e) o(t, /* @__PURE__ */ new Set());
 	return i;
 }
-function vz(e, t, n) {
+function Fk(e, t, n) {
 	return (r) => {
 		let i = n ? n(r) : null, a = r.gpu?.root, o = r.gpu?.device;
 		if (!a || !o || e.inputs.length === 0) return i;
-		let s = YL(r, t.animated), c = e.inputs;
+		let s = lO(r, t.animated), c = e.inputs;
 		try {
-			c = _z(e.inputs, t.helpers);
+			c = Pk(e.inputs, t.helpers);
 		} catch (e) {
 			Dd(`[shaders] ${t.name}: ${e instanceof Error ? e.message : String(e)}`);
 		}
@@ -96789,14 +97069,14 @@ function vz(e, t, n) {
 				}
 			};
 		}, m = (n, i = "") => {
-			if (uz(n)) return r.childNode ? (f ??= p(r.convertToTexture(r.childNode), !0, "rgba16float"), f) : null;
-			if (dz(n)) {
+			if (Dk(n)) return r.childNode ? (f ??= p(r.convertToTexture(r.childNode), !0, "rgba16float"), f) : null;
+			if (Ok(n)) {
 				let e = t.props[n.name], i = Array.isArray(e?.ui?.type) ? e?.ui?.type[0] : e?.ui?.type;
-				if (i === "layer") return p(ML(r, n.name), !0, "rgba16float");
-				if (i === "image-upload") return p(AL(r, n.name), !1, "rgba8unorm");
+				if (i === "layer") return p(KD(r, n.name), !0, "rgba16float");
+				if (i === "image-upload") return p(WD(r, n.name), !1, "rgba8unorm");
 				throw Error(`input source p('${n.name}') must be an image or layer prop (video cannot be read by compute)`);
 			}
-			if (lz(n)) {
+			if (Ek(n)) {
 				let t = e.inputs.find((e) => e.node === n);
 				return (t ? l.get(t.name) : void 0)?.outputs[i] ?? null;
 			}
@@ -96826,14 +97106,14 @@ function vz(e, t, n) {
 				}
 			};
 			try {
-				let e = n.node[cz](i);
+				let e = n.node[Tk](i);
 				e && l.set(n.name, e);
 			} catch (e) {
 				i.report(e instanceof Error ? e.message : String(e));
 			}
 		}
 		let h = {};
-		for (let [e, t] of l) for (let [n, i] of Object.entries(t.outputs)) h[fz(e, n)] = r.registerMediaTexture(() => i.current(), { unfilterable: i.format.endsWith("32float") }), i.premultiplied && tR(r).add(fz(e, n));
+		for (let [e, t] of l) for (let [n, i] of Object.entries(t.outputs)) h[kk(e, n)] = r.registerMediaTexture(() => i.current(), { unfilterable: i.format.endsWith("32float") }), i.premultiplied && hO(r).add(kk(e, n));
 		return {
 			outputs: {
 				...i?.outputs ?? {},
@@ -96858,7 +97138,7 @@ function vz(e, t, n) {
 		};
 	};
 }
-function yz(e, t) {
+function Ik(e, t) {
 	switch (t) {
 		case "uppercase": return e.toUpperCase();
 		case "lowercase": return e.toLowerCase();
@@ -96866,16 +97146,16 @@ function yz(e, t) {
 		default: return e;
 	}
 }
-var bz = 0, xz = null, Sz = !1;
-function Cz() {
-	if (xz) return xz;
+var Lk = 0, Rk = null, zk = !1;
+function Bk() {
+	if (Rk) return Rk;
 	if (typeof document > "u") return null;
 	let e = document.createElement("canvas");
-	return e.width = 1, e.height = 1, xz = e.getContext("2d", { willReadFrequently: !1 }), xz && (Sz = "letterSpacing" in xz), xz;
+	return e.width = 1, e.height = 1, Rk = e.getContext("2d", { willReadFrequently: !1 }), Rk && (zk = "letterSpacing" in Rk), Rk;
 }
-var wz = 500, Tz = /* @__PURE__ */ new Map();
-function Ez(e) {
-	let t = yz(e.text, e.textTransform), n = Cz();
+var Vk = 500, Hk = /* @__PURE__ */ new Map();
+function Uk(e) {
+	let t = Ik(e.text, e.textTransform), n = Bk();
 	if (!n) return {
 		widthPer100: t.length * 55,
 		ascentPer100: 80,
@@ -96883,11 +97163,11 @@ function Ez(e) {
 		inkAscentPer100: 80,
 		inkDescentPer100: 20
 	};
-	let r = `${bz}|${+!!mj(e.fontFamily, e.fontWeight, e.italic)}|${e.fontFamily}|${e.fontWeight}|${+!!e.italic}|${e.letterSpacingEm}|${t}`, i = Tz.get(r);
+	let r = `${Lk}|${+!!w9(e.fontFamily, e.fontWeight, e.italic)}|${e.fontFamily}|${e.fontWeight}|${+!!e.italic}|${e.letterSpacingEm}|${t}`, i = Hk.get(r);
 	if (i) return i;
-	n.font = `${e.italic ? "italic " : ""}${e.fontWeight} 100px "${e.fontFamily}", sans-serif`, Sz && (n.letterSpacing = `${e.letterSpacingEm * 100}px`);
+	n.font = `${e.italic ? "italic " : ""}${e.fontWeight} 100px "${e.fontFamily}", sans-serif`, zk && (n.letterSpacing = `${e.letterSpacingEm * 100}px`);
 	let a = n.measureText(t), o = a.width;
-	Sz && t.length > 0 && (o = Math.max(0, o - e.letterSpacingEm * 100));
+	zk && t.length > 0 && (o = Math.max(0, o - e.letterSpacingEm * 100));
 	let s = a.fontBoundingBoxAscent ?? a.actualBoundingBoxAscent ?? 80, c = a.fontBoundingBoxDescent ?? a.actualBoundingBoxDescent ?? 20, l = a.actualBoundingBoxAscent, u = a.actualBoundingBoxDescent, d = l !== void 0 && u !== void 0 && l + u > 1, f = {
 		widthPer100: o,
 		ascentPer100: s,
@@ -96895,9 +97175,9 @@ function Ez(e) {
 		inkAscentPer100: d ? l : s,
 		inkDescentPer100: d ? u : c
 	};
-	return Tz.size >= wz && Tz.clear(), Tz.set(r, f), f;
+	return Hk.size >= Vk && Hk.clear(), Hk.set(r, f), f;
 }
-function Dz(e, t, n) {
+function Wk(e, t, n) {
 	let r = e.split(/\r\n|\r|\n/);
 	if (!(t > 0)) return r;
 	let i = [];
@@ -96911,16 +97191,16 @@ function Dz(e, t, n) {
 	}
 	return i;
 }
-function Oz(e, t, n) {
-	let r = Dz(yz(e.text, e.textTransform), n ?? 0, (t) => Ez({
+function Gk(e, t, n) {
+	let r = Wk(Ik(e.text, e.textTransform), n ?? 0, (t) => Uk({
 		...e,
 		text: t,
 		textTransform: "none"
-	}).widthPer100), i = r.map((t) => Ez({
+	}).widthPer100), i = r.map((t) => Uk({
 		...e,
 		text: t,
 		textTransform: "none"
-	})), a = Math.max(1, r.length), o = i[0] ?? Ez(e), s = i[i.length - 1] ?? o, c = Math.max(1, t * 100);
+	})), a = Math.max(1, r.length), o = i[0] ?? Uk(e), s = i[i.length - 1] ?? o, c = Math.max(1, t * 100);
 	return {
 		lines: r,
 		lineWidthsPer100: i.map((e) => e.widthPer100),
@@ -96934,7 +97214,7 @@ function Oz(e, t, n) {
 		inkHeightPer100: o.inkAscentPer100 + (a - 1) * c + s.inkDescentPer100
 	};
 }
-function kz(e = {}) {
+function Kk(e = {}) {
 	return {
 		fontFamily: {
 			default: e.fontFamily ?? "Inter",
@@ -97070,7 +97350,7 @@ function kz(e = {}) {
 		},
 		origin: {
 			default: "center",
-			description: "Reference edge the center position is measured from (center default). Lets you pin the text relative to a corner or the canvas centre.",
+			description: "Which point of the text's box the center position pins: top-left, top-center, top-right, center-left, center (default), center-right, bottom-left, bottom-center or bottom-right. A center with a unit (%, px) is a gap measured in from that edge, or an offset from the canvas centre on a centred axis; a plain 0-1 number or a uv value stays an absolute canvas position.",
 			ui: {
 				type: "origin",
 				label: "Origin",
@@ -97082,7 +97362,7 @@ function kz(e = {}) {
 				x: .5,
 				y: .5
 			},
-			transform: ky,
+			transform: k0,
 			description: "Center position of the text",
 			ui: {
 				type: "position",
@@ -97105,8 +97385,8 @@ function kz(e = {}) {
 		}
 	};
 }
-var Az = (e, t, n) => XI(e, n, "none", t, n) ?? .1 * n, jz = (e, t, n) => XI(e, t, "x", t, n) ?? 0;
-function Mz(e, t) {
+var qk = (e, t, n) => uD(e, n, "none", t, n) ?? .1 * n, Jk = (e, t, n) => uD(e, t, "x", t, n) ?? 0;
+function Yk(e, t) {
 	return {
 		text: t,
 		fontFamily: String(e.fontFamily ?? "Inter"),
@@ -97117,12 +97397,12 @@ function Mz(e, t) {
 		textTransform: e.textTransform ?? "none"
 	};
 }
-function Nz(e, t, n, r) {
-	let i = Az(e.fontSize, n, r), a = jz(e.width, n, r), o = Mz(e, t);
+function Xk(e, t, n, r) {
+	let i = qk(e.fontSize, n, r), a = Jk(e.width, n, r), o = Yk(e, t);
 	return {
 		fontSizePx: i,
 		widthPx: a,
-		m: Oz({
+		m: Gk({
 			text: o.text,
 			fontFamily: o.fontFamily,
 			fontWeight: o.fontWeight,
@@ -97132,11 +97412,11 @@ function Nz(e, t, n, r) {
 		}, o.lineHeight, i > 0 && a > 0 ? a * 100 / i : 0)
 	};
 }
-function Pz(e, t) {
+function Zk(e, t) {
 	let n = (t || 0) * Math.PI / 180;
 	return [-e * Math.sin(n), e * Math.cos(n)];
 }
-function Fz(e) {
+function Qk(e) {
 	return {
 		propBindings: {
 			x: {
@@ -97153,7 +97433,7 @@ function Fz(e) {
 			}
 		},
 		computeBounds(t, n, r) {
-			let { fontSizePx: i, widthPx: a, m: o } = Nz(t, e(t), n, r), s = i / 100, c = typeof t.center?.x == "number" ? t.center.x : .5, l = typeof t.center?.y == "number" ? t.center.y : .5, [u, d] = Pz((o.ascentPer100 - o.descentPer100 + (o.inkDescentLastPer100 - o.inkAscentFirstPer100)) / 2 * s, t.rotation ?? 0);
+			let { fontSizePx: i, widthPx: a, m: o } = Xk(t, e(t), n, r), s = i / 100, c = typeof t.center?.x == "number" ? t.center.x : .5, l = typeof t.center?.y == "number" ? t.center.y : .5, [u, d] = Zk((o.ascentPer100 - o.descentPer100 + (o.inkDescentLastPer100 - o.inkAscentFirstPer100)) / 2 * s, t.rotation ?? 0);
 			return {
 				centerXPx: c * n + u,
 				centerYPx: l * r + d,
@@ -97163,7 +97443,7 @@ function Fz(e) {
 			};
 		},
 		writeBounds(t, n, r, i) {
-			let { fontSizePx: a, widthPx: o, m: s } = Nz(n, e(n), r, i), c = Math.max(1, s.inkHeightPer100 * a / 100), l = t.heightPx / c;
+			let { fontSizePx: a, widthPx: o, m: s } = Xk(n, e(n), r, i), c = Math.max(1, s.inkHeightPer100 * a / 100), l = t.heightPx / c;
 			if (o > 0) {
 				let e = t.widthPx / Math.max(1, o), n = t.heightPx / c;
 				l = Math.abs(e - n) < .02 ? n : 1;
@@ -97171,7 +97451,7 @@ function Fz(e) {
 			let u = Math.max(1, a * l), d = (s.ascentPer100 - s.descentPer100 + (s.inkDescentLastPer100 - s.inkAscentFirstPer100)) / 2 * (u / 100), f = n.fontSize, p = f && typeof f == "object" && f.unit === "px" ? {
 				value: Math.max(1, Math.round(u)),
 				unit: "px"
-			} : Math.max(.001, i > 0 ? u / i : .001), [m, h] = Pz(d, t.rotationDeg), g = {
+			} : Math.max(.001, i > 0 ? u / i : .001), [m, h] = Zk(d, t.rotationDeg), g = {
 				center: {
 					...n.center ?? {
 						x: .5,
@@ -97194,25 +97474,25 @@ function Fz(e) {
 		}
 	};
 }
-var Iz = Symbol.for("shaders.std.lowerDisplaceBy"), Lz = (e, t) => typeof e == "number" ? Ok(e)._emit(t) : e._emit(t);
-function Rz(e, ...t) {
-	return new xk((n) => `${e}(${t.map((e) => Lz(e, n)).join(", ")})`);
+var $k = Symbol.for("shaders.std.lowerDisplaceBy"), eA = (e, t) => typeof e == "number" ? L5(e)._emit(t) : e._emit(t);
+function tA(e, ...t) {
+	return new A5((n) => `${e}(${t.map((e) => eA(e, n)).join(", ")})`);
 }
-function zz(e, t, n) {
-	return new xk((r) => `(${Lz(t, r)} ${e} ${Lz(n, r)})`);
+function nA(e, t, n) {
+	return new A5((r) => `(${eA(t, r)} ${e} ${eA(n, r)})`);
 }
-var Bz = (e, t) => zz("+", e, t), Vz = (e, t) => zz("-", e, t), Hz = (e, t) => zz("*", e, t), Uz = (e, t) => zz("/", e, t), Wz = (e) => new xk((t) => `(-(${Lz(e, t)}))`), Gz = (e) => Rz("abs", e), Kz = (e) => Rz("floor", e), qz = (e) => Rz("fract", e), Jz = (e) => Rz("sqrt", e), Yz = (e) => Rz("exp", e), Xz = (e) => Rz("sin", e), Zz = (e) => Rz("cos", e), Qz = (e, t) => Rz("min", e, t), $z = (e, t) => Rz("max", e, t), eB = (e, t, n) => Rz("clamp", e, t, n), tB = (e, t) => Rz("step", e, t), nB = (e, t) => Nk(e, t);
-function rB(e) {
+var rA = (e, t) => nA("+", e, t), iA = (e, t) => nA("-", e, t), aA = (e, t) => nA("*", e, t), oA = (e, t) => nA("/", e, t), sA = (e) => new A5((t) => `(-(${eA(e, t)}))`), cA = (e) => tA("abs", e), lA = (e) => tA("floor", e), uA = (e) => tA("fract", e), dA = (e) => tA("sqrt", e), fA = (e) => tA("exp", e), pA = (e) => tA("sin", e), mA = (e) => tA("cos", e), hA = (e, t) => tA("min", e, t), gA = (e, t) => tA("max", e, t), _A = (e, t, n) => tA("clamp", e, t, n), vA = (e, t) => tA("step", e, t), yA = (e, t) => H5(e, t);
+function bA(e) {
 	let t = e.pattern ?? "none", n = e.chord ?? "span", r = e.stencil ?? {
 		kind: "forward",
 		eps: .01
-	}, i = (e) => eI(e, () => e.getCpuValue("shape"), t, n), a = (n) => {
+	}, i = (e) => uE(e, () => e.getCpuValue("shape"), t, n), a = (n) => {
 		let { childNode: i, computeOutputs: a, convertToTexture: o, uniforms: s, ctx: c } = n, l;
 		if (e.child === "required") {
-			if (!i) return Pk;
+			if (!i) return U5;
 			l = a?.childTexture ?? o(i);
 		}
-		let { sampler: u, gradSampler: d, texelSampler: f, volumetric: p, bakedGradients: m, portable: h, depthSlope: g, texelSpan: _ } = YF(n, {
+		let { sampler: u, gradSampler: d, texelSampler: f, volumetric: p, bakedGradients: m, portable: h, depthSlope: g, texelSpan: _ } = aE(n, {
 			patternMode: t,
 			gradSampler: e.gradSampler ?? "fast",
 			bakedGradients: e.bakedGradients ?? "none"
@@ -97225,12 +97505,12 @@ function rB(e) {
 			portable: h,
 			depthSlope: g,
 			texelSpan: _,
-			volFlag: Ok(+!!p),
+			volFlag: L5(+!!p),
 			childTexture: l
 		};
 		if (r !== "none") {
 			let t = e.placeUV ? e.placeUV(n) : c.uv;
-			if (v.sdfUV = nB(kk(cI, "sdfSpaceUV", [
+			if (v.sdfUV = yA(R5(vE, "sdfSpaceUV", [
 				s.center,
 				s.scale,
 				s.rotation,
@@ -97238,22 +97518,22 @@ function rB(e) {
 				c.aspect
 			]), "sdfUV"), v.surf0 = (e.centreTap === "fast" ? d : u)(v.sdfUV), r !== "centre") {
 				let { kind: e, eps: t } = r;
-				v.surfX = d(kk(lI, "offsetUV", [
+				v.surfX = d(R5(yE, "offsetUV", [
 					v.sdfUV,
-					Ok(t),
-					Ok(0)
-				])), e === "central" && (v.surfL = d(kk(lI, "offsetUV", [
+					L5(t),
+					L5(0)
+				])), e === "central" && (v.surfL = d(R5(yE, "offsetUV", [
 					v.sdfUV,
-					Ok(-t),
-					Ok(0)
-				]))), v.surfY = d(kk(lI, "offsetUV", [
+					L5(-t),
+					L5(0)
+				]))), v.surfY = d(R5(yE, "offsetUV", [
 					v.sdfUV,
-					Ok(0),
-					Ok(t)
-				])), e === "central" && (v.surfD = d(kk(lI, "offsetUV", [
+					L5(0),
+					L5(t)
+				])), e === "central" && (v.surfD = d(R5(yE, "offsetUV", [
 					v.sdfUV,
-					Ok(0),
-					Ok(-t)
+					L5(0),
+					L5(-t)
 				])));
 			}
 		}
@@ -97261,14 +97541,14 @@ function rB(e) {
 	};
 	return {
 		extraFields: {
-			...GF,
-			...KM
+			...tE,
+			...nC
 		},
 		compute: i,
 		gpu: { fragment: a }
 	};
 }
-function iB(e) {
+function xA(e) {
 	let t = {};
 	for (let n of Object.keys(e)) {
 		let { recompile: r, ...i } = e[n], a = { ...i };
@@ -97280,7 +97560,7 @@ function iB(e) {
 	}
 	return t;
 }
-function aB(e, t) {
+function SA(e, t) {
 	switch (e.kind) {
 		case "isZero":
 		case "isValue": {
@@ -97291,7 +97571,7 @@ function aB(e, t) {
 			};
 		}
 		case "allOf": {
-			let n = e.rules.map((e) => aB(e, t));
+			let n = e.rules.map((e) => SA(e, t));
 			return {
 				props: [...new Set(n.flatMap((e) => e.props))],
 				when: (e) => n.every((t) => t.when(e))
@@ -97303,87 +97583,88 @@ function aB(e, t) {
 		};
 	}
 }
-function oB(e, t) {
+function CA(e, t) {
 	if (!e) return;
 	let n = {};
 	for (let [e, r] of Object.entries(t)) n[e] = r.default;
-	return aB(e, n);
+	return SA(e, n);
 }
-function sB(e) {
+function wA(e) {
 	let { role: t, species: n, effect: r, identityWhen: i, missingChildMessage: a, props: o, ...s } = e, c = {
 		...s,
-		props: iB(o),
-		identity: oB(i, o),
+		props: xA(o),
+		identity: CA(i, o),
 		missingChildMessage: a
 	};
 	if (r.kind === "tintToward") {
 		let { color: e, amount: t } = r;
-		return yL({
+		return ND({
 			...c,
 			body: {
-				fn: yO,
+				fn: Ox,
 				hint: "mixToward"
 			},
-			args: (n) => [TL(e, n), EL(t, n)]
+			args: (n) => [zD(e, n), BD(t, n)]
 		});
 	}
-	if (rR(r)) return yL({
+	if (bO(r)) return ND({
 		...c,
-		build: gR(r, "pointwise", lB(e))
+		build: NO(r, "pointwise", EA(e))
 	});
 	let { kind: l, ...u } = r;
-	return yL({
+	return ND({
 		...c,
 		...u
 	});
 }
-var cB = null;
-function lB(e) {
+var TA = null;
+function EA(e) {
 	return {
 		name: e.name,
 		props: e.props,
 		animatedTime: e.animatedTime,
-		...cB ? {
-			inputs: cB.plan,
-			helpers: cB.helpers
+		...TA ? {
+			inputs: TA.plan,
+			helpers: TA.helpers,
+			helpersLine: TA.helpersLine
 		} : {}
 	};
 }
-function uB(e) {
+function DA(e) {
 	let { role: t, species: n, effect: r, identityWhen: i, missingChildMessage: a, props: o, ...s } = e;
 	if (r.kind === "displaceBy") {
-		let t = r[Iz];
+		let t = r[$k];
 		if (typeof t != "function") throw Error(`defineShader("${e.name}"): a displaceBy effect must come from displaceBy(…) (or a spread copy of one)`);
 		return t(e, {
-			lowerProps: iB,
-			lowerIdentity: oB
+			lowerProps: xA,
+			lowerIdentity: CA
 		});
 	}
-	if (rR(r)) return xL({
+	if (bO(r)) return FD({
 		...s,
-		props: iB(o),
-		identity: oB(i, o),
+		props: xA(o),
+		identity: CA(i, o),
 		missingChildMessage: a,
-		build: gR(r, "gather", lB(e)),
+		build: NO(r, "gather", EA(e)),
 		resultAlpha: r.spec.alpha ?? e.alpha ?? "premultiplied"
 	});
 	let { kind: c, ...l } = r;
-	return xL({
+	return FD({
 		...s,
-		props: iB(o),
-		identity: oB(i, o),
+		props: xA(o),
+		identity: CA(i, o),
 		missingChildMessage: a,
 		...l
 	});
 }
-function dB(e) {
-	let { role: t, map: n, edges: r, resample: i, uvRemapIdentityWhen: a, missingChildMessage: o, props: s, ...c } = e, l = rR(n) ? hB(n, e) : n;
+function OA(e) {
+	let { role: t, map: n, edges: r, resample: i, uvRemapIdentityWhen: a, missingChildMessage: o, props: s, ...c } = e, l = bO(n) ? MA(n, e) : n;
 	return {
 		...c,
-		props: iB(s),
+		props: xA(s),
 		requiresRTT: !0,
 		requiresChild: !0,
-		...cL(l, {
+		...SD(l, {
 			edges: r,
 			resample: i,
 			uvRemapIdentityWhen: a,
@@ -97391,22 +97672,22 @@ function dB(e) {
 		})
 	};
 }
-function fB(e) {
-	if (rR(e.shape)) return mB(e);
+function kA(e) {
+	if (bO(e.shape)) return jA(e);
 	let { role: t, name: n, description: r, category: i, shape: a } = e;
-	return _L({
+	return jD({
 		name: n,
 		description: r,
 		category: i,
 		...a
 	});
 }
-function pB(e, t, n) {
+function AA(e, t, n) {
 	let r = t[n];
-	return r ? e[n]?.transform === ky ? new xk((e) => `vec2f(${r.member("x")._emit(e)}, 1.0 - ${r.member("y")._emit(e)})`) : r : null;
+	return r ? e[n]?.transform === k0 ? new A5((e) => `vec2f(${r.member("x")._emit(e)}, 1.0 - ${r.member("y")._emit(e)})`) : r : null;
 }
-function mB(e) {
-	let { name: t, description: n, category: r, props: i, bounds: a, rotatable: o } = e, s = lB(e), c = oz(e.shape, s, {
+function jA(e) {
+	let { name: t, description: n, category: r, props: i, bounds: a, rotatable: o } = e, s = EA(e), c = Ck(e.shape, s, {
 		name: "shape",
 		args: [{
 			name: "p",
@@ -97414,11 +97695,11 @@ function mB(e) {
 		}],
 		ret: "f32"
 	}), l = i;
-	return _L({
+	return jD({
 		name: t,
 		description: n,
 		category: r,
-		distance: ({ x: e, y: t }, n) => c([new xk((n) => `vec2f(${e._emit(n)}, ${t._emit(n)})`)], (e) => e === "time" || e === "aspect" ? null : l[e] ? n(e) : null),
+		distance: ({ x: e, y: t }, n) => c([new A5((n) => `vec2f(${e._emit(n)}, ${t._emit(n)})`)], (e) => e === "time" || e === "aspect" ? null : l[e] ? n(e) : null),
 		colorDescription: "Fill color of the shape",
 		centerDescription: "Center position of the shape",
 		bounds: a ?? { custom: { aspectRatio: null } },
@@ -97426,8 +97707,8 @@ function mB(e) {
 		...o === !1 ? { rotatable: !1 } : {}
 	});
 }
-function hB(e, t) {
-	let n = oz(e, lB(t), {
+function MA(e, t) {
+	let n = Ck(e, EA(t), {
 		name: "map",
 		args: [{
 			name: "uv",
@@ -97435,26 +97716,26 @@ function hB(e, t) {
 		}],
 		ret: "vec2f"
 	}), r = t.props;
-	return (e) => ({ map: (i, a) => n([i], (n) => n === "aspect" ? a : n === "time" ? t.animatedTime ? CL(e) : null : pB(r, e.uniforms, n)) });
+	return (e) => ({ map: (i, a) => n([i], (n) => n === "aspect" ? a : n === "time" ? t.animatedTime ? LD(e) : null : AA(r, e.uniforms, n)) });
 }
-function gB(e) {
+function NA(e) {
 	let { role: t, paint: n, props: r, ...i } = e;
-	return rR(n) ? {
+	return bO(n) ? {
 		acceptsUVContext: !0,
 		boundingBoxDeclaration: {
 			aspectRatio: null,
 			supportsResizeFit: !0
 		},
 		...i,
-		props: iB(r),
-		fragment: gR(n, "generator", lB(e))
+		props: xA(r),
+		fragment: NO(n, "generator", EA(e))
 	} : {
 		...i,
-		props: iB(r),
+		props: xA(r),
 		fragment: n
 	};
 }
-var _B = {
+var PA = {
 	shape: {
 		default: JSON.stringify({
 			type: "circleSDF",
@@ -97469,7 +97750,7 @@ var _B = {
 	},
 	origin: {
 		default: "center",
-		description: "Reference edge the center position is measured from",
+		description: "Which point of the shape's box the center position pins: top-left, top-center, top-right, center-left, center (default), center-right, bottom-left, bottom-center or bottom-right. A center with a unit (%, px) is a gap measured in from that edge, or an offset from the canvas centre on a centred axis; a plain 0-1 number or a uv value stays an absolute canvas position.",
 		ui: {
 			type: "origin",
 			label: "Origin",
@@ -97481,7 +97762,7 @@ var _B = {
 			x: .5,
 			y: .5
 		},
-		transform: ky,
+		transform: k0,
 		description: "Center of the shape",
 		ui: {
 			type: "position",
@@ -97525,16 +97806,16 @@ var _B = {
 		description: "The active shape type; set by the shape picker"
 	}
 };
-function vB(e) {
-	let { role: t, surface: n, props: r, ...i } = e, a = n.identifiers.has("child") || n.identifiers.has("childTexture"), o = gR(n, "surface", lB(e)), s = rB({
+function FA(e) {
+	let { role: t, surface: n, props: r, ...i } = e, a = _O(n, TA?.helpers, ["child", "childTexture"]), o = NO(n, "surface", EA(e)), s = bA({
 		stencil: "centre",
 		...a ? { child: "required" } : {},
 		surface: (e, t) => o(t, e)
 	});
 	return {
-		boundingBoxDeclaration: IN,
+		boundingBoxDeclaration: KC,
 		...i,
-		props: iB(r),
+		props: xA(r),
 		extraFields: {
 			...s.extraFields,
 			...i.extraFields ?? {}
@@ -97547,35 +97828,35 @@ function vB(e) {
 		} : {}
 	};
 }
-function yB(e) {
+function IA(e) {
 	for (let t of [
 		"paint",
 		"effect",
 		"surface"
-	]) if (rR(e[t])) return e[t];
+	]) if (bO(e[t])) return e[t];
 	return null;
 }
-function bB(e) {
+function LA(e) {
 	let t = e, n = [
 		"paint",
 		"effect",
 		"surface",
 		"map",
 		"shape"
-	].some((e) => rR(t[e]));
+	].some((e) => bO(t[e]));
 	if (!t.props || !n) return e;
 	let r = !1, i = { ...t.props };
 	for (let [e, t] of Object.entries(i)) {
 		if (!t || t.transform) continue;
 		let n = Array.isArray(t.ui?.type) ? t.ui?.type[0] : t.ui?.type, a;
-		if (n === "color") a = Oy;
-		else if (n === "position") a = ky;
-		else if (n === "checkbox") a = Ty;
-		else if (n === "gradient-stops") a = xI;
-		else if (n === "list") a = SI;
+		if (n === "color") a = O0;
+		else if (n === "position") a = k0;
+		else if (n === "checkbox") a = T0;
+		else if (n === "gradient-stops") a = jE;
+		else if (n === "list") a = ME;
 		else if (n === "select") {
 			let e = (t.ui?.options ?? []).map((e) => e.value);
-			e.length && e.every((e) => typeof e == "string") && typeof t.default == "string" && (a = Ey(e));
+			e.length && e.every((e) => typeof e == "string") && typeof t.default == "string" && (a = E0(e));
 		}
 		a && (i[e] = {
 			...t,
@@ -97587,7 +97868,7 @@ function bB(e) {
 		props: i
 	} : e;
 }
-function xB(e, t = []) {
+function RA(e, t = []) {
 	let n = e;
 	if (n.animatedTime) return e;
 	let r = [
@@ -97596,7 +97877,7 @@ function xB(e, t = []) {
 		"surface",
 		"map",
 		"shape"
-	].map((e) => n[e]).filter(rR);
+	].map((e) => n[e]).filter(bO);
 	if (!r.length || ![...r.map((e) => e.spec.body), ...t].some((e) => bl(e).has("time"))) return e;
 	let i = { ...n.props };
 	if (i.speed && typeof i.speed.default != "number") throw Error(`defineShader("${e.name}"): the body reads time, so 'speed' drives its clock and must be a number prop — rename this one`);
@@ -97617,20 +97898,20 @@ function xB(e, t = []) {
 		animatedTime: { speed: "speed" }
 	};
 }
-function SB(e, t = []) {
-	let n = xB(bB(e), t), r = n;
-	if (!yB(r) || !("props" in n)) return n;
+function zA(e, t = []) {
+	let n = RA(LA(e), t), r = n;
+	if (!IA(r) || !("props" in n)) return n;
 	let i = { ...n.props }, a = Object.keys(i).length;
-	if ("surface" in r) for (let [e, t] of Object.entries(_B)) i[e] ??= t;
+	if ("surface" in r) for (let [e, t] of Object.entries(PA)) i[e] ??= t;
 	let o = Object.entries(i);
-	!i.colorSpace && o.some(([, e]) => e.transform === xI) && (i.colorSpace = {
+	!i.colorSpace && o.some(([, e]) => e.transform === jE) && (i.colorSpace = {
 		default: "linear",
-		transform: My,
+		transform: M0,
 		compileTime: !0,
 		description: "Color space for color interpolation",
 		ui: {
 			type: "select",
-			options: jy,
+			options: j0,
 			label: "Color Space",
 			group: "Colors"
 		}
@@ -97642,7 +97923,7 @@ function SB(e, t = []) {
 			compileTime: !0
 		}), n === "video-upload" && !i[`${e}Loop`] && (i[`${e}Loop`] = {
 			default: !0,
-			transform: Ty,
+			transform: T0,
 			description: "Loop the video",
 			ui: {
 				type: "checkbox",
@@ -97656,16 +97937,16 @@ function SB(e, t = []) {
 		props: i
 	} : n;
 }
-function CB(e) {
+function BA(e) {
 	let { role: t, species: n, gpu: r, props: i, ...a } = e;
 	return {
 		...a,
-		props: iB(i),
+		props: xA(i),
 		fragment: r.fragment,
 		...r.uvRemap ? { uvRemap: r.uvRemap } : {}
 	};
 }
-function wB(e, t) {
+function VA(e, t) {
 	let n = [];
 	t && n.push(JSON.stringify(t.inputs ?? {}), t.helpers ?? "");
 	let r = e;
@@ -97675,19 +97956,19 @@ function wB(e, t) {
 		r.surface,
 		r.map,
 		r.shape
-	]) rR(e) && n.push(e.spec.body, EB(e.spec.inputs ?? {}), e.spec.alpha ?? "");
+	]) bO(e) && n.push(e.spec.body, UA(e.spec.inputs ?? {}), e.spec.alpha ?? "");
 	if (n.length === 0) return;
 	let i = e.props ?? {};
-	n.push(Object.entries(i).map(([e, t]) => `${e}=${TB(t)}`).join(";"));
-	let a = 2166136261;
+	n.push(Object.entries(i).map(([e, t]) => `${e}=${HA(t)}`).join(";"));
+	let a = 0x811c9dc5;
 	for (let e of n.join("\0")) a ^= e.charCodeAt(0), a = Math.imul(a, 16777619) >>> 0;
 	return a.toString(16);
 }
-function TB(e) {
+function HA(e) {
 	let t = /* @__PURE__ */ new WeakSet(), n = (e) => typeof e == "function" || e === void 0 ? "u" : typeof e != "object" || !e ? JSON.stringify(e) : t.has(e) ? "\"<cycle>\"" : (t.add(e), Array.isArray(e) ? `[${e.map(n).join(",")}]` : `{${Object.keys(e).sort().map((t) => `${JSON.stringify(t)}:${n(e[t])}`).join(",")}}`);
 	return n(e);
 }
-function EB(e) {
+function UA(e) {
 	let t = (e) => {
 		if (typeof e != "object" || !e) return String(e);
 		let n = e;
@@ -97698,13 +97979,13 @@ function EB(e) {
 			case "radialMask": return `radialMask(${n.center?.name},${n.radius?.name},${n.falloff?.name})`;
 			default: return n.kind;
 		}
-	}, n = (e) => typeof e == "number" ? `n:${e}` : e instanceof wL ? `s:${t(e.node)}` : t(e);
+	}, n = (e) => typeof e == "number" ? `n:${e}` : e instanceof RD ? `s:${t(e.node)}` : t(e);
 	return Object.keys(e).sort().map((t) => {
 		let r = e[t];
 		return typeof r == "object" && r && "value" in r && "type" in r ? `${t}=${n(r.value)}:${r.type}` : `${t}=${n(r)}`;
 	}).join(",");
 }
-var DB = /* @__PURE__ */ new Set([
+var WA = /* @__PURE__ */ new Set([
 	"blendMode",
 	"opacity",
 	"visible",
@@ -97720,58 +98001,59 @@ var DB = /* @__PURE__ */ new Set([
 	"ref",
 	"key",
 	"src"
-]), OB = /* @__PURE__ */ new Set(["_animTime", "_opacity"]), kB = [
+]), GA = /* @__PURE__ */ new Set(["_animTime", "_opacity"]), KA = [
 	"_pad",
 	"_bbox_",
 	"_map_",
 	"_childBounds_",
 	"_animTime_"
-], AB = /^[A-Za-z_][A-Za-z0-9_]*$/;
-function jB(e, t) {
+], qA = /^[A-Za-z_][A-Za-z0-9_]*$/;
+function JA(e, t) {
 	for (let n of Object.keys(t)) {
-		if (!AB.test(n)) throw Error(`defineShader("${e}"): prop '${n}' is not a valid identifier (letters, digits and _ only, not starting with a digit)`);
-		if (DB.has(n)) throw Error(`defineShader("${e}"): '${n}' is a layer prop every component already has (blend mode, opacity, layout, …) — rename the shader prop`);
-		if (OB.has(n) || kB.some((e) => n.startsWith(e))) throw Error(`defineShader("${e}"): '${n}' collides with a field the renderer manages itself — rename the shader prop`);
+		if (!qA.test(n)) throw Error(`defineShader("${e}"): prop '${n}' is not a valid identifier (letters, digits and _ only, not starting with a digit)`);
+		if (WA.has(n)) throw Error(`defineShader("${e}"): '${n}' is a layer prop every component already has (blend mode, opacity, layout, …) — rename the shader prop`);
+		if (GA.has(n) || KA.some((e) => n.startsWith(e))) throw Error(`defineShader("${e}"): '${n}' collides with a field the renderer manages itself — rename the shader prop`);
 	}
-	let n = Object.entries(t).filter(([, e]) => e?.transform === xI);
+	let n = Object.entries(t).filter(([, e]) => e?.transform === jE);
 	if (n.length > 1) throw Error(`defineShader("${e}"): one gradient-stops prop per component (found ${n.map(([e]) => `'${e}'`).join(", ")})`);
 }
-function MB(e) {
-	let { inputs: t, helpers: n, ...r } = e, i = n === void 0 ? null : rR(n) ? n.spec.body : String(n), a = t || i ? hz(t) : null, o = [...i ? [i] : [], ...a?.inputs.map((e) => pz(e.node)) ?? []], s = SB(IB(r, a), o);
-	if ("props" in s && s.props && jB(s.name, s.props), a?.invalid.length) throw Error(`defineShader("${s.name}"): inputs ${a.invalid.map((e) => `'${e}'`).join(", ")} must be input words (blur, previousFrame, pass, …) or library functions from shaders/std/wgsl`);
-	let c;
-	cB = a ? {
+function YA(e) {
+	let { inputs: t, helpers: n, ...r } = e, i = n === void 0 ? null : bO(n) ? n.spec.body : String(n), a = t || i ? Mk(t) : null, o = [...i ? [i] : [], ...a?.inputs.map((e) => Ak(e.node)) ?? []], s = zA($A(r, a), o);
+	if ("props" in s && s.props && JA(s.name, s.props), a?.invalid.length) throw Error(`defineShader("${s.name}"): inputs ${a.invalid.map((e) => `'${e}'`).join(", ")} must be input words (blur, previousFrame, pass, …) or library functions from shaders/std/wgsl`);
+	let c, l = bO(n) ? yO(n) : void 0;
+	TA = a ? {
 		plan: a,
-		helpers: i
+		helpers: i,
+		...l === void 0 ? {} : { helpersLine: l }
 	} : null;
 	try {
-		c = VB(s);
+		c = ij(s);
 	} finally {
-		cB = null;
+		TA = null;
 	}
-	let l = [
+	let u = [
 		"paint",
 		"effect",
 		"surface",
 		"map",
 		"shape"
-	].some((e) => rR(s[e]));
-	(a || l) && (c = LB(c, s, a ?? hz(void 0), i));
-	let u = s.rotationGizmo;
-	u !== void 0 && (c = {
+	].some((e) => bO(s[e]));
+	(a || u) && (c = ej(c, s, a ?? Mk(void 0), i));
+	let d = s.rotationGizmo;
+	d !== void 0 && (c = {
 		...c,
-		rotationGizmo: NB(s.name, u, c.props)
+		rotationGizmo: XA(s.name, d, c.props)
 	});
-	let d = wB(s, a ? {
+	let f = VA(s, a ? {
 		inputs: t,
 		helpers: i
 	} : void 0);
-	return d ? {
+	return f ? {
 		...c,
-		revision: d
+		revision: f
 	} : c;
 }
-function NB(e, t, n) {
+function XA(e, t, n) {
 	if (!t || typeof t != "object") throw Error(`defineShader("${e}"): rotationGizmo is {x, y, z}: the three degree props it drives`);
 	for (let r of [
 		"x",
@@ -97792,7 +98074,7 @@ function NB(e, t, n) {
 		...t.radius === void 0 ? {} : { radius: t.radius }
 	};
 }
-function PB(e, t, n) {
+function ZA(e, t, n) {
 	let r = [];
 	for (let t of [
 		"paint",
@@ -97802,32 +98084,32 @@ function PB(e, t, n) {
 		"shape"
 	]) {
 		let n = e[t];
-		rR(n) && r.push(n.spec.body);
+		bO(n) && r.push(n.spec.body);
 	}
 	t && r.push(t);
-	for (let e of n.inputs) r.push(pz(e.node));
+	for (let e of n.inputs) r.push(Ak(e.node));
 	return r;
 }
-function FB(e, t, n) {
+function QA(e, t, n) {
 	let r = /* @__PURE__ */ new Set();
-	for (let i of PB(e, t, n)) for (let e of ll(i)) r.add(e);
+	for (let i of ZA(e, t, n)) for (let e of ll(i)) r.add(e);
 	return r;
 }
-function IB(e, t) {
+function $A(e, t) {
 	let n = (t?.inputs ?? []).map((e) => e.node).filter((e) => e.kind === "text" && e.typography?.length > 0);
 	if (!n.length) return e;
 	let r = e, i = { ...r.props };
 	for (let e of n) {
-		let t = kz(e.defaults);
+		let t = Kk(e.defaults);
 		for (let n of e.typography) i[n] ??= t[n];
 	}
 	let a = {
 		...r,
 		props: i
 	}, o = n[0];
-	if (dz(o.text) && o.typography.includes("fontSize") && o.typography.includes("center")) {
+	if (Ok(o.text) && o.typography.includes("fontSize") && o.typography.includes("center")) {
 		let e = o.text.name, t = String(i[e]?.default ?? "");
-		a.boundingBoxDeclaration ??= Fz((n) => String(n[e] ?? t)), a.inlineText ??= e;
+		a.boundingBoxDeclaration ??= Qk((n) => String(n[e] ?? t)), a.inlineText ??= e;
 		let n = i[e];
 		a.inlineText === e && n?.ui && n.ui.hidden === void 0 && (i[e] = {
 			...n,
@@ -97839,32 +98121,32 @@ function IB(e, t) {
 	}
 	return a;
 }
-function LB(e, t, n, r) {
-	let i = FB(t, r, n), a = TR.filter((e) => i.has(e)), o = [
+function ej(e, t, n, r) {
+	let i = QA(t, r, n), a = HO.filter((e) => i.has(e)), o = [
 		"pointer",
 		"pointerVelocity",
 		"pointerDown",
 		"idle",
 		"pointerOver"
 	].some((e) => i.has(e)) || n.inputs.some((e) => e.node.kind === "events" || e.node.kind === "pointerTrail" || e.node.readsPointer), s = { ...e };
-	return n.inputs.length && (s.compute = vz(n, {
+	return n.inputs.length && (s.compute = Fk(n, {
 		name: t.name,
 		props: e.props,
 		animated: !!t.animatedTime,
 		helpers: r
 	}, e.compute)), a.length && (s.extraFields = {
-		...OR(a),
+		...GO(a),
 		...e.extraFields ?? {}
 	}), o && (s.usesPointer = !0), n.readsChild && !e.requiresChild && (s.requiresRTT = !0, s.requiresChild = !0), s;
 }
-function RB(e) {
+function tj(e) {
 	let t = "shape" in e ? "shape" : "map" in e ? "warp" : "gpu" in e ? "custom" : "paint" in e ? "generator" : "effect" in e ? "filter" : "surface" in e ? "surface" : null, n = String(e.name ?? "?");
 	if (!t) throw Error(`defineShader("${n}"): give it a GPU half — paint: (generator), effect: (filter), map: (warp), shape: (shape), surface: (a material on a shape) or gpu: (custom)`);
 	let r = e.role;
-	if (r && t !== "custom" && r !== t) throw Error(`defineShader("${n}"): role '${r}' contradicts its ${zB[t]} field (a ${t})`);
+	if (r && t !== "custom" && r !== t) throw Error(`defineShader("${n}"): role '${r}' contradicts its ${nj[t]} field (a ${t})`);
 	return t;
 }
-var zB = {
+var nj = {
 	shape: "shape:",
 	warp: "map:",
 	custom: "gpu:",
@@ -97872,134 +98154,134 @@ var zB = {
 	filter: "effect:",
 	surface: "surface:"
 };
-function BB(e) {
+function rj(e) {
 	let { effect: t, species: n } = e;
-	if (rR(t)) return n ?? (t.samplesChild ? "gather" : "pointwise");
+	if (bO(t)) return n ?? (_O(t, TA?.helpers, ["childTexture"]) ? "gather" : "pointwise");
 	let r = t.kind === "gather" || t.kind === "displaceBy" ? "gather" : "pointwise";
 	if (n && n !== r) throw Error(`defineShader("${e.name}"): species '${n}' contradicts its '${t.kind}' effect (${r})`);
 	return r;
 }
-function VB(e) {
-	switch (RB(e)) {
-		case "shape": return fB(e);
-		case "warp": return dB(e);
-		case "custom": return CB(e);
-		case "generator": return gB(e);
-		case "surface": return vB(e);
+function ij(e) {
+	switch (tj(e)) {
+		case "shape": return kA(e);
+		case "warp": return OA(e);
+		case "custom": return BA(e);
+		case "generator": return NA(e);
+		case "surface": return FA(e);
 		case "filter": {
 			let t = e;
-			return BB(t) === "gather" ? uB({
+			return rj(t) === "gather" ? DA({
 				...t,
 				species: "gather"
-			}) : sB({
+			}) : wA({
 				...t,
 				species: "pointwise"
 			});
 		}
 	}
 }
-var HB = MB, UB = Math.fround;
-UB(RT), UB(IT), UB(4294967295);
-var WB = class extends Error {
+var aj = YA, oj = Math.fround;
+oj(q6), oj(G6), oj(0xffffffff);
+var sj = class extends Error {
 	nodeId;
 	constructor(e, t) {
 		super(t ? `node "${t}": ${e}` : e), this.nodeId = t, this.name = "StdGraphError";
 	}
-}, GB = (e) => e === "f32" || e === "vec2" || e === "vec3" || e === "vec4", KB = (e) => !!e && GB(e.type);
-function qB(e, t = "value") {
-	if (!e) throw new WB(`missing input "${t}"`);
-	if (e.type === "literal") return Ok(e.value);
-	if (KB(e)) return e.expr;
-	throw new WB(`input "${t}" is not numeric (${e.type})`);
+}, cj = (e) => e === "f32" || e === "vec2" || e === "vec3" || e === "vec4", lj = (e) => !!e && cj(e.type);
+function uj(e, t = "value") {
+	if (!e) throw new sj(`missing input "${t}"`);
+	if (e.type === "literal") return L5(e.value);
+	if (lj(e)) return e.expr;
+	throw new sj(`input "${t}" is not numeric (${e.type})`);
 }
-function JB(e) {
+function dj(e) {
 	if (!e || e.type === "literal") return "f32";
-	if (GB(e.type)) return e.type;
-	throw new WB(`value is not numeric (${e.type})`);
+	if (cj(e.type)) return e.type;
+	throw new sj(`value is not numeric (${e.type})`);
 }
-function YB(e) {
+function fj(e) {
 	let t = "f32";
 	for (let n of e) {
-		let e = JB(n);
+		let e = dj(n);
 		e !== "f32" && (t = e);
 	}
 	return t;
 }
-var XB = (e, t) => ({
-	type: JB(e),
+var pj = (e, t) => ({
+	type: dj(e),
 	expr: t
-}), ZB = (e, t) => ({
-	type: YB(e),
+}), mj = (e, t) => ({
+	type: fj(e),
 	expr: t
-}), QB = {
+}), hj = {
 	vec2: "vec2f",
 	vec3: "vec3f",
 	vec4: "vec4f"
 };
-function $B(e, t, n) {
-	let r = qB(e, n);
-	if (t === "f32" || JB(e) !== "f32") return r;
-	let i = QB[t];
-	return new xk((e) => `${i}(${r._emit(e)})`);
+function gj(e, t, n) {
+	let r = uj(e, n);
+	if (t === "f32" || dj(e) !== "f32") return r;
+	let i = hj[t];
+	return new A5((e) => `${i}(${r._emit(e)})`);
 }
-function eV(e, t) {
-	return $B({
+function _j(e, t) {
+	return gj({
 		type: "literal",
 		value: e
 	}, t, "constant");
 }
-function tV(e, t) {
-	let n = YB(Object.values(e));
+function vj(e, t) {
+	let n = fj(Object.values(e));
 	return {
 		type: n,
-		expr: t(...Object.entries(e).map(([e, t]) => $B(t, n, e)))
+		expr: t(...Object.entries(e).map(([e, t]) => gj(t, n, e)))
 	};
 }
-var nV = (e, t = !1) => ({
+var yj = (e, t = !1) => ({
 	type: "num",
 	doc: e,
 	optional: t
-}), rV = (e, t, n) => ({
+}), bj = (e, t, n) => ({
 	section: e,
 	doc: t,
-	inputs: { x: nV("") },
+	inputs: { x: yj("") },
 	output: "broadcast",
-	build: (e) => XB(e.x, n(qB(e.x, "x"), (t) => eV(t, JB(e.x))))
-}), iV = (e, t, n) => ({
-	section: e,
-	doc: t,
-	inputs: {
-		a: nV(""),
-		b: nV("")
-	},
-	output: "broadcast",
-	build: (e) => ZB([e.a, e.b], n(qB(e.a, "a"), qB(e.b, "b")))
-}), aV = (e, t, n) => ({
+	build: (e) => pj(e.x, n(uj(e.x, "x"), (t) => _j(t, dj(e.x))))
+}), xj = (e, t, n) => ({
 	section: e,
 	doc: t,
 	inputs: {
-		a: nV(""),
-		b: nV("")
+		a: yj(""),
+		b: yj("")
 	},
 	output: "broadcast",
-	build: (e) => tV({
+	build: (e) => mj([e.a, e.b], n(uj(e.a, "a"), uj(e.b, "b")))
+}), Sj = (e, t, n) => ({
+	section: e,
+	doc: t,
+	inputs: {
+		a: yj(""),
+		b: yj("")
+	},
+	output: "broadcast",
+	build: (e) => vj({
 		a: e.a,
 		b: e.b
 	}, n)
 });
-iV("algebra", "a + b", Bz), iV("algebra", "a − b", Vz), iV("algebra", "a × b (scalar × vector broadcasts)", Hz), iV("algebra", "a ÷ b", Uz), aV("algebra", "min(a, b)", Qz), aV("algebra", "max(a, b)", $z), aV("algebra", "0 below edge a, 1 at/above: step(a, b) = b ≥ a ? 1 : 0", tB), rV("algebra", "−x", Wz), rV("algebra", "|x|", Gz), rV("algebra", "floor(x)", Kz), rV("algebra", "fract(x) — the repeating 0..1 sawtooth", qz), rV("algebra", "√x (x clamped ≥ 0)", (e, t) => Jz($z(e, t(0)))), rV("algebra", "e^x", Yz), rV("algebra", "sin(x) (radians)", Xz), rV("algebra", "cos(x) (radians)", Zz), rV("algebra", "clamp(x, 0, 1)", (e, t) => eB(e, t(0), t(1))), rV("algebra", "1 − x", (e) => Vz(1, e)), Object.entries(vd).filter(([, e]) => typeof e == "object" && !!e && e.kind === "wgslLib").map(([e]) => e);
-// node_modules/.pnpm/shaders@5.0.0_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_3d3ba1a6dc0982b883868bcef239bd26/node_modules/shaders/dist/core/index.js
+xj("algebra", "a + b", rA), xj("algebra", "a − b", iA), xj("algebra", "a × b (scalar × vector broadcasts)", aA), xj("algebra", "a ÷ b", oA), Sj("algebra", "min(a, b)", hA), Sj("algebra", "max(a, b)", gA), Sj("algebra", "0 below edge a, 1 at/above: step(a, b) = b ≥ a ? 1 : 0", vA), bj("algebra", "−x", sA), bj("algebra", "|x|", cA), bj("algebra", "floor(x)", lA), bj("algebra", "fract(x) — the repeating 0..1 sawtooth", uA), bj("algebra", "√x (x clamped ≥ 0)", (e, t) => dA(gA(e, t(0)))), bj("algebra", "e^x", fA), bj("algebra", "sin(x) (radians)", pA), bj("algebra", "cos(x) (radians)", mA), bj("algebra", "clamp(x, 0, 1)", (e, t) => _A(e, t(0), t(1))), bj("algebra", "1 − x", (e) => iA(1, e)), Object.entries(vd).filter(([, e]) => typeof e == "object" && !!e && e.kind === "wgslLib").map(([e]) => e);
+// node_modules/.pnpm/shaders@5.0.1_patch_hash=191baf21cad232bc3df29c9b156d6fe65dbd03b00b77b725bf2d39095e3f14_eb9139956cbb4bd05eadcb7cbd3b9220/node_modules/shaders/dist/core/index.js
 // @__NO_SIDE_EFFECTS__
-function oV() {
+function Cj() {
 	let e = /* @__PURE__ */ new Uint8Array(4), t = new Uint32Array(e.buffer);
 	return t[0] = 1, e[0] === 0;
 }
 // @__NO_SIDE_EFFECTS__
-function sV() {
-	return /* @__PURE__ */ oV() ? "big" : "little";
+function wj() {
+	return /* @__PURE__ */ Cj() ? "big" : "little";
 }
 // @__NO_SIDE_EFFECTS__
-function cV(e) {
+function Tj(e) {
 	let t = 0, n = e;
 	return n && "buffer" in n && "byteOffset" in n && (t += n.byteOffset, n = n.buffer), {
 		buffer: n,
@@ -98007,7 +98289,7 @@ function cV(e) {
 		byteLength: e.byteLength
 	};
 }
-var lV = class {
+var Ej = class {
 	dataView;
 	littleEndian;
 	needsByteSwap;
@@ -98016,9 +98298,9 @@ var lV = class {
 	constructor(e, t) {
 		let { byteOffset: n = 0, endianness: r = "system" } = t ?? {};
 		this.byteOffset = n;
-		let i = /* @__PURE__ */ sV();
+		let i = /* @__PURE__ */ wj();
 		this.endianness = r === "system" ? i : r, this.littleEndian = this.endianness === "little", this.needsByteSwap = this.endianness !== i;
-		let a = /* @__PURE__ */ cV(e);
+		let a = /* @__PURE__ */ Tj(e);
 		this.byteOffset += a.byteOffset, this.dataView = new DataView(a.buffer);
 	}
 	get currentByteOffset() {
@@ -98030,7 +98312,7 @@ var lV = class {
 	skipBytes(e) {
 		this.byteOffset += e;
 	}
-}, uV = class extends lV {
+}, Dj = class extends Ej {
 	_cachedTextDecoder;
 	get _textDecoder() {
 		return this._cachedTextDecoder ||= new TextDecoder(void 0, { fatal: !0 }), this._cachedTextDecoder;
@@ -98078,11 +98360,11 @@ var lV = class {
 		return this.byteOffset += e, t;
 	}
 	readSlice(e, t, n) {
-		let r = /* @__PURE__ */ cV(e), i = new Uint8Array(r.buffer, r.byteOffset + t), a = e.BYTES_PER_ELEMENT;
+		let r = /* @__PURE__ */ Tj(e), i = new Uint8Array(r.buffer, r.byteOffset + t), a = e.BYTES_PER_ELEMENT;
 		if (this.needsByteSwap && a > 1) for (let e = 0; e < n; e += a) for (let t = a - 1; t >= 0; t--) i[e + t] = this.dataView.getUint8(this.byteOffset++);
 		else i.set(new Uint8Array(this.dataView.buffer, this.byteOffset, n)), this.byteOffset += n;
 	}
-}, dV = class extends lV {
+}, Oj = class extends Ej {
 	_cachedTextEncoder;
 	get _textEncoder() {
 		return this._cachedTextEncoder ||= new TextEncoder(), this._cachedTextEncoder;
@@ -98122,48 +98404,48 @@ var lV = class {
 		this.byteOffset += t.written, this.dataView.setUint8(this.byteOffset++, 0);
 	}
 	writeSlice(e) {
-		let t = /* @__PURE__ */ cV(e), n = new Uint8Array(t.buffer, t.byteOffset, t.byteLength), r = e.BYTES_PER_ELEMENT;
+		let t = /* @__PURE__ */ Tj(e), n = new Uint8Array(t.buffer, t.byteOffset, t.byteLength), r = e.BYTES_PER_ELEMENT;
 		if (this.needsByteSwap && r > 1) for (let e = 0; e < n.length; e += r) for (let t = r - 1; t >= 0; t--) this.dataView.setUint8(this.byteOffset++, n[e + t]);
 		else new Uint8Array(this.dataView.buffer, this.byteOffset).set(n), this.byteOffset += n.length;
 	}
 };
-function fV(e, t, n) {
+function kj(e, t, n) {
 	return e.flatMap((e, r) => {
 		let i = t && r === t[0] ? t[1] : n?.get(e);
 		return i ? [[e, i]] : [];
 	});
 }
-function pV(e, t) {
+function Aj(e, t) {
 	return e.flatMap((e) => {
 		let n = t?.get(e);
 		return n ? [[e, n]] : [];
 	});
 }
-function mV(e, t, n, r) {
+function jj(e, t, n, r) {
 	if (t + n > e) throw Error(`Buffer too small for ${r}. Required: ${n} bytes at offset ${t}, but buffer is only ${e} bytes.`);
 	if (t % 4 != 0) throw Error(`Indirect buffer offset must be a multiple of 4. Got: ${t}`);
 }
-function hV(e, t, n, r) {
+function Mj(e, t, n, r) {
 	if (Cn(e)) {
 		let i = typeof t == "number" ? t : t?.offset ?? 0;
-		return mV(e.size, i, n, r), i;
+		return jj(e.size, i, n, r), i;
 	}
 	let { offset: i, contiguous: a } = t ? typeof t == "number" ? {
 		offset: t,
 		contiguous: n
 	} : t : Qs(e.dataType);
-	return mV(Vo(e.dataType), i, n, r), i;
+	return jj(Vo(e.dataType), i, n, r), i;
 }
-var gV = "auto", _V;
-function vV() {
-	if (_V === void 0) try {
-		Function("return true"), _V = !0;
+var Nj = "auto", Pj;
+function Fj() {
+	if (Pj === void 0) try {
+		Function("return true"), Pj = !0;
 	} catch {
-		_V = !1;
+		Pj = !1;
 	}
-	return _V;
+	return Pj;
 }
-var yV = /* @__PURE__ */ new WeakMap(), bV = {
+var Ij = /* @__PURE__ */ new WeakMap(), Lj = {
 	u32: "u32",
 	vec2u: "u32",
 	vec3u: "u32",
@@ -98184,7 +98466,7 @@ var yV = /* @__PURE__ */ new WeakMap(), bV = {
 	mat2x2f: "f32",
 	mat3x3f: "f32",
 	mat4x4f: "f32"
-}, xV = {
+}, Rj = {
 	uint8: "u8",
 	uint8x2: "u8",
 	uint8x4: "u8",
@@ -98224,7 +98506,7 @@ var yV = /* @__PURE__ */ new WeakMap(), bV = {
 	sint32x2: "i32",
 	sint32x3: "i32",
 	sint32x4: "i32"
-}, SV = {
+}, zj = {
 	u32: "setUint32",
 	i32: "setInt32",
 	f32: "setFloat32",
@@ -98233,7 +98515,7 @@ var yV = /* @__PURE__ */ new WeakMap(), bV = {
 	f16: "setFloat16",
 	u8: "setUint8",
 	i8: "setInt8"
-}, CV = {
+}, Bj = {
 	unorm8: (e) => `Math.round(${e} * 255)`,
 	unorm8x2: (e) => `Math.round(${e} * 255)`,
 	unorm8x4: (e) => `Math.round(${e} * 255)`,
@@ -98246,7 +98528,7 @@ var yV = /* @__PURE__ */ new WeakMap(), bV = {
 	snorm16: (e) => `Math.round(${e} * 32767)`,
 	snorm16x2: (e) => `Math.round(${e} * 32767)`,
 	snorm16x4: (e) => `Math.round(${e} * 32767)`
-}, wV = {
+}, Vj = {
 	"unorm10-10-10-2": {
 		writeFunction: "setUint32",
 		generator: (e, t) => `output.setUint32(${e}, ((Math.round(${t}.x*1023)&0x3FF)<<22)|((Math.round(${t}.y*1023)&0x3FF)<<12)|((Math.round(${t}.z*1023)&0x3FF)<<2)|(Math.round(${t}.w*3)&3), littleEndian);\n`
@@ -98261,7 +98543,7 @@ var yV = /* @__PURE__ */ new WeakMap(), bV = {
 		].map((n, r) => `output.setUint8((${e} + ${r}), Math.round(${t}.${n} * 255), littleEndian);\n`).join("")
 	}
 };
-function TV(e, t, n, r = 0, i = !1) {
+function Hj(e, t, n, r = 0, i = !1) {
 	let a = (e, t, n) => i ? `if (${t} < endOffset) { output.${e}(${t}, ${n}, littleEndian); }\n` : `output.${e}(${t}, ${n}, littleEndian);\n`, o = (e, t) => i ? `if (${e} < endOffset) {\n${t}}\n` : t;
 	function s(e, t, n, r) {
 		let c = [
@@ -98281,11 +98563,11 @@ function TV(e, t, n, r = 0, i = !1) {
 		}
 		if (ce(e)) {
 			if (le(e)) throw Error("Compiled writers do not support boolean vectors");
-			let r = bV[e.type], i = Vo(e.primitive), o = SV[r];
+			let r = Lj[e.type], i = Vo(e.primitive), o = zj[r];
 			return Array.from({ length: e.componentCount }, (e, r) => a(o, `(${t} + ${r * i})`, `${n}[${r}]`)).join("");
 		}
 		if (me(e)) {
-			let r = SV[bV[e.type]], i = de(e) ? 2 : fe(e) ? 3 : 4, o = [
+			let r = zj[Lj[e.type]], i = de(e) ? 2 : fe(e) ? 3 : 4, o = [
 				"x",
 				"y",
 				"z",
@@ -98300,72 +98582,72 @@ function TV(e, t, n, r = 0, i = !1) {
 		}
 		if (Co(e)) {
 			let r = e.type;
-			if (r in wV) {
-				let e = wV[r];
+			if (r in Vj) {
+				let e = Vj[r];
 				return o(`(${t})`, e.generator(t, n));
 			}
-			let i = xV[r], s = SV[i], c = xo[r], l = ce(c) ? c.componentCount : 1, u = i === "u8" || i === "i8" ? 1 : i === "u16" || i === "i16" || i === "f16" ? 2 : 4, d = [
+			let i = Rj[r], s = zj[i], c = xo[r], l = ce(c) ? c.componentCount : 1, u = i === "u8" || i === "i8" ? 1 : i === "u16" || i === "i16" || i === "f16" ? 2 : 4, d = [
 				"x",
 				"y",
 				"z",
 				"w"
-			], f = CV[r];
+			], f = Bj[r];
 			return Array.from({ length: l }, (e, r) => {
 				let i = l === 1 ? n : `${n}.${d[r]}`, o = f ? f(i) : i;
 				return a(s, `(${t} + ${r * u})`, o);
 			}).join("");
 		}
-		if (!Object.hasOwn(bV, e.type)) throw Error(`Primitive ${e.type} is unsupported by compiled writer`);
-		let l = bV[e.type];
-		return a(SV[l], t, n);
+		if (!Object.hasOwn(Lj, e.type)) throw Error(`Primitive ${e.type} is unsupported by compiled writer`);
+		let l = Lj[e.type];
+		return a(zj[l], t, n);
 	}
 	return s(e, t, n, r);
 }
-function EV(e) {
-	if (gV === "disabled" || !vV()) return;
-	let t = yV.get(e);
+function Uj(e) {
+	if (Nj === "disabled" || !Fj()) return;
+	let t = Ij.get(e);
 	if (t) return t;
 	try {
-		let t = TV(e, "offset", "value", 0, !1), n = `if (offset > 0 || endOffset < output.byteLength) {\n${TV(e, "offset", "value", 0, !0)}} else {\n${t}}\n`, r = Function("output", "offset", "value", "littleEndian=true", "endOffset=output.byteLength", n);
-		return yV.set(e, r), r;
+		let t = Hj(e, "offset", "value", 0, !1), n = `if (offset > 0 || endOffset < output.byteLength) {\n${Hj(e, "offset", "value", 0, !0)}} else {\n${t}}\n`, r = Function("output", "offset", "value", "littleEndian=true", "endOffset=output.byteLength", n);
+		return Ij.set(e, r), r;
 	} catch {}
 }
-function DV(e, t) {
+function Wj(e, t) {
 	e.writeUint16(Er(t));
 }
-function OV(e) {
+function Gj(e) {
 	return Dr(e.readUint16());
 }
-function kV(e, t, n) {
+function Kj(e, t, n) {
 	let r = e.currentByteOffset;
 	for (let [i, { offset: a }] of Object.entries(Ls(t))) {
 		let o = t.propTypes[i];
-		e.seekTo(r + a), PV(e, o, n[i]);
+		e.seekTo(r + a), Zj(e, o, n[i]);
 	}
 	e.seekTo(r + Vo(t));
 }
-function AV(e, t, n) {
+function qj(e, t, n) {
 	if (t.elementCount === 0) throw Error("Cannot write using a runtime-sized schema.");
 	let r = e.currentByteOffset, i = zo(t);
-	for (let a = 0; a < Math.min(t.elementCount, n.length); a++) e.seekTo(r + a * i), PV(e, t.elementType, n[a]);
+	for (let a = 0; a < Math.min(t.elementCount, n.length); a++) e.seekTo(r + a * i), Zj(e, t.elementType, n[a]);
 	e.seekTo(r + Vo(t));
 }
-function jV(e, t) {
+function Jj(e, t) {
 	let n = e.currentByteOffset, r = {};
-	for (let [i, { offset: a }] of Object.entries(Ls(t))) e.seekTo(n + a), r[i] = IV(e, t.propTypes[i]);
+	for (let [i, { offset: a }] of Object.entries(Ls(t))) e.seekTo(n + a), r[i] = $j(e, t.propTypes[i]);
 	return e.seekTo(n + Vo(t)), r;
 }
-function MV(e, t) {
+function Yj(e, t) {
 	if (t.elementCount === 0) throw Error("Cannot read using a runtime-sized schema.");
 	let n = e.currentByteOffset, r = zo(t), i = [];
 	for (let a = 0; a < t.elementCount; a++) {
 		e.seekTo(n + a * r);
-		let o = IV(e, t.elementType);
+		let o = $j(e, t.elementType);
 		i.push(o);
 	}
 	return e.seekTo(n + Vo(t)), i;
 }
-var NV = {
+var Xj = {
 	bool() {
 		throw Error("Booleans are not host-shareable");
 	},
@@ -98373,7 +98655,7 @@ var NV = {
 		e.writeFloat32(n);
 	},
 	f16(e, t, n) {
-		DV(e, n);
+		Wj(e, n);
 	},
 	i32(e, t, n) {
 		e.writeInt32(n);
@@ -98388,7 +98670,7 @@ var NV = {
 		e.writeFloat32(n[0]), e.writeFloat32(n[1]);
 	},
 	vec2h(e, t, n) {
-		DV(e, n[0]), DV(e, n[1]);
+		Wj(e, n[0]), Wj(e, n[1]);
 	},
 	vec2i(e, t, n) {
 		e.writeInt32(n[0]), e.writeInt32(n[1]);
@@ -98403,7 +98685,7 @@ var NV = {
 		e.writeFloat32(n[0]), e.writeFloat32(n[1]), e.writeFloat32(n[2]);
 	},
 	vec3h(e, t, n) {
-		DV(e, n[0]), DV(e, n[1]), DV(e, n[2]);
+		Wj(e, n[0]), Wj(e, n[1]), Wj(e, n[2]);
 	},
 	vec3i(e, t, n) {
 		e.writeInt32(n[0]), e.writeInt32(n[1]), e.writeInt32(n[2]);
@@ -98418,7 +98700,7 @@ var NV = {
 		e.writeFloat32(n[0]), e.writeFloat32(n[1]), e.writeFloat32(n[2]), e.writeFloat32(n[3]);
 	},
 	vec4h(e, t, n) {
-		DV(e, n[0]), DV(e, n[1]), DV(e, n[2]), DV(e, n[3]);
+		Wj(e, n[0]), Wj(e, n[1]), Wj(e, n[2]), Wj(e, n[3]);
 	},
 	vec4i(e, t, n) {
 		e.writeInt32(n[0]), e.writeInt32(n[1]), e.writeInt32(n[2]), e.writeInt32(n[3]);
@@ -98442,17 +98724,17 @@ var NV = {
 	mat4x4f(e, t, n) {
 		for (let t = 0; t < n.length; ++t) e.writeFloat32(n[t]);
 	},
-	struct: kV,
-	array: AV,
+	struct: Kj,
+	array: qj,
 	ptr() {
 		throw Error("Pointers are not host-shareable");
 	},
 	atomic(e, t, n) {
-		NV[t.inner.type]?.(e, t, n);
+		Xj[t.inner.type]?.(e, t, n);
 	},
 	decorated(e, t, n) {
 		let r = e.currentByteOffset;
-		NV[t.inner?.type]?.(e, t.inner, n), e.seekTo(r + Vo(t));
+		Xj[t.inner?.type]?.(e, t.inner, n), e.seekTo(r + Vo(t));
 	},
 	uint8(e, t, n) {
 		e.writeUint8(n);
@@ -98527,13 +98809,13 @@ var NV = {
 		e.writeInt16(Math.round(n.x * 32767)), e.writeInt16(Math.round(n.y * 32767)), e.writeInt16(Math.round(n.z * 32767)), e.writeInt16(Math.round(n.w * 32767));
 	},
 	float16(e, t, n) {
-		DV(e, n);
+		Wj(e, n);
 	},
 	float16x2(e, t, n) {
-		DV(e, n.x), DV(e, n.y);
+		Wj(e, n.x), Wj(e, n.y);
 	},
 	float16x4(e, t, n) {
-		DV(e, n.x), DV(e, n.y), DV(e, n.z), DV(e, n.w);
+		Wj(e, n.x), Wj(e, n.y), Wj(e, n.z), Wj(e, n.w);
 	},
 	float32(e, t, n) {
 		e.writeFloat32(n);
@@ -98578,24 +98860,24 @@ var NV = {
 	"unorm8x4-bgra"(e, t, n) {
 		e.writeUint8(Math.round(n.z * 255)), e.writeUint8(Math.round(n.y * 255)), e.writeUint8(Math.round(n.x * 255)), e.writeUint8(Math.round(n.w * 255));
 	},
-	disarray: AV,
-	unstruct: kV,
+	disarray: qj,
+	unstruct: Kj,
 	"loose-decorated"(e, t, n) {
-		let r = e.currentByteOffset, i = NV[t.inner?.type];
-		return i?.(e, t.inner, n), e.seekTo(r + Vo(t)), n;
+		let r = e.currentByteOffset;
+		return (0, Xj[t.inner?.type])?.(e, t.inner, n), e.seekTo(r + Vo(t)), n;
 	}
 };
-function PV(e, t, n) {
+function Zj(e, t, n) {
 	if (ArrayBuffer.isView(n)) {
 		let r = n, i = Vo(t), a = e.currentByteOffset;
 		e.writeSlice(new Uint8Array(r.buffer, r.byteOffset, Math.min(r.byteLength, i))), e.seekTo(a + i);
 		return;
 	}
-	let r = NV[t.type];
+	let r = Xj[t.type];
 	if (!r) throw Error(`Cannot write data of type '${t.type}'.`);
 	r(e, t, n);
 }
-var FV = {
+var Qj = {
 	bool() {
 		throw Error("Booleans are not host-shareable");
 	},
@@ -98603,7 +98885,7 @@ var FV = {
 		return e.readFloat32();
 	},
 	f16(e) {
-		return OV(e);
+		return Gj(e);
 	},
 	i32(e) {
 		return e.readInt32();
@@ -98624,13 +98906,13 @@ var FV = {
 		return yi(e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32());
 	},
 	vec2h(e) {
-		return ui(OV(e), OV(e));
+		return ui(Gj(e), Gj(e));
 	},
 	vec3h(e) {
-		return hi(OV(e), OV(e), OV(e));
+		return hi(Gj(e), Gj(e), Gj(e));
 	},
 	vec4h(e) {
-		return bi(OV(e), OV(e), OV(e), OV(e));
+		return bi(Gj(e), Gj(e), Gj(e), Gj(e));
 	},
 	vec2i(e) {
 		return di(e.readInt32(), e.readInt32());
@@ -98672,16 +98954,16 @@ var FV = {
 	mat4x4f(e) {
 		return Gi(e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32(), e.readFloat32());
 	},
-	struct: jV,
-	array: MV,
+	struct: Jj,
+	array: Yj,
 	ptr() {
 		throw Error("Pointers are not host-shareable");
 	},
 	atomic(e, t) {
-		return IV(e, t.inner);
+		return $j(e, t.inner);
 	},
 	decorated(e, t) {
-		let n = e.currentByteOffset, r = IV(e, t.inner);
+		let n = e.currentByteOffset, r = $j(e, t.inner);
 		return e.seekTo(n + Vo(t)), r;
 	},
 	uint8: (e) => e.readUint8(),
@@ -98709,10 +98991,10 @@ var FV = {
 	snorm16x2: (e) => li(e.readInt16() / 32767, e.readInt16() / 32767),
 	snorm16x4: (e) => yi(e.readInt16() / 32767, e.readInt16() / 32767, e.readInt16() / 32767, e.readInt16() / 32767),
 	float16(e) {
-		return OV(e);
+		return Gj(e);
 	},
-	float16x2: (e) => li(OV(e), OV(e)),
-	float16x4: (e) => yi(OV(e), OV(e), OV(e), OV(e)),
+	float16x2: (e) => li(Gj(e), Gj(e)),
+	float16x4: (e) => yi(Gj(e), Gj(e), Gj(e), Gj(e)),
 	float32: (e) => e.readFloat32(),
 	float32x2: (e) => li(e.readFloat32(), e.readFloat32()),
 	float32x3: (e) => mi(e.readFloat32(), e.readFloat32(), e.readFloat32()),
@@ -98733,20 +99015,20 @@ var FV = {
 		let t = e.readByte() / 255, n = e.readByte() / 255;
 		return yi(e.readByte() / 255, n, t, e.readByte() / 255);
 	},
-	unstruct: jV,
-	disarray: MV,
+	unstruct: Jj,
+	disarray: Yj,
 	"loose-decorated"(e, t) {
-		let n = e.currentByteOffset, r = IV(e, t.inner);
+		let n = e.currentByteOffset, r = $j(e, t.inner);
 		return e.seekTo(n + Vo(t)), r;
 	}
 };
-function IV(e, t) {
-	let n = FV[t.type];
+function $j(e, t) {
+	let n = Qj[t.type];
 	if (!n) throw Error(`Cannot read data of type '${t.type}'.`);
 	return n(e, t);
 }
-var LV = /* @__PURE__ */ sV();
-function RV(e, t, n) {
+var eM = /* @__PURE__ */ wj();
+function tM(e, t, n) {
 	let r = Vo(t), i = e?.startOffset ?? 0, a;
 	xe(t) && Array.isArray(n) ? a = n.length * zo(t) : (ArrayBuffer.isView(n) || n instanceof ArrayBuffer) && (a = n.byteLength);
 	let o = a === void 0 ? void 0 : Math.min(i + a, r);
@@ -98755,46 +99037,46 @@ function RV(e, t, n) {
 		endOffset: e?.endOffset ?? o ?? r
 	};
 }
-function zV(e, t, n, r) {
-	let { startOffset: i, endOffset: a } = RV(r, t, n);
+function nM(e, t, n, r) {
+	let { startOffset: i, endOffset: a } = tM(r, t, n);
 	if (n instanceof ArrayBuffer || ArrayBuffer.isView(n)) {
 		let t = n instanceof ArrayBuffer ? new Uint8Array(n) : new Uint8Array(n.buffer, n.byteOffset, n.byteLength), r = a - i, o = Math.min(t.byteLength, r);
 		new Uint8Array(e).set(t.subarray(0, o), i);
 		return;
 	}
-	let o = new DataView(e), s = LV === "little", c = EV(t);
+	let o = new DataView(e), s = eM === "little", c = Uj(t);
 	if (c) try {
 		c(o, i, n, s, a);
 		return;
 	} catch {}
-	let l = new dV(e);
-	l.seekTo(i), PV(l, t, n);
+	let l = new Oj(e);
+	l.seekTo(i), Zj(l, t, n);
 }
-function BV(e, t) {
-	return IV(new uV(e), t);
+function rM(e, t) {
+	return $j(new Dj(e), t);
 }
-function VV(e, t) {
+function iM(e, t) {
 	if (t == null) return t;
 	if (Se(e) || Ht(e)) {
 		let n = {}, r = t;
 		for (let t of Object.keys(e.propTypes)) {
 			let i = e.propTypes[t], a = r[t];
-			a !== void 0 && i && (n[t] = VV(i, a));
+			a !== void 0 && i && (n[t] = iM(i, a));
 		}
 		return n;
 	}
 	if (xe(e) || Vt(e)) {
 		let n = e, r = {};
-		for (let { idx: e, value: i } of t) r[e] = VV(n.elementType, i);
+		for (let { idx: e, value: i } of t) r[e] = iM(n.elementType, i);
 		return r;
 	}
 	return t;
 }
-var HV = /* @__PURE__ */ sV() === "little";
-function UV(e, t, n, r) {
+var aM = /* @__PURE__ */ wj() === "little";
+function oM(e, t, n, r) {
 	let i = Vo(e);
 	if (i === 0 || t == null) return [];
-	let a = n ?? new ArrayBuffer(i), o = new dV(a), s = new DataView(a), c = [], l = [];
+	let a = n ?? new ArrayBuffer(i), o = new Oj(a), s = new DataView(a), c = [], l = [];
 	function u(e, t, n, r) {
 		if (t == null) return;
 		if (Se(e) || Ht(e)) {
@@ -98831,9 +99113,9 @@ function UV(e, t, n, r) {
 			}
 			return;
 		}
-		let i = Vo(e), d = EV(e);
+		let i = Vo(e), d = Uj(e);
 		l.push(() => {
-			d ? d(s, n, t, HV, n + i) : (o.seekTo(n), PV(o, e, t));
+			d ? d(s, n, t, aM, n + i) : (o.seekTo(n), Zj(o, e, t));
 		}), c.push({
 			start: n,
 			end: n + i,
@@ -98860,22 +99142,22 @@ function UV(e, t, n, r) {
 		uploadSize: n
 	}));
 }
-function WV(e, t, n) {
-	let r = UV(t, n, e), i = new Uint8Array(e);
+function sM(e, t, n) {
+	let r = oM(t, n, e), i = new Uint8Array(e);
 	for (let { data: e, gpuOffset: t } of r) i.set(e, t);
 }
-var GV = {
-	uniform: WS,
-	mutable: BS,
-	readonly: HS
+var cM = {
+	uniform: W2,
+	mutable: B2,
+	readonly: H2
 };
-function KV(e) {
+function lM(e) {
 	return yo(Vo(e), 4);
 }
-function qV(e, t, n) {
-	return be(t) ? new JV(e, t, n) : new JV(e, t, n, ["storage", "uniform"]);
+function uM(e, t, n) {
+	return be(t) ? new dM(e, t, n) : new dM(e, t, n, ["storage", "uniform"]);
 }
-var JV = class {
+var dM = class {
 	[y];
 	[b];
 	resourceType = "buffer";
@@ -98883,7 +99165,7 @@ var JV = class {
 	#t = !1;
 	#n;
 	get #r() {
-		return this.#n ??= new ArrayBuffer(KV(this.dataType));
+		return this.#n ??= new ArrayBuffer(lM(this.dataType));
 	}
 	#i;
 	#a;
@@ -98909,11 +99191,11 @@ var JV = class {
 				if (this.#t) throw Error("This buffer has been destroyed");
 				let e = this[b];
 				return e.raw || (e.raw = e.device.createBuffer({
-					size: KV(e.dataType),
+					size: lM(e.dataType),
 					usage: e.flags,
 					mappedAtCreation: !!this.initial || !!this.#a,
 					label: A(this) ?? "<unnamed>"
-				}), (this.initial || this.#a) && (this.#a ? this.#a(this) : this.initial && zV(this.#s(), this.dataType, this.initial), this.#c())), e.raw;
+				}), (this.initial || this.#a) && (this.#a ? this.#a(this) : this.initial && nM(this.#s(), this.dataType, this.initial), this.#c())), e.raw;
 			}
 		};
 	}
@@ -98961,32 +99243,32 @@ var JV = class {
 		return e & GPUBufferUsage.MAP_READ ? (this.flags = GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ, this) : e & GPUBufferUsage.MAP_WRITE ? (this.flags = GPUBufferUsage.COPY_SRC | GPUBufferUsage.MAP_WRITE, this) : (this.flags |= e, this);
 	}
 	compileWriter() {
-		EV(this.dataType);
+		Uj(this.dataType);
 	}
 	write(e, t) {
 		let n = this.buffer;
 		if (n.mapState === "mapped") {
 			let n = this.#s();
 			if (e instanceof ArrayBuffer && e === n) return;
-			zV(n, this.dataType, e, t);
+			nM(n, this.dataType, e, t);
 			return;
 		}
-		let { startOffset: r, endOffset: i } = RV(t, this.dataType, e), a = this.#l(r, i);
-		e instanceof ArrayBuffer && e === this.#r || zV(this.#r, this.dataType, e, t), this[b].device.queue.writeBuffer(n, r, this.#r, r, a);
+		let { startOffset: r, endOffset: i } = tM(t, this.dataType, e), a = this.#l(r, i);
+		e instanceof ArrayBuffer && e === this.#r || nM(this.#r, this.dataType, e, t), this[b].device.queue.writeBuffer(n, r, this.#r, r, a);
 	}
 	#l(e, t) {
-		let n = (t === Vo(this.dataType) ? KV(this.dataType) : t) - e;
+		let n = (t === Vo(this.dataType) ? lM(this.dataType) : t) - e;
 		if (e % 4 != 0 || n % 4 != 0) throw Error(`Cannot write to bytes ${e}-${t} of buffer '${A(this) ?? "<unnamed>"}'. WebGPU requires writes to start and end at a multiple of 4 bytes. Align the range to 4 bytes, write the whole buffer, or use 4-byte elements (e.g. d.u32 instead of d.u16).`);
 		return n;
 	}
 	writePartial(e) {
-		this.patch(VV(this.dataType, e));
+		this.patch(iM(this.dataType, e));
 	}
 	patch(e) {
 		let t = this.buffer;
-		if (t.mapState === "mapped") WV(this.#s(), this.dataType, e);
+		if (t.mapState === "mapped") sM(this.#s(), this.dataType, e);
 		else {
-			let n = UV(this.dataType, e, this.#r, (e, t) => this.#l(e, t));
+			let n = oM(this.dataType, e, this.#r, (e, t) => this.#l(e, t));
 			for (let { data: e, gpuOffset: r, uploadSize: i } of n) if (i === e.byteLength) this[b].device.queue.writeBuffer(t, r, e);
 			else {
 				let n = new Uint8Array(i);
@@ -99009,7 +99291,7 @@ var JV = class {
 	}
 	copyFrom(e, t) {
 		if (this.buffer.mapState === "mapped") throw Error("Cannot copy to a mapped buffer.");
-		let n = KV(this.dataType);
+		let n = lM(this.dataType);
 		if (t) {
 			t[y].rawEncoder.copyBufferToBuffer(e.buffer, 0, this.buffer, 0, n);
 			return;
@@ -99019,22 +99301,22 @@ var JV = class {
 	}
 	async read() {
 		let e = this.buffer;
-		if (e.mapState === "mapped") return BV(this.#s(), this.dataType);
+		if (e.mapState === "mapped") return rM(this.#s(), this.dataType);
 		if (e.usage & GPUBufferUsage.MAP_READ) {
 			await e.mapAsync(GPUMapMode.READ);
-			let t = BV(this.#s(), this.dataType);
+			let t = rM(this.#s(), this.dataType);
 			return this.#c(), t;
 		}
-		let t = KV(this.dataType), n = this[b].device.createBuffer({
+		let t = lM(this.dataType), n = this[b].device.createBuffer({
 			size: t,
 			usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ
 		}), r = this[b].device.createCommandEncoder();
 		r.copyBufferToBuffer(e, 0, n, 0, t), this[b].device.queue.submit([r.finish()]), await n.mapAsync(GPUMapMode.READ, 0, t);
-		let i = BV(n.getMappedRange(), this.dataType);
+		let i = rM(n.getMappedRange(), this.dataType);
 		return n.unmap(), n.destroy(), i;
 	}
 	as(e) {
-		return GV[e](this);
+		return cM[e](this);
 	}
 	destroy() {
 		this.#t || (this.#t = !0, this.#i = void 0, this.#e && this[b].raw?.destroy());
@@ -99043,29 +99325,29 @@ var JV = class {
 		return `buffer:${A(this) ?? "<unnamed>"}`;
 	}
 };
-function YV(e) {
+function fM(e) {
 	return e?.resourceType === "immediate-var" && k(e);
 }
-function XV(e, t) {
+function pM(e, t) {
 	if (!t.enabledWgslLanguageFeatures.has("immediate_address_space")) throw Error(`Immediate variable '${A(e) ?? "<unnamed>"}' cannot be used, because the 'immediate_address_space' WGSL language extension is not supported in this environment. Check support with root.enabledWgslLanguageFeatures and fall back to a uniform buffer (e.g. via tgpu.accessor) when unavailable.`);
 	return Vo(e.dataType);
 }
-var ZV = /* @__PURE__ */ new WeakMap();
-function QV(e, t) {
+var mM = /* @__PURE__ */ new WeakMap();
+function hM(e, t) {
 	let n = new Uint8Array(Vo(e.dataType));
-	return zV(n.buffer, e.dataType, t), n;
+	return nM(n.buffer, e.dataType, t), n;
 }
-var $V = class {
+var gM = class {
 	#e = /* @__PURE__ */ new Map();
 	#t;
 	set(e, t) {
-		this.#e.set(e, QV(e, t));
+		this.#e.set(e, hM(e, t));
 	}
 	invalidate() {
 		this.#t = void 0;
 	}
 	write(e, t, n, r) {
-		let i = this.#e.get(t) ?? n?.get(t) ?? ZV.get(t);
+		let i = this.#e.get(t) ?? n?.get(t) ?? mM.get(t);
 		if (i === void 0) throw new kt(A(t));
 		r && this.#t === i || (e.setImmediates(0, i.buffer), this.#t = i);
 	}
@@ -99074,7 +99356,7 @@ var $V = class {
 	[b];
 	static {
 		let t = e.prototype;
-		t.resourceType = "immediate-var", nb(rb(t, {
+		t.resourceType = "immediate-var", nv(rv(t, {
 			asString() {
 				return `immediateVar:${A(this) ?? "<unnamed>"}`;
 			},
@@ -99103,7 +99385,7 @@ var $V = class {
 			dataType: e,
 			defaultValue: t,
 			label: void 0
-		}, t !== void 0 && ZV.set(this, QV(this, t));
+		}, t !== void 0 && mM.set(this, hM(this, t));
 	}
 	get dataType() {
 		return this[b].dataType;
@@ -99115,38 +99397,38 @@ var $V = class {
 		return Qe(this, e), this;
 	}
 });
-var eH = /* @__PURE__ */ new ArrayBuffer(16), tH = {
-	f32: new Float32Array(eH),
-	u32: new Uint32Array(eH),
-	i32: new Int32Array(eH),
-	u16: new Uint16Array(eH)
+var _M = /* @__PURE__ */ new ArrayBuffer(16), vM = {
+	f32: new Float32Array(_M),
+	u32: new Uint32Array(_M),
+	i32: new Int32Array(_M),
+	u16: new Uint16Array(_M)
 };
-function nH(e, t) {
+function yM(e, t) {
 	if (typeof e == "number") t[0] = e;
 	else for (let n = 0; n < e.length; n++) t[n] = e[n];
 }
-function rH(e, t) {
+function bM(e, t) {
 	if (typeof e == "number") t[0] = Er(e);
 	else for (let n = 0; n < e.length; n++) t[n] = Er(e[n]);
 }
-function iH(e, t) {
+function xM(e, t) {
 	let n = "componentCount" in t ? t.componentCount : 1, r = [];
 	for (let t = 0; t < n; t++) r.push(e[t]);
 	return t(...r);
 }
-function aH(e, t) {
+function SM(e, t) {
 	let n = "componentCount" in t ? t.componentCount : 1, r = [];
 	for (let t = 0; t < n; t++) r.push(Dr(e[t]));
 	return t(...r);
 }
-var oH = (e, t) => {
+var CM = (e, t) => {
 	let n = "primitive" in e ? e.primitive : e, r = "primitive" in t ? t.primitive : t;
-	return (e) => (n.type === "f16" ? rH(e, tH.u16) : nH(e, tH[n.type]), r.type === "f16" ? aH(tH.u16, t) : iH(tH[r.type], t));
+	return (e) => (n.type === "f16" ? bM(e, vM.u16) : yM(e, vM[n.type]), r.type === "f16" ? SM(vM.u16, t) : xM(vM[r.type], t));
 };
-function sH(e, t) {
+function wM(e, t) {
 	return /* @__PURE__ */ Vr({
 		name: "bitcast",
-		normalImpl: oH(e, t),
+		normalImpl: CM(e, t),
 		codegenImpl: (e, [n]) => e.gen.emitCall("bitcast", [Ir(t)], [n]),
 		signature: (n) => {
 			let r = pr([n], [e]);
@@ -99159,104 +99441,104 @@ function sH(e, t) {
 		sideEffects: !1
 	});
 }
-var cH = {
-	f16: { f16: sH(Ar, Ar) },
+var TM = {
+	f16: { f16: wM(Ar, Ar) },
 	f32: {
-		f32: sH(P, P),
-		i32: sH(P, N),
-		u32: sH(P, M),
-		vec2h: sH(P, ui)
+		f32: wM(P, P),
+		i32: wM(P, N),
+		u32: wM(P, M),
+		vec2h: wM(P, ui)
 	},
 	i32: {
-		f32: sH(N, P),
-		i32: sH(N, N),
-		u32: sH(N, M),
-		vec2h: sH(N, ui)
+		f32: wM(N, P),
+		i32: wM(N, N),
+		u32: wM(N, M),
+		vec2h: wM(N, ui)
 	},
 	u32: {
-		f32: sH(M, P),
-		i32: sH(M, N),
-		u32: sH(M, M),
-		vec2h: sH(M, ui)
+		f32: wM(M, P),
+		i32: wM(M, N),
+		u32: wM(M, M),
+		vec2h: wM(M, ui)
 	},
 	vec2h: {
-		f32: sH(ui, P),
-		i32: sH(ui, N),
-		u32: sH(ui, M),
-		vec2h: sH(ui, ui)
+		f32: wM(ui, P),
+		i32: wM(ui, N),
+		u32: wM(ui, M),
+		vec2h: wM(ui, ui)
 	},
-	vec3h: { vec3h: sH(hi, hi) },
+	vec3h: { vec3h: wM(hi, hi) },
 	vec2f: {
-		vec2f: sH(li, li),
-		vec2i: sH(li, di),
-		vec2u: sH(li, fi),
-		vec4h: sH(li, bi)
+		vec2f: wM(li, li),
+		vec2i: wM(li, di),
+		vec2u: wM(li, fi),
+		vec4h: wM(li, bi)
 	},
 	vec2i: {
-		vec2f: sH(di, li),
-		vec2i: sH(di, di),
-		vec2u: sH(di, fi),
-		vec4h: sH(di, bi)
+		vec2f: wM(di, li),
+		vec2i: wM(di, di),
+		vec2u: wM(di, fi),
+		vec4h: wM(di, bi)
 	},
 	vec2u: {
-		vec2f: sH(fi, li),
-		vec2i: sH(fi, di),
-		vec2u: sH(fi, fi),
-		vec4h: sH(fi, bi)
+		vec2f: wM(fi, li),
+		vec2i: wM(fi, di),
+		vec2u: wM(fi, fi),
+		vec4h: wM(fi, bi)
 	},
 	vec4h: {
-		vec2f: sH(bi, li),
-		vec2i: sH(bi, di),
-		vec2u: sH(bi, fi),
-		vec4h: sH(bi, bi)
+		vec2f: wM(bi, li),
+		vec2i: wM(bi, di),
+		vec2u: wM(bi, fi),
+		vec4h: wM(bi, bi)
 	},
 	vec3f: {
-		vec3f: sH(mi, mi),
-		vec3i: sH(mi, gi),
-		vec3u: sH(mi, _i)
+		vec3f: wM(mi, mi),
+		vec3i: wM(mi, gi),
+		vec3u: wM(mi, _i)
 	},
 	vec3i: {
-		vec3f: sH(gi, mi),
-		vec3i: sH(gi, gi),
-		vec3u: sH(gi, _i)
+		vec3f: wM(gi, mi),
+		vec3i: wM(gi, gi),
+		vec3u: wM(gi, _i)
 	},
 	vec3u: {
-		vec3f: sH(_i, mi),
-		vec3i: sH(_i, gi),
-		vec3u: sH(_i, _i)
+		vec3f: wM(_i, mi),
+		vec3i: wM(_i, gi),
+		vec3u: wM(_i, _i)
 	},
 	vec4f: {
-		vec4f: sH(yi, yi),
-		vec4i: sH(yi, xi),
-		vec4u: sH(yi, Si)
+		vec4f: wM(yi, yi),
+		vec4i: wM(yi, xi),
+		vec4u: wM(yi, Si)
 	},
 	vec4i: {
-		vec4f: sH(xi, yi),
-		vec4i: sH(xi, xi),
-		vec4u: sH(xi, Si)
+		vec4f: wM(xi, yi),
+		vec4i: wM(xi, xi),
+		vec4u: wM(xi, Si)
 	},
 	vec4u: {
-		vec4f: sH(Si, yi),
-		vec4i: sH(Si, xi),
-		vec4u: sH(Si, Si)
+		vec4f: wM(Si, yi),
+		vec4i: wM(Si, xi),
+		vec4u: wM(Si, Si)
 	}
 };
-function lH(e, t) {
-	if ("type" in e && e.type in cH) {
-		let n = cH[e.type];
+function EM(e, t) {
+	if ("type" in e && e.type in TM) {
+		let n = TM[e.type];
 		if ("type" in t && t.type in n) return n[t.type];
 	}
 	throw Error(`Incorrect bitcast from ${A(e)} to ${A(t)}.`);
 }
-var uH = Rr(lH), dH = { endianness: "little" }, fH = /* @__PURE__ */ new ArrayBuffer(4), pH = new dV(fH, dH), mH = new uV(fH, dH);
-function hH(e) {
-	return pH.seekTo(0), pH.writeUint32(e), mH.seekTo(0), mH;
+var DM = Rr(EM), OM = { endianness: "little" }, kM = /* @__PURE__ */ new ArrayBuffer(4), AM = new Oj(kM, OM), jM = new Dj(kM, OM);
+function MM(e) {
+	return AM.seekTo(0), AM.writeUint32(e), jM.seekTo(0), jM;
 }
-var gH = /* @__PURE__ */ Vr({
+var NM = /* @__PURE__ */ Vr({
 	name: "unpack2x16float",
 	normalImpl: (e) => {
-		let t = hH(e);
-		return li(OV(t), OV(t));
+		let t = MM(e);
+		return li(Gj(t), Gj(t));
 	},
 	signature: {
 		argTypes: [M],
@@ -99264,83 +99546,83 @@ var gH = /* @__PURE__ */ Vr({
 	},
 	codegenImpl: (e, [t]) => Ln`unpack2x16float(${t})`,
 	sideEffects: !1
-}), _H = (e) => uH(M, P)(e ?? 0), vH = (e) => uH(M, N)(e ?? 0), yH = (e) => gH(e ?? 0), bH = {
-	f32: (e) => _H(e[0]),
-	f16: (e) => yH(e[0]).x,
-	i32: (e) => vH(e[0]),
+}), PM = (e) => DM(M, P)(e ?? 0), FM = (e) => DM(M, N)(e ?? 0), IM = (e) => NM(e ?? 0), LM = {
+	f32: (e) => PM(e[0]),
+	f16: (e) => IM(e[0]).x,
+	i32: (e) => FM(e[0]),
 	u32: (e) => e[0] ?? 0,
 	bool: (e) => !!e[0],
-	vec2f: (e) => li(_H(e[0]), _H(e[1])),
-	vec3f: (e) => mi(_H(e[0]), _H(e[1]), _H(e[2])),
-	vec4f: (e) => yi(_H(e[0]), _H(e[1]), _H(e[2]), _H(e[3])),
+	vec2f: (e) => li(PM(e[0]), PM(e[1])),
+	vec3f: (e) => mi(PM(e[0]), PM(e[1]), PM(e[2])),
+	vec4f: (e) => yi(PM(e[0]), PM(e[1]), PM(e[2]), PM(e[3])),
 	vec2h(e) {
-		let t = yH(e[0]);
+		let t = IM(e[0]);
 		return ui(t.x, t.y);
 	},
 	vec3h(e) {
-		let t = yH(e[0]), n = yH(e[1]);
+		let t = IM(e[0]), n = IM(e[1]);
 		return hi(t.x, t.y, n.x);
 	},
 	vec4h(e) {
-		let t = yH(e[0]), n = yH(e[1]);
+		let t = IM(e[0]), n = IM(e[1]);
 		return bi(t.x, t.y, n.x, n.y);
 	},
-	vec2i: (e) => di(vH(e[0]), vH(e[1])),
-	vec3i: (e) => gi(vH(e[0]), vH(e[1]), vH(e[2])),
-	vec4i: (e) => xi(vH(e[0]), vH(e[1]), vH(e[2]), vH(e[3])),
+	vec2i: (e) => di(FM(e[0]), FM(e[1])),
+	vec3i: (e) => gi(FM(e[0]), FM(e[1]), FM(e[2])),
+	vec4i: (e) => xi(FM(e[0]), FM(e[1]), FM(e[2]), FM(e[3])),
 	vec2u: (e) => fi(e[0] ?? 0, e[1] ?? 0),
 	vec3u: (e) => _i(e[0] ?? 0, e[1] ?? 0, e[2] ?? 0),
 	vec4u: (e) => Si(e[0] ?? 0, e[1] ?? 0, e[2] ?? 0, e[3] ?? 0),
 	"vec2<bool>": (e) => pi(!!e[0], !!e[1]),
 	"vec3<bool>": (e) => vi(!!e[0], !!e[1], !!e[2]),
 	"vec4<bool>": (e) => Ci(!!e[0], !!e[1], !!e[2], !!e[3]),
-	mat2x2f: (e) => Ui(_H(e[0]), _H(e[1]), _H(e[2]), _H(e[3])),
-	mat3x3f: (e) => Wi(_H(e[0]), _H(e[1]), _H(e[2]), _H(e[4]), _H(e[5]), _H(e[6]), _H(e[8]), _H(e[9]), _H(e[10])),
-	mat4x4f: (e) => Gi(_H(e[0]), _H(e[1]), _H(e[2]), _H(e[3]), _H(e[4]), _H(e[5]), _H(e[6]), _H(e[7]), _H(e[8]), _H(e[9]), _H(e[10]), _H(e[11]), _H(e[12]), _H(e[13]), _H(e[14]), _H(e[15]))
+	mat2x2f: (e) => Ui(PM(e[0]), PM(e[1]), PM(e[2]), PM(e[3])),
+	mat3x3f: (e) => Wi(PM(e[0]), PM(e[1]), PM(e[2]), PM(e[4]), PM(e[5]), PM(e[6]), PM(e[8]), PM(e[9]), PM(e[10])),
+	mat4x4f: (e) => Gi(PM(e[0]), PM(e[1]), PM(e[2]), PM(e[3]), PM(e[4]), PM(e[5]), PM(e[6]), PM(e[7]), PM(e[8]), PM(e[9]), PM(e[10]), PM(e[11]), PM(e[12]), PM(e[13]), PM(e[14]), PM(e[15]))
 };
-function xH(e, t) {
-	let n = bH[t.type];
+function RM(e, t) {
+	let n = LM[t.type];
 	if (n) return n(e);
 	if (Se(t)) {
-		let n = Object.keys(t.propTypes), r = SH(e, Object.values(t.propTypes));
+		let n = Object.keys(t.propTypes), r = zM(e, Object.values(t.propTypes));
 		return Object.fromEntries(n.map((e, t) => [e, r[t]]));
 	}
 	if (xe(t)) {
 		let n = t.elementType, r = t.elementCount;
-		return SH(e, Array.from({ length: r }, () => n));
+		return zM(e, Array.from({ length: r }, () => n));
 	}
 	throw Error(`Cannot deserialize data of type ${t.type}`);
 }
-function SH(e, t) {
+function zM(e, t) {
 	let n = 0;
 	return t.map((t) => {
 		if (!be(t)) return t;
-		let r = Math.ceil(Vo(t) / 4), i = xH(e.subarray(n, n + r), t);
+		let r = Math.ceil(Vo(t) / 4), i = RM(e.subarray(n, n + r), t);
 		return n += r, i;
 	});
 }
-function CH(e, t) {
-	return SH(e, t).map(Ue);
+function BM(e, t) {
+	return zM(e, t).map(Ue);
 }
-function wH(e) {
+function VM(e) {
 	let { indexBuffer: t, dataBuffer: n, logIdToMeta: r, options: i } = e;
 	n.read().then((e) => {
 		e.filter((e) => e.id).forEach(({ id: e, serializedData: t }) => {
-			let { argTypes: n, op: a } = r.get(e), o = CH(new Uint32Array(t), n);
+			let { argTypes: n, op: a } = r.get(e), o = BM(new Uint32Array(t), n);
 			o.length === 0 && o.push(""), a.bind(console)(`%c${i.messagePrefix}%c ${o[0]}`, "background: #936ff5; color: white;", "color: inherit; background: none", ...o.slice(1));
 		});
 	}), t.read().then((e) => {
 		e > i.logCountLimit && Be.warn("log-limit-exceeded", `Log count limit per dispatch (${i.logCountLimit}) exceeded by ${e - i.logCountLimit} calls. Consider increasing the limit by passing appropriate options to tgpu.init().`);
 	}), n.buffer.clear(), t.buffer.clear();
 }
-function TH(e, t, n, r) {
-	return new DH(e, t, n, r);
+function HM(e, t, n, r) {
+	return new WM(e, t, n, r);
 }
-function EH(e) {
+function UM(e) {
 	let t = e;
 	return t?.resourceType === "query-set" && !!t[y];
 }
-var DH = class {
+var WM = class {
 	resourceType = "query-set";
 	#e;
 	#t = !1;
@@ -99426,7 +99708,7 @@ var DH = class {
 		this.#t || (this.#t = !0, this[b].raw && this.#e && this[b].raw.destroy(), this.#r?.destroy(), this.#i?.destroy(), this.#r = this.#i = void 0);
 	}
 };
-function OH(e, t, n) {
+function GM(e, t, n) {
 	return e.timestampWrites ? {
 		...e,
 		performanceCallback: t
@@ -99440,7 +99722,7 @@ function OH(e, t, n) {
 		}
 	};
 }
-function kH(e, t, n) {
+function KM(e, t, n) {
 	if (!n.enabledFeatures.has("timestamp-query")) throw Error("Timestamp writes require the \"timestamp-query\" feature to be enabled on GPU device.");
 	let r = { querySet: t.querySet };
 	return t.beginningOfPassWriteIndex !== void 0 && (r.beginningOfPassWriteIndex = t.beginningOfPassWriteIndex), t.endOfPassWriteIndex !== void 0 && (r.endOfPassWriteIndex = t.endOfPassWriteIndex), {
@@ -99448,8 +99730,8 @@ function kH(e, t, n) {
 		timestampWrites: r
 	};
 }
-var AH = /* @__PURE__ */ new WeakMap();
-async function jH(e, t) {
+var qM = /* @__PURE__ */ new WeakMap();
+async function JM(e, t) {
 	if (!e.available) return;
 	let n;
 	try {
@@ -99467,23 +99749,23 @@ async function jH(e, t) {
 		}
 	}
 }
-function MH(e, t) {
+function YM(e, t) {
 	let n = t.timestampWrites?.querySet, r = t.performanceCallback;
 	if (!n) throw Error("Cannot dispatch workgroups with performance callback without a query set.");
-	if (!EH(n)) throw Error("Performance callback with raw GPUQuerySet is not supported. Use TgpuQuerySet instead.");
+	if (!UM(n)) throw Error("Performance callback with raw GPUQuerySet is not supported. Use TgpuQuerySet instead.");
 	let i = e[y];
 	if (i.adopted) return !1;
 	let { root: a } = i;
 	i.beforeFinish.set(n, (e) => {
 		e.resolveQuerySet(a.unwrap(n), 0, n.count, n[y].resolveBuffer, 0);
 	});
-	let o = AH.get(e);
-	o || (o = /* @__PURE__ */ new Map(), AH.set(e, o));
+	let o = qM.get(e);
+	o || (o = /* @__PURE__ */ new Map(), qM.set(e, o));
 	let s = o.get(n);
 	if (!s) {
 		let e = [];
 		s = e, o.set(n, e), i.afterSubmit.set(n, () => {
-			o.delete(n), jH(n, e);
+			o.delete(n), JM(n, e);
 		});
 	}
 	return s.some((e) => e.priors === t) || s.push({
@@ -99491,78 +99773,78 @@ function MH(e, t) {
 		callback: r
 	}), !0;
 }
-var NH = class {
+var XM = class {
 	bindGroups = /* @__PURE__ */ new Map();
 	vertexBuffers = /* @__PURE__ */ new Map();
-	immediates = new $V();
+	immediates = new gM();
 	currentPipeline;
 	indexBuffer;
 	stencilReference;
 	appliedStencilReference = 0;
 	version = 0;
 	rawAccessed = !1;
-}, PH = class {
+}, ZM = class {
 	bindGroups = /* @__PURE__ */ new Map();
-	immediates = new $V();
+	immediates = new gM();
 	currentPipeline;
 	version = 0;
 	rawAccessed = !1;
 };
-function FH(e, t, n) {
-	YC(t) ? e.bindGroups.set(t.layout, t) : e.bindGroups.set(t, n), e.version++;
+function QM(e, t, n) {
+	Y4(t) ? e.bindGroups.set(t.layout, t) : e.bindGroups.set(t, n), e.version++;
 }
-function IH(e, t) {
+function $M(e, t) {
 	e.currentPipeline !== t && (e.currentPipeline = t, e.version++);
 }
-function LH(e, t, n) {
+function eN(e, t, n) {
 	let { buffer: r, indexFormat: i, offsetBytes: a, sizeBytes: o } = n;
 	wn(r) ? e.setIndexBuffer(t.unwrap(r), i, a, o) : e.setIndexBuffer(r, i, a, o);
 }
-function RH(e, t, n, r, i) {
+function tN(e, t, n, r, i) {
 	let a = new Set(n);
 	if (n.forEach((n, o) => {
 		if (r && o === r[0]) e.setBindGroup(o, t.unwrap(r[1])), a.delete(n);
 		else {
 			let r = i(n);
-			r !== void 0 && (a.delete(n), YC(r) ? e.setBindGroup(o, t.unwrap(r)) : e.setBindGroup(o, r));
+			r !== void 0 && (a.delete(n), Y4(r) ? e.setBindGroup(o, t.unwrap(r)) : e.setBindGroup(o, r));
 		}
 	}), a.size > 0) throw new Dt(a);
 }
-function zH(e, t, n, r) {
+function nN(e, t, n, r) {
 	let i = /* @__PURE__ */ new Set();
 	if (n.forEach((n, a) => {
 		let o = r(n);
 		!o || !o.buffer ? i.add(n) : wn(o.buffer) ? e.setVertexBuffer(a, t.unwrap(o.buffer), o.offset, o.size) : e.setVertexBuffer(a, o.buffer, o.offset, o.size);
 	}), i.size > 0) throw new Ot(i);
 }
-function BH(e, t, n, r) {
+function rN(e, t, n, r) {
 	let { core: i, priors: a } = n[y], o = i.unwrap();
-	e.setPipeline(o.pipeline), RH(e, t, o.usedBindGroupLayouts, o.catchall, (e) => r.bindGroups.get(e) ?? a.bindGroupLayoutMap?.get(e)), zH(e, t, o.usedVertexLayouts, (e) => {
+	e.setPipeline(o.pipeline), tN(e, t, o.usedBindGroupLayouts, o.catchall, (e) => r.bindGroups.get(e) ?? a.bindGroupLayoutMap?.get(e)), nN(e, t, o.usedVertexLayouts, (e) => {
 		let t = r.vertexBuffers.get(e);
 		if (t !== void 0) return t;
 		let n = a.vertexLayoutMap?.get(e);
 		return n === void 0 ? void 0 : { buffer: n };
 	});
 	let s = r.indexBuffer ?? a.indexBuffer;
-	if (s !== void 0 && LH(e, t, s), typeof e.setStencilReference == "function") {
+	if (s !== void 0 && eN(e, t, s), typeof e.setStencilReference == "function") {
 		let t = r.stencilReference ?? a.stencilReference ?? 0;
 		(r.rawAccessed || t !== r.appliedStencilReference) && (e.setStencilReference(t), r.appliedStencilReference = t);
 	}
 }
-function VH(e, t, n, r) {
+function iN(e, t, n, r) {
 	let { core: i, priors: a } = n[y], o = i.unwrap();
-	e.setPipeline(o.pipeline), RH(e, t, o.usedBindGroupLayouts, o.catchall, (e) => r.bindGroups.get(e) ?? a.bindGroupLayoutMap?.get(e));
+	e.setPipeline(o.pipeline), tN(e, t, o.usedBindGroupLayouts, o.catchall, (e) => r.bindGroups.get(e) ?? a.bindGroupLayoutMap?.get(e));
 }
-function HH(e) {
+function aN(e) {
 	if (!e) throw Error("No index buffer is set. Call pipeline.withIndexBuffer or pass.setIndexBuffer before drawing indexed geometry.");
 }
-function UH(e, t) {
-	return !e || e[y].adopted ? !1 : (e[y].afterSubmit.set(t, () => wH(t)), !0);
+function oN(e, t) {
+	return !e || e[y].adopted ? !1 : (e[y].afterSubmit.set(t, () => VM(t)), !0);
 }
-function WH(e, t, n, r) {
-	n && UH(e, n), r.performanceCallback && MH(e, r), r.encoder === void 0 && e.submit();
+function sN(e, t, n, r) {
+	n && oN(e, n), r.performanceCallback && YM(e, r), r.encoder === void 0 && e.submit();
 }
-var GH = {
+var cN = {
 	render: {
 		into: "drawing into a render pass",
 		intoRaw: "drawing into a raw render pass",
@@ -99574,22 +99856,22 @@ var GH = {
 		begin: "beginComputePass"
 	}
 };
-function KH(e, t, n, r, i, a = !1) {
-	GH[i], r && UH(t, r);
+function lN(e, t, n, r, i, a = !1) {
+	cN[i], r && oN(t, r);
 }
-function qH(e, t, n, r, i, a = !1) {
+function uN(e, t, n, r, i, a = !1) {
 	let { state: o, rawPass: s } = t, { core: c, priors: l } = n[y];
-	IH(o, n), r && HH(o.indexBuffer ?? l.indexBuffer);
+	$M(o, n), r && aN(o.indexBuffer ?? l.indexBuffer);
 	let u = c.unwrap();
-	a || KH(c, t.owner, !!l.timestampWrites, u.logResources, "render", !!l.colorAttachment || !!l.depthStencilAttachment), (o.rawAccessed || t.appliedVersion !== o.version) && (BH(s, e, n, o), t.appliedVersion = o.version), u.usedImmediate !== void 0 && o.immediates.write(s, u.usedImmediate, l.immediatesMap, !o.rawAccessed), i(s);
+	a || lN(c, t.owner, !!l.timestampWrites, u.logResources, "render", !!l.colorAttachment || !!l.depthStencilAttachment), (o.rawAccessed || t.appliedVersion !== o.version) && (rN(s, e, n, o), t.appliedVersion = o.version), u.usedImmediate !== void 0 && o.immediates.write(s, u.usedImmediate, l.immediatesMap, !o.rawAccessed), i(s);
 }
-function JH(e, t, n, r, i = !1) {
+function dN(e, t, n, r, i = !1) {
 	let { state: a, rawPass: o } = t, { core: s, priors: c } = n[y];
-	IH(a, n);
+	$M(a, n);
 	let l = s.unwrap();
-	i || KH(s, t.owner, !!c.timestampWrites, l.logResources, "compute"), (a.rawAccessed || t.appliedVersion !== a.version) && (VH(o, e, n, a), t.appliedVersion = a.version), l.usedImmediate !== void 0 && a.immediates.write(o, l.usedImmediate, c.immediatesMap, !a.rawAccessed), r(o);
+	i || lN(s, t.owner, !!c.timestampWrites, l.logResources, "compute"), (a.rawAccessed || t.appliedVersion !== a.version) && (iN(o, e, n, a), t.appliedVersion = a.version), l.usedImmediate !== void 0 && a.immediates.write(o, l.usedImmediate, c.immediatesMap, !a.rawAccessed), r(o);
 }
-var YH = class {
+var fN = class {
 	#e = /* @__PURE__ */ new WeakMap();
 	#t;
 	constructor(e) {
@@ -99600,30 +99882,30 @@ var YH = class {
 		let n = this.#t(e, ...t);
 		return this.#e.set(e, n), n;
 	}
-}, XH = new YH((e) => e.createView());
-function ZH(e, t) {
-	return RC(t) ? XH.getOrMake(e.unwrap(t)) : zC(t) ? e.unwrap(t) : Gw(t) ? XH.getOrMake(t.getCurrentTexture()) : t;
+}, pN = new fN((e) => e.createView());
+function mN(e, t) {
+	return R4(t) ? pN.getOrMake(e.unwrap(t)) : z4(t) ? e.unwrap(t) : J3(t) ? pN.getOrMake(t.getCurrentTexture()) : t;
 }
-function QH(e, t) {
-	let { querySet: n, beginningOfPassWriteIndex: r, endOfPassWriteIndex: i } = t, a = { querySet: EH(n) ? e.unwrap(n) : n };
+function hN(e, t) {
+	let { querySet: n, beginningOfPassWriteIndex: r, endOfPassWriteIndex: i } = t, a = { querySet: UM(n) ? e.unwrap(n) : n };
 	return r !== void 0 && (a.beginningOfPassWriteIndex = r), i !== void 0 && (a.endOfPassWriteIndex = i), a;
 }
-function $H(e, t) {
+function gN(e, t) {
 	let { rawEncoder: n, root: r } = e[y], i = {};
-	return t?.label !== void 0 && (i.label = t.label), t?.timestampWrites !== void 0 && (i.timestampWrites = QH(r, t.timestampWrites)), new tU(r, n.beginComputePass(i), e);
+	return t?.label !== void 0 && (i.label = t.label), t?.timestampWrites !== void 0 && (i.timestampWrites = hN(r, t.timestampWrites)), new vN(r, n.beginComputePass(i), e);
 }
-function eU(e, t) {
-	let n = new tU(e, t, void 0);
+function _N(e, t) {
+	let n = new vN(e, t, void 0);
 	return n[y].state.rawAccessed = !0, n;
 }
-var tU = class {
+var vN = class {
 	[y];
 	resourceType = "compute-pass";
 	#e;
 	constructor(e, t, n) {
 		this.#e = e, this[y] = {
 			rawPass: t,
-			state: new PH(),
+			state: new ZM(),
 			owner: n,
 			appliedVersion: void 0
 		};
@@ -99631,13 +99913,13 @@ var tU = class {
 	#t(e) {
 		let t = this[y], n = t.state.currentPipeline;
 		if (!n) throw Error("Cannot dispatch without a call to pass.setPipeline");
-		JH(this.#e, t, n, e);
+		dN(this.#e, t, n, e);
 	}
 	setPipeline(e) {
-		IH(this[y].state, e);
+		$M(this[y].state, e);
 	}
 	setBindGroup(e, t) {
-		FH(this[y].state, e, t);
+		QM(this[y].state, e, t);
 	}
 	setImmediates(e, t) {
 		this[y].state.immediates.set(e, t);
@@ -99646,7 +99928,7 @@ var tU = class {
 		this.#t((r) => r.dispatchWorkgroups(e, t, n));
 	}
 	dispatchWorkgroupsIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 12, "dispatchWorkgroupsIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 12, "dispatchWorkgroupsIndirect");
 		this.#t((e) => e.dispatchWorkgroupsIndirect(n, r));
 	}
 	end() {
@@ -99656,18 +99938,18 @@ var tU = class {
 		return Qe(this, e), this[y].rawPass.label = e, this;
 	}
 };
-function nU(e) {
+function yN(e) {
 	let t, n = "all";
-	if (RC(e) ? t = e.props.format : zC(e) && (t = e[y].format, n = e[y].aspect ?? "all"), t !== void 0) return {
+	if (R4(e) ? t = e.props.format : z4(e) && (t = e[y].format, n = e[y].aspect ?? "all"), t !== void 0) return {
 		hasDepth: t.includes("depth") && n !== "stencil-only",
 		hasStencil: t.includes("stencil") && n !== "depth-only"
 	};
 }
-function rU(e, t) {
+function bN(e, t) {
 	let n = {
 		...e,
 		view: t
-	}, r = nU(e.view);
+	}, r = yN(e.view);
 	if (r === void 0 && (e.depthLoadOp !== void 0 || e.depthStoreOp !== void 0 || e.stencilLoadOp !== void 0 || e.stencilStoreOp !== void 0)) return n;
 	let { hasDepth: i, hasStencil: a } = r ?? {
 		hasDepth: !0,
@@ -99675,34 +99957,34 @@ function rU(e, t) {
 	};
 	return i && !e.depthReadOnly && (n.depthLoadOp ??= "clear", n.depthStoreOp ??= "store", n.depthClearValue ??= 1), a && !e.stencilReadOnly && (n.stencilLoadOp ??= "clear", n.stencilStoreOp ??= "store"), n;
 }
-function iU(e, t) {
+function xN(e, t) {
 	let { rawEncoder: n, root: r } = e[y], i = { colorAttachments: (t.colorAttachments === void 0 ? [] : Array.isArray(t.colorAttachments) ? t.colorAttachments : [t.colorAttachments]).map((e) => {
 		if (e === null) return null;
 		let t = {
 			...e,
 			loadOp: e.loadOp ?? "clear",
 			storeOp: e.storeOp ?? "store",
-			view: ZH(r, e.view)
+			view: mN(r, e.view)
 		};
-		return e.resolveTarget !== void 0 && (t.resolveTarget = ZH(r, e.resolveTarget)), t;
+		return e.resolveTarget !== void 0 && (t.resolveTarget = mN(r, e.resolveTarget)), t;
 	}) };
-	return t.label !== void 0 && (i.label = t.label), t.depthStencilAttachment !== void 0 && (i.depthStencilAttachment = rU(t.depthStencilAttachment, ZH(r, t.depthStencilAttachment.view))), t.occlusionQuerySet !== void 0 && (i.occlusionQuerySet = EH(t.occlusionQuerySet) ? r.unwrap(t.occlusionQuerySet) : t.occlusionQuerySet), t.timestampWrites !== void 0 && (i.timestampWrites = QH(r, t.timestampWrites)), t.maxDrawCount !== void 0 && (i.maxDrawCount = t.maxDrawCount), new lU(r, n.beginRenderPass(i), e);
+	return t.label !== void 0 && (i.label = t.label), t.depthStencilAttachment !== void 0 && (i.depthStencilAttachment = bN(t.depthStencilAttachment, mN(r, t.depthStencilAttachment.view))), t.occlusionQuerySet !== void 0 && (i.occlusionQuerySet = UM(t.occlusionQuerySet) ? r.unwrap(t.occlusionQuerySet) : t.occlusionQuerySet), t.timestampWrites !== void 0 && (i.timestampWrites = hN(r, t.timestampWrites)), t.maxDrawCount !== void 0 && (i.maxDrawCount = t.maxDrawCount), new EN(r, n.beginRenderPass(i), e);
 }
-function aU(e, t) {
-	return new cU(e, e.device.createRenderBundleEncoder(t), void 0);
+function SN(e, t) {
+	return new TN(e, e.device.createRenderBundleEncoder(t), void 0);
 }
-function oU(e, t) {
-	let n = typeof t.executeBundles == "function" ? new lU(e, t, void 0) : new sU(e, t, void 0);
+function CN(e, t) {
+	let n = typeof t.executeBundles == "function" ? new EN(e, t, void 0) : new wN(e, t, void 0);
 	return n[y].state.rawAccessed = !0, n;
 }
-var sU = class {
+var wN = class {
 	[y];
 	resourceType = "render-bundle-encoder";
 	#e;
 	constructor(e, t, n) {
 		this.#e = e, this[y] = {
 			rawPass: t,
-			state: new NH(),
+			state: new XM(),
 			owner: n,
 			appliedVersion: void 0
 		};
@@ -99710,13 +99992,13 @@ var sU = class {
 	#t(e, t) {
 		let n = this[y], r = n.state.currentPipeline;
 		if (!r) throw Error("Cannot draw without a call to pass.setPipeline");
-		qH(this.#e, n, r, e, t);
+		uN(this.#e, n, r, e, t);
 	}
 	setPipeline(e) {
-		IH(this[y].state, e);
+		$M(this[y].state, e);
 	}
 	setBindGroup(e, t) {
-		FH(this[y].state, e, t);
+		QM(this[y].state, e, t);
 	}
 	setVertexBuffer(e, t, n, r) {
 		let { state: i } = this[y];
@@ -99745,22 +100027,22 @@ var sU = class {
 		this.#t(!0, (a) => a.drawIndexed(e, t, n, r, i));
 	}
 	drawIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 16, "drawIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 16, "drawIndirect");
 		this.#t(!1, (e) => e.drawIndirect(n, r));
 	}
 	drawIndexedIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 20, "drawIndexedIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 20, "drawIndexedIndirect");
 		this.#t(!0, (e) => e.drawIndexedIndirect(n, r));
 	}
 	$name(e) {
 		return Qe(this, e), this[y].rawPass.label = e, this;
 	}
-}, cU = class extends sU {
+}, TN = class extends wN {
 	resourceType = "render-bundle-encoder";
 	finish(e) {
 		return this[y].rawPass.finish(e);
 	}
-}, lU = class extends sU {
+}, EN = class extends wN {
 	resourceType = "render-pass";
 	setViewport(e, t, n, r, i, a) {
 		this[y].rawPass.setViewport(e, t, n, r, i, a);
@@ -99789,13 +100071,13 @@ var sU = class {
 		this[y].rawPass.end();
 	}
 };
-function uU(e, t) {
-	return new fU(e, e.device.createCommandEncoder(t), !1);
+function DN(e, t) {
+	return new kN(e, e.device.createCommandEncoder(t), !1);
 }
-function dU(e, t) {
-	return new fU(e, t, !0);
+function ON(e, t) {
+	return new kN(e, t, !0);
 }
-var fU = class {
+var kN = class {
 	[y];
 	resourceType = "command-encoder";
 	constructor(e, t, n) {
@@ -99808,10 +100090,10 @@ var fU = class {
 		};
 	}
 	beginRenderPass(e) {
-		return iU(this, e);
+		return xN(this, e);
 	}
 	beginComputePass(e) {
-		return $H(this, e);
+		return gN(this, e);
 	}
 	#e() {
 		let { rawEncoder: e, beforeFinish: t } = this[y];
@@ -99831,19 +100113,19 @@ var fU = class {
 	$name(e) {
 		return Qe(this, e), this[y].rawEncoder.label = e, this;
 	}
-}, pU = [
+}, AN = [
 	"f16",
 	"clip_distances",
 	"dual_source_blending",
 	"subgroups",
 	"primitive_index"
-], mU = {
+], jN = {
 	f16: "shader-f16",
 	clip_distances: "clip-distances",
 	dual_source_blending: "dual-source-blending",
 	subgroups: "subgroups",
 	primitive_index: "primitive-index"
-}, hU = /* @__PURE__ */ new Set([
+}, MN = /* @__PURE__ */ new Set([
 	"bindGroupLayoutMap",
 	"immediatesMap",
 	"vertexLayoutMap",
@@ -99852,10 +100134,10 @@ var fU = class {
 	"timestampWrites",
 	"performanceCallback"
 ]);
-function gU(e) {
-	return Object.keys(e).filter((t) => !hU.has(t) && e[t] !== void 0);
+function NN(e) {
+	return Object.keys(e).filter((t) => !MN.has(t) && e[t] !== void 0);
 }
-var _U = class {
+var PN = class {
 	#e;
 	#t;
 	measureResolve(e) {
@@ -99874,16 +100156,16 @@ var _U = class {
 			});
 		})();
 	}
-}, vU = class {
+}, FN = class {
 	measureResolve(e) {
 		return e();
 	}
 	measureCompile() {}
 };
-function yU(e, t, n) {
-	return new bU(new xU(e, t, n), {});
+function IN(e, t, n) {
+	return new LN(new RN(e, t, n), {});
 }
-var bU = class e {
+var LN = class e {
 	[y];
 	#e;
 	[b];
@@ -99903,7 +100185,7 @@ var bU = class e {
 				let n = this[b];
 				if (!n.raw) {
 					let r = e.unwrap();
-					n.raw = r.pipeline, n.usedBindGroupLayouts = r.usedBindGroupLayouts, n.bindGroups = fV(r.usedBindGroupLayouts, r.catchall, t.bindGroupLayoutMap), n.usedImmediate = r.usedImmediate, n.immediates = [...t.immediatesMap ?? []], n.timestampWrites = t.timestampWrites, n.performanceCallback = t.performanceCallback, n.nonTransferablePriors = gU(t);
+					n.raw = r.pipeline, n.usedBindGroupLayouts = r.usedBindGroupLayouts, n.bindGroups = kj(r.usedBindGroupLayouts, r.catchall, t.bindGroupLayoutMap), n.usedImmediate = r.usedImmediate, n.immediates = [...t.immediatesMap ?? []], n.timestampWrites = t.timestampWrites, n.performanceCallback = t.performanceCallback, n.nonTransferablePriors = NN(t);
 				}
 				return n.raw;
 			}
@@ -99924,28 +100206,28 @@ var bU = class e {
 	}
 	with(e, t) {
 		let n = this[y];
-		if (Ww(e)) {
+		if (q3(e)) {
 			let t = this.#t({
 				pass: e,
 				encoder: void 0
 			});
 			return t.#e = this.#e ?? this, t;
 		}
-		if (Hw(e)) return this.#t({
+		if (G3(e)) return this.#t({
 			pass: void 0,
 			encoder: e
 		});
-		if (qw(e)) return this.#t({
-			pass: eU(n.root, e),
+		if (X3(e)) return this.#t({
+			pass: _N(n.root, e),
 			encoder: void 0
 		});
-		if (Kw(e)) return this.#t({
+		if (Y3(e)) return this.#t({
 			pass: void 0,
-			encoder: dU(n.root, e)
+			encoder: ON(n.root, e)
 		});
-		if (YV(e)) return this.#t({ immediatesMap: new Map(n.priors.immediatesMap).set(e, QV(e, t)) });
-		if (YC(e) || JC(e)) {
-			let [r, i] = YC(e) ? [e.layout, e] : [e, t];
+		if (fM(e)) return this.#t({ immediatesMap: new Map(n.priors.immediatesMap).set(e, hM(e, t)) });
+		if (Y4(e) || J4(e)) {
+			let [r, i] = Y4(e) ? [e.layout, e] : [e, t];
 			return this.#t({ bindGroupLayoutMap: new Map([...n.priors.bindGroupLayoutMap ?? [], [r, i]]) });
 		}
 		throw Error("Unsupported value passed into .with()");
@@ -99957,17 +100239,17 @@ var bU = class e {
 		let t = this[y];
 		if (t.priors.timestampWrites) return this.#t({ performanceCallback: e });
 		let n = t.core.performanceCallbackQuerySet;
-		return n ? this.#t(OH(t.priors, e, n)) : (Be.warn("webgpu-feature-missing", "Performance callback cannot be used because the timestamp-query feature is not enabled on the root."), this);
+		return n ? this.#t(GM(t.priors, e, n)) : (Be.warn("webgpu-feature-missing", "Performance callback cannot be used because the timestamp-query feature is not enabled on the root."), this);
 	}
 	withTimestampWrites(e) {
 		let t = this[y];
-		return this.#t(kH(t.priors, e, t.root));
+		return this.#t(KM(t.priors, e, t.root));
 	}
 	dispatchWorkgroups(e, t, n) {
 		this.#n((r) => r.dispatchWorkgroups(e, t, n));
 	}
 	dispatchWorkgroupsIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 12, "dispatchWorkgroupsIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 12, "dispatchWorkgroupsIndirect");
 		this.#n((e) => e.dispatchWorkgroupsIndirect(n, r));
 	}
 	initAsync() {
@@ -99979,19 +100261,19 @@ var bU = class e {
 	#n(e) {
 		let { core: t, priors: n, root: r } = this[y];
 		if (n.pass) {
-			JH(r, n.pass[y], this.#e ?? this, e);
+			dN(r, n.pass[y], this.#e ?? this, e);
 			return;
 		}
-		let i = n.encoder ?? uU(r), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.beginComputePass({
+		let i = n.encoder ?? DN(r), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(i.beginComputePass({
 			label: A(t) ?? "<unnamed>",
 			timestampWrites: n.timestampWrites
 		}), "pass");
-		JH(r, a[y], this, e, !0), a.end(), WH(i, t, t.unwrap().logResources, n);
+		dN(r, a[y], this, e, !0), a.end(), sN(i, t, t.unwrap().logResources, n);
 	}
 	$name(e) {
 		return Qe(this, e), this;
 	}
-}, xU = class e {
+}, RN = class e {
 	[y] = !0;
 	root;
 	#e;
@@ -100001,7 +100283,7 @@ var bU = class e {
 	#i;
 	#a;
 	constructor(e, t, n) {
-		this.root = e, this.#r = t, this.#i = n, this.#e = nt?.enabled ? new _U() : new vU();
+		this.root = e, this.#r = t, this.#i = n, this.#e = nt?.enabled ? new PN() : new FN();
 	}
 	static precompiled(t, n) {
 		let r = new e(t, [], void 0);
@@ -100067,15 +100349,15 @@ var bU = class e {
 		return this.initSync(), this.#n;
 	}
 	resolveAndCreateShaderModule() {
-		let e = this.root.device, t = pU.filter((e) => this.root.enabledFeatures.has(mU[e])), n = Qw({ names: this.root.nameRegistrySetting }), r = this.#e.measureResolve(() => Vw(this, {
+		let e = this.root.device, t = AN.filter((e) => this.root.enabledFeatures.has(jN[e])), n = t6({ names: this.root.nameRegistrySetting }), r = this.#e.measureResolve(() => V3(this, {
 			namespace: n,
 			minify: this.root.minify,
 			enableExtensions: t,
 			shaderGenerator: this.root.shaderGeneratorClass ? new this.root.shaderGeneratorClass() : void 0,
 			root: this.root
 		})), { code: i, usedBindGroupLayouts: a, catchall: o, usedImmediate: s } = r;
-		o !== void 0 && a[o[0]]?.$name(`${A(this) ?? "<unnamed>"} - Automatic Bind Group & Layout`), rw(a, e.limits);
-		let c = s ? XV(s, this.root) : 0;
+		o !== void 0 && a[o[0]]?.$name(`${A(this) ?? "<unnamed>"} - Automatic Bind Group & Layout`), r3(a, e.limits);
+		let c = s ? pM(s, this.root) : 0;
 		return {
 			resolutionResult: r,
 			module: e.createShaderModule({
@@ -100085,13 +100367,13 @@ var bU = class e {
 			immediateSize: c
 		};
 	}
-}, SU = {
+}, zN = {
 	$vertexIndex: ec.vertexIndex,
 	$instanceIndex: ec.instanceIndex
-}, CU = {
+}, BN = {
 	$clipDistances: ec.clipDistances,
 	$position: ec.position
-}, wU = {
+}, VN = {
 	$position: ec.position,
 	$frontFacing: ec.frontFacing,
 	$primitiveIndex: ec.primitiveIndex,
@@ -100099,18 +100381,18 @@ var bU = class e {
 	$sampleMask: ec.sampleMask,
 	$subgroupInvocationId: ec.subgroupInvocationId,
 	$subgroupSize: ec.subgroupSize
-}, TU = {
+}, HN = {
 	$fragDepth: ec.fragDepth,
 	$sampleMask: ec.sampleMask
-}, EU = class {
+}, UN = class {
 	#e;
 	autoIn;
 	autoOut;
 	constructor(e, t, n) {
-		A(e) || Qe(e, "fragmentFn"), this.#e = Fc(e, "fragment"), this.autoIn = new Hy({
-			...wU,
+		A(e) || Qe(e, "fragmentFn"), this.#e = Fc(e, "fragment"), this.autoIn = new H0({
+			...VN,
 			...t
-		}, void 0, n, !0), Qe(this.autoIn, "FragmentIn"), this.autoOut = new Hy(TU, yi), Qe(this.autoOut, "FragmentOut");
+		}, void 0, n, !0), Qe(this.autoIn, "FragmentIn"), this.autoOut = new H0(HN, yi), Qe(this.autoOut, "FragmentOut");
 	}
 	toString() {
 		return "autoFragmentFn";
@@ -100119,16 +100401,16 @@ var bU = class e {
 		return e.withShaderStage("fragment", () => this.#e.resolve(e, [this.autoIn], this.autoOut));
 	}
 };
-EU.prototype[y] = !0, EU.prototype.resourceType = "auto-fragment-fn";
-var DU = class {
+UN.prototype[y] = !0, UN.prototype.resourceType = "auto-fragment-fn";
+var WN = class {
 	#e;
 	autoIn;
 	autoOut;
 	constructor(e, t, n) {
-		A(e) || Qe(e, "vertexFn"), this.#e = Fc(e, "vertex"), this.autoIn = new Hy({
-			...SU,
+		A(e) || Qe(e, "vertexFn"), this.#e = Fc(e, "vertex"), this.autoIn = new H0({
+			...zN,
 			...t
-		}, void 0), Qe(this.autoIn, "VertexIn"), this.autoOut = new Hy(CU, void 0, n, !0), Qe(this.autoOut, "VertexOut");
+		}, void 0), Qe(this.autoIn, "VertexIn"), this.autoOut = new H0(BN, void 0, n, !0), Qe(this.autoOut, "VertexOut");
 	}
 	toString() {
 		return "autoVertexFn";
@@ -100137,18 +100419,18 @@ var DU = class {
 		return e.withShaderStage("vertex", () => this.#e.resolve(e, [this.autoIn], this.autoOut));
 	}
 };
-DU.prototype[y] = !0, DU.prototype.resourceType = "auto-vertex-fn";
-function OU(e) {
+WN.prototype[y] = !0, WN.prototype.resourceType = "auto-vertex-fn";
+function GN(e) {
 	return e?.resourceType === "vertex-layout";
 }
-function kU(e) {
+function KN(e) {
 	return !!e?.view;
 }
-function AU(e, t) {
+function qN(e, t) {
 	return e ? e.map((e) => {
 		if (!e) return null;
 		if (e.key === void 0) {
-			if (!kU(t)) throw Error("Expected a single color attachment, not a record.");
+			if (!KN(t)) throw Error("Expected a single color attachment, not a record.");
 			return t;
 		}
 		let n = t[e.key];
@@ -100156,7 +100438,7 @@ function AU(e, t) {
 		return n;
 	}) : [];
 }
-function jU(e, t) {
+function JN(e, t) {
 	if (je(e) || Ds(e)) return [];
 	let n = [];
 	function r(e, t, r) {
@@ -100184,10 +100466,10 @@ function jU(e, t) {
 	}
 	return n;
 }
-function MU(e) {
-	return new NU(new PU(e), {});
+function YN(e) {
+	return new XN(new ZN(e), {});
 }
-var NU = class e {
+var XN = class e {
 	[y];
 	#e;
 	[b];
@@ -100207,7 +100489,7 @@ var NU = class e {
 				let n = this[b];
 				if (!n.raw) {
 					let r = e.unwrap();
-					n.raw = r.pipeline, n.usedBindGroupLayouts = r.usedBindGroupLayouts, n.usedVertexLayouts = r.usedVertexLayouts, n.connectedTargets = r.connectedTargets, n.bindGroups = fV(r.usedBindGroupLayouts, r.catchall, t.bindGroupLayoutMap), n.usedImmediate = r.usedImmediate, n.immediates = [...t.immediatesMap ?? []], n.vertexBuffers = pV(r.usedVertexLayouts, t.vertexLayoutMap), n.indexBuffer = t.indexBuffer, n.stencilReference = t.stencilReference, n.timestampWrites = t.timestampWrites, n.performanceCallback = t.performanceCallback, n.nonTransferablePriors = gU(t);
+					n.raw = r.pipeline, n.usedBindGroupLayouts = r.usedBindGroupLayouts, n.usedVertexLayouts = r.usedVertexLayouts, n.connectedTargets = r.connectedTargets, n.bindGroups = kj(r.usedBindGroupLayouts, r.catchall, t.bindGroupLayoutMap), n.usedImmediate = r.usedImmediate, n.immediates = [...t.immediatesMap ?? []], n.vertexBuffers = Aj(r.usedVertexLayouts, t.vertexLayoutMap), n.indexBuffer = t.indexBuffer, n.stencilReference = t.stencilReference, n.timestampWrites = t.timestampWrites, n.performanceCallback = t.performanceCallback, n.nonTransferablePriors = NN(t);
 				}
 				return n.raw;
 			}
@@ -100231,31 +100513,31 @@ var NU = class e {
 	}
 	with(e, t) {
 		let n = this[y];
-		if (Uw(e)) {
+		if (K3(e)) {
 			let t = this.#t({
 				pass: e,
 				encoder: void 0
 			});
 			return t.#e = this.#e ?? this, t;
 		}
-		if (Hw(e)) return this.#t({
+		if (G3(e)) return this.#t({
 			pass: void 0,
 			encoder: e
 		});
-		if (Jw(e) || Yw(e)) return this.#t({
-			pass: oU(n.root, e),
+		if (Z3(e) || Q3(e)) return this.#t({
+			pass: CN(n.root, e),
 			encoder: void 0
 		});
-		if (Kw(e)) return this.#t({
+		if (Y3(e)) return this.#t({
 			pass: void 0,
-			encoder: dU(n.root, e)
+			encoder: ON(n.root, e)
 		});
-		if (YC(e) || JC(e)) {
-			let [r, i] = YC(e) ? [e.layout, e] : [e, t];
+		if (Y4(e) || J4(e)) {
+			let [r, i] = Y4(e) ? [e.layout, e] : [e, t];
 			return this.#t({ bindGroupLayoutMap: new Map([...n.priors.bindGroupLayoutMap ?? [], [r, i]]) });
 		}
-		if (OU(e)) return this.#t({ vertexLayoutMap: new Map([...n.priors.vertexLayoutMap ?? [], [e, t]]) });
-		if (YV(e)) return this.#t({ immediatesMap: new Map(n.priors.immediatesMap).set(e, QV(e, t)) });
+		if (GN(e)) return this.#t({ vertexLayoutMap: new Map([...n.priors.vertexLayoutMap ?? [], [e, t]]) });
+		if (fM(e)) return this.#t({ immediatesMap: new Map(n.priors.immediatesMap).set(e, hM(e, t)) });
 		throw Error("Unsupported value passed into .with()");
 	}
 	pipe(e) {
@@ -100265,11 +100547,11 @@ var NU = class e {
 		let t = this[y];
 		if (t.priors.timestampWrites) return this.#t({ performanceCallback: e });
 		let n = t.core.performanceCallbackQuerySet;
-		return n ? this.#t(OH(t.priors, e, n)) : (Be.warn("webgpu-feature-missing", "Performance callback cannot be used because the timestamp-query feature is not enabled on the root."), this);
+		return n ? this.#t(GM(t.priors, e, n)) : (Be.warn("webgpu-feature-missing", "Performance callback cannot be used because the timestamp-query feature is not enabled on the root."), this);
 	}
 	withTimestampWrites(e) {
 		let t = this[y];
-		return this.#t(kH(t.priors, e, t.root));
+		return this.#t(KM(t.priors, e, t.root));
 	}
 	withColorAttachment(e) {
 		return this.#t({ colorAttachment: e });
@@ -100314,7 +100596,7 @@ var NU = class e {
 		let { core: e, priors: t } = this[y], { connectedTargets: n } = e.unwrap();
 		return {
 			label: A(e) ?? "<unnamed>",
-			colorAttachments: AU(n, t.colorAttachment ?? {}),
+			colorAttachments: qN(n, t.colorAttachment ?? {}),
 			depthStencilAttachment: t.depthStencilAttachment,
 			timestampWrites: t.timestampWrites
 		};
@@ -100322,12 +100604,12 @@ var NU = class e {
 	#r(e, t) {
 		let { core: n, priors: r, root: i } = this[y];
 		if (r.pass) {
-			qH(i, r.pass[y], this.#e ?? this, e, t);
+			uN(i, r.pass[y], this.#e ?? this, e, t);
 			return;
 		}
-		e && HH(r.indexBuffer);
-		let a = r.encoder ?? uU(i), o = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(a.beginRenderPass(this.#n()), "pass");
-		qH(i, o[y], this, e, t, !0), o.end(), WH(a, n, n.unwrap().logResources, r);
+		e && aN(r.indexBuffer);
+		let a = r.encoder ?? DN(i), o = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(a.beginRenderPass(this.#n()), "pass");
+		uN(i, o[y], this, e, t, !0), o.end(), sN(a, n, n.unwrap().logResources, r);
 	}
 	draw(e, t, n, r) {
 		this.#r(!1, (i) => i.draw(e, t, n, r));
@@ -100336,14 +100618,14 @@ var NU = class e {
 		this.#r(!0, (a) => a.drawIndexed(e, t, n, r, i));
 	}
 	drawIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 16, "drawIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 16, "drawIndirect");
 		this.#r(!1, (e) => e.drawIndirect(n, r));
 	}
 	drawIndexedIndirect(e, t) {
-		let n = Cn(e) ? e : e.buffer, r = hV(e, t, 20, "drawIndexedIndirect");
+		let n = Cn(e) ? e : e.buffer, r = Mj(e, t, 20, "drawIndexedIndirect");
 		this.#r(!0, (e) => e.drawIndexedIndirect(n, r));
 	}
-}, PU = class e {
+}, ZN = class e {
 	[y] = !0;
 	options;
 	#e;
@@ -100353,7 +100635,7 @@ var NU = class e {
 	#i;
 	#a;
 	constructor(e) {
-		this.options = e, this.#e = nt?.enabled ? new _U() : new vU();
+		this.options = e, this.#e = nt?.enabled ? new PN() : new FN();
 	}
 	static precompiled(t, n) {
 		let r = new e({
@@ -100367,16 +100649,16 @@ var NU = class e {
 		let { slotBindings: t } = this.options, { vertex: n, fragment: r, attribs: i = {} } = this.options.descriptor ?? {};
 		if (!n) return j("", ne, "runtime");
 		this.#r = void 0, this.#i = void 0;
-		let a = FU(n?.shell?.out, r?.shell?.in, A(n) ?? "<unnamed>", A(r) ?? "<unnamed>");
+		let a = QN(n?.shell?.out, r?.shell?.in, A(n) ?? "<unnamed>", A(r) ?? "<unnamed>");
 		return e.withVaryingLocations(a, () => e.withSlots(t, () => {
 			let t;
 			if (typeof n == "function") {
-				let r = Object.fromEntries(Object.entries(i).map(([e, t]) => [e, xo[t.format]])), o = new DU(n, r, a);
+				let r = Object.fromEntries(Object.entries(i).map(([e, t]) => [e, xo[t.format]])), o = new WN(n, r, a);
 				e.resolve(o), this.#r = o.autoIn.completeStruct.propTypes, t = o.autoOut.completeStruct;
 			} else t = e.resolve(n).dataType;
 			if (r) {
 				if (typeof r == "function") {
-					let n = Object.fromEntries(Object.entries(t.propTypes).filter(([, e]) => !Ds(e))), i = e.resolve(new EU(r, n, a));
+					let n = Object.fromEntries(Object.entries(t.propTypes).filter(([, e]) => !Ds(e))), i = e.resolve(new UN(r, n, a));
 					this.#i = i.dataType;
 				} else e.resolve(r);
 			}
@@ -100429,18 +100711,18 @@ var NU = class e {
 	resolveAndCreateShaderModule() {
 		let { root: e, descriptor: t } = this.options;
 		if (!t) throw Error("Precompiled pipelines are never resolved again.");
-		let n = e.device, r = pU.filter((t) => e.enabledFeatures.has(mU[t])), i = Qw({ names: e.nameRegistrySetting }), a = this.#e.measureResolve(() => Vw(this, {
+		let n = e.device, r = AN.filter((t) => e.enabledFeatures.has(jN[t])), i = t6({ names: e.nameRegistrySetting }), a = this.#e.measureResolve(() => V3(this, {
 			namespace: i,
 			minify: e.minify,
 			enableExtensions: r,
 			shaderGenerator: e.shaderGeneratorClass ? new e.shaderGeneratorClass() : void 0,
 			root: e
 		})), { code: o, usedBindGroupLayouts: s, catchall: c, usedImmediate: l } = a;
-		c !== void 0 && s[c[0]]?.$name(`${A(this) ?? "<unnamed>"} - Automatic Bind Group & Layout`), rw(s, n.limits);
-		let u = l ? XV(l, e) : 0, d = n.createShaderModule({
+		c !== void 0 && s[c[0]]?.$name(`${A(this) ?? "<unnamed>"} - Automatic Bind Group & Layout`), r3(s, n.limits);
+		let u = l ? pM(l, e) : 0, d = n.createShaderModule({
 			label: `${A(this) ?? "<unnamed>"} - Shader`,
 			code: o
-		}), { vertex: f, fragment: p, attribs: m = {}, targets: h } = t, g = Vx(f?.shell?.in ?? this.#r ?? {}, m), _ = p?.shell?.returnType ?? this.#i, v = _ ? jU(_, h) : [], y = {
+		}), { vertex: f, fragment: p, attribs: m = {}, targets: h } = t, g = Vy(f?.shell?.in ?? this.#r ?? {}, m), _ = p?.shell?.returnType ?? this.#i, v = _ ? JN(_, h) : [], y = {
 			layout: n.createPipelineLayout({
 				label: `${A(this) ?? "<unnamed>"} - Pipeline Layout`,
 				bindGroupLayouts: s.map((t) => e.unwrap(t)),
@@ -100468,7 +100750,7 @@ var NU = class e {
 		};
 	}
 };
-function FU(e = {}, t = {}, n, r) {
+function QN(e = {}, t = {}, n, r) {
 	let i = {}, a = /* @__PURE__ */ new Set();
 	function o(e, t) {
 		i[e] = t, a.add(t);
@@ -100491,16 +100773,16 @@ function FU(e = {}, t = {}, n, r) {
 	}
 	return i;
 }
-function IU(e) {
+function $N(e) {
 	let t = {
 		argTypes: Object.values(e.in ?? {}),
 		returnType: ne,
 		workgroupSize: e.workgroupSize,
 		entryPoint: "compute"
-	}, n = Iy(e.in ?? {});
-	return Object.assign((r, ...i) => LU(t, e.workgroupSize, Rc(r, ...i), n), t);
+	}, n = I0(e.in ?? {});
+	return Object.assign((r, ...i) => eP(t, e.workgroupSize, Rc(r, ...i), n), t);
 }
-function LU(e, t, n, r) {
+function eP(e, t, n, r) {
 	let i = Fc(n, "compute", t);
 	return {
 		shell: e,
@@ -100520,16 +100802,16 @@ function LU(e, t, n, r) {
 		}
 	};
 }
-function RU(e) {
+function tP(e) {
 	if (e.includes(0)) throw Error("Size and workgroupSize cannot contain zeroes.");
 	return _i(e[0] ?? 1, e[1] ?? 1, e[2] ?? 1);
 }
-var zU = [
+var nP = [
 	_i(1, 1, 1),
 	_i(256, 1, 1),
 	_i(16, 16, 1),
 	_i(8, 8, 4)
-], BU = class e {
+], rP = class e {
 	resourceType = "guarded-compute-pipeline";
 	[b];
 	#e;
@@ -100544,7 +100826,7 @@ var zU = [
 		};
 	}
 	with(t) {
-		if (!YC(t)) throw Error("Guarded pipelines only accept bind groups in .with(). To record into passes or encoders, use a regular compute pipeline.");
+		if (!Y4(t)) throw Error("Guarded pipelines only accept bind groups in .with(). To record into passes or encoders, use a regular compute pipeline.");
 		return new e(this.#e, this[b].pipeline.with(t), this[b].size, this[b].workgroupSize);
 	}
 	withPerformanceCallback(t) {
@@ -100554,8 +100836,8 @@ var zU = [
 		return new e(this.#e, this[b].pipeline.withTimestampWrites(t), this[b].size, this[b].workgroupSize);
 	}
 	dispatchThreads(...e) {
-		let t = RU(e), n = Pb(mi(t).div(mi(this[b].workgroupSize))), { size: r } = this[b];
-		wx(t, r.lastValue) || (r.lastValue = t, r.uniform.write(t)), this[b].pipeline.dispatchWorkgroups(n.x, n.y, n.z);
+		let t = tP(e), n = Pv(mi(t).div(mi(this[b].workgroupSize))), { size: r } = this[b];
+		wy(t, r.lastValue) || (r.lastValue = t, r.uniform.write(t)), this[b].pipeline.dispatchWorkgroups(n.x, n.y, n.z);
 	}
 	initAsync() {
 		return this[b].pipeline.initAsync();
@@ -100576,7 +100858,7 @@ var zU = [
 	$name(e) {
 		return Qe(this, e), this;
 	}
-}, VU = class e {
+}, iP = class e {
 	#e;
 	#t;
 	constructor(e, t) {
@@ -100586,10 +100868,10 @@ var zU = [
 		return new e(this.#e, [...this.#t, [dn(t) || fn(t) ? t.slot : t, n]]);
 	}
 	createComputePipeline(e) {
-		return yU(this.#e(), this.#t, e);
+		return IN(this.#e(), this.#t, e);
 	}
 	createRenderPipeline(e) {
-		return MU({
+		return YN({
 			root: this.#e(),
 			slotBindings: this.#t,
 			descriptor: e
@@ -100598,13 +100880,13 @@ var zU = [
 	createGuardedComputePipeline(e) {
 		let t = this.#e();
 		if (e.length >= 4) throw Error("Guarded compute callback only supports up to three dimensions.");
-		let n = zU[e.length], r = z([
+		let n = nP[e.length], r = z([
 			M,
 			M,
 			M
 		])(e);
 		A(r) === void 0 && r.$name("wrappedCallback");
-		let i = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(t.createUniform(_i), "sizeUniform"), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(IU({
+		let i = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(t.createUniform(_i), "sizeUniform"), a = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))($N({
 			workgroupSize: n,
 			in: { id: ec.globalInvocationId }
 		})`{
@@ -100616,7 +100898,7 @@ var zU = [
 			sizeUniform: i,
 			wrappedCallback: r
 		}), "mainCompute");
-		return new BU(t, this.createComputePipeline({ compute: a }), {
+		return new rP(t, this.createComputePipeline({ compute: a }), {
 			uniform: i,
 			lastValue: _i()
 		}, n);
@@ -100625,15 +100907,15 @@ var zU = [
 		let n = t(new Vc([]));
 		return new e(this.#e, [...this.#t, ...n.bindings]);
 	}
-}, HU = class extends VU {
+}, aP = class extends iP {
 	"~unstable";
 	resourceType = "root";
 	[b];
 	device;
 	nameRegistrySetting;
 	shaderGeneratorClass;
-	#e = new YH((e) => e.unwrap(this));
-	#t = new YH((e) => e.unwrap(this));
+	#e = new fN((e) => e.unwrap(this));
+	#t = new fN((e) => e.unwrap(this));
 	#n;
 	[y];
 	constructor(e, t, n, r, i, a) {
@@ -100666,58 +100948,58 @@ var zU = [
 		return navigator.gpu?.wgslLanguageFeatures ?? /* @__PURE__ */ new Set();
 	}
 	createBuffer(e, t) {
-		return qV(this, e, t);
+		return uM(this, e, t);
 	}
 	createUniform(e, t) {
-		return new RS("uniform", qV(this, e, t).$usage("uniform"));
+		return new R2("uniform", uM(this, e, t).$usage("uniform"));
 	}
 	createMutable(e, t) {
-		return new RS("mutable", qV(this, e, t).$usage("storage"));
+		return new R2("mutable", uM(this, e, t).$usage("storage"));
 	}
 	createReadonly(e, t) {
-		return new RS("readonly", qV(this, e, t).$usage("storage"));
+		return new R2("readonly", uM(this, e, t).$usage("storage"));
 	}
 	createQuerySet(e, t, n) {
-		return TH(this, e, t, n);
+		return HM(this, e, t, n);
 	}
 	createBindGroup(e, t) {
-		return new tw(this, e, t);
+		return new t3(this, e, t);
 	}
 	destroy() {
-		EC(this.device), this.#n && this.device.destroy();
+		E4(this.device), this.#n && this.device.destroy();
 	}
 	createTexture(e) {
-		return LC(e, this);
+		return L4(e, this);
 	}
 	createSampler(e) {
-		return GS(e, this);
+		return G2(e, this);
 	}
 	createComparisonSampler(e) {
-		return KS(e, this);
+		return K2(e, this);
 	}
 	unwrap(e) {
-		if (Hw(e)) return e[y].rawEncoder;
-		if (Uw(e) || Ww(e)) return e[y].state.rawAccessed = !0, e[y].rawPass;
-		if (JC(e)) return this.#e.getOrMake(e);
-		if (YC(e)) return this.#t.getOrMake(e);
-		if (PS(e)) return e.buffer.buffer;
-		if (zC(e)) {
+		if (G3(e)) return e[y].rawEncoder;
+		if (K3(e) || q3(e)) return e[y].state.rawAccessed = !0, e[y].rawPass;
+		if (J4(e)) return this.#e.getOrMake(e);
+		if (Y4(e)) return this.#t.getOrMake(e);
+		if (P2(e)) return e.buffer.buffer;
+		if (z4(e)) {
 			if (!e[y].unwrap) throw Error("Cannot unwrap laid-out texture view as it has no underlying resource.");
 			return e[y].unwrap();
 		}
-		if (OU(e)) return e.vertexLayout;
+		if (GN(e)) return e.vertexLayout;
 		let t = e[y];
 		if (t?.materialize) return t.materialize();
-		throw qS(e) || JS(e) ? Error("Cannot unwrap laid-out sampler.") : Error(`Unknown resource type: ${He(e)}`);
+		throw q2(e) || J2(e) ? Error("Cannot unwrap laid-out sampler.") : Error(`Unknown resource type: ${He(e)}`);
 	}
 	createCommandEncoder(e) {
-		return uU(this, e);
+		return DN(this, e);
 	}
 	createRenderBundleEncoder(e) {
-		return aU(this, e);
+		return SN(this, e);
 	}
 };
-async function UU(e) {
+async function oP(e) {
 	let { adapter: t, device: n, unstable_names: r = "strict", unstable_minify: i = !1, unstable_logOptions: a, unstable_shaderGeneratorClass: o } = e ?? {}, { optionalFeatures: s, ...c } = n ?? {};
 	if (!navigator.gpu) throw Error("WebGPU is not supported by this browser.");
 	let l = await navigator.gpu.requestAdapter(t);
@@ -100728,27 +101010,27 @@ async function UU(e) {
 		u.push(e);
 	}
 	for (let e of s ?? []) l.features.has(e) ? u.push(e) : Be.warn("webgpu-feature-missing", `Optional feature "${e}" is not supported by the adapter.`);
-	return new HU(await l.requestDevice({
+	return new aP(await l.requestDevice({
 		...c,
 		requiredFeatures: u
 	}), r, i, !0, a ?? {}, o);
 }
-function WU(e) {
+function sP(e) {
 	let { device: t, unstable_names: n = "strict", unstable_minify: r = !1, unstable_logOptions: i, unstable_shaderGeneratorClass: a } = e ?? {};
-	return new HU(t, n, r, !1, i ?? {}, a);
+	return new aP(t, n, r, !1, i ?? {}, a);
 }
-function GU(e) {
+function cP(e) {
 	if (Object.keys(e.out).length === 0) throw Error("A vertexFn output cannot be empty since it must include the 'position' builtin.");
 	let t = {
 		in: e.in,
 		out: e.out,
-		argTypes: e.in && Object.keys(e.in).length !== 0 ? [Ry(e.in)] : [],
+		argTypes: e.in && Object.keys(e.in).length !== 0 ? [R0(e.in)] : [],
 		entryPoint: "vertex"
 	};
-	return Object.assign((e, ...n) => KU(t, Rc(e, ...n)), t);
+	return Object.assign((e, ...n) => lP(t, Rc(e, ...n)), t);
 }
-function KU(e, t) {
-	let n = Fc(t, "vertex"), r = Ly(e.in ?? {});
+function lP(e, t) {
+	let n = Fc(t, "vertex"), r = L0(e.in ?? {});
 	return {
 		shell: e,
 		$uses(e) {
@@ -100760,8 +101042,8 @@ function KU(e, t) {
 			return Qe(this, e), this;
 		},
 		[E](i) {
-			Vy(e.out, `vertexFn (${A(this) ?? "<unnamed>"}) output`);
-			let a = Ry(e.out, i.varyingLocations).$name(`${A(this) ?? ""}_Output`);
+			V0(e.out, `vertexFn (${A(this) ?? "<unnamed>"}) output`);
+			let a = R0(e.out, i.varyingLocations).$name(`${A(this) ?? ""}_Output`);
 			return typeof t == "string" && n.setExternals("out", { Out: a }), i.withShaderStage("vertex", () => n.resolve(i, [], a, r));
 		},
 		toString() {
@@ -100769,7 +101051,7 @@ function KU(e, t) {
 		}
 	};
 }
-var qU = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(GU({
+var uP = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(cP({
 	in: { vertexIndex: ec.vertexIndex },
 	out: {
 		pos: ec.position,
@@ -100782,7 +101064,7 @@ var qU = /*#__PURE__*/ (globalThis.__TYPEGPU_AUTONAME__ ?? ((e) => e))(GU({
   return Out(vec4f(pos[in.vertexIndex], 0, 1), uv[in.vertexIndex]);
 }`, "fullScreenTriangle");
 Ve.disable("external-omitted");
-var JU = ["float32-filterable", "timestamp-query"], YU = { powerPreference: "high-performance" }, XU = [
+var dP = ["float32-filterable", "timestamp-query"], fP = { powerPreference: "high-performance" }, pP = [
 	"maxSampledTexturesPerShaderStage",
 	"maxSamplersPerShaderStage",
 	"maxStorageTexturesPerShaderStage",
@@ -100791,10 +101073,10 @@ var JU = ["float32-filterable", "timestamp-query"], YU = { powerPreference: "hig
 	"maxStorageBufferBindingSize",
 	"maxBufferSize"
 ];
-async function ZU() {
+async function mP() {
 	try {
-		let e = (await navigator.gpu.requestAdapter(YU))?.limits, t = {};
-		for (let n of XU) {
+		let e = (await navigator.gpu.requestAdapter(fP))?.limits, t = {};
+		for (let n of pP) {
 			let r = e?.[n];
 			typeof r == "number" && (t[n] = r);
 		}
@@ -100803,12 +101085,12 @@ async function ZU() {
 		return {};
 	}
 }
-var QU = /* @__PURE__ */ new WeakMap(), $U = /* @__PURE__ */ new WeakMap(), eW = /* @__PURE__ */ new WeakSet(), tW = null, nW = /* @__PURE__ */ new WeakSet();
-async function rW(e = {}) {
-	if (e.device && !eW.has(e.device)) {
-		let t = e.device, n = QU.get(t);
-		n || (n = WU({ device: t }), QU.set(t, n));
-		let r = sW(n, e.onDeviceLost);
+var hP = /* @__PURE__ */ new WeakMap(), gP = /* @__PURE__ */ new WeakMap(), _P = /* @__PURE__ */ new WeakSet(), vP = null, yP = /* @__PURE__ */ new WeakSet();
+async function bP(e = {}) {
+	if (e.device && !_P.has(e.device)) {
+		let t = e.device, n = hP.get(t);
+		n || (n = sP({ device: t }), hP.set(t, n));
+		let r = wP(n, e.onDeviceLost);
 		return {
 			root: n,
 			device: t,
@@ -100818,7 +101100,7 @@ async function rW(e = {}) {
 		};
 	}
 	e.device && Od("[gpu] injected GPU device was lost — falling back to the shared default device");
-	let t = await iW(), n = sW(t.root, e.onDeviceLost);
+	let t = await xP(), n = wP(t.root, e.onDeviceLost);
 	return {
 		root: t.root,
 		device: t.device,
@@ -100827,31 +101109,31 @@ async function rW(e = {}) {
 		release: n
 	};
 }
-async function iW() {
+async function xP() {
 	for (;;) {
-		let e = tW;
+		let e = vP;
 		if (!e) break;
 		let t = await e.catch(() => null);
-		if (t && !nW.has(e) && !eW.has(t.device)) return t;
-		tW === e && (tW = null);
+		if (t && !yP.has(e) && !_P.has(t.device)) return t;
+		vP === e && (vP = null);
 	}
-	let e = aW();
-	tW = e;
+	let e = SP();
+	vP = e;
 	try {
 		return await e;
 	} catch (t) {
-		throw tW === e && (tW = null), t;
+		throw vP === e && (vP = null), t;
 	}
 }
-async function aW() {
+async function SP() {
 	if (typeof navigator > "u" || !navigator.gpu) throw new yd("unsupported", "[gpu] WebGPU is not available in this environment (navigator.gpu is undefined).");
-	let e = (e) => UU({
-		adapter: YU,
+	let e = (e) => oP({
+		adapter: fP,
 		device: {
-			optionalFeatures: JU,
+			optionalFeatures: dP,
 			requiredLimits: e
 		}
-	}), t = await ZU(), n;
+	}), t = await mP(), n;
 	try {
 		try {
 			n = await e(t);
@@ -100864,28 +101146,28 @@ async function aW() {
 		throw new yd(t.supported ? "no-device" : t.reason ?? "init-failed", void 0, { cause: e });
 	}
 	if (!n.device) throw new yd("no-device", "[gpu] adapter returned no device.");
-	return QU.set(n.device, n), {
+	return hP.set(n.device, n), {
 		root: n,
 		device: n.device,
 		createdDevice: !0
 	};
 }
-function oW(e, t, n = {}) {
+function CP(e, t, n = {}) {
 	return e.configureContext({
 		canvas: t,
 		alphaMode: "premultiplied",
 		...n
 	});
 }
-function sW(e, t) {
-	let n = e.device, r = $U.get(n);
-	if (r || (r = /* @__PURE__ */ new Set(), $U.set(n, r), e.device.lost.then((e) => {
-		if (eW.add(n), e.reason !== "destroyed") for (let t of [...$U.get(n) ?? []]) t(e);
+function wP(e, t) {
+	let n = e.device, r = gP.get(n);
+	if (r || (r = /* @__PURE__ */ new Set(), gP.set(n, r), e.device.lost.then((e) => {
+		if (_P.add(n), e.reason !== "destroyed") for (let t of [...gP.get(n) ?? []]) t(e);
 	})), !t) return () => {};
 	let i = r;
 	return i.add(t), () => i.delete(t);
 }
-function cW() {
+function TP() {
 	let e = {
 		value: 0,
 		advance(t, n) {
@@ -100894,17 +101176,17 @@ function cW() {
 	};
 	return e;
 }
-var lW = /* @__PURE__ */ new WeakMap();
-function uW(e) {
-	let t = lW.get(e);
-	return t || (t = cW(), lW.set(e, t)), t;
+var EP = /* @__PURE__ */ new WeakMap();
+function DP(e) {
+	let t = EP.get(e);
+	return t || (t = TP(), EP.set(e, t)), t;
 }
-function dW(e) {
-	let t = 2166136261, n = e.join("");
+function OP(e) {
+	let t = 0x811c9dc5, n = e.join("");
 	for (let e = 0; e < n.length; e++) t ^= n.charCodeAt(e), t = Math.imul(t, 16777619);
 	return `${(t >>> 0).toString(16).padStart(8, "0")}:${n.length}`;
 }
-function fW(e = {}) {
+function kP(e = {}) {
 	let t = e.maxSize ?? 4, n = e.dispose, r = /* @__PURE__ */ new Map(), i = 0, a = null, o = null;
 	function s(e) {
 		e.lastUsed = ++i;
@@ -100959,20 +101241,20 @@ function fW(e = {}) {
 		}
 	};
 }
-var pW = "final composite (every layer drawn straight to the frame)", mW = "passManager";
-function hW(e, t) {
-	let { textureManager: n, dispatcher: r } = t, i = t.canvasFormat ?? _W(), a = t.rttFormat ?? "rgba16float", o = e.device?.limits?.maxSampledTexturesPerShaderStage, s = t.maxSampledTextures ?? (typeof o == "number" && o > 0 ? o : 16), c = t.fullScreenTriangle ?? qU, l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set(), d = null;
+var AP = "final composite (every layer drawn straight to the frame)", jP = "passManager";
+function MP(e, t) {
+	let { textureManager: n, dispatcher: r } = t, i = t.canvasFormat ?? PP(), a = t.rttFormat ?? "rgba16float", o = e.device?.limits?.maxSampledTexturesPerShaderStage, s = t.maxSampledTextures ?? (typeof o == "number" && o > 0 ? o : 16), c = t.fullScreenTriangle ?? uP, l = /* @__PURE__ */ new Map(), u = /* @__PURE__ */ new Set(), d = null;
 	function f() {
 		let t = n.samplers;
 		try {
-			return e.createBindGroup(Tk, {
+			return e.createBindGroup(P5, {
 				linearClamp: t.linearClamp,
 				nearestClamp: t.nearestClamp,
 				linearRepeat: t.linearRepeat,
 				nearestRepeat: t.nearestRepeat
 			});
 		} catch (e) {
-			kd(`[${mW}] failed to build sampler bind group:`, e);
+			kd(`[${jP}] failed to build sampler bind group:`, e);
 			return;
 		}
 	}
@@ -100998,16 +101280,16 @@ function hW(e, t) {
 		for (let e of t.reads) {
 			let i = l.get(e), a = n?.[e], o = i ?? a;
 			if (!o) {
-				kd(`[${mW}] pass "${t.entry}" reads unknown texture "${e}"`);
+				kd(`[${jP}] pass "${t.entry}" reads unknown texture "${e}"`);
 				return;
 			}
 			r[e] = o.texture;
 		}
-		t.reads.length > s && Od(`[${mW}] pass samples ${t.reads.length} textures (> device limit ~${s}); composition may fail on this device.`);
+		t.reads.length > s && Od(`[${jP}] pass samples ${t.reads.length} textures (> device limit ~${s}); composition may fail on this device.`);
 		try {
 			return e.createBindGroup(t.textureLayout, r);
 		} catch (e) {
-			kd(`[${mW}] failed to build texture bind group:`, e);
+			kd(`[${jP}] failed to build texture bind group:`, e);
 			return;
 		}
 	}
@@ -101024,7 +101306,7 @@ function hW(e, t) {
 		if (i.length === 1) {
 			let e = r.get(i[0]);
 			if (!e) {
-				kd(`[${mW}] external read "${i[0]}" has no registered source`);
+				kd(`[${jP}] external read "${i[0]}" has no registered source`);
 				return;
 			}
 			return n.createExternalTextureBinding({
@@ -101112,7 +101394,7 @@ function hW(e, t) {
 			let n = t.pipeline;
 			typeof n.initAsync == "function" && e.push(n.initAsync());
 		}
-		return e.length ? gW(e) : null;
+		return e.length ? NP(e) : null;
 	}
 	function x(e, t, n, r, i) {
 		let a = e.pipeline;
@@ -101127,7 +101409,7 @@ function hW(e, t) {
 		if (e.textureBindGroup && (a = a.with(e.textureBindGroup)), e.fragment.usesSamplers && d?.samplerBindGroup && (a = a.with(d.samplerBindGroup)), e.fragment.externalReads.length > 0) {
 			let t = e.externalBinding?.update() ?? null;
 			if (!t) {
-				e.externalSkipLogged ||= (Od(`[${mW}] external texture not ready — skipping pass (${e.fragment.externalReads.join(", ")})`), !0);
+				e.externalSkipLogged ||= (Od(`[${jP}] external texture not ready — skipping pass (${e.fragment.externalReads.join(", ")})`), !0);
 				return;
 			}
 			a = a.with(t);
@@ -101146,11 +101428,11 @@ function hW(e, t) {
 		if (!d) return;
 		for (let e of d.computeSteps) {
 			let n = e.getComputeNodes(t);
-			n && n.length && r.dispatch(n, gP(i, e.label ?? "compute"));
+			n && n.length && r.dispatch(n, Ew(i, e.label ?? "compute"));
 		}
 		n?.();
 		let a = S();
-		T(i, a ?? void 0), x(d.finalPass, e, i, pW, a ?? void 0), C(a);
+		T(i, a ?? void 0), x(d.finalPass, e, i, AP, a ?? void 0), C(a);
 	}
 	function T(e, t) {
 		if (d) for (let n of d.rttPasses) {
@@ -101200,24 +101482,109 @@ function hW(e, t) {
 		}
 	};
 }
-async function gW(e) {
+async function NP(e) {
 	let t = (await Promise.allSettled(e)).find((e) => e.status === "rejected");
 	if (t) throw t.reason;
 }
-function _W() {
+function PP() {
 	return typeof navigator < "u" && navigator.gpu ? navigator.gpu.getPreferredCanvasFormat() : "bgra8unorm";
 }
-var vW = 8, yW = /* @__PURE__ */ new WeakMap(), bW = 0;
-function xW(e) {
-	let t = yW.get(e);
-	return t || (t = /* @__PURE__ */ new Map(), yW.set(e, t)), t;
+var FP = 600, IP = 4, LP = 140;
+function RP(e, t) {
+	let n = 0, r = !1;
+	for (let i = t; i < e.length; i++) {
+		for (let t of e[i]) t === "{" ? (n++, r = !0) : t === "}" && n--;
+		if (r && n <= 0) return i - t + 1;
+	}
+	return e.length - t;
 }
-function SW(e, t) {
-	let n = yW.get(e)?.get(t);
-	return !n || n.shareable === !1 ? null : (n.refs++, n.lastUsed = ++bW, n);
+function zP(e, t) {
+	let n = 1;
+	for (let r = 0; r < t; r++) e.charCodeAt(r) === 10 && n++;
+	return n;
 }
-function CW(e, t, n, r, i) {
-	let a = xW(e);
+function BP(e, t) {
+	let n = e.split("\n"), r = Xc(e).split("\n"), i = [];
+	for (let a of t) if ("fn" in a.locate) {
+		let e = RegExp(`^fn ${a.locate.fn}\\s*\\(`), t = RegExp(`^fn ${a.locate.fn}_\\d+\\s*\\(`), o = n.findIndex((t) => e.test(t)), s = o >= 0 ? o : n.findIndex((e) => t.test(e));
+		if (s < 0) continue;
+		i.push({
+			region: a,
+			start: s + 1,
+			lines: RP(r, s)
+		});
+	} else {
+		let t = e.indexOf(`{\n${a.locate.body}\n}`);
+		if (t < 0) continue;
+		i.push({
+			region: a,
+			start: zP(e, t) + 1,
+			lines: a.locate.body.split("\n").length
+		});
+	}
+	return i;
+}
+function VP(e, t) {
+	for (let { region: n, start: r, lines: i } of e) {
+		if (t < r || t >= r + i) continue;
+		let e = t - r + 1, a = n.insertedLines ?? 0, o = e <= a + 1 ? 1 : e - a, s = n.blockLine + o - 1;
+		return n.fileLine === void 0 ? n.label === n.block ? `${n.block}, line ${s}` : `${n.block}, line ${s} (${n.label})` : `line ${n.fileLine + s - 1} (${n.label})`;
+	}
+	return null;
+}
+function HP(e, t, n) {
+	let r = n.filter((e) => e.type === "error"), i = BP(t, e.regions), a = r.map((e) => ({
+		m: e,
+		where: e.lineNum > 0 ? VP(i, e.lineNum) : null
+	}));
+	if (!a.some((e) => e.where !== null)) return null;
+	let o = t.split("\n"), s = [...a.filter((e) => e.where !== null), ...a.filter((e) => e.where === null)].slice(0, IP).map(({ m: e, where: t }) => {
+		let n = t ?? "generated code", r = e.lineNum > 0 ? (o[e.lineNum - 1] ?? "").trim() : "", i = r.length > LP ? `${r.slice(0, LP)}…` : r;
+		return `  ${n}: ${e.message}${i ? `\n      ${i}` : ""}`;
+	}), c = r.length > IP ? `\n  (${r.length - IP} more)` : "";
+	return `[shaders] ${e.component}: the WGSL failed to compile:\n${s.join("\n")}${c}`;
+}
+function UP(e) {
+	for (let t of [{ names: "strict" }, void 0]) try {
+		return r6([e.fn], t);
+	} catch {}
+	return null;
+}
+async function WP(e, t, n = FP) {
+	let r = (await Promise.all(t.map(async (t) => {
+		let r = UP(t);
+		if (r === null) return null;
+		e.pushErrorScope("validation");
+		let i = e.createShaderModule({
+			code: r,
+			label: `${t.component}: compile check`
+		});
+		if (e.popErrorScope().catch(() => void 0), typeof i.getCompilationInfo != "function") return null;
+		let a, o = new Promise((e) => {
+			a = setTimeout(() => e(null), n);
+		});
+		try {
+			let e = await Promise.race([i.getCompilationInfo(), o]);
+			return e ? HP(t, r, e.messages) : null;
+		} catch {
+			return null;
+		} finally {
+			clearTimeout(a);
+		}
+	}))).filter((e) => e !== null);
+	return r.length ? r.join("\n") : null;
+}
+var GP = 8, KP = /* @__PURE__ */ new WeakMap(), qP = 0;
+function JP(e) {
+	let t = KP.get(e);
+	return t || (t = /* @__PURE__ */ new Map(), KP.set(e, t)), t;
+}
+function YP(e, t) {
+	let n = KP.get(e)?.get(t);
+	return !n || n.shareable === !1 ? null : (n.refs++, n.lastUsed = ++qP, n);
+}
+function XP(e, t, n, r, i) {
+	let a = JP(e);
 	if (a.has(t)) return null;
 	let o = {
 		key: t,
@@ -101225,18 +101592,18 @@ function CW(e, t, n, r, i) {
 		passes: r,
 		ready: Promise.resolve(!1),
 		refs: 1,
-		lastUsed: ++bW
+		lastUsed: ++qP
 	};
-	return o.ready = (i ?? Promise.resolve()).then(() => r.every((e) => !TW(e.pipeline)), () => !1).then((e) => (o.shareable = e, !e && a.get(t) === o && a.delete(t), e)), a.set(t, o), o;
+	return o.ready = (i ?? Promise.resolve()).then(() => r.every((e) => !QP(e.pipeline)), () => !1).then((e) => (o.shareable = e, !e && a.get(t) === o && a.delete(t), e)), a.set(t, o), o;
 }
-function wW(e, t) {
-	t.refs = Math.max(0, t.refs - 1), t.lastUsed = ++bW;
-	let n = yW.get(e);
+function ZP(e, t) {
+	t.refs = Math.max(0, t.refs - 1), t.lastUsed = ++qP;
+	let n = KP.get(e);
 	if (!n) return;
 	let r = [...n.values()].filter((e) => e.refs === 0).sort((e, t) => e.lastUsed - t.lastUsed);
-	for (let e = 0; e < r.length - vW; e++) n.delete(r[e].key);
+	for (let e = 0; e < r.length - GP; e++) n.delete(r[e].key);
 }
-function TW(e) {
+function QP(e) {
 	try {
 		let t = Object.getOwnPropertySymbols(e).find((e) => e.description?.endsWith(":$internal"));
 		if (!t) return !0;
@@ -101246,10 +101613,10 @@ function TW(e) {
 		return !0;
 	}
 }
-function EW(e) {
+function $P(e) {
 	return `${e}-srgb`;
 }
-function DW(e) {
+function eF(e) {
 	let t = /* @__PURE__ */ new Set();
 	function n(t, ...n) {
 		return e.createTexture.call(e, t).$usage(...n);
@@ -101303,7 +101670,7 @@ function DW(e) {
 				return e.unwrap(n);
 			},
 			createSrgbView() {
-				if (o) return e.unwrap(n).createView({ format: EW(a) });
+				if (o) return e.unwrap(n).createView({ format: $P(a) });
 			},
 			generateMipmaps() {
 				n.generateMipmaps?.();
@@ -101319,7 +101686,7 @@ function DW(e) {
 		return c(n({
 			size: [t, r],
 			format: o,
-			...i ? { viewFormats: [EW(o)] } : {},
+			...i ? { viewFormats: [$P(o)] } : {},
 			...a ? { mipLevelCount: a } : {}
 		}, "sampled", "render"), t, r, o, i);
 	}
@@ -101411,21 +101778,21 @@ function DW(e) {
 		}
 	};
 }
-function OW(e, t) {
+function tF(e, t) {
 	if (!e) return null;
 	if ("fixed" in e) return e.fixed || null;
 	let n = t[e.fromProp];
 	return typeof n == "string" && n ? n : null;
 }
-function kW(e, t, n) {
+function nF(e, t, n) {
 	if (!e || typeof e != "object") return null;
-	let r = (e, r, i) => e == null || typeof e == "object" && typeof e.value != "number" ? null : dk(e, r, t, n) * i, i = r(e.width, "x", t), a = r(e.height, "y", n);
+	let r = (e, r, i) => e == null || typeof e == "object" && typeof e.value != "number" ? null : b5(e, r, t, n) * i, i = r(e.width, "x", t), a = r(e.height, "y", n);
 	return i != null && a != null && i > 0 && a > 0 ? {
 		widthPx: i,
 		heightPx: a
 	} : null;
 }
-function AW(e, t, n) {
+function rF(e, t, n) {
 	let { decl: r, props: i, boundingBox: a } = e;
 	if (!(t > 0) || !(n > 0) || e.requiresChild) return null;
 	if (r?.computeBounds) {
@@ -101437,17 +101804,17 @@ function AW(e, t, n) {
 	}
 	let o = r?.propBindings;
 	if (o?.width && o?.height) {
-		let e = ZI(o.width, i[o.width.prop], t, n, KI(o, o.width.prop)), r = ZI(o.height, i[o.height.prop], t, n, KI(o, o.height.prop));
+		let e = dD(o.width, i[o.width.prop], t, n, oD(o, o.width.prop)), r = dD(o.height, i[o.height.prop], t, n, oD(o, o.height.prop));
 		return e > 0 && r > 0 ? {
 			widthPx: e,
 			heightPx: r
 		} : null;
 	}
-	let s = kW(a, t, n);
+	let s = nF(a, t, n);
 	if (s) return s;
-	let c = OW(e.naturalSizeKey, i);
+	let c = tF(e.naturalSizeKey, i);
 	if (c) {
-		let e = nj(c);
+		let e = d9(c);
 		if (e) return {
 			widthPx: e.width,
 			heightPx: e.height
@@ -101455,30 +101822,30 @@ function AW(e, t, n) {
 	}
 	return null;
 }
-function jW(e, t, n, r) {
+function iF(e, t, n, r) {
 	if (e == null) return 0;
 	if (typeof e == "number") return e;
-	let i = ek(e);
-	return i ? i.unit === "uv" ? i.value * (t === "y" ? r : n) : uk(i, t, {
+	let i = l5(e);
+	return i ? i.unit === "uv" ? i.value * (t === "y" ? r : n) : y5(i, t, {
 		canvasWidth: n,
 		canvasHeight: r
 	}) ?? 0 : 0;
 }
-function MW(e, t, n) {
+function aF(e, t, n) {
 	return !e || e.mode !== "column" && e.mode !== "row" ? null : {
 		mode: e.mode,
-		gapPx: Math.max(0, jW(e.gap, e.mode === "column" ? "y" : "x", t, n)),
+		gapPx: Math.max(0, iF(e.gap, e.mode === "column" ? "y" : "x", t, n)),
 		align: e.align ?? "center",
 		anchor: e.anchor ?? "center",
 		anchorOffsetX: e.anchorOffset?.x ?? 0,
 		anchorOffsetY: e.anchorOffset?.y ?? 0
 	};
 }
-var NW = (e) => ({
+var oF = (e) => ({
 	ox: e.includes("left") ? "start" : e.includes("right") ? "end" : "center",
 	oy: e.includes("top") ? "start" : e.includes("bottom") ? "end" : "center"
-}), PW = (e, t, n, r) => e === "start" ? r : e === "end" ? n - t - r : (n - t) / 2 + r;
-function FW(e, t) {
+}), sF = (e, t, n, r) => e === "start" ? r : e === "end" ? n - t - r : (n - t) / 2 + r;
+function cF(e, t) {
 	let n = 0, r = 0;
 	for (let i of t) {
 		let t = e.mode === "column" ? i.size.heightPx : i.size.widthPx, a = e.mode === "column" ? i.size.widthPx : i.size.heightPx;
@@ -101492,10 +101859,10 @@ function FW(e, t) {
 		heightPx: r
 	};
 }
-function IW(e, t, n, r) {
+function lF(e, t, n, r) {
 	let i = /* @__PURE__ */ new Map();
 	if (t.length === 0) return i;
-	let a = FW(e, t), { ox: o, oy: s } = NW(e.anchor), c = PW(o, a.widthPx, n, e.anchorOffsetX), l = PW(s, a.heightPx, r, e.anchorOffsetY), u = (t, n) => e.align === "start" ? 0 : e.align === "end" ? n - t : (n - t) / 2, d = 0;
+	let a = cF(e, t), { ox: o, oy: s } = oF(e.anchor), c = sF(o, a.widthPx, n, e.anchorOffsetX), l = sF(s, a.heightPx, r, e.anchorOffsetY), u = (t, n) => e.align === "start" ? 0 : e.align === "end" ? n - t : (n - t) / 2, d = 0;
 	for (let n of t) if (e.mode === "column") {
 		let t = c + u(n.size.widthPx, a.widthPx) + n.size.widthPx / 2, r = l + d + n.size.heightPx / 2;
 		i.set(n.id, {
@@ -101511,13 +101878,13 @@ function IW(e, t, n, r) {
 	}
 	return i;
 }
-function LW(e, t, n) {
-	let r = MW(e.layout, t, n);
+function uF(e, t, n) {
+	let r = aF(e.layout, t, n);
 	if (r) {
-		let i = RW(e, t, n);
-		return i.length === 0 ? null : FW(r, i);
+		let i = dF(e, t, n);
+		return i.length === 0 ? null : cF(r, i);
 	}
-	return AW({
+	return rF({
 		type: e.componentName,
 		decl: e.decl,
 		naturalSizeKey: e.naturalSizeKey,
@@ -101527,11 +101894,11 @@ function LW(e, t, n) {
 		availableWidthPx: t
 	}, t, n);
 }
-function RW(e, t, n) {
+function dF(e, t, n) {
 	let r = [];
 	for (let i of e.children) {
 		if (i.visible === !1 || i.absolute) continue;
-		let e = LW(i, t, n);
+		let e = uF(i, t, n);
 		e && r.push({
 			id: i.id,
 			size: e,
@@ -101540,7 +101907,7 @@ function RW(e, t, n) {
 	}
 	return r;
 }
-function zW(e, t, n) {
+function fF(e, t, n) {
 	if (!e.decl?.computeBounds) return {
 		x: 0,
 		y: 0
@@ -101551,10 +101918,10 @@ function zW(e, t, n) {
 		y: r.centerYPx - a * n
 	};
 }
-function BW(e, t, n, r, i, a, o, s) {
-	let c = MW(e.layout, i, a);
+function pF(e, t, n, r, i, a, o, s) {
+	let c = aF(e.layout, i, a);
 	if (c) {
-		VW(e, c, i, a, o, {
+		mF(e, c, i, a, o, {
 			centerXPx: n,
 			centerYPx: r
 		}, s);
@@ -101563,7 +101930,7 @@ function BW(e, t, n, r, i, a, o, s) {
 	let l = e.decl?.propBindings?.x?.prop ?? e.decl?.propBindings?.y?.prop;
 	if (l) {
 		if (!e.positionDriven) {
-			let t = zW(e, i, a);
+			let t = fF(e, i, a);
 			o.push({
 				kind: "position",
 				id: e.id,
@@ -101583,12 +101950,12 @@ function BW(e, t, n, r, i, a, o, s) {
 		heightPx: t.heightPx
 	});
 }
-function VW(e, t, n, r, i, a, o, s) {
-	let c = s ?? RW(e, n, r);
+function mF(e, t, n, r, i, a, o, s) {
+	let c = s ?? dF(e, n, r);
 	if (c.length === 0) return;
 	let l = t;
 	if (a) {
-		let e = FW(t, c);
+		let e = cF(t, c);
 		l = {
 			...t,
 			anchor: "top-left",
@@ -101597,26 +101964,26 @@ function VW(e, t, n, r, i, a, o, s) {
 		};
 	}
 	if (o) {
-		let t = FW(l, c), { ox: i, oy: a } = NW(l.anchor);
+		let t = cF(l, c), { ox: i, oy: a } = oF(l.anchor);
 		o.set(e.id, {
-			leftPx: PW(i, t.widthPx, n, l.anchorOffsetX),
-			topPx: PW(a, t.heightPx, r, l.anchorOffsetY),
+			leftPx: sF(i, t.widthPx, n, l.anchorOffsetX),
+			topPx: sF(a, t.heightPx, r, l.anchorOffsetY),
 			widthPx: t.widthPx,
 			heightPx: t.heightPx
 		});
 	}
-	let u = IW(l, c, n, r);
+	let u = lF(l, c, n, r);
 	for (let e of c) {
 		let t = u.get(e.id);
-		t && BW(e.view, e.size, t.centerXPx, t.centerYPx, n, r, i, o);
+		t && pF(e.view, e.size, t.centerXPx, t.centerYPx, n, r, i, o);
 	}
 }
-function HW(e, t, n, r) {
+function hF(e, t, n, r) {
 	let i = [], a = (e) => {
-		let o = MW(e.layout, t, n);
+		let o = aF(e.layout, t, n);
 		if (o) {
-			let s = RW(e, t, n);
-			VW(e, o, t, n, i, void 0, r, s);
+			let s = dF(e, t, n);
+			mF(e, o, t, n, i, void 0, r, s);
 			let c = new Set(s.map((e) => e.id));
 			for (let t of e.children) t.visible !== !1 && (c.has(t.id) || a(t));
 		} else for (let t of e.children) t.visible !== !1 && a(t);
@@ -101624,7 +101991,7 @@ function HW(e, t, n, r) {
 	for (let t of e) t.visible !== !1 && a(t);
 	return i;
 }
-var UW = class {
+var gF = class {
 	frameTimesMs = [];
 	frameTimesIndex = 0;
 	frameTimesCount = 0;
@@ -101636,7 +102003,7 @@ var UW = class {
 	memorySnapshotIndex = 0;
 	maxMemorySnapshots = 6;
 	memorySnapshotIntervalMs = 1e3;
-	lastMemorySnapshotTime = -Infinity;
+	lastMemorySnapshotTime = -1e400;
 	nodeCount = 0;
 	rttNodeCount = 0;
 	lastCpuTime = null;
@@ -101773,9 +102140,9 @@ var UW = class {
 		};
 	}
 	reset() {
-		this.frameTimesMs.length = 0, this.frameTimesIndex = 0, this.frameTimesCount = 0, this.frameIntervals.length = 0, this.frameIntervalsIndex = 0, this.frameIntervalsCount = 0, this.lastFrameTimestamp = 0, this.jankFrameCount = 0, this.totalFrameCount = 0, this.memorySnapshots.length = 0, this.memorySnapshotIndex = 0, this.lastMemorySnapshotTime = -Infinity, this.sortBuffer.length = 0, this.lastCpuTime = null, this.lastGpuTime = null;
+		this.frameTimesMs.length = 0, this.frameTimesIndex = 0, this.frameTimesCount = 0, this.frameIntervals.length = 0, this.frameIntervalsIndex = 0, this.frameIntervalsCount = 0, this.lastFrameTimestamp = 0, this.jankFrameCount = 0, this.totalFrameCount = 0, this.memorySnapshots.length = 0, this.memorySnapshotIndex = 0, this.lastMemorySnapshotTime = -1e400, this.sortBuffer.length = 0, this.lastCpuTime = null, this.lastGpuTime = null;
 	}
-}, WW = 32, GW = 5e3, KW = 5, qW = (() => {
+}, _F = 32, vF = 5e3, yF = 5, bF = (() => {
 	let e = 0, t = /* @__PURE__ */ new Set(), n = (e, n) => {
 		t.forEach((t) => {
 			try {
@@ -101791,7 +102158,7 @@ var UW = class {
 		};
 	} };
 })();
-function JW(e) {
+function xF(e) {
 	if (!e) return !1;
 	let t = e;
 	if (typeof e == "string") try {
@@ -101806,16 +102173,16 @@ function JW(e) {
 	}
 	return !1;
 }
-var YW = /* @__PURE__ */ new WeakMap(), XW = 1;
-function ZW(e) {
-	let t = YW.get(e);
-	return t === void 0 && (t = XW++, YW.set(e, t)), t;
+var SF = /* @__PURE__ */ new WeakMap(), CF = 1;
+function wF(e) {
+	let t = SF.get(e);
+	return t === void 0 && (t = CF++, SF.set(e, t)), t;
 }
-function QW() {
-	let e = null, t = null, n = null, r = null, i = null, a = null, o = !1, s = !1, c = !1, l = null, u = /* @__PURE__ */ new Map(), d = null, f = /* @__PURE__ */ new Map(), p = [], m = [], h = fW({
+function TF() {
+	let e = null, t = null, n = null, r = null, i = null, a = null, o = !1, s = !1, c = !1, l = null, u = /* @__PURE__ */ new Map(), d = null, f = /* @__PURE__ */ new Map(), p = [], m = [], h = kP({
 		maxSize: 4,
-		dispose: (e) => an(e)
-	}), g = /* @__PURE__ */ new Set(), _ = null, v = null, y = !0, b = 0, x = 0, S = 0, C = 0, w = 1, T = 8192, E = 0, ee = 0, D = !1, te = () => S || b || 1, O = () => C || x || 1, k = !0, ne = !1, re = !1, ie = !0, ae = 0, oe = 0, se = 0, ce = null, le = null, ue = !1, de = -10, fe = -10, pe = !1, me = !1, he = !1, ge = null, _e = !1, ve = !1, ye = !1, be = null, xe = !1, Se = null, Ce = null, we = null, Te = null, Ee = null, De = null, Oe = !1, ke = "p3-linear", Ae = "linear", je = !1, Me = null, Ne = null, Pe = !1, Fe = !1, Ie = null, Le = !1, Re = null, ze = null, Be = null, Ve = !1, He = null, Ue = null, We = 0, Ge = /* @__PURE__ */ new Map(), Ke = 0, qe = 0, Je = new UW(), Ye = null, Xe = !1, Ze, A = {
+		dispose: (e) => sn(e)
+	}), g = /* @__PURE__ */ new Set(), _ = null, v = null, y = !0, b = 0, x = 0, S = 0, C = 0, w = 1, T = 8192, E = 0, ee = 0, D = !1, te = () => S || b || 1, O = () => C || x || 1, k = !0, ne = !1, re = !1, ie = !0, ae = 0, oe = 0, se = 0, ce = null, le = null, ue = !1, de = -10, fe = -10, pe = !1, me = !1, he = !1, ge = null, _e = !1, ve = !1, ye = !1, be = null, xe = !1, Se = null, Ce = null, we = null, Te = null, Ee = null, De = null, Oe = !1, ke = "p3-linear", Ae = "linear", je = !1, Me = null, Ne = null, Pe = !1, Fe = !1, Ie = null, Le = !1, Re = null, ze = null, Be = null, Ve = !1, He = null, Ue = null, We = 0, Ge = /* @__PURE__ */ new Map(), Ke = 0, qe = 0, Je = new gF(), Ye = null, Xe = !1, Ze, A = {
 		deltaTime: 0,
 		pointer: {
 			x: -10,
@@ -101843,7 +102210,7 @@ function QW() {
 			if (ge) for (let t of e) ge.presses.delete(t);
 		}
 		return e;
-	}, $e = hN((e) => kn(e)), et = (e) => e.replace(/[^a-zA-Z0-9_]/g, "_"), tt = (e) => {
+	}, $e = TC((e) => jn(e)), et = (e) => e.replace(/[^a-zA-Z0-9_]/g, "_"), tt = (e) => {
 		let t = f.get(e);
 		if (!t) return [];
 		let n = [];
@@ -101862,45 +102229,45 @@ function QW() {
 		if (!n) return;
 		let r = {};
 		for (let [t, n] of Object.entries(e.uniforms)) r[t] = n._rawDimensional === void 0 ? n.value : n._rawDimensional;
-		return at(e, FN(r.shapeSdfUrl, r.shape)), QI(n, r, te(), O());
+		return at(e, GC(r.shapeSdfUrl, r.shape)), fD(n, r, te(), O());
 	}, it = /* @__PURE__ */ new WeakMap(), at = (e, t) => {
-		if (typeof t != "string" || !t || aN(t)) return;
+		if (typeof t != "string" || !t || hC(t)) return;
 		let n = it.get(e) ?? /* @__PURE__ */ new Set();
-		it.set(e, n), n.has(t) || (n.add(t), tN(t, () => {
-			n.delete(t), u.get(e.id) === e && (ot(e), yt() && vt(), ln());
+		it.set(e, n), n.has(t) || (n.add(t), dC(t, () => {
+			n.delete(t), u.get(e.id) === e && (ot(e), yt() && vt(), dn());
 		}));
 	}, ot = (e) => {
-		let t = e.boundingBoxDeclaration, n = e.extraDimProps, r = qI(t, n);
-		if (!r) return;
-		let i = e.uniforms.origin?.value ?? "center", a = rt(e, i), o = [...r.positionProps, ...r.sizeProps.keys()];
-		for (let t of o) {
-			let n = e.uniforms[t];
-			if (!n || n._rawDimensional === void 0) continue;
-			let r = st(e, t, n._rawDimensional, i, a);
-			n.value = r, Nt(e, t, r);
+		let t = sD(e.boundingBoxDeclaration, e.extraDimProps);
+		if (!t) return;
+		let n = e.uniforms.origin?.value ?? "center", r = rt(e, n), i = [...t.positionProps, ...t.sizeProps.keys()];
+		for (let t of i) {
+			let i = e.uniforms[t];
+			if (!i || i._rawDimensional === void 0) continue;
+			let a = st(e, t, i._rawDimensional, n, r);
+			i.value = a, Pt(e, t, a);
 		}
 	}, st = (e, t, n, r, i) => {
-		let a = tL(e.boundingBoxDeclaration, t, n, r, te(), O(), e.extraDimProps, i);
+		let a = hD(e.boundingBoxDeclaration, t, n, r, te(), O(), e.extraDimProps, i);
 		return a === void 0 ? e.definition.props?.[t]?.default : a;
 	}, ct = () => {
-		sk();
+		g5();
 		let e = !1;
 		for (let t of u.values()) {
-			if (pt(t) && pk(t.metadata.boundingBox)) {
+			if (pt(t) && S5(t.metadata.boundingBox)) {
 				let n = ft(t);
-				if (n) for (let [e, r] of Object.entries(n)) Pt(t, `_bbox_${e}`, r);
+				if (n) for (let [e, r] of Object.entries(n)) Ft(t, `_bbox_${e}`, r);
 				e = !0;
 			}
-			let n = qI(t.boundingBoxDeclaration, t.extraDimProps);
-			n && [...n.positionProps, ...n.sizeProps.keys()].some((e) => tk(t.uniforms[e]?._rawDimensional)) && (ot(t), e = !0);
+			let n = sD(t.boundingBoxDeclaration, t.extraDimProps);
+			n && [...n.positionProps, ...n.sizeProps.keys()].some((e) => u5(t.uniforms[e]?._rawDimensional)) && (ot(t), e = !0);
 		}
-		e && (yt() && vt(), ln());
+		e && (yt() && vt(), dn());
 	}, lt = (e, t, n) => {
 		if (typeof n == "number") return n;
 		let r = e.uniforms.origin?.value ?? "center", i = st(e, t, n, r, void 0);
 		return typeof i == "number" ? i : n?.value ?? 0;
 	}, ut = () => {
-		let { width: e, height: t } = $t();
+		let { width: e, height: t } = en();
 		return e / Math.max(1, t);
 	}, dt = (e) => {
 		let t = e.metadata.transform;
@@ -101916,7 +102283,7 @@ function QW() {
 	}, ft = (e) => {
 		let t = e.metadata.boundingBox;
 		if (!t) return null;
-		let n = _k(t, te(), O());
+		let n = E5(t, te(), O());
 		return {
 			centerX: n.centerX,
 			centerY: n.centerY,
@@ -101926,12 +102293,12 @@ function QW() {
 			rotation: n.rotation,
 			aspectRatio: ut()
 		};
-	}, pt = (e) => !!e.metadata.boundingBox && !!e.boundingBoxDeclaration && !mk(e.metadata.boundingBox), mt = (e) => {
+	}, pt = (e) => !!e.metadata.boundingBox && !!e.boundingBoxDeclaration && !C5(e.metadata.boundingBox), mt = (e) => {
 		let t = e.boundingBoxDeclaration;
 		if (!t || !e.uniforms || !t.computeBounds && !t.propBindings) return null;
 		let n = {};
 		for (let [t, r] of Object.entries(e.uniforms)) n[t] = r._rawDimensional === void 0 ? r.value : r._rawDimensional;
-		let r = QI(t, n, te(), O());
+		let r = fD(t, n, te(), O());
 		if (r.hwx <= 0 && r.hhy <= 0) return null;
 		let i = .5, a = .5, o = t.propBindings?.x?.prop ?? t.propBindings?.y?.prop, s = o ? e.uniforms[o]?.value : void 0;
 		if (s && typeof s.x == "number" && typeof s.y == "number" && (i = s.x, a = s.y), o) {
@@ -101961,10 +102328,10 @@ function QW() {
 		for (let e of u.values()) {
 			if (!e.definition.wantsBoundsParams) continue;
 			let t = ht(e);
-			t && (Pt(e, "_childBounds_centerX", t.centerX), Pt(e, "_childBounds_centerY", t.centerY), Pt(e, "_childBounds_halfWidth", t.halfWidth), Pt(e, "_childBounds_halfHeight", t.halfHeight));
+			t && (Ft(e, "_childBounds_centerX", t.centerX), Ft(e, "_childBounds_centerY", t.centerY), Ft(e, "_childBounds_halfWidth", t.halfWidth), Ft(e, "_childBounds_halfHeight", t.halfHeight));
 		}
 	}, _t = !1, vt = () => {
-		_t = !0, ln();
+		_t = !0, dn();
 	}, yt = () => {
 		for (let e of u.values()) {
 			let t = e.metadata.flow?.mode;
@@ -101999,7 +102366,7 @@ function QW() {
 		_t = !1;
 		let n = [];
 		for (let e of u.values()) e.parentId === null && n.push(bt(e));
-		let r = HW(n, e, t);
+		let r = hF(n, e, t);
 		for (let e of r) {
 			let t = u.get(e.id);
 			if (t) {
@@ -102011,7 +102378,7 @@ function QW() {
 						x: e.value.x,
 						y: e.value.y
 					} : e.value;
-					n.value = i, Nt(t, e.prop, i);
+					n.value = i, Pt(t, e.prop, i);
 				} else {
 					let n = pt(t);
 					if (t.metadata.boundingBox = {
@@ -102035,10 +102402,10 @@ function QW() {
 						rotation: t.metadata.boundingBox?.rotation ?? 0,
 						...t.metadata.boundingBox?.cornerRadius ? { cornerRadius: t.metadata.boundingBox.cornerRadius } : {},
 						...t.metadata.boundingBox?.lockAspect === void 0 ? {} : { lockAspect: t.metadata.boundingBox.lockAspect }
-					}, !n && pt(t)) cn();
+					}, !n && pt(t)) un();
 					else {
 						let e = ft(t);
-						if (e) for (let [n, r] of Object.entries(e)) Pt(t, `_bbox_${n}`, r);
+						if (e) for (let [n, r] of Object.entries(e)) Ft(t, `_bbox_${n}`, r);
 					}
 				}
 			}
@@ -102048,12 +102415,12 @@ function QW() {
 	}, Ct = null, wt = () => {
 		yt() && vt();
 	}, Tt = () => {
-		Ct ||= rj(() => {
+		Ct ||= f9(() => {
 			yt() && vt();
 		}), typeof document < "u" && document.fonts?.addEventListener && document.fonts.addEventListener("loadingdone", wt);
 	};
 	Tt();
-	let Et = (e) => hk(e.metadata.transform), Dt = (e, t, n) => {
+	let Et = (e) => w5(e.metadata.transform), Dt = (e, t, n) => {
 		let r = e.mapValues[t] ?? {
 			inputMin: 0,
 			inputMax: 1,
@@ -102073,6 +102440,9 @@ function QW() {
 		}
 		return e.mapValues[t] = r, r;
 	}, Ot = (e, t, n) => {
+		let r = nD(e.uniforms[t]?.transform);
+		return r ? r.offset + r.scale * n : n;
+	}, kt = (e, t, n) => {
 		let r = e.mouseDriverState[t];
 		if (r) return r;
 		if (n.type === "mouse-position") {
@@ -102092,13 +102462,13 @@ function QW() {
 			pointerSnapped: me
 		};
 		return e.mouseDriverState[t] = r, r;
-	}, kt = (e) => {
-		let t = e.metadata.maps;
-		if (t) for (let [n, r] of Object.entries(t)) n in e.uniforms && (r.type === "map" ? Dt(e, n, r) : r.type === "mouse-position" ? Ot(e, n, r) : r.type === "mouse" ? (Ot(e, n, r), Dt(e, n, r)) : r.type === "auto-animate" && (e.autoAnimateState[n] || (e.autoAnimateState[n] = {}), Dt(e, n, r)));
 	}, At = (e) => {
+		let t = e.metadata.maps;
+		if (t) for (let [n, r] of Object.entries(t)) n in e.uniforms && (r.type === "map" ? Dt(e, n, r) : r.type === "mouse-position" ? kt(e, n, r) : r.type === "mouse" ? (kt(e, n, r), Dt(e, n, r)) : r.type === "auto-animate" && (e.autoAnimateState[n] || (e.autoAnimateState[n] = {}), Dt(e, n, r)));
+	}, jt = (e) => {
 		let t = e.definition.animatedTime;
 		return (t ? e.uniforms[t.speed] : void 0) ?? e;
-	}, jt = (e, t) => e.uniforms[t] ?? e, Mt = (e) => {
+	}, Mt = (e, t) => e.uniforms[t] ?? e, Nt = (e) => {
 		let t = [];
 		for (let [n, r] of Object.entries(e.uniforms)) t.push({
 			name: n,
@@ -102114,11 +102484,11 @@ function QW() {
 		}), e.definition.animatedTime && t.push({
 			name: "_animTime",
 			schema: P,
-			initial: uW(At(e)).value
+			initial: DP(jt(e)).value
 		}), e.definition.extraAnimatedTimes) for (let [n, r] of Object.entries(e.definition.extraAnimatedTimes)) t.push({
 			name: `_animTime_${n}`,
 			schema: P,
-			initial: uW(jt(e, r)).value
+			initial: DP(Mt(e, r)).value
 		});
 		let n = e.definition.extraFields;
 		if (n) for (let [e, r] of Object.entries(n)) t.push({
@@ -102157,7 +102527,7 @@ function QW() {
 		}
 		let r = e.metadata.maps;
 		if (r) {
-			kt(e);
+			At(e);
 			for (let [n, i] of Object.entries(r)) if (n in e.uniforms) {
 				if (i.type === "map") {
 					let r = e.mapValues[n];
@@ -102172,18 +102542,18 @@ function QW() {
 					}), t.push({
 						name: `_map_${n}_outputMin`,
 						schema: P,
-						initial: r.outputMin
+						initial: Ot(e, n, r.outputMin)
 					}), t.push({
 						name: `_map_${n}_outputMax`,
 						schema: P,
-						initial: r.outputMax
+						initial: Ot(e, n, r.outputMax)
 					}), t.push({
 						name: `_map_${n}_curve`,
 						schema: P,
 						initial: r.curve
 					});
 				} else if (i.type === "mouse-position") {
-					let r = e.mouseDriverState[n], i = Ht(e, n);
+					let r = e.mouseDriverState[n], i = Ut(e, n);
 					t.push({
 						name: `_smoothed_${n}`,
 						schema: F,
@@ -102194,49 +102564,49 @@ function QW() {
 					t.push({
 						name: `_smoothed_${n}`,
 						schema: P,
-						initial: Vt(e, n) ?? r.outputMin
+						initial: Ot(e, n, Ht(e, n) ?? r.outputMin)
 					});
 				}
 			}
 		}
 		return t;
-	}, Nt = (e, t, n) => {
-		let r = e._liveHandles?.[t];
-		r && (Me?.(ke), NT(r, n));
 	}, Pt = (e, t, n) => {
 		let r = e._liveHandles?.[t];
-		r instanceof OT && (r.value = n);
+		r && (Me?.(ke), H6(r, n));
 	}, Ft = (e, t, n) => {
 		let r = e._liveHandles?.[t];
-		r instanceof OT ? r.value = n : r instanceof kT && Array.isArray(n) && (r.array = n);
-	}, It = (e) => {
-		for (let t of Object.values(e.uniforms)) if (t.transform === My) {
+		r instanceof L6 && (r.value = n);
+	}, It = (e, t, n) => {
+		let r = e._liveHandles?.[t];
+		r instanceof L6 ? r.value = n : r instanceof R6 && Array.isArray(n) && (r.array = n);
+	}, Lt = (e) => {
+		for (let t of Object.values(e.uniforms)) if (t.transform === M0) {
 			let e = t.value;
-			if (typeof e == "string") return My(e);
+			if (typeof e == "string") return M0(e);
 			if (typeof e == "number") return e;
 		}
 		return 0;
-	}, Lt = (e) => {
+	}, Rt = (e) => {
 		if (!e.uniforms.convertedColorsArray) return;
 		let t = null;
-		for (let n of Object.values(e.uniforms)) if (n.transform === xI) {
+		for (let n of Object.values(e.uniforms)) if (n.transform === jE) {
 			t = n.value ?? null;
 			break;
 		}
-		let n = PA(t, zI), r = FA(n.colors, n.stopCount, It(e)), i = (t, n) => {
+		let n = U7(t, YE), r = W7(n.colors, n.stopCount, Lt(e)), i = (t, n) => {
 			let r = e.uniforms[t];
-			r && (r.value = n), Nt(e, t, n);
+			r && (r.value = n), Pt(e, t, n);
 		};
 		i("colorsArray", n.colors), i("positionsArray", n.positions), i("convertedColorsArray", r), i("stopCount", n.stopCount);
-	}, Rt = (e, t) => {
+	}, zt = (e, t) => {
 		let n = e.uniforms[t], r = n?._listSpec;
 		if (!n || !r) return;
-		let i = n._rawList, a = /* @__PURE__ */ new Set(), o = kI(i, r, {
-			color: zI,
+		let i = n._rawList, a = /* @__PURE__ */ new Set(), o = zE(i, r, {
+			color: YE,
 			drivenPosition: (n, r, i) => {
-				let o = DI(t, n, r);
+				let o = LE(t, n, r);
 				a.add(o);
-				let s = Ot(e, o, i);
+				let s = kt(e, o, i);
 				return s.liveX !== void 0 && s.liveY !== void 0 ? {
 					x: s.liveX,
 					y: 1 - s.liveY
@@ -102244,58 +102614,58 @@ function QW() {
 			}
 		});
 		for (let n of Object.keys(e.mouseDriverState)) {
-			let r = OI(n);
+			let r = RE(n);
 			r && r.prop === t && !a.has(n) && delete e.mouseDriverState[n];
 		}
-		n.value = o, Nt(e, t, o);
-		let s = MI(o, r), c = (t, n) => {
+		n.value = o, Pt(e, t, o);
+		let s = HE(o, r), c = (t, n) => {
 			let r = e.uniforms[t];
-			r && (r.value = n), Nt(e, t, n);
+			r && (r.value = n), Pt(e, t, n);
 		};
-		for (let [e, n] of Object.entries(s.fields)) c(wI(t, e), n);
-		c(TI(t), s.count);
-	}, zt = (e, t) => {
+		for (let [e, n] of Object.entries(s.fields)) c(PE(t, e), n);
+		c(FE(t), s.count);
+	}, Bt = (e, t) => {
 		let n = e.metadata.maps?.[t];
 		if (n) return n;
-		let r = OI(t);
+		let r = RE(t);
 		if (!r) return;
 		let i = e.uniforms[r.prop]?._rawList, a = (Array.isArray(i) ? i[r.index] : void 0)?.[r.field];
-		return EI(a) ? a : void 0;
-	}, Bt = (e) => Object.values(e.uniforms).some((e) => e._listSpec && NI(e._rawList, e._listSpec)), Vt = (e, t) => {
+		return IE(a) ? a : void 0;
+	}, Vt = (e) => Object.values(e.uniforms).some((e) => e._listSpec && UE(e._rawList, e._listSpec)), Ht = (e, t) => {
 		let n = e.metadata.maps?.[t];
 		if (n?.type === "mouse") return e.mouseDriverState[t]?.liveScalar;
 		if (n?.type === "auto-animate") return e.autoAnimateState[t]?.liveScalar;
-	}, Ht = (e, t) => {
+	}, Ut = (e, t) => {
 		let n = e.mouseDriverState[t];
 		return n?.liveX === void 0 || n.liveY === void 0 ? void 0 : [n.liveX, 1 - n.liveY];
-	}, Ut = (e) => {
-		if (Pt(e, "_opacity", e.metadata.opacity ?? 1), e.definition.animatedTime && Pt(e, "_animTime", uW(At(e)).value), e.definition.extraAnimatedTimes) for (let [t, n] of Object.entries(e.definition.extraAnimatedTimes)) Pt(e, `_animTime_${t}`, uW(jt(e, n)).value);
-		if (Et(e)) for (let [t, n] of Object.entries(dt(e))) Pt(e, `_xform_${t}`, n);
+	}, Wt = (e) => {
+		if (Ft(e, "_opacity", e.metadata.opacity ?? 1), e.definition.animatedTime && Ft(e, "_animTime", DP(jt(e)).value), e.definition.extraAnimatedTimes) for (let [t, n] of Object.entries(e.definition.extraAnimatedTimes)) Ft(e, `_animTime_${t}`, DP(Mt(e, n)).value);
+		if (Et(e)) for (let [t, n] of Object.entries(dt(e))) Ft(e, `_xform_${t}`, n);
 		if (pt(e)) {
 			let t = ft(e);
-			if (t) for (let [n, r] of Object.entries(t)) Pt(e, `_bbox_${n}`, r);
+			if (t) for (let [n, r] of Object.entries(t)) Ft(e, `_bbox_${n}`, r);
 		}
 		let t = e.metadata.maps;
 		if (t) {
 			for (let [n, r] of Object.entries(t)) if (r.type === "map" && e.mapValues[n]) {
 				let t = e.mapValues[n];
-				Pt(e, `_map_${n}_inputMin`, t.inputMin), Pt(e, `_map_${n}_inputMax`, t.inputMax), Pt(e, `_map_${n}_outputMin`, t.outputMin), Pt(e, `_map_${n}_outputMax`, t.outputMax), Pt(e, `_map_${n}_curve`, t.curve);
+				Ft(e, `_map_${n}_inputMin`, t.inputMin), Ft(e, `_map_${n}_inputMax`, t.inputMax), Ft(e, `_map_${n}_outputMin`, Ot(e, n, t.outputMin)), Ft(e, `_map_${n}_outputMax`, Ot(e, n, t.outputMax)), Ft(e, `_map_${n}_curve`, t.curve);
 			} else if (r.type === "mouse-position") {
-				let t = Ht(e, n), r = e._liveHandles?.[`_smoothed_${n}`];
-				t && r instanceof OT && r.setComponents(t[0], t[1]);
+				let t = Ut(e, n), r = e._liveHandles?.[`_smoothed_${n}`];
+				t && r instanceof L6 && r.setComponents(t[0], t[1]);
 			} else if (r.type === "mouse" || r.type === "auto-animate") {
-				let t = Vt(e, n);
-				t !== void 0 && Pt(e, `_smoothed_${n}`, t);
+				let t = Ht(e, n);
+				t !== void 0 && Ft(e, `_smoothed_${n}`, Ot(e, n, t));
 			}
 		}
-	}, Wt = (e, t) => {
+	}, Gt = (e, t) => {
 		let n = {};
 		for (let r of Object.keys(e.uniforms)) {
 			let e = t[r];
 			e && (n[r] = e);
 		}
 		return n;
-	}, Gt = (e) => {
+	}, Kt = (e) => {
 		let t = {};
 		for (let [n, r] of Object.entries(e.uniforms)) t[n] = {
 			accessorPath: "",
@@ -102303,7 +102673,7 @@ function QW() {
 			value: r.value
 		};
 		return t;
-	}, Kt = (e, t) => ({
+	}, qt = (e, t) => ({
 		id: e.id,
 		customId: e.metadata.id,
 		componentName: e.componentName,
@@ -102312,10 +102682,10 @@ function QW() {
 		metadata: e.metadata,
 		handles: t,
 		domElement: e.domElement
-	}), qt = (e, t) => {
+	}), Jt = (e, t) => {
 		let n = /* @__PURE__ */ new Map(), r = (n) => {
-			let r = e && t ? Wt(n, t.get(n.id) ?? {}) : Gt(n);
-			return Kt(n, r);
+			let r = e && t ? Gt(n, t.get(n.id) ?? {}) : Kt(n);
+			return qt(n, r);
 		}, i = (e) => {
 			let t = n.get(e);
 			if (t) return t;
@@ -102332,22 +102702,22 @@ function QW() {
 			store: {
 				gpuAccessor: (t, n) => e ? e.gpuAccessor(t, n) : "",
 				layout: e?.layout,
-				keyOf: (t) => e ? e.keyOf(t) : _T(t)
+				keyOf: (t) => e ? e.keyOf(t) : E6(t)
 			}
 		};
-	}, Jt = () => ({
+	}, Yt = () => ({
 		toneMapping: Ae,
 		flipY: !1,
 		premultiplyAlpha: !0,
 		canvas: a ?? void 0,
-		dimensions: $t(),
+		dimensions: en(),
 		gpu: t ? {
 			device: t.device,
 			root: t
 		} : void 0,
 		writeExtraField: (e, t, n) => {
 			let r = u.get(e);
-			r && Ft(r, t, n);
+			r && It(r, t, n);
 		},
 		createMediaTexture: (e) => {
 			if (!r) throw Error("[gpu] createMediaTexture before init");
@@ -102364,8 +102734,8 @@ function QW() {
 			return {
 				inputMin: i.inputMin,
 				inputMax: i.inputMax,
-				outputMin: i.outputMin,
-				outputMax: i.outputMax,
+				outputMin: Ot(n, t, i.outputMin),
+				outputMax: Ot(n, t, i.outputMax),
 				curve: i.curve
 			};
 		},
@@ -102374,7 +102744,7 @@ function QW() {
 			if (!n) return;
 			if (t === "_animTime" || t.startsWith("_animTime_")) {
 				let e = n._liveHandles?.[t];
-				return e instanceof OT ? e.value : void 0;
+				return e instanceof L6 ? e.value : void 0;
 			}
 			let r = n.metadata.maps?.[t];
 			if (r) {
@@ -102387,23 +102757,23 @@ function QW() {
 				}
 				if (r.type === "mouse" || r.type === "auto-animate") {
 					let e = n._liveHandles?.[`_smoothed_${t}`];
-					return e instanceof OT ? e.value : void 0;
+					return e instanceof L6 ? e.value : void 0;
 				}
 			}
 		}
-	}), Yt = (e, t) => {
+	}), Xt = (e, t) => {
 		let n = [], r = t ? t.flatMap((e) => {
 			let t = u.get(e);
 			return t ? [[e, t]] : [];
 		}) : u;
 		for (let [t, i] of r) {
 			let r = e ? e(t) : t, a = i.metadata;
-			n.push(`aopac:${r}:${(a.opacity ?? 1) < 1}`), i.domElement && n.push(`dom:${r}:${ZW(i.domElement)}`);
+			n.push(`aopac:${r}:${(a.opacity ?? 1) < 1}`), i.domElement && n.push(`dom:${r}:${wF(i.domElement)}`);
 			let o = i.uniforms.stopCount?.value;
 			typeof o == "number" && n.push(`stops:${r}:${o > 1 ? o : 0}`);
-			let s = i.uniforms.shape ? NN(i.uniforms.shape.value) : "";
+			let s = i.uniforms.shape ? UC(i.uniforms.shape.value) : "";
 			s && n.push(`svg:${r}:${s}`);
-			let c = i.uniforms.shape ? bN(i.uniforms.shape.value) : "";
+			let c = i.uniforms.shape ? AC(i.uniforms.shape.value) : "";
 			c && n.push(`mesh:${r}:${c}`);
 			for (let [e, t] of Object.entries(i.uniforms)) {
 				if (!t.compileTimeWhen) continue;
@@ -102422,37 +102792,37 @@ function QW() {
 			}
 		}
 		return n;
-	}, Xt = () => d ? dW([...tA(qt(null, null), Jt()), ...Yt()]) : null, Zt = () => {
-		let e = Zk(qt(null, null)), t = new Set(e);
+	}, Zt = () => d ? OP([...u7(Jt(null, null), Yt()), ...Xt()]) : null, Qt = () => {
+		let e = o7(Jt(null, null)), t = new Set(e);
 		for (let n of u.keys()) t.has(n) || e.push(n);
 		return e;
-	}, Qt = (e, t) => {
+	}, $t = (e, t) => {
 		let n = new Map(e.map((e, t) => [e, t])), r = (e) => {
 			let t = n.get(e);
 			return t === void 0 ? `?${e}` : String(t);
 		};
 		return [
 			"share",
-			...tA(qt(null, null), Jt(), r),
-			...Yt(r, e),
+			...u7(Jt(null, null), Yt(), r),
+			...Xt(r, e),
 			`layout:${t}`
 		].join("");
-	}, $t = () => ({
+	}, en = () => ({
 		width: Math.max(1, Math.round(b * w)),
 		height: Math.max(1, Math.round(x * w))
-	}), en = (e) => {
+	}), tn = (e) => {
 		let t = {};
 		for (let n of e.textures) n.kind !== "rtt" && n.resource && (t[n.key] = n.resource);
 		return t;
-	}, tn = (e) => {
+	}, nn = (e) => {
 		if (!t || !r || !i) throw Error("[gpu] buildComposition before init");
-		let n = MT(t, { systemSchema: bI }), a = /* @__PURE__ */ new Map(), o = Zt();
+		let n = V6(t, { systemSchema: AE }), a = /* @__PURE__ */ new Map(), o = Qt();
 		o.forEach((e, t) => {
-			a.set(e, n.defineNode(e, Mt(u.get(e)), `n_${t}`));
+			a.set(e, n.defineNode(e, Nt(u.get(e)), `n_${t}`));
 		}), n.defineSystem(), n.finalize();
-		let s = Qt(o, gT(n.schema)), c = qt(n, a), l, d = [];
+		let s = $t(o, T6(n.schema)), c = Jt(n, a), l, d = [];
 		try {
-			let e = DA(() => Uk(c, Jt()));
+			let e = I7(() => Q5(c, Yt()));
 			l = e.result, d = e.pipelines;
 		} catch (e) {
 			try {
@@ -102460,7 +102830,7 @@ function QW() {
 			} catch {}
 			throw e;
 		}
-		let f = hW(t, {
+		let f = MP(t, {
 			textureManager: r,
 			dispatcher: i
 		}), p = {
@@ -102475,23 +102845,23 @@ function QW() {
 		}, m = l.usesCustomWgsl ? t.device : void 0;
 		m && m.pushErrorScope("validation");
 		try {
-			let e = SW(t, s);
-			e && !on(e, l) && (wW(t, e), e = null), e && (p.shared = e);
-			let r = e && n.buffer ? t.createBindGroup(e.uniformLayout, { [fT]: n.buffer }) : n.bindGroup, i = DA(() => f.setComposition(l, r, $t(), en(l), e?.passes));
+			let e = YP(t, s);
+			e && !cn(e, l) && (ZP(t, e), e = null), e && (p.shared = e);
+			let r = e && n.buffer ? t.createBindGroup(e.uniformLayout, { [x6]: n.buffer }) : n.bindGroup, i = I7(() => f.setComposition(l, r, en(), tn(l), e?.passes));
 			if (d = d.concat(i.pipelines), !e && n.layout) {
-				let e = CW(t, s, n.layout, f.sharedPasses(), f.compile());
+				let e = XP(t, s, n.layout, f.sharedPasses(), f.compile());
 				e && (p.shared = e, p.sharedOwner = !0);
 			}
-			nn(p, d);
+			j(p, d);
 		} catch (e) {
-			throw an(p), e;
+			throw sn(p), e;
 		} finally {
 			m && m.popErrorScope().then((e) => {
-				e && !p.broken && rn(p, e.message);
+				e && !p.broken && an(p, e.message);
 			}).catch(() => {});
 		}
 		return g.add(p), We = 0, p;
-	}, nn = (e, t) => {
+	}, j = (e, t) => {
 		let n = [], r = e.passManager.compile();
 		r && n.push(r);
 		for (let e of t) n.push(e.initAsync());
@@ -102505,33 +102875,39 @@ function QW() {
 		let a = () => {
 			if (e.unshared) {
 				if (e.compiling = void 0, !g.has(e)) return;
-				h.release(e.hash), ln();
-			} else e.compiled = !0, e.compiling = void 0, e.fresh = !1, g.has(e) && ln();
+				h.release(e.hash), dn();
+			} else e.compiled = !0, e.compiling = void 0, e.fresh = !1, g.has(e) && dn();
 		};
-		e.compiling = gW(n).then(a, (t) => {
-			Le ? e.compiling = void 0 : (e.ir.usesCustomWgsl && !e.broken && rn(e, t instanceof Error ? t.message : String(t)), a());
+		e.compiling = NP(n).then(a, (t) => {
+			Le ? e.compiling = void 0 : (e.ir.usesCustomWgsl && !e.broken && an(e, t instanceof Error ? t.message : String(t)), a());
 		});
-	}, j = async () => {
+	}, rn = async () => {
 		for (let e = 0; e < 4; e++) {
-			if (ze || !t || ((y || v === null) && (v = Xt(), y = !1), v === null || Ge.has(v))) return;
+			if (ze || !t || ((y || v === null) && (v = Zt(), y = !1), v === null || Ge.has(v))) return;
 			let e;
 			try {
-				e = h.getOrBuild(v, () => tn(v));
+				e = h.getOrBuild(v, () => nn(v));
 			} catch {
 				return;
 			}
 			if (e.compiled || !e.compiling) return;
 			await e.compiling.catch(() => {});
 		}
-	}, rn = (e, t) => {
-		e.broken = t, Dd("[gpu] a shader in this composition failed GPU validation — it will not draw until it changes. If you are writing a wgsl`…` body, the message below points at the line:\n" + t);
-		let n = y ? Xt() : v;
+	}, an = (e, n) => {
+		e.broken = n;
+		let r = t?.device;
+		!r || e.ir.customWgslSources.length === 0 ? on(e, n) : WP(r, e.ir.customWgslSources).catch(() => null).then((t) => {
+			t && (e.broken = t), on(e, t ?? n);
+		});
+	}, on = (e, t) => {
+		Dd("[gpu] a shader in this composition failed GPU validation — it will not draw until it changes. If you are writing a wgsl`…` body, the message below points at the line:\n" + t);
+		let n = y ? Zt() : v;
 		if (Re && g.has(e) && e.hash === n) try {
 			Re([...e.ir.customWgslNodeIds], t);
 		} catch (e) {
 			kd("[gpu] onCompositionBroken callback threw:", e);
 		}
-	}, an = (e) => {
+	}, sn = (e) => {
 		try {
 			for (let t of e.ir.onCleanup) t();
 		} catch (e) {
@@ -102547,11 +102923,11 @@ function QW() {
 		} catch (e) {
 			kd("[gpu] store destroy error:", e);
 		}
-		e.shared && t && wW(t, e.shared), e.shared = void 0, g.delete(e), _ === e && (_ = null);
-	}, on = (e, t) => {
+		e.shared && t && ZP(t, e.shared), e.shared = void 0, g.delete(e), _ === e && (_ = null);
+	}, cn = (e, t) => {
 		let n = [...t.rttPasses.map((e) => e.fragment), t.finalPass];
 		return n.length === e.passes.length && n.every((t, n) => t.reads.join("|") === e.passes[n].reads.join("|") && t.externalReads.join("|") === e.passes[n].externalReads.join("|"));
-	}, sn = (e) => {
+	}, ln = (e) => {
 		let t = !1;
 		for (let [n, r] of e.handlesById) {
 			let e = u.get(n);
@@ -102560,20 +102936,20 @@ function QW() {
 		if (e !== _ || t) {
 			if (!e.fresh) {
 				for (let e of u.values()) {
-					for (let [t, n] of Object.entries(e.uniforms)) Nt(e, t, n.value);
-					kt(e), Ut(e);
+					for (let [t, n] of Object.entries(e.uniforms)) Pt(e, t, n.value);
+					At(e), Wt(e);
 				}
 				e.store.writeAll();
 			}
 			e.fresh = !1, _ = e, !Pe && e.ir.composedNodeIds.size > 0 && (Fe = !0);
 		}
-	}, cn = () => {
-		y = !0, yt() && (_t = !0), ln();
-	}, ln = () => {
+	}, un = () => {
+		y = !0, yt() && (_t = !0), dn();
+	}, dn = () => {
 		ze || ue || $e.running || le === null && typeof requestAnimationFrame == "function" && (le = requestAnimationFrame((e) => {
-			le = null, kn(e);
+			le = null, jn(e);
 		}));
-	}, un = (e, t, n, r, i = {}, a, o) => {
+	}, fn = (e, t, n, r, i = {}, a, o) => {
 		if (ze) return;
 		if (t === null) {
 			let t = p.findIndex((t) => t.id === e);
@@ -102581,7 +102957,7 @@ function QW() {
 				p.splice(t, 1), m = m.filter((t) => t.id !== e);
 				return;
 			}
-			mn(e);
+			gn(e);
 			return;
 		}
 		if (!a) {
@@ -102624,7 +103000,7 @@ function QW() {
 			boundingBox: r?.boundingBox,
 			flow: r?.flow,
 			absolute: r?.absolute
-		}, h = a.boundingBoxDeclaration, g = a.props ? WI(a.props) : void 0, _ = {
+		}, h = a.boundingBoxDeclaration, g = a.props ? iD(a.props) : void 0, _ = {
 			id: e,
 			componentName: a.name || "Unknown",
 			parentId: n,
@@ -102648,7 +103024,7 @@ function QW() {
 			_liveHandles: null
 		};
 		if (h || g) {
-			let e = qI(h, g);
+			let e = sD(h, g);
 			if (e) {
 				let t = i.origin?.value ?? "center", n = rt(_, t);
 				for (let r of [...e.positionProps, ...e.sizeProps.keys()]) {
@@ -102660,13 +103036,13 @@ function QW() {
 		for (let e of Object.values(i)) e.compileTimeWhen && e._lastCompiledValue === void 0 && (e._lastCompiledValue = e.value);
 		u.set(e, _), n === null && (d = e);
 		let v = f.get(n) || /* @__PURE__ */ new Set();
-		v.add(e), f.set(n, v), Qn(), cn(), yt() && vt();
-	}, dn = (e) => {
+		v.add(e), f.set(n, v), er(), un(), yt() && vt();
+	}, pn = (e) => {
 		p.some((t) => t.id === e.id) && m.push(e);
-	}, fn = (e, t, n) => {
+	}, mn = (e, t, n) => {
 		let r = u.get(e);
 		if (!r) {
-			dn({
+			pn({
 				id: e,
 				kind: "uniform",
 				name: t,
@@ -102677,38 +103053,38 @@ function QW() {
 		let i = r.uniforms[t];
 		if (!i) return;
 		let a = r.boundingBoxDeclaration, o = r.extraDimProps;
-		if ((a || o) && nL(a, t, o)) {
+		if ((a || o) && gD(a, t, o)) {
 			i._rawDimensional = n;
 			let e = r.uniforms.origin?.value ?? "center", a = rt(r, e);
 			n = st(r, t, n, e, a);
 		}
-		if (i.transform === SI) {
-			i._rawList = n, Rt(r, t), Qn(), ln();
+		if (i.transform === ME) {
+			i._rawList = n, zt(r, t), er(), dn();
 			return;
 		}
 		let s = i.value;
-		if (i.value = n, Nt(r, t, n), (i.transform === xI || i.transform === My) && Lt(r), t === "origin" && a) ot(r);
+		if (i.value = n, Pt(r, t, n), (i.transform === jE || i.transform === M0) && Rt(r), t === "origin" && a) ot(r);
 		else if (a && (r.uniforms.origin?.value ?? "center") !== "center") {
-			let e = qI(a, o), n = !!a.computeBounds || (e?.sizeProps.has(t) ?? !1), i = e?.positionProps.has(t) ?? !1;
+			let e = sD(a, o), n = !!a.computeBounds || (e?.sizeProps.has(t) ?? !1), i = e?.positionProps.has(t) ?? !1;
 			n && !i && ot(r);
 		}
-		if (t === "shape" && Qn(), t === "shape" && NN(s) !== NN(n)) cn();
-		else if (t === "shape" && bN(s) !== bN(n)) cn();
-		else if (yt() && vt(), i.compileTime) cn();
+		if (t === "shape" && er(), t === "shape" && UC(s) !== UC(n)) un();
+		else if (t === "shape" && AC(s) !== AC(n)) un();
+		else if (yt() && vt(), i.compileTime) un();
 		else {
 			if (i.compileTimeWhen) {
 				let e = i._lastCompiledValue;
 				if (i.compileTimeWhen(e, n)) {
-					i._lastCompiledValue = n, cn();
+					i._lastCompiledValue = n, un();
 					return;
 				}
 			}
-			ln();
+			dn();
 		}
-	}, pn = (e, t) => {
+	}, hn = (e, t) => {
 		let n = u.get(e);
 		if (!n) {
-			dn({
+			pn({
 				id: e,
 				kind: "metadata",
 				metadata: t
@@ -102718,7 +103094,7 @@ function QW() {
 		let r = !1;
 		if (t.blendMode !== void 0 && n.metadata.blendMode !== t.blendMode && (n.metadata.blendMode = t.blendMode, r = !0), t.opacity !== void 0 && n.metadata.opacity !== t.opacity) {
 			let e = n.metadata.opacity ?? 1, i = t.opacity;
-			n.metadata.opacity = i, Pt(n, "_opacity", i), e >= 1 != i >= 1 && (r = !0);
+			n.metadata.opacity = i, Ft(n, "_opacity", i), e >= 1 != i >= 1 && (r = !0);
 		}
 		if (t.renderOrder !== void 0 && n.metadata.renderOrder !== t.renderOrder && (n.metadata.renderOrder = t.renderOrder, r = !0), "visible" in t) {
 			let e = t.visible !== !1;
@@ -102730,7 +103106,7 @@ function QW() {
 		}
 		if ("mask" in t && (n.metadata.mask?.source !== t.mask?.source || n.metadata.mask?.type !== t.mask?.type) && (n.metadata.mask = t.mask, r = !0), "maps" in t && JSON.stringify(n.metadata.maps) !== JSON.stringify(t.maps)) {
 			let e = n.metadata.maps, i = t.maps;
-			if (n.metadata.maps = i, Qn(), (() => {
+			if (n.metadata.maps = i, er(), (() => {
 				if (!e || !i) return !0;
 				let t = Object.keys(e), n = Object.keys(i);
 				if (t.length !== n.length || !t.every((e) => e in i)) return !0;
@@ -102748,7 +103124,7 @@ function QW() {
 				r = !0;
 			} else if (i) for (let [e, t] of Object.entries(i)) {
 				let r = Dt(n, e, t);
-				t.type === "map" && (Pt(n, `_map_${e}_inputMin`, r.inputMin), Pt(n, `_map_${e}_inputMax`, r.inputMax), Pt(n, `_map_${e}_outputMin`, r.outputMin), Pt(n, `_map_${e}_outputMax`, r.outputMax), Pt(n, `_map_${e}_curve`, r.curve));
+				t.type === "map" && (Ft(n, `_map_${e}_inputMin`, r.inputMin), Ft(n, `_map_${e}_inputMax`, r.inputMax), Ft(n, `_map_${e}_outputMin`, Ot(n, e, r.outputMin)), Ft(n, `_map_${e}_outputMax`, Ot(n, e, r.outputMax)), Ft(n, `_map_${e}_curve`, r.curve));
 			}
 		}
 		if (t.transform !== void 0) {
@@ -102762,9 +103138,9 @@ function QW() {
 				edges: t.transform.edges ?? e?.edges ?? "transparent"
 			}, a = Et(n);
 			n.metadata.transform = i;
-			let o = hk(i);
+			let o = w5(i);
 			if (a !== o || e && e.edges !== i.edges) r = !0;
-			else if (o) for (let [e, t] of Object.entries(dt(n))) Pt(n, `_xform_${e}`, t);
+			else if (o) for (let [e, t] of Object.entries(dt(n))) Ft(n, `_xform_${e}`, t);
 		}
 		if (t.boundingBox !== void 0 && t.boundingBox !== null && n.boundingBoxDeclaration !== void 0) {
 			let e = pt(n);
@@ -102773,7 +103149,7 @@ function QW() {
 			if (e !== i) r = !0;
 			else if (i) {
 				let e = ft(n);
-				if (e) for (let [t, r] of Object.entries(e)) Pt(n, `_bbox_${t}`, r);
+				if (e) for (let [t, r] of Object.entries(e)) Ft(n, `_bbox_${t}`, r);
 			}
 		} else t.boundingBox === null && n.metadata.boundingBox !== void 0 && (n.metadata.boundingBox = void 0, r = !0);
 		if ("flow" in t && JSON.stringify(n.metadata.flow) !== JSON.stringify(t.flow)) {
@@ -102788,37 +103164,37 @@ function QW() {
 			}
 			vt();
 		}
-		"absolute" in t && n.metadata.absolute !== t.absolute && (n.metadata.absolute = t.absolute, t.absolute && ot(n), vt()), yt() && vt(), r ? cn() : ln();
-	}, mn = (e) => {
+		"absolute" in t && n.metadata.absolute !== t.absolute && (n.metadata.absolute = t.absolute, t.absolute && ot(n), vt()), yt() && vt(), r ? un() : dn();
+	}, gn = (e) => {
 		let t = u.get(e);
 		if (!t) return;
-		for (let t of tt(e)) mn(t.id);
+		for (let t of tt(e)) gn(t.id);
 		d === e && (d = null);
 		let n = f.get(t.parentId);
-		n && (n.delete(e), n.size === 0 && f.delete(t.parentId)), u.delete(e), Qn(), cn(), yt() && vt();
-	}, hn = () => {
+		n && (n.delete(e), n.size === 0 && f.delete(t.parentId)), u.delete(e), er(), un(), yt() && vt();
+	}, _n = () => {
 		let e = A.deltaTime;
-		se = ue || _e ? se + e : dN(ce, se, e, performance.now());
+		se = ue || _e ? se + e : xC(ce, se, e, performance.now());
 		for (let t of u.values()) {
 			let n = t.metadata.maps ?? {};
 			for (let n in t.mouseDriverState) {
-				let r = t.mouseDriverState[n], i = zt(t, n);
+				let r = t.mouseDriverState[n], i = Bt(t, n);
 				if (i) {
 					if (i.type === "mouse-position") {
 						let a = i.smoothing ?? 0, o = i.momentum ?? 0, s = i.x === void 0 || i.x === "mouse", c = i.y === void 0 || i.y === "mouse";
 						!r.pointerSnapped && me && (r.pointerSnapped = !0, s && (r.currentX = de, r.velocityX = 0), c && (r.currentY = fe, r.velocityY = 0));
 						let l, u;
 						if (s) {
-							let [t, n] = sN(r.currentX, r.velocityX, de, a, o, e);
+							let [t, n] = _C(r.currentX, r.velocityX, de, a, o, e);
 							r.currentX = t, r.velocityX = n, l = t;
 						} else l = i.x, r.velocityX = 0;
 						if (c) {
-							let [t, n] = sN(r.currentY, r.velocityY, fe, a, o, e);
+							let [t, n] = _C(r.currentY, r.velocityY, fe, a, o, e);
 							r.currentY = t, r.velocityY = n, u = t;
 						} else u = i.y, r.velocityY = 0;
 						let d = i.reach ?? 1, f = i.originX ?? .5, p = i.originY ?? .5, m = i.invertX ? -1 : 1, h = i.invertY ? -1 : 1, g = f + m * (l - f) * d, _ = p + h * (u - p) * d, v = g, y = _, b = t.metadata.boundingBox;
 						if (b && t.boundingBoxDeclaration?.supportsResizeFit && pt(t)) {
-							let e = _k(b, te(), O()), t = bk(g, _, {
+							let e = E5(b, te(), O()), t = k5(g, _, {
 								centerX: e.centerX,
 								centerY: e.centerY,
 								halfWidthUV: e.halfWidthUV,
@@ -102830,64 +103206,64 @@ function QW() {
 						}
 						r.liveX = v, r.liveY = y;
 						let x = t._liveHandles?.[`_smoothed_${n}`];
-						x instanceof OT && x.setComponents(v, 1 - y);
+						x instanceof L6 && x.setComponents(v, 1 - y);
 					} else if (i.type === "mouse") {
 						let a = i.smoothing ?? 0, o = i.momentum ?? 0, s = i.axis === "x" ? de : fe;
 						!r.pointerSnapped && me && (r.pointerSnapped = !0, r.currentX = Math.max(.001, s), r.velocityX = 0);
-						let [c, l] = sN(r.currentX, r.velocityX, s, a, o, e);
+						let [c, l] = _C(r.currentX, r.velocityX, s, a, o, e);
 						r.currentX = c, r.velocityX = l;
-						let u = Math.max(.001, c), d = t.mapValues[n], f = d ? d.outputMin + (d.outputMax - d.outputMin) * u ** 2 ** (-d.curve * 2) : u;
-						r.liveScalar = f, Pt(t, `_smoothed_${n}`, f);
+						let u = Math.min(Math.max(.001, c), 1), d = t.mapValues[n], f = d ? d.outputMin + (d.outputMax - d.outputMin) * u ** 2 ** (-d.curve * 2) : u;
+						r.liveScalar = f, Ft(t, `_smoothed_${n}`, Ot(t, n, f));
 					}
 				}
 			}
-			for (let [e, n] of Object.entries(t.uniforms)) n._listSpec && NI(n._rawList, n._listSpec) && Rt(t, e);
+			for (let [e, n] of Object.entries(t.uniforms)) n._listSpec && UE(n._rawList, n._listSpec) && zt(t, e);
 			for (let e in t.autoAnimateState) {
 				let r = n[e];
 				if (!r || r.type !== "auto-animate") continue;
 				let i = se * (r.speed ?? 1) * .2, a, o = r.easing ?? r.waveform ?? "sine";
-				if (r.mode === "loop") a = lN((i % 1 + 1) % 1, o);
+				if (r.mode === "loop") a = yC((i % 1 + 1) % 1, o);
 				else {
 					let e = (i % 1 + 1) % 1;
-					a = lN(e < .5 ? e * 2 : (1 - e) * 2, o);
+					a = yC(e < .5 ? e * 2 : (1 - e) * 2, o);
 				}
 				let s = t.mapValues[e], c = s ? s.outputMin : lt(t, e, r.outputMin), l = s ? s.outputMax : lt(t, e, r.outputMax), u = c + a * (l - c), d = t.uniforms[e];
 				if (d?.compileTimeWhen) {
 					let e = d._lastCompiledValue;
-					d.compileTimeWhen(e, u) && (d._lastCompiledValue = u, cn());
+					d.compileTimeWhen(e, u) && (d._lastCompiledValue = u, un());
 				}
-				t.autoAnimateState[e].liveScalar = u, Pt(t, `_smoothed_${e}`, u);
+				t.autoAnimateState[e].liveScalar = u, Ft(t, `_smoothed_${e}`, Ot(t, e, u));
 			}
 		}
-	}, gn = () => {
+	}, vn = () => {
 		let e = A.deltaTime;
 		for (let t of u.values()) {
 			let n = t.definition.animatedTime;
 			if (n) {
-				let r = t.uniforms[n.speed], i = r && Number(r.value) || 0, a = uW(At(t));
-				a.advance(e, i), Pt(t, "_animTime", a.value);
+				let r = t.uniforms[n.speed], i = r && Number(r.value) || 0, a = DP(jt(t));
+				a.advance(e, i), Ft(t, "_animTime", a.value);
 			}
 			let r = t.definition.extraAnimatedTimes;
 			if (r) for (let [n, i] of Object.entries(r)) {
-				let r = t.uniforms[i], a = r && Number(r.value) || 0, o = uW(jt(t, i));
-				o.advance(e, a), Pt(t, `_animTime_${n}`, o.value);
+				let r = t.uniforms[i], a = r && Number(r.value) || 0, o = DP(Mt(t, i));
+				o.advance(e, a), Ft(t, `_animTime_${n}`, o.value);
 			}
 		}
-	}, _n = (e, t) => uN(e, t, {
+	}, yn = (e, t) => bC(e, t, {
 		maxTextureDim: T,
 		pixelRatio: w,
-		viewportWidth: ie && typeof window < "u" ? window.innerWidth : Infinity,
-		viewportHeight: ie && typeof window < "u" ? window.innerHeight : Infinity
-	}), vn = () => {
+		viewportWidth: ie && typeof window < "u" ? window.innerWidth : 1e400,
+		viewportHeight: ie && typeof window < "u" ? window.innerHeight : 1e400
+	}), bn = () => {
 		let e = (typeof window < "u" ? window.devicePixelRatio : 1) || 1;
-		return Math.min(e, gj());
-	}, yn = (e, t, n, r) => {
+		return Math.min(e, E9());
+	}, xn = (e, t, n, r) => {
 		if (D && e === b && t === x && n === S && r === C) {
-			let { width: e, height: t } = $t();
+			let { width: e, height: t } = en();
 			if (!a || a.width === e && a.height === t) return;
 		}
-		b = e, x = t, S = n, C = r, D || (D = !0, u.size > 0 && cn());
-		let { width: i, height: o } = $t();
+		b = e, x = t, S = n, C = r, D || (D = !0, u.size > 0 && un());
+		let { width: i, height: o } = en();
 		a && (a.width = i, a.height = o);
 		let s = !1;
 		for (let e of g) e.passManager.resize(i, o) && (s = !0);
@@ -102900,15 +103276,15 @@ function QW() {
 			kd("[gpu] composition onResize error:", e);
 		}
 		for (let e of u.values()) {
-			if (Et(e) && Pt(e, "_xform_aspectRatio", ut()), pt(e)) {
+			if (Et(e) && Ft(e, "_xform_aspectRatio", ut()), pt(e)) {
 				let t = ft(e);
-				if (t) for (let [n, r] of Object.entries(t)) Pt(e, `_bbox_${n}`, r);
+				if (t) for (let [n, r] of Object.entries(t)) Ft(e, `_bbox_${n}`, r);
 			}
 			ot(e);
 		}
-		if (xt(), s) for (let e of g) e.compiled && (wn(e.store), e.store.flush(), e.passManager.repaintRtt());
-		ue || (ae = 0, kn());
-	}, bn = (e, t) => {
+		if (xt(), s) for (let e of g) e.compiled && (En(e.store), e.store.flush(), e.passManager.repaintRtt());
+		ue || (ae = 0, jn());
+	}, Sn = (e, t) => {
 		e <= 0 || t <= 0 || (e !== E || t !== ee) && (E = e, ee = t, De = {
 			width: e,
 			height: t
@@ -102916,10 +103292,10 @@ function QW() {
 			if (Oe = !1, !De) return;
 			let e = De;
 			De = null;
-			let { width: t, height: n } = _n(e.width, e.height);
-			yn(t, n, e.width, e.height);
+			let { width: t, height: n } = yn(e.width, e.height);
+			xn(t, n, e.width, e.height);
 		})));
-	}, xn = (e) => {
+	}, Cn = (e) => {
 		let t = e[0];
 		if (!t) return;
 		let n, r;
@@ -102927,29 +103303,29 @@ function QW() {
 			let e = Array.isArray(t.contentBoxSize) ? t.contentBoxSize[0] : t.contentBoxSize;
 			e ? (n = Math.round(e.inlineSize), r = Math.round(e.blockSize)) : (n = Math.round(t.contentRect.width), r = Math.round(t.contentRect.height));
 		} else n = Math.round(t.contentRect.width), r = Math.round(t.contentRect.height);
-		n !== 0 && r !== 0 && bn(n, r);
-	}, Sn = (e) => {
+		n !== 0 && r !== 0 && Sn(n, r);
+	}, wn = (e) => {
 		let t = e[0];
 		t && (ne = t.isIntersecting);
-	}, Cn = () => o && !!t && !!n && b > 0 && x > 0, wn = (e) => {
-		let t = e.systemHandles, { width: n, height: r } = $t(), i = vn(), a = (e, n) => {
+	}, Tn = () => o && !!t && !!n && b > 0 && x > 0, En = (e) => {
+		let t = e.systemHandles, { width: n, height: r } = en(), i = bn(), a = (e, n) => {
 			let r = t[e];
-			r instanceof OT && (r.value = n);
+			r instanceof L6 && (r.value = n);
 		};
 		a("time", se), a("viewportSize", [n, r]), a("logicalViewportSize", [te() * i, O() * i]), a("aspect", n / Math.max(1, r)), a("pointer", [de, fe]), a("pointerActive", +!!pe);
-	}, Tn = (e) => {
+	}, Dn = (e) => {
 		for (let t of e) try {
 			t(A);
 		} catch (e) {
 			kd("[gpu] render callback error:", e);
 		}
-	}, En = (e) => {
+	}, On = (e) => {
 		let t = de > -5;
 		A.deltaTime = e, A.pointer.x = t ? de : .5, A.pointer.y = t ? fe : .5, A.pointer.seen = me, A.pointerActive = pe, A.frameId++, A.dimensions.width = b, A.dimensions.height = x;
-	}, Dn = () => {
-		hn(), A.elapsed = se, gn(), gt(), St();
-	}, On = (e, r, i = !1) => {
-		if (ze || !Cn()) return;
+	}, kn = () => {
+		_n(), A.elapsed = se, vn(), gt(), St();
+	}, An = (e, r, i = !1) => {
+		if (ze || !Tn()) return;
 		if (ve && !i) {
 			ye = !0;
 			return;
@@ -102957,7 +103333,7 @@ function QW() {
 		let a = performance.now(), o = r ?? a, s;
 		if (e !== void 0) s = e;
 		else {
-			let e = fN(o, {
+			let e = SC(o, {
 				lastRenderTime: ae,
 				isVisible: ne,
 				forceFullFrameRate: re,
@@ -102966,29 +103342,29 @@ function QW() {
 			if (!e.render) return;
 			s = e.deltaTime;
 		}
-		ae = o, je && performance.mark("shader-cpu-start"), i || En(s);
+		ae = o, je && performance.mark("shader-cpu-start"), i || On(s);
 		let c = null, l = null;
 		try {
-			mN({
+			wC({
 				updateDrivers: () => {
-					i || Dn();
+					i || kn();
 				},
 				ensureComposition: () => {
-					if ((y || v === null) && (v = Xt(), y = !1), v === null || Ge.has(v)) return !1;
+					if ((y || v === null) && (v = Zt(), y = !1), v === null || Ge.has(v)) return !1;
 					let e;
 					try {
-						e = h.getOrBuild(v, () => tn(v));
+						e = h.getOrBuild(v, () => nn(v));
 					} catch (e) {
-						if (!(e instanceof Vk && u.get(e.nodeId)?.definition?.revision)) throw e;
+						if (!(e instanceof X5 && u.get(e.nodeId)?.definition?.revision)) throw e;
 						let t = e.message;
 						for (Ge.set(v, t); Ge.size > 16;) Ge.delete(Ge.keys().next().value);
 						return Dd(`[gpu] a layer failed to build — it draws nothing until it changes:\n${t}`), !1;
 					}
-					return e.compiled ? (c = e, sn(e), !!_) : !!_?.compiled;
+					return e.compiled ? (c = e, ln(e), !!_) : !!_?.compiled;
 				},
-				beforeRender: () => Tn(_.ir.onBeforeRender),
+				beforeRender: () => Dn(_.ir.onBeforeRender),
 				flush: () => {
-					wn(_.store), _.store.flush();
+					En(_.store), _.store.flush();
 				},
 				render: () => {
 					if (je && performance.mark("shader-gpu-start"), l = c ?? _, l?.broken) return !1;
@@ -102998,7 +103374,7 @@ function QW() {
 						e?.passManager.render(n, A, () => _?.store.flush(), Ze);
 					} finally {
 						r && e && (e.validationFrames--, r.popErrorScope().then((t) => {
-							t && !e.broken && rn(e, t.message);
+							t && !e.broken && an(e, t.message);
 						}).catch(() => {}));
 					}
 					if (je) {
@@ -103013,10 +103389,10 @@ function QW() {
 				markReady: () => {
 					c && h.markReady(v), Fe && !Pe && (Pe = !0, Fe = !1, Ne && queueMicrotask(Ne));
 				},
-				afterRender: () => Tn((l ?? _).ir.onAfterRender)
+				afterRender: () => Dn((l ?? _).ir.onAfterRender)
 			}), qe = 0;
 		} catch (e) {
-			tr(e);
+			rr(e);
 			return;
 		}
 		if (je) {
@@ -103028,19 +103404,19 @@ function QW() {
 			} catch {}
 		}
 		Je.recordFrame(performance.now() - a);
-	}, kn = (e) => On(void 0, e), An = Promise.resolve(), jn = 0, Mn = (e, t) => {
-		let n = jn, r = () => n === jn, i = An.then(() => r() ? e(r) : t);
-		return An = i.catch(() => void 0), i;
-	}, Nn = async (e) => {
+	}, jn = (e) => An(void 0, e), Mn = Promise.resolve(), Nn = 0, Pn = (e, t) => {
+		let n = Nn, r = () => n === Nn, i = Mn.then(() => r() ? e(r) : t);
+		return Mn = i.catch(() => void 0), i;
+	}, Fn = async (e) => {
 		if (!ze) {
-			if (!Cn()) throw Error("Renderer is not ready");
-			return Mn((t) => Pn(t, e), void 0);
+			if (!Tn()) throw Error("Renderer is not ready");
+			return Pn((t) => In(t, e), void 0);
 		}
-	}, Pn = async (e, n) => {
-		if (await j(), !e() || ze || !Cn()) return;
+	}, In = async (e, n) => {
+		if (await rn(), !e() || ze || !Tn()) return;
 		let r = $e.running;
-		r && Hn(), ae = 0, On(ue ? 0 : void 0), t && n?.waitForGpu !== !1 && await pN(t), r && e() && Vn();
-	}, Fn = () => ze ? `the renderer stopped (${ze})` : v !== null && Ge.has(v) ? Ge.get(v) : _?.broken ?? h.renderValue?.broken ?? null, In = () => {
+		r && Wn(), ae = 0, An(ue ? 0 : void 0), t && n?.waitForGpu !== !1 && await CC(t), r && e() && Un();
+	}, Ln = () => ze ? `the renderer stopped (${ze})` : v !== null && Ge.has(v) ? Ge.get(v) : _?.broken ?? h.renderValue?.broken ?? null, Rn = () => {
 		let e = ge;
 		e && (e.open = !1);
 		let t = e ? {
@@ -103080,43 +103456,43 @@ function QW() {
 				de = e.pointerX, fe = e.pointerY, pe = e.pointerActive, me = e.pointerSeen, A.pointerDown = e.down;
 			}
 		};
-	}, Ln = async (e, t) => {
+	}, zn = async (e, t) => {
 		if (!Number.isFinite(e)) throw TypeError(`[gpu] renderSyntheticFrame: deltaSeconds must be a finite number, got ${e}`);
-		return Mn((n) => Rn(n, e, t), void 0);
-	}, Rn = async (e, n, r) => {
-		if (await j(), e() && !ze && Cn()) {
+		return Pn((n) => Bn(n, e, t), void 0);
+	}, Bn = async (e, n, r) => {
+		if (await rn(), e() && !ze && Tn()) {
 			ve = !0;
 			try {
 				_e = !0;
 				try {
-					En(n), Dn();
+					On(n), kn();
 				} catch (e) {
-					tr(e);
+					rr(e);
 					return;
 				} finally {
 					_e = !1;
 				}
-				if (await j(), !e()) return;
+				if (await rn(), !e()) return;
 				_e = !0;
 				try {
-					On(n, void 0, !0);
+					An(n, void 0, !0);
 				} finally {
 					_e = !1;
 				}
 			} finally {
-				ve = !1, ye && (ye = !1, ln());
+				ve = !1, ye && (ye = !1, dn());
 			}
-			t && r?.waitForGpu !== !1 && await pN(t);
+			t && r?.waitForGpu !== !1 && await CC(t);
 		}
-	}, zn = async (e) => ze || !t || !Cn() || !pP(t) || Xe ? null : Mn((t) => Bn(t, e), null), Bn = async (e, n) => {
-		if (await j(), !e() || ze || !t || !Cn() || Xe) return null;
-		let r = Math.max(1, Math.min(240, Math.round(n?.frames ?? 30))), i = Ye ??= mP(t), o = [], s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map(), l = 0, u = 0, d = $e.running;
-		d && Hn(), Xe = !0;
+	}, Vn = async (e) => ze || !t || !Tn() || !Cw(t) || Xe ? null : Pn((t) => Hn(t, e), null), Hn = async (e, n) => {
+		if (await rn(), !e() || ze || !t || !Tn() || Xe) return null;
+		let r = Math.max(1, Math.min(240, Math.round(n?.frames ?? 30))), i = Ye ??= ww(t), o = [], s = /* @__PURE__ */ new Map(), c = /* @__PURE__ */ new Map(), l = 0, u = 0, d = $e.running;
+		d && Wn(), Xe = !0;
 		try {
-			for (let e = 0; e < r && Cn() && i === Ye; e++) {
+			for (let e = 0; e < r && Tn() && i === Ye; e++) {
 				i.begin(), ae = 0, Ze = i;
 				try {
-					On(ue ? 0 : void 0);
+					An(ue ? 0 : void 0);
 				} finally {
 					Ze = void 0;
 				}
@@ -103131,7 +103507,7 @@ function QW() {
 				}
 			}
 		} finally {
-			Xe = !1, d && e() && Vn();
+			Xe = !1, d && e() && Un();
 		}
 		if (!o.length) return null;
 		let f = [...o].sort((e, t) => e - t), p = (e) => f[Math.min(f.length - 1, Math.floor(e * f.length))], m = (e) => Math.round(e * 100) / 100;
@@ -103153,11 +103529,11 @@ function QW() {
 			width: a?.width ?? 0,
 			height: a?.height ?? 0
 		};
-	}, Vn = () => {
+	}, Un = () => {
 		ze || ue || $e.running || !k || (Je.setRendering(!0), $e.start());
-	}, Hn = () => {
+	}, Wn = () => {
 		$e.running && ($e.stop(), Je.setRendering(!1));
-	}, Un = (e) => {
+	}, Gn = (e) => {
 		if (!a) return;
 		be = a.getBoundingClientRect();
 		let t, n;
@@ -103166,24 +103542,24 @@ function QW() {
 			t = e.touches[0].clientX, n = e.touches[0].clientY;
 		} else t = e.clientX, n = e.clientY;
 		de = (t - be.left) / be.width, fe = (n - be.top) / be.height, me = !0;
-	}, Wn = (e) => {
-		o && a && (he || (Un(e), pe = !0, ln()));
-	}, Gn = (e) => {
-		o && a && (he || (Un(e), pe = !0, ln()));
-	}, Kn = () => {
-		o && (ge ? (ge.saved.pointerActive = !1, ge.saved.down = !1) : (pe = !1, A.pointerDown = !1, ln()));
-	}, qn = Kn, Jn = Kn, Yn = (e, t) => {
+	}, Kn = (e) => {
+		o && a && (he || (Gn(e), pe = !0, dn()));
+	}, qn = (e) => {
+		o && a && (he || (Gn(e), pe = !0, dn()));
+	}, Jn = () => {
+		o && (ge ? (ge.saved.pointerActive = !1, ge.saved.down = !1) : (pe = !1, A.pointerDown = !1, dn()));
+	}, Yn = Jn, Xn = Jn, Zn = (e, t) => {
 		if (!o || !a) return !1;
 		let n = a.getBoundingClientRect();
 		return n.width === 0 || n.height === 0 ? !1 : e >= n.left && e <= n.right && t >= n.top && t <= n.bottom;
-	}, Xn = (e) => {
-		he || e.button === 0 && Yn(e.clientX, e.clientY) && (pe = !0, Un(e), Qe(), ln());
-	}, Zn = (e) => {
-		he || e.touches.length !== 0 && Yn(e.touches[0].clientX, e.touches[0].clientY) && (pe = !0, Un(e), Qe(), ln());
-	}, Qn = () => {
+	}, Qn = (e) => {
+		he || e.button === 0 && Zn(e.clientX, e.clientY) && (pe = !0, Gn(e), Qe(), dn());
+	}, $n = (e) => {
+		he || e.touches.length !== 0 && Zn(e.touches[0].clientX, e.touches[0].clientY) && (pe = !0, Gn(e), Qe(), dn());
+	}, er = () => {
 		let e = !1;
 		for (let t of u.values()) {
-			if (t.usesPointer || JW(t.uniforms?.shape?.value) || Bt(t)) {
+			if (t.usesPointer || xF(t.uniforms?.shape?.value) || Vt(t)) {
 				e = !0;
 				break;
 			}
@@ -103198,27 +103574,27 @@ function QW() {
 				if (e) break;
 			}
 		}
-		e && !xe ? (xe = !0, !Se && a && (Se = qW.register({
-			onMouseMove: Wn,
-			onTouchMove: Gn,
-			onMouseDown: Xn,
-			onTouchStart: Zn,
-			onMouseUp: qn,
-			onTouchEnd: Jn
+		e && !xe ? (xe = !0, !Se && a && (Se = bF.register({
+			onMouseMove: Kn,
+			onTouchMove: qn,
+			onMouseDown: Qn,
+			onTouchStart: $n,
+			onMouseUp: Yn,
+			onTouchEnd: Xn
 		}))) : !e && xe && (xe = !1, Se &&= (Se(), null));
-	}, $n = () => {
+	}, tr = () => {
 		if (p.length === 0) return;
 		let e = [...p];
 		p = [];
-		for (let t of e) un(t.id, t.definition.fragment, t.parentId, t.metadata, t.uniforms, t.definition, t.domElement);
+		for (let t of e) fn(t.id, t.definition.fragment, t.parentId, t.metadata, t.uniforms, t.definition, t.domElement);
 		let t = m;
 		m = [];
-		for (let e of t) e.kind === "uniform" ? fn(e.id, e.name, e.value) : pn(e.id, e.metadata);
-	}, er = (e, t) => {
+		for (let e of t) e.kind === "uniform" ? mn(e.id, e.name, e.value) : hn(e.id, e.metadata);
+	}, nr = (e, t) => {
 		if (!ze) {
 			ze = e, Fd(e), kd(`[gpu] renderer stopped (${e}):`, t);
 			try {
-				or();
+				cr();
 			} catch (e) {
 				kd("[gpu] cleanup during failure threw:", e);
 			}
@@ -103234,35 +103610,35 @@ function QW() {
 				});
 			}
 		}
-	}, tr = (e) => {
-		bd(e) ? er(e.reason, e) : (qe++, qe === 1 && Dd("[gpu] render error:", e), qe >= KW && er("render-failed", e));
-	}, nr = (e) => {
-		e && typeof e.addEventListener == "function" && (rr(), He = e, Ue = (e) => {
+	}, rr = (e) => {
+		bd(e) ? nr(e.reason, e) : (qe++, qe === 1 && Dd("[gpu] render error:", e), qe >= yF && nr("render-failed", e));
+	}, ir = (e) => {
+		e && typeof e.addEventListener == "function" && (ar(), He = e, Ue = (e) => {
 			try {
 				e.preventDefault();
 			} catch {}
 			let t = e.error;
 			if (Dd("[gpu] uncaptured device error (a custom WGSL body that fails to compile reports here — read the message for the line):", t), typeof GPUOutOfMemoryError < "u" && t instanceof GPUOutOfMemoryError) {
-				er("out-of-memory", t);
+				nr("out-of-memory", t);
 				return;
 			}
 			if (typeof GPUInternalError < "u" && t instanceof GPUInternalError) {
-				er("gpu-error", t);
+				nr("gpu-error", t);
 				return;
 			}
 			let n = typeof performance < "u" ? performance.now() : Date.now();
-			n - Ke > GW && (Ke = n, We = 0), We++, We >= WW && er("gpu-error", t);
+			n - Ke > vF && (Ke = n, We = 0), We++, We >= _F && nr("gpu-error", t);
 		}, e.addEventListener("uncapturederror", Ue));
-	}, rr = () => {
+	}, ar = () => {
 		if (He && Ue) try {
 			He.removeEventListener("uncapturederror", Ue);
 		} catch {}
 		He = null, Ue = null;
-	}, ir = (e) => {
+	}, or = (e) => {
 		if (!Le) {
 			Le = !0;
 			try {
-				Hn();
+				Wn();
 			} catch {}
 			if (Ie) {
 				let t = Ie;
@@ -103273,14 +103649,14 @@ function QW() {
 						kd("[gpu] onDeviceLost callback threw:", e);
 					}
 				});
-			} else er("device-lost", e);
+			} else nr("device-lost", e);
 		}
-	}, ar = async (u) => {
+	}, sr = async (u) => {
 		if (u.context !== void 0) throw Error("[gpu] initialize({ context }) is not supported — this renderer is WebGPU-only. Remove the WebGL `context` option.");
 		if (ze) return;
 		let d = Id();
 		if (d) {
-			er(d);
+			nr(d);
 			return;
 		}
 		if (o || s) return;
@@ -103288,17 +103664,17 @@ function QW() {
 		te != null && (ce = te), je = m, re = v, ie = O, ke = h, Ae = g, Tt(), s = !0, l = new AbortController();
 		let ae = l;
 		try {
-			if (Me = II, Me(h), ae.signal.aborted || (a = f, e = await rW({
+			if (Me = KE, Me(h), ae.signal.aborted || (a = f, e = await bP({
 				device: _?.device,
 				adapter: _?.adapter,
-				onDeviceLost: (e) => ir(e.message || e.reason || "unknown")
+				onDeviceLost: (e) => or(e.message || e.reason || "unknown")
 			}), ae.signal.aborted)) return;
-			t = e.root, nr(t.device), w = vn();
+			t = e.root, ir(t.device), w = bn();
 			let s = t.device.limits?.maxTextureDimension2D;
-			typeof s == "number" && s > 0 && (T = s), r = DW(t), i = kA(t), typeof window < "u" && (Te = () => or(), window.addEventListener("beforeunload", Te), Ee = () => {
+			typeof s == "number" && s > 0 && (T = s), r = eF(t), i = R7(t), typeof window < "u" && (Te = () => cr(), window.addEventListener("beforeunload", Te), Ee = () => {
 				if (ct(), E > 0 && ee > 0) {
 					let e = E, t = ee;
-					E = 0, ee = 0, bn(e, t);
+					E = 0, ee = 0, Sn(e, t);
 				}
 			}, window.addEventListener("resize", Ee, { passive: !0 }));
 			let l = f.getBoundingClientRect();
@@ -103306,34 +103682,34 @@ function QW() {
 			let u = l.width > 0 ? l.width : f.width, d = l.height > 0 ? l.height : f.height, m = Math.round(u), g = Math.round(d);
 			if (m > 0 && g > 0) {
 				E = m, ee = g;
-				let { width: e, height: t } = _n(m, g);
+				let { width: e, height: t } = yn(m, g);
 				b = e, x = t, S = m, C = g, D = !0;
-				let { width: n, height: r } = $t();
+				let { width: n, height: r } = en();
 				f.width = n, f.height = r;
 			} else D = !1;
-			if (n = oW(t, f), y && typeof ResizeObserver < "u") {
+			if (n = CP(t, f), y && typeof ResizeObserver < "u") {
 				let e = p ?? f.parentElement;
-				e ? (Ce = new ResizeObserver(xn), Ce.observe(e)) : console.warn("[gpu] no element available for resize observation — use resize() manually"), typeof IntersectionObserver < "u" && (we = new IntersectionObserver(Sn, {
+				e ? (Ce = new ResizeObserver(Cn), Ce.observe(e)) : console.warn("[gpu] no element available for resize observation — use resize() manually"), typeof IntersectionObserver < "u" && (we = new IntersectionObserver(wn, {
 					threshold: 0,
 					rootMargin: "128px"
 				}), we.observe(f));
 			}
 			if (ae.signal.aborted) return;
-			o = !0, c = !0, $n(), b > 0 && x > 0 && kn(), k && Vn();
+			o = !0, c = !0, tr(), b > 0 && x > 0 && jn(), k && Un();
 		} catch (e) {
 			let t = bd(e) ? e.reason : "init-failed";
-			s = !1, l === ae && (l = null), er(t, e);
+			s = !1, l === ae && (l = null), nr(t, e);
 			return;
 		} finally {
 			s = !1, l === ae && (l = null);
 		}
-	}, or = () => {
-		jn++, Ye?.destroy(), Ye = null, l && l.abort(), Ce &&= (Ce.disconnect(), null), we &&= (we.disconnect(), null), Se &&= (Se(), null), Te && typeof window < "u" && (window.removeEventListener("beforeunload", Te), Te = null), Ee && typeof window < "u" && (window.removeEventListener("resize", Ee), Ee = null), le !== null && typeof cancelAnimationFrame == "function" && (cancelAnimationFrame(le), le = null), Hn(), rr(), Ct?.(), Ct = null, typeof document < "u" && document.fonts?.removeEventListener && document.fonts.removeEventListener("loadingdone", wt);
+	}, cr = () => {
+		Nn++, Ye?.destroy(), Ye = null, l && l.abort(), Ce &&= (Ce.disconnect(), null), we &&= (we.disconnect(), null), Se &&= (Se(), null), Te && typeof window < "u" && (window.removeEventListener("beforeunload", Te), Te = null), Ee && typeof window < "u" && (window.removeEventListener("resize", Ee), Ee = null), le !== null && typeof cancelAnimationFrame == "function" && (cancelAnimationFrame(le), le = null), Wn(), ar(), Ct?.(), Ct = null, typeof document < "u" && document.fonts?.removeEventListener && document.fonts.removeEventListener("loadingdone", wt);
 		try {
 			e?.release?.();
 		} catch {}
 		h.clear(), Ge.clear();
-		for (let e of [...g]) an(e);
+		for (let e of [...g]) sn(e);
 		_ = null;
 		try {
 			r?.destroy();
@@ -103344,23 +103720,23 @@ function QW() {
 		u.clear(), d = null, f.clear(), p = [], m = [], c = !1, De = null, Oe = !1, a = null, n = null, r = null, i = null, t = null, e = null, o = !1, s = !1, D = !1, l = null, b = 0, x = 0, S = 0, C = 0, v = null, y = !0, ne = !1, k = !0, ue = !1, de = -10, fe = -10, pe = !1, me = !1, A.pointerDown = !1, A.clicks = [], ge && (ge.open = !1, ge.presses.clear()), ge = null, he = !1, xe = !1, Fe = !1, Ie = null, Le = !1, We = 0, qe = 0;
 	};
 	return {
-		initialize: ar,
-		cleanup: or,
-		registerNode: un,
-		removeNode: mn,
-		updateUniformValue: fn,
-		updateNodeMetadata: pn,
+		initialize: sr,
+		cleanup: cr,
+		registerNode: fn,
+		removeNode: gn,
+		updateUniformValue: mn,
+		updateNodeMetadata: hn,
 		isInitialized: () => o,
 		resize: (e, n) => {
-			t && bn(e, n);
+			t && Sn(e, n);
 		},
-		startAnimation: Vn,
-		stopAnimation: Hn,
-		renderAndWait: Nn,
-		renderSyntheticFrame: Ln,
-		beginScriptedInput: In,
-		getCompositionError: Fn,
-		profileGpu: zn,
+		startAnimation: Un,
+		stopAnimation: Wn,
+		renderAndWait: Fn,
+		renderSyntheticFrame: zn,
+		beginScriptedInput: Rn,
+		getCompositionError: Ln,
+		profileGpu: Vn,
 		getPerformanceStats: () => {
 			let e = Math.max(0, u.size - 1), t = _ ? _.ir.rttPasses.length : 0;
 			Je.updateNodeCounts(e, t);
@@ -103382,11 +103758,7 @@ function QW() {
 			let n = u.get(e);
 			if (!n) return null;
 			let r = n.metadata.maps?.[t];
-			if (r?.type === "auto-animate") {
-				let e = n._liveHandles?.[`_smoothed_${t}`], r = e instanceof OT ? e.value : void 0;
-				return typeof r == "number" ? r : null;
-			}
-			return r?.type === "mouse" ? n.mouseDriverState[t]?.liveScalar ?? null : null;
+			return r?.type === "auto-animate" ? n.autoAnimateState[t]?.liveScalar ?? null : r?.type === "mouse" ? n.mouseDriverState[t]?.liveScalar ?? null : null;
 		},
 		getNodeRegistry: () => ({ nodes: new Map(u) }),
 		getRendererType: () => "webgpu",
@@ -103402,19 +103774,19 @@ function QW() {
 		beginRecordingResolution: (e, n, r) => {
 			if (!t || e <= 0 || n <= 0) return () => {};
 			let i = w, a = b, o = x, s = S, c = C, l = E, u = ee;
-			return w = r, yn(e, n, e, n), () => {
-				t && (w = i, yn(a, o, s, c), E = l, ee = u);
+			return w = r, xn(e, n, e, n), () => {
+				t && (w = i, xn(a, o, s, c), E = l, ee = u);
 			};
 		},
 		setResolutionScale: (e) => {
 			if (!t) return;
-			let n = Math.max(.05, Math.min(e, 1)), r = Math.max(.01, vn() * n);
+			let n = Math.max(.05, Math.min(e, 1)), r = Math.max(.01, bn() * n);
 			if (Math.abs(w - r) < .001) return;
 			w = r;
 			let i = S || b, a = C || x;
 			if (i <= 0 || a <= 0) return;
-			let { width: o, height: s } = _n(i, a);
-			yn(o, s, i, a);
+			let { width: o, height: s } = yn(i, a);
+			xn(o, s, i, a);
 		},
 		setPerformanceTracking: (e) => {
 			e !== je && (je = e, e && Je.reset());
@@ -103428,11 +103800,11 @@ function QW() {
 		setFrameLocked: (e) => {
 			let t = ue;
 			if (ue = e, e && !t) {
-				Hn(), le !== null && typeof cancelAnimationFrame == "function" && (cancelAnimationFrame(le), le = null), se = 0;
+				Wn(), le !== null && typeof cancelAnimationFrame == "function" && (cancelAnimationFrame(le), le = null), se = 0;
 				for (let e of u.values()) {
-					e.definition.animatedTime && (uW(At(e)).value = 0, Pt(e, "_animTime", 0));
+					e.definition.animatedTime && (DP(jt(e)).value = 0, Ft(e, "_animTime", 0));
 					let t = e.definition.extraAnimatedTimes;
-					if (t) for (let [n, r] of Object.entries(t)) uW(jt(e, r)).value = 0, Pt(e, `_animTime_${n}`, 0);
+					if (t) for (let [n, r] of Object.entries(t)) DP(Mt(e, r)).value = 0, Ft(e, `_animTime_${n}`, 0);
 				}
 			}
 		},
@@ -103465,33 +103837,33 @@ function QW() {
 		},
 		getFailureReason: () => ze,
 		__testing: {
-			needsTransformation: hk,
+			needsTransformation: w5,
 			findChildNodes: tt,
 			buildFieldInits: (e) => {
 				let t = u.get(e);
-				return t ? Mt(t) : null;
+				return t ? Nt(t) : null;
 			},
 			ensureDriverState: (e) => {
 				let t = u.get(e);
-				t && kt(t);
+				t && At(t);
 			},
 			stepMouseDrivers: (e) => {
-				A.deltaTime = e, hn();
+				A.deltaTime = e, _n();
 			},
 			stepAnimatedTime: (e) => {
-				A.deltaTime = e, gn();
+				A.deltaTime = e, vn();
 			},
 			getAnimatedTimeValue: (e) => {
 				let t = u.get(e);
-				return t?.definition.animatedTime ? uW(At(t)).value : null;
+				return t?.definition.animatedTime ? DP(jt(t)).value : null;
 			},
 			writeExtraField: (e, t, n) => {
 				let r = u.get(e);
-				r && Ft(r, t, n);
+				r && It(r, t, n);
 			},
 			readExtraField: (e, t) => {
 				let n = u.get(e)?._liveHandles?.[t];
-				return n instanceof OT ? n.value : void 0;
+				return n instanceof L6 ? n.value : void 0;
 			},
 			getNodeRegistry: () => ({
 				nodes: u,
@@ -103513,39 +103885,39 @@ function QW() {
 				animating: $e.running,
 				mouseListenersNeeded: xe
 			}),
-			computeStructuralHash: Xt,
+			computeStructuralHash: Zt,
 			isStructuralDirty: () => y,
 			clearStructuralDirty: () => {
 				y = !1;
 			},
 			reresolveViewportUnits: () => ct(),
 			setTestReady: (e) => {
-				o = !0, c = !0, e && (b = e.width, x = e.height, S = e.width, C = e.height, D = !0), $n();
+				o = !0, c = !0, e && (b = e.width, x = e.height, S = e.width, C = e.height, D = !0), tr();
 			}
 		}
 	};
 }
 // design/air/light-renderer.mjs
-var $W = HB({
+var EF = aj({
 	name: "AirLight",
 	props: {
 		base: {
 			default: "#ffffff",
-			transform: Oy
+			transform: O0
 		},
 		accent: {
 			default: "#285ad7",
-			transform: Oy
+			transform: O0
 		},
 		plane: {
 			default: "#f0f2f6",
-			transform: Oy
+			transform: O0
 		},
 		aim: { default: .5 },
 		arrival: { default: 1 },
 		dark: { default: 0 }
 	},
-	paint: iR`
+	paint: xO`
     let x = uv.x - 0.5;
     let response = (aim - 0.5) * 0.08;
     let edgeBack = 0.43 + 0.32 * x * x + 0.19 * x + (1.0 - arrival) * 0.12 + response;
@@ -103571,12 +103943,12 @@ var $W = HB({
     return vec4f(color, 1.0);
   `
 });
-async function eG(e, t, n, r) {
+async function DF(e, t, n, r) {
 	let i = await navigator.gpu.requestAdapter({ powerPreference: "low-power" });
 	if (r.throwIfAborted(), !i) throw Error("no-adapter");
 	let a = await i.requestDevice();
 	r.aborted && (a.destroy(), r.throwIfAborted());
-	let o = QW(), s = !1, c = () => {
+	let o = TF(), s = !1, c = () => {
 		s || (s = !0, r.removeEventListener("abort", c), o.cleanup(), a.destroy());
 	};
 	r.addEventListener("abort", c, { once: !0 });
@@ -103591,11 +103963,11 @@ async function eG(e, t, n, r) {
 			enablePerformanceTracking: !1,
 			colorSpace: "srgb",
 			toneMapping: "linear"
-		}), r.throwIfAborted(), o.getFailureReason() || (o.setResolutionScale(Math.min(1, 1.5 / (window.devicePixelRatio || 1))), o.registerNode("air-root", SL.fragment, null, null, {}, SL), o.registerNode("air-light", $W.fragment, "air-root", { renderOrder: 0 }, rL($W, {
+		}), r.throwIfAborted(), o.getFailureReason() || (o.setResolutionScale(Math.min(1, 1.5 / (window.devicePixelRatio || 1))), o.registerNode("air-root", ID.fragment, null, null, {}, ID), o.registerNode("air-light", EF.fragment, "air-root", { renderOrder: 0 }, _D(EF, {
 			...t,
 			aim: .5,
 			arrival: 1
-		}, "air-light"), $W), await o.renderAndWait({ waitForGpu: !0 }), r.throwIfAborted(), o.getFailureReason())) throw Error(o.getFailureReason());
+		}, "air-light"), EF), await o.renderAndWait({ waitForGpu: !0 }), r.throwIfAborted(), o.getFailureReason())) throw Error(o.getFailureReason());
 		return {
 			async draw(e, t = !1) {
 				if (!s) {
@@ -103612,4 +103984,4 @@ async function eG(e, t, n, r) {
 		throw s ? o.cleanup() : c(), e;
 	}
 }
-export { eG as createAirLightRenderer };
+export { DF as createAirLightRenderer };
