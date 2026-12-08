@@ -1457,7 +1457,7 @@ textarea.air-field {
   flex: none;
   stroke-width: 1.6;
 }
-.air-page-header details[open] summary svg {
+:is(.air-page-header details, details.air-contents)[open] > summary svg {
   rotate: 180deg;
 }
 .air-page-header details nav {
@@ -1569,11 +1569,10 @@ textarea.air-field {
   block-size: 18px;
   flex-shrink: 0;
 }
-.air-contents[open] summary svg {
-  transform: rotate(180deg);
-}
 .air-contents nav {
   display: grid;
+  /* Recalculate wrapped rows when WebKit switches the number of columns. */
+  grid-auto-rows: max-content;
   gap: 4px;
   padding-block-start: 8px;
 }
@@ -2432,7 +2431,7 @@ header.air-editor-header--compact {
 :is(.air-menu, .air-popover, .air-tooltip)[data-ending-style] {
   transition-duration: var(--air-motion-exit);
 }
-/* Native disclosure semantics and no-script operation remain intact. No height tween. */
+/* Native disclosure semantics and no-script operation remain intact. */
 @supports selector(details::details-content) {
   details::details-content {
     opacity: 0;
@@ -2445,6 +2444,45 @@ header.air-editor-header--compact {
     /* Make newly revealed controls focusable in the opening event turn. */
     transition-property: opacity;
     transition-duration: var(--air-motion-popover);
+  }
+}
+/* Only navigation displaces the page gradually. Keep the link grid at its
+   natural size inside a single clipping track, including at enlarged text. */
+@supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.air-page-header details, details.air-contents)::details-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 0fr);
+      align-items: start;
+      overflow: clip;
+      transition:
+        grid-template-rows var(--air-motion-exit) var(--air-ease-out),
+        opacity var(--air-motion-exit) var(--air-ease-out),
+        content-visibility var(--air-motion-exit) allow-discrete;
+    }
+    :is(.air-page-header details, details.air-contents)[open]::details-content {
+      grid-template-rows: minmax(0, 1fr);
+      transition-property: grid-template-rows, opacity;
+      transition-duration: var(--air-motion-popover);
+    }
+    /* Tab can reach a link before the reveal ends. Show its entire focus ring. */
+    :is(.air-page-header details, details.air-contents)[open]:has(
+        > nav :focus-visible
+      )::details-content {
+      overflow: visible;
+      transition: none;
+    }
+    :is(.air-page-header details, details.air-contents):not([open]) > nav {
+      pointer-events: none;
+      interactivity: inert;
+    }
+    :is(.air-page-header details, details.air-contents) > summary svg {
+      transition: rotate var(--air-motion-exit) var(--air-ease-out);
+    }
+    :is(.air-page-header details, details.air-contents)[open] > summary svg {
+      transition-duration: var(--air-motion-popover);
+    }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2480,7 +2518,8 @@ header.air-editor-header--compact {
   background: var(--air-scrim);
   pointer-events: none;
 }
-[data-air-motion="immediate"] {
+[data-air-motion="immediate"],
+.air-page-header details[data-air-motion="immediate"]:not([open])::details-content {
   transition: none !important;
 }
 
