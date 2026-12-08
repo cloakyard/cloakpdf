@@ -130,8 +130,8 @@ export function mountAirArtwork(root, { run, settle }) {
       setState("complete");
       return;
     }
-    if (!started) void begin();
     const suspended = suspension();
+    if (!started && !suspended) void begin();
     active.forEach((animation) => (suspended ? animation.pause() : animation.play()));
     setState(suspended ?? "playing");
   }

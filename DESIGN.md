@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.8.13
+version: 1.9.0
 status: approved
-date: 2026-12-04
+date: 2026-12-08
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 77750303a71b7b0eb1aed19ae17249dc658c2584511653c3982ee16c4c79366c
+family-contract-sha256: fff78aff2647a384ff4dd4719c2721855e0d59e84e35d4b352d1e63dda7dbb23
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.8.13 — artwork visibility and replay** · Direction: **Air** · Updated: **2026-12-04**
+Version: **1.9.0 — Icon Composer web artwork** · Direction: **Air** · Updated: **2026-12-08**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -880,6 +880,14 @@ illustrates a real operation in an original composition. Show a recognisable
 input, the change the app makes, and a result the visitor can identify in a
 still frame. Carry a detail from that operation into the relevant chapter.
 
+Use Apple Icon Composer’s layered projects for circular web marks and opening
+illustrations. Keep marks square (512 × 512) and scenes 4:3 (1200 × 900) in both
+appearances. Export the native lighting and refraction for each pose. Ship each
+site’s own WebP stills and replay sheets locally. Keep sheets out of the offline
+precache. Only load the current appearance’s sheet on eligible visible playback.
+A failed decode leaves the full-resolution still in place. Alternate folio pages
+and sample jobs keep their own printed content when selected.
+
 Choose materials by the part they play in the object. A page can be matte paper,
 a wrench brushed metal and an arrow partly submerged in water. Use the brand
 master to judge the lighting, silhouette and amount of pigment. The portion of a
@@ -906,7 +914,7 @@ directory. Each product below has its own subject and useful action.
   shadow as the reader passes. Its exploration and source links remain in flow.
   The principles folio has a frosted cover over three matte paper leaves.
   A sealed letter, an unfolded pattern and a stitched binding illustrate
-  privacy, openness and care. Keep the spine fixed as the reader turns pages
+  privacy, openness and care. Keep the spine fixed as the reader changes pages
   by scrolling or choosing a heading. The invitation assembles the same blue
   glass mark used in the site header. Six cubes arrive one by one, with the
   open seventh cell last. The completed mark supports explicit replay.
@@ -920,16 +928,11 @@ directory. Each product below has its own subject and useful action.
   Settle after one unveiling and support explicit replay. The two printed leaves
   fit one binding beside Combine & convert. At the privacy chapter the signed
   page enters a frosted filing sleeve as the reader scrolls.
-- **Drop:** glass pixels descend into file, package, disc and archive forms, with teal on the receiving edge.
-  Show FILE, PKG, ISO and ZIP once per run, then keep the final form still. Use 720ms
-  arrivals, a 3ms bottom-to-top row stagger plus at most 9ms scatter, 180ms
-  dispersal with at most 24ms stagger and a 320ms hold between forms. The complete
-  sequence stays under five seconds (4,764ms maximum active timeline). Use shared
-  spatial/exit curves and linear descent with a gentle landing; never loop.
-  Show the file arriving in a catch tray with a visible completion detail.
+- **Drop:** show PKG, ZIP and ISO files arriving in a teal glass tray over
+  1,630ms. Keep the completion check and the three file types visible at rest.
   Match an engraved file and receipt at the checksum chapter using an illustrative
   digest. The real queue screenshot shows transfer progress.
-- **Resume:** a paper career insert settles 10px into a green frosted sleeve over
+- **Resume:** a paper career insert settles into a green frosted sleeve over
   1,050ms with the shared spatial curve. A reader can select three sample roles. Keep its
   name and content illustrative; do not imply automatic writing or hiring results.
   Settle into a complete static résumé. Keep the headline and real Start
@@ -1521,7 +1524,7 @@ pages use the product artwork and chapter behaviour in section 5.
   pending initialization. Reduced motion, Save-Data, unavailable WebGPU, and
   reported memory/core counts of 4 or fewer use the static artwork. These browser
   hints supplement, rather than replace, real-device performance validation.
-- Bundle Shaders locally, pinned to 5.0.0 for this candidate, with no telemetry,
+- Bundle Shaders locally, pinned to 5.0.1 for this candidate, with no telemetry,
   hosted presets or remote assets. The lazy study bundle is approximately 371 kB
   gzip, with a 400 kB build ceiling. This is a measured study budget, not an
   approved production payload. Preserve dependency licenses and asset hashes.

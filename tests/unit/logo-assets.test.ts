@@ -98,7 +98,11 @@ describe("Cloakyard family logo contract", () => {
       expect(source).toContain(primary);
       expect(source).toMatch(/<circle[^>]+r="78\.8"/);
     }
-    expect(read("index.html")).toContain('href="/icons/favicon.svg"');
+    for (const appearance of ["light", "dark"]) {
+      const asset = `composer/cloakpdf-${appearance}.webp`;
+      expect(read("index.html")).toContain('href="/' + asset + '"');
+      expect(readFileSync(resolve(ROOT, "public", asset)).toString("ascii", 8, 12)).toBe("WEBP");
+    }
   });
 
   it("uses the approved square SVG as the installed-app master", () => {

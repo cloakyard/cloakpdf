@@ -170,22 +170,6 @@ textarea.editor-inline-text {
     grid-area: entry;
   }
 }
-.pdf-page-stack {
-  position: relative;
-  inline-size: 100%;
-  block-size: clamp(16rem, 29vw, 22rem);
-  forced-color-adjust: none;
-}
-.pdf-page-stack-board {
-  height: 100%;
-  max-width: 30rem;
-  margin-inline: auto;
-}
-.pdf-page-stack-board svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 .pdf-photo,
 .pdf-loose-sheet {
   transform-box: fill-box;
@@ -718,9 +702,6 @@ textarea.editor-inline-text {
     gap: var(--air-space-16);
     padding-block: var(--air-space-32) var(--air-space-32);
   }
-  .pdf-page-stack {
-    block-size: clamp(12rem, 56vw, 17rem);
-  }
   .pdf-toolkit-head {
     gap: var(--air-space-20);
     padding-block: var(--air-space-32) var(--air-space-16);
@@ -809,7 +790,7 @@ textarea.editor-inline-text {
   }
   .pdf-page-stack {
     grid-area: paper;
-    block-size: 140px;
+    max-inline-size: 12rem;
   }
 }
 @media (forced-colors: active) {

@@ -184,11 +184,16 @@ export default defineConfig({
             `^${appBasePath.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:index\\.html)?(?:\\?.*)?$`,
           ),
         ],
-        globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        globPatterns: ["composer/*.webp", "**/*.{js,css,html,svg,png,woff2}"],
         // The pdfjs WASM decoders + JS fallbacks are large and only needed for
         // scanned CCITT/JBIG2/JPEG2000 images; cache them on demand via
         // runtimeCaching below rather than bloating every install's precache.
-        globIgnores: ["**/pdfjs-wasm/**", "screenshots/**", "icons/og-image.png"],
+        globIgnores: [
+          "composer/*-motion-*.webp",
+          "**/pdfjs-wasm/**",
+          "screenshots/**",
+          "icons/og-image.png",
+        ],
         skipWaiting: false,
         cleanupOutdatedCaches: true,
         navigationPreload: true,

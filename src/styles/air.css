@@ -2245,6 +2245,39 @@ input.air-colour-brightness {
   position: relative;
   isolation: isolate;
 }
+/* The still and the sheet share one window, including at fractional widths. */
+.air-composer {
+  aspect-ratio: 4 / 3;
+  max-inline-size: 30rem;
+  inline-size: 100%;
+  margin-inline: auto;
+  align-self: center;
+  forced-color-adjust: none;
+}
+.air-composer > picture,
+.air-composer > picture img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+.air-composer > picture img,
+.air-composer-frames {
+  filter: drop-shadow(0 3px 4px color-mix(in srgb, var(--air-paper-ink) 14%, transparent));
+}
+.air-composer-frames {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.air-composer-frames img {
+  display: block;
+  max-width: none;
+  max-height: none;
+}
+.air-composer-frames + picture img {
+  mix-blend-mode: plus-lighter;
+}
 .air-artwork-replay {
   position: absolute;
   inset: 0;

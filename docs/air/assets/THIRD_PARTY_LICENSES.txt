@@ -1,6 +1,6 @@
 Air light study — locally bundled third-party software
 
-shaders 5.0.0 (MIT)
+shaders 5.0.1 (MIT)
 MIT License
 
 Copyright (c) 2026 Shader Effects Inc.
