@@ -20,6 +20,18 @@ function timing(element, token, sheet = false) {
   };
 }
 
+/** Resolve fragment offsets against the collapsed header, including in WebKit
+ * where scroll anchoring cannot compensate for an outgoing menu. */
+export function closeNavigationMenu(menu, link) {
+  if (!menu.open) return;
+  if (link.getAttribute("href")?.startsWith("#")) {
+    menu.dataset.airMotion = "immediate";
+    requestAnimationFrame(() => delete menu.dataset.airMotion);
+  }
+  menu.open = false;
+  menu.querySelector("summary")?.focus({ preventScroll: true });
+}
+
 export function createDialogMotion(dialog) {
   const preference = reduced();
   let active = null;

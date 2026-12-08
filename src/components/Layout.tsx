@@ -1,3 +1,4 @@
+import { closeNavigationMenu } from "../../docs/air/motion.mjs";
 import { ProductMark } from "./ProductMark.tsx";
 /** Air shell shared by the entry, reading and standalone routes. */
 import { ArrowUpRight, ChevronDown } from "lucide-react";
@@ -84,8 +85,7 @@ export function Layout({
               onClick={(event) => {
                 const anchor = (event.target as Element).closest("a");
                 if (!anchor || !disclosure.current) return;
-                disclosure.current.open = false;
-                disclosure.current.querySelector("summary")?.focus({ preventScroll: true });
+                closeNavigationMenu(disclosure.current, anchor);
                 const href = anchor.getAttribute("href");
                 if (href?.startsWith("#"))
                   document.getElementById(href.slice(1))?.focus({ preventScroll: true });

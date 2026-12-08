@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.9.0
+version: 1.9.1
 status: approved
-date: 2026-12-08
+date: 2026-12-09
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: fff78aff2647a384ff4dd4719c2721855e0d59e84e35d4b352d1e63dda7dbb23
+family-contract-sha256: 15a05275a332a9a192107f23a42ae51cbad445d1ff13a1224bde244246c05791
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.9.0 — Icon Composer web artwork** · Direction: **Air** · Updated: **2026-12-08**
+Version: **1.9.1 — Web navigation motion** · Direction: **Air** · Updated: **2026-12-09**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -1096,10 +1096,13 @@ Public shell content follows the same recipe across the family:
 
 - Keep every destination available at every width. A compact header uses a native,
   in-flow disclosure; its links expand below the brand row without covering the
-  page. Opening reserves layout immediately; disclosure contents fade over 180ms,
-  and close over 160ms before releasing their space. Opening visibility must be
-  immediate so newly revealed controls can take focus in the same event turn.
-  Do not tween text or height.
+  page. Header menus and reading-page contents expand and fade in over 180ms,
+  then collapse and fade out over 160ms. Animate a single grid track to its
+  natural height. Keep link sizes and the brand row steady. Opening exposes
+  links immediately for focus. Closing prevents clicks on outgoing links.
+  A second tap reverses the current transition. Reduced motion switches instantly.
+  When a menu link jumps to a section, collapse the menu before the browser
+  calculates the destination so the heading stays in view.
   Native `::details-content` with discrete visibility preserves no-script behavior;
   unsupported engines keep native immediate disclosure. The
   family uses the same 40rem container boundary (compact at or below it), so larger
@@ -1108,8 +1111,8 @@ Public shell content follows the same recipe across the family:
   padding. Each link has 8px block/12px inline padding, at least 44px height and
   left-aligned content with the normal 8px icon gap. Compare menu mode and row
   geometry across apps; product link counts may change the open height.
-  The summary chevron points up while open and down while closed, changing
-  immediately. Use a 44×44px minimum brand/summary target independently of pointer type.
+  The summary chevron turns with the disclosure, pointing up while open and down
+  while closed. Use a 44×44px minimum brand/summary target independently of pointer type.
 - Below 22rem of content width, use the family mark with the complete accessible
   home-link name. Do not fragment the wordmark across lines. The mark and chevron
   render without JavaScript. Native Enter/Space activation and Tab order work;
@@ -1506,7 +1509,8 @@ pages use the product artwork and chapter behaviour in section 5.
   Switching already-open sections uses at most a short opacity reveal, never
   staggered fields, a moving preview, or delayed typing.
 - Animate transform/opacity; scale from 0.98, translate at most 4px for small
-  surfaces (12px for in-flow working panels); modal sheets enter from their edge. No layout-property animation or
+  surfaces (12px for in-flow working panels). Modal sheets enter from their edge.
+  Only the in-flow navigation disclosures in section 5 animate layout. Avoid
   `transition: all`. Hover movement is fine-pointer/hover-capable only.
 - Reduced motion removes spatial/decorative movement, preserves immediate state
   and progress, and uses opacity only when useful. Focus never animates.
