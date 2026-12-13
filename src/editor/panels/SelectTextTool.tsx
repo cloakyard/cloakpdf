@@ -1,4 +1,5 @@
 /** Text selection belongs to one visible page and exact document revision. */
+import { ActionLabels } from "../../components/ActionButton.tsx";
 import { createPortal } from "react-dom";
 import { usePageHost } from "../stage.tsx";
 import { AlertTriangle, Highlighter, Copy, EyeOff, Square } from "lucide-react";
@@ -263,7 +264,11 @@ function RecognizePage({ page }: { page: TextPage }) {
         aria-busy={status === "reading"}
         onClick={() => void recognize()}
       >
-        {status === "reading" ? "Recognizing this page…" : "Recognize this page"}
+        <ActionLabels
+          ready="Recognize this page"
+          working="Recognizing this page…"
+          busy={status === "reading"}
+        />
       </button>
       {status === "reading" && (
         <button

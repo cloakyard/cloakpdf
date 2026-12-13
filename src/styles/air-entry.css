@@ -2919,10 +2919,11 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   }
 }
 @media (forced-colors: active) {
-  .editor-toolrail__button[aria-pressed="true"] {
+  .editor-toolrail__button[aria-pressed="true"]:not(:focus-visible) {
     outline: 1px solid Highlight;
     outline-offset: -1px;
   }
+  .editor-topbar__group [aria-pressed="true"]::after,
   .editor-toolrail__button[aria-pressed="true"]::before {
     background: Highlight;
   }
@@ -4064,24 +4065,6 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 .pdf-precision__heading .air-label {
   margin: 0;
 }
-.pdf-precision__value {
-  margin-inline-start: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--air-ink-secondary);
-}
-.pdf-precision__value .air-field {
-  appearance: textfield;
-  inline-size: 5rem;
-  min-block-size: 32px;
-  padding: 4px 8px;
-  text-align: end;
-  font-variant-numeric: tabular-nums;
-}
-.pdf-precision__value > span {
-  min-inline-size: 20px;
-}
 .pdf-precision-track {
   position: relative;
   margin-block-start: 4px;
@@ -4141,7 +4124,6 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   pointer-events: none;
 }
 @media (pointer: coarse) {
-  .pdf-precision__value .air-field,
   .pdf-precision-range {
     min-block-size: 44px;
   }
@@ -4152,38 +4134,13 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   }
 }
 
-@media (forced-colors: active) {
-  .pdf-overlay-settings .pdf-segments [aria-pressed="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -4px;
-  }
-}
-
-.pdf-precision__value input::-webkit-inner-spin-button,
-.pdf-precision__value input::-webkit-outer-spin-button {
-  appearance: none;
-  margin: 0;
-}
-
-.pdf-position-grid {
+.air-segments.pdf-position-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
 }
-.pdf-position-grid .air-icon-button {
-  inline-size: 100%;
+.pdf-position-grid > button {
   min-block-size: 44px;
-  color: var(--air-ink-secondary);
-}
-.pdf-position-grid [aria-pressed="true"] {
-  color: var(--air-accent);
-  background: var(--air-surface-soft);
-}
-@media (forced-colors: active) {
-  .pdf-position-grid [aria-pressed="true"] {
-    outline: 2px solid Highlight;
-    outline-offset: -4px;
-  }
+  padding-inline: 4px;
 }
 
 /* Keep all nine sequence digits visible, including with enlarged text. */

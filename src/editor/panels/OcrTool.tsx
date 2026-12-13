@@ -1,4 +1,5 @@
-import { AlertTriangle, ChevronDown, Loader2, ScanText } from "lucide-react";
+import { ActionLabels } from "../../components/ActionButton.tsx";
+import { AlertTriangle, ChevronDown, ScanText } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { SegmentedControl } from "../../components/SegmentedControl.tsx";
 import { Select } from "../../components/Select.tsx";
@@ -446,7 +447,7 @@ export function Panel() {
                 aria-busy={extracting}
                 onClick={() => void extract()}
               >
-                {extracting ? "Scanning…" : "Replace scan"}
+                <ActionLabels ready="Replace scan" working="Scanning…" busy={extracting} />
               </button>
             </div>
           </details>
@@ -459,12 +460,8 @@ export function Panel() {
           disabled={!doc || extracting || busy || pending}
           aria-busy={extracting}
         >
-          {extracting ? (
-            <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden="true" />
-          ) : (
-            <ScanText className="size-4" aria-hidden="true" />
-          )}
-          {extracting ? "Working…" : "Extract text"}
+          <ScanText className="size-4" aria-hidden="true" />
+          <ActionLabels ready="Extract text" working="Working…" busy={extracting} />
         </button>
       )}
       {progress && (
