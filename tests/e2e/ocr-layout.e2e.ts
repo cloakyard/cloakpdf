@@ -192,26 +192,42 @@ try {
       "only known scores below the cutoff are reviewed",
     );
     const searchable = await inspect(await createSearchablePdfFromLayout(asFile(source), layout));
-    // PDF.js coalesces neighbouring words into lines; compare each resulting
-    // line against the union of its original, independently recognised boxes.
-    for (let i = 0; i < 8; i++)
+    // PDF.js may split a line into several runs when a digit has a different
+    // height from its neighbours. Compare the text and union of the printed
+    // bounds, independently of the renderer's choice of run boundaries.
+    function lineBounds(
+      items: { text: string; x: number; y: number; width: number; height: number }[],
+    ) {
+      const x = Math.min(...items.map((item) => item.x));
+      const y = Math.min(...items.map((item) => item.y));
+      return {
+        text: items.map((item) => item.text).join(" "),
+        x,
+        y,
+        width: Math.max(...items.map((item) => item.x + item.width)) - x,
+        height: Math.max(...items.map((item) => item.y + item.height)) - y,
+      };
+    }
+    for (let i = 0; i < 8; i++) {
+      let cursor = 0;
       for (let j = 0; j < 2; j++) {
-        const words = layout[i].items.slice(j * 3, j * 3 + 3);
-        const expected = {
-          text: words.map((w: { text: string }) => w.text).join(" "),
-          x: words[0].x,
-          y: Math.min(...words.map((w: { y: number }) => w.y)),
-          width: words[2].x + words[2].width - words[0].x,
-          height: words[0].height,
-        };
-        const actual = searchable[i].items[j];
-        check(actual?.text === expected.text, `line roundtrip ${i + 1}/${j}`);
+        const expected = lineBounds(layout[i].items.slice(j * 3, j * 3 + 3));
+        const runs = [];
+        while (cursor < searchable[i].items.length && runs.length < 3) {
+          const run = searchable[i].items[cursor];
+          if (Math.abs(run.y - expected.y) >= expected.height / 2) break;
+          runs.push(run);
+          cursor++;
+        }
+        const actual = lineBounds(runs);
+        check(actual.text === expected.text, `line roundtrip ${i + 1}/${j}`);
         for (const key of ["x", "y", "width", "height"] as const)
           check(
             Math.abs(actual[key] - expected[key]) < 0.1,
             `real text bounds ${i + 1}/${j}/${key}`,
           );
       }
+    }
     check(searchable[8].items.length === original[8].items.length, "native text duplicated");
     check(
       searchable.every((row, i) => row.pixels.every((v, p) => v === original[i].pixels[p])),

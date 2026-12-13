@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.11.1
+version: 1.11.2
 status: approved
 date: 2026-12-13
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 15cd05708b31d7285c01d2b94c100c0745480a14df0d18c94932c6769ba1affa
+family-contract-sha256: 741b828e1dc48f551d1cafa22913c279d0d8df867124ed8def71df0170f5bc0a
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.11.1 — Responsive page gutters and compact navigation** · Direction: **Air** · Updated: **2026-12-13**
+Version: **1.11.2 — Control states and selection visibility** · Direction: **Air** · Updated: **2026-12-13**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -475,7 +475,9 @@ No glass blur behind forms, body copy, tables, or document content.
   duplicate pointer, keyboard and programmatic activation. A focused action may
   use `aria-disabled` with a guarded handler to preserve focus; ARIA alone does
   not block execution. `aria-busy` identifies work, with a separate concise live
-  status outside that busy subtree. Keep the label readable at full contrast.
+  status outside that busy subtree. Keep the label readable at full contrast
+  even when the button is disabled during work. A focusable unavailable action
+  keeps its full-strength focus outline.
 - Give successful completion a truthful result and clear next action. Recoverable
   failure keeps input/work intact, explains the failure and offers retry. Do not
   automatically reset a result on a timer or move focus for an ordinary outcome.
@@ -556,14 +558,18 @@ a requirement to replace each editor's established panel ordering.
   established accessible equivalent); all-selected and partial-selected checkbox
   groups accurately reflect their children. Tabs control named panels and retain
   tab semantics; action/toggle groups must not pretend to be tabs.
-- Segments keep the shared neutral selected plane and 2×16px blue marker. Native
+- Segments keep the shared neutral selected plane and a centred 16×2px blue
+  marker along the bottom edge. Use the same marker for button, radio and tab
+  choices, including spatial position grids. Native
   radio inputs inside those segments retain one group Tab stop; focus outlines the
   selected label, without exposing a second invisible-control contour. Buttons
   retain `aria-pressed` only when they truly toggle or act as an existing choice
   adapter. Explicitly test disabled choices and arrow navigation.
 - Selection changes are immediate. No tick drawing, bounce, sliding selection
   pill or delayed state change in frequently used controls. Forced-colour mode
-  uses native checkbox/radio glyphs and system focus/selection colours. Both
+  uses native checkbox/radio glyphs and system focus/selection colours. Keep
+  the selection marker visible when keyboard focus moves elsewhere. A radio
+  group with no choice has empty circles. Only a mixed checkbox shows a dash. Both
   ordinary themes keep the exact same geometry and contrast-tested indicators.
 
 ### Overlay anatomy and acceptance
@@ -1286,7 +1292,8 @@ Public shell content follows the same recipe across the family:
   the track, values aligned at the trailing edge, and units outside the editable
   number in a reserved 20px unit slot. Value fields are 32px high for fine pointers
   and 44px on touch; leave 4px between the value row and track, and 16px between
-  numeric groups. Do not animate a value, thumb or canvas response while editing.
+  numeric groups. Keep the track, fill and thumb distinguishable in forced
+  colours. Do not animate a value, thumb or canvas response while editing.
 - Curves use an undistorted plot, inset endpoints and a quiet identity reference.
   Keep histogram data separate from the editable line; name channels in addition
   to colouring them. Provide selectable points, precise input/output fields,

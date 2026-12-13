@@ -14,7 +14,7 @@
 // OCR (Extract / Make searchable), Attachments (add / remove), Redact & Erase
 // (marks persist and burn at export — Close keeps them).
 
-import { Loader2 } from "lucide-react";
+import { ActionLabels } from "../../components/ActionButton.tsx";
 import { useLayoutEffect, useRef } from "react";
 import { useEditorActions, useEditorRead } from "../EditorContext.tsx";
 
@@ -68,8 +68,7 @@ export function PrimaryAction({
       aria-busy={busy}
       className={`air-button ${danger ? "air-button--danger" : "air-button--primary"} ${className}`}
     >
-      {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
-      {busy ? "Working…" : label}
+      <ActionLabels ready={label} working="Working…" busy={busy} />
     </button>
   );
 }

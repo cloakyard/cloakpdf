@@ -1,3 +1,4 @@
+import { ActionLabels } from "../../components/ActionButton.tsx";
 import type { BookmarkEntry } from "../../utils/pdf/bookmarks.ts";
 // Outline drafts survive tool/viewport changes and belong to one byte revision.
 import { AlertTriangle, ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
@@ -267,14 +268,11 @@ export function Panel() {
           ref={detectButton}
           onClick={() => void autoDetect()}
         >
-          <span className="air-action-labels">
-            <span data-active={!detecting || undefined} aria-hidden={detecting}>
-              Auto-detect headings
-            </span>
-            <span data-active={detecting || undefined} aria-hidden={!detecting}>
-              Detecting headings…
-            </span>
-          </span>
+          <ActionLabels
+            ready="Auto-detect headings"
+            working="Detecting headings…"
+            busy={detecting}
+          />
         </button>
         <p className="air-help">
           Adds new headings to your outline. Layout and OCR data may download on first use; your PDF

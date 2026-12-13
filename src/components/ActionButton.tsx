@@ -12,6 +12,28 @@ interface ActionButtonProps {
   secondaryProcessingLabel?: string;
 }
 
+/** Both translations size the button, with only the current name exposed. */
+export function ActionLabels({
+  ready,
+  working,
+  busy,
+}: {
+  ready: string;
+  working: string;
+  busy: boolean;
+}) {
+  return (
+    <span className="air-action-labels">
+      <span data-active={!busy || undefined} aria-hidden={busy}>
+        {ready}
+      </span>
+      <span data-active={busy || undefined} aria-hidden={!busy}>
+        {working}
+      </span>
+    </span>
+  );
+}
+
 /** Utility actions keep their size and focus while the real operation runs. */
 export function ActionButton({
   onClick,
@@ -36,16 +58,6 @@ export function ActionButton({
       pending.current = false;
     }
   };
-  const labels = (ready: string, busy: string, isBusy: boolean) => (
-    <span className="air-action-labels">
-      <span data-active={!isBusy || undefined} aria-hidden={isBusy}>
-        {ready}
-      </span>
-      <span data-active={isBusy || undefined} aria-hidden={!isBusy}>
-        {busy}
-      </span>
-    </span>
-  );
   return (
     <div className="pdf-operation-actions">
       <div className="air-page-actions">
@@ -57,7 +69,11 @@ export function ActionButton({
           className="air-button air-button--primary"
         >
           {/download/i.test(label) && <Download size={16} strokeWidth={1.6} aria-hidden="true" />}
-          {labels(label, processingLabel, processing && active === "primary")}
+          <ActionLabels
+            ready={label}
+            working={processingLabel}
+            busy={processing && active === "primary"}
+          />
         </button>
         {secondaryLabel && onSecondaryClick && (
           <button
@@ -68,11 +84,11 @@ export function ActionButton({
             className="air-button"
           >
             <SquarePen size={16} strokeWidth={1.6} aria-hidden="true" />
-            {labels(
-              secondaryLabel,
-              secondaryProcessingLabel ?? processingLabel,
-              processing && active === "secondary",
-            )}
+            <ActionLabels
+              ready={secondaryLabel}
+              working={secondaryProcessingLabel ?? processingLabel}
+              busy={processing && active === "secondary"}
+            />
           </button>
         )}
       </div>

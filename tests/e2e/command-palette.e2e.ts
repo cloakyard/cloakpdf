@@ -8,7 +8,7 @@
  *   ⌘⇧Z redoes (Redo greys, Undo lights) — all asserted with no console errors.
  *
  * Requirements: Chrome at CHROME_PATH (default macOS path) and the dev server
- * at http://localhost:5173 (`vp dev`). Fixture: tests/fixtures/multipage.pdf.
+ * at http://localhost:5173 (`vp dev`). Fixture: AIR_PDF_FIXTURE or tests/fixtures/multipage.pdf.
  *
  * Run:  node --experimental-strip-types tests/e2e/command-palette.e2e.ts
  */
@@ -24,7 +24,8 @@ import { launch } from "puppeteer-core";
 const DEV_URL = process.env.E2E_URL ?? "http://localhost:5173";
 const CHROME_PATH =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FIXTURE_PATH = resolve(import.meta.dirname, "../fixtures/multipage.pdf");
+const FIXTURE_PATH =
+  process.env.AIR_PDF_FIXTURE ?? resolve(import.meta.dirname, "../fixtures/multipage.pdf");
 const EVIDENCE = createEvidenceDirectory("cloakpdf-air-palette");
 
 function fail(msg: string): never {
@@ -38,10 +39,14 @@ if (!existsSync(FIXTURE_PATH)) fail(`Fixture not found at ${FIXTURE_PATH}.`);
 /** Click the first visible element whose trimmed text equals `label`. */
 async function clickByText(page: Page, label: string): Promise<boolean> {
   return page.evaluate((text) => {
-    const els = Array.from(document.querySelectorAll("button, a, [role=button]"));
-    const el = els.find((e) => (e.textContent ?? "").trim().toLowerCase() === text.toLowerCase());
+    const els = Array.from(document.querySelectorAll<HTMLElement>("button, a, [role=button]"));
+    const el = els.find(
+      (e) =>
+        e.checkVisibility({ visibilityProperty: true }) &&
+        e.innerText.trim().toLowerCase() === text.toLowerCase(),
+    );
     if (!el) return false;
-    (el as HTMLElement).click();
+    el.click();
     return true;
   }, label);
 }

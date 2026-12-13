@@ -33,7 +33,7 @@ export function PrecisionField({
         <label className="air-label" htmlFor={id}>
           {label}
         </label>
-        <div className="pdf-precision__value">
+        <div className="air-precision-value">
           <input
             id={id}
             name={id}

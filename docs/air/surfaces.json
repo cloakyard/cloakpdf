@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.11.1",
+  "contractVersion": "1.11.2",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -28,7 +28,8 @@
         "evidence/public-shell-2026-10-26/checks.json.gz",
         "evidence/consistency-2026-10-26/checks.json.gz",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Build-owned shared Air recovery replaces retired public/404.html. All 66 Chromium layouts pass. Physical/assistive acceptance remains open. 2026-10-26: Air 1.2.0 public-shell/Storyline software audit passes; see current validation. Physical/assistive gates stay separate. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open."
     },
@@ -44,7 +45,8 @@
         "docs/air/evidence/previews-2026-10-19.json",
         "docs/air/evidence/canvas-mobile-2026-11-21.json",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Static metadata/social artwork; no interactive or device states. Real application captures inspected in both appearances."
     },
@@ -92,7 +94,8 @@
         "evidence/consistency-2026-10-26/checks.json.gz",
         "docs/air/evidence/tool-performance-2026-12-02.json",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air route/utility headers and global recovery/loading implemented. 132 utility header layouts and 88 recovery/loading configurations pass. Copy success/failure, retry focus and reload verified. Tool bodies/editor and physical/assistive acceptance remain separate. Constructor checkpoint: busy intake guarded; compact populated acquisition; standalone orientation gate removed after six landscape entry checks. Full device/assistive acceptance remains open. Registry/lifecycle checkpoint: standalone navigation has a derived standalone-only identity; editor search/preselection and constructor file handoff remain separate live routes. All seven standalone components remain lazy; no redundant standaloneOnly filter remains. PWA updates defer during editor/standalone work; real waiting-worker, two-tab, handoff-race and output checks pass. Human/device validation remains open. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates. Air 1.2.3 compares footer heights/content directly across products and uses the pinned PWA notice; current software checks pass. Separate product/device gates remain open."
     },
@@ -134,7 +137,11 @@
         "640x800",
         "641x800"
       ],
-      "evidence": ["docs/air/validation.md", "docs/air/evidence/constructors-2026-10-13.json"],
+      "evidence": [
+        "docs/air/validation.md",
+        "docs/air/evidence/constructors-2026-10-13.json",
+        "docs/air/evidence/2026-12-13-controls.md"
+      ],
       "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open."
     },
     {
@@ -755,7 +762,8 @@
         "docs/air/ICON-2026-12-01.md",
         "docs/air/evidence/2026-12-12-motion.md",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air entry slice implemented. Evidence distinguishes home/policy matrix, notice cases and feature journeys. Physical touch and screen-reader acceptance remain open; not every state was exercised at every dimension. 2026-10-25: Public family comparison: native in-flow compact header, canonical icon/gap, section tracking and privacy cadence corrected. Chrome/Firefox 160 local layouts plus Safari spot review pass; 461 units, 16 smoke suites, 66 recovery and 68 artwork layouts pass. Existing physical/assistive gates remain open. Public header/footer content, spacing, rendering and navigation verified in Air 1.2.2; this evidence does not close unrelated product/device gates."
     },
@@ -1760,7 +1768,8 @@
         "docs/air/evidence/2026-12-12-motion.md",
         "docs/air/evidence/2026-12-13-ui.md",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     },
@@ -2360,7 +2369,8 @@
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/bookmarks-2026-10-15.json",
-        "docs/air/evidence/canvas-tools-2026-11-21.json"
+        "docs/air/evidence/canvas-tools-2026-11-21.json",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air rows/shared select, explicit target validation, byte-scoped drafts, cancellable detection, overlay protection and promised mobile apply. Applied drafts retire; failed validation keeps pending Apply for retry. Physical touch/software keyboard, OS IME and assistive speech remain unverified."
     },
@@ -2561,7 +2571,8 @@
         "docs/air/validation.md",
         "docs/air/evidence/search-scrub-2026-10-15.json",
         "docs/air/simple-actions-2026-11-02.md",
-        "docs/air/evidence/canvas-tools-2026-11-21.json"
+        "docs/air/evidence/canvas-tools-2026-11-21.json",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },
@@ -2730,7 +2741,8 @@
         "docs/air/evidence/canvas-precision-review-2026-12-02/review.json",
         "docs/air/evidence/editor-usability-2026-12-02/review.json",
         "docs/air/evidence/tool-performance-2026-12-02.json",
-        "docs/air/evidence/tool-lifetimes-2026-12-02.json"
+        "docs/air/evidence/tool-lifetimes-2026-12-02.json",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air OCR controls and responsive review; real OCR, independent rotated/cropped/UserUnit output checks, explicit font/position errors, late-result protection and redaction privacy. Existing native text is preserved once. Physical touch/software keyboard and assistive speech remain open; broader Unicode font support and full product migration are incomplete."
     },
@@ -2951,7 +2963,10 @@
         "320, 375, 390, 430, 844 landscape, 768 tablet, 1024 tablet, 1280, 1366, 1440, 1920; light/dark",
         "Native Safari; Firefox production at actual 200% zoom"
       ],
-      "evidence": ["docs/air/evidence/page-numbers-2026-10-15.json"],
+      "evidence": [
+        "docs/air/evidence/page-numbers-2026-10-15.json",
+        "docs/air/evidence/2026-12-13-controls.md"
+      ],
       "notes": "Air implementation and browser acceptance complete for this bounded slice. Physical touch/software keyboard, real OS IME and assistive speech remain open. PrecisionField is shared with Stamp; its focused regression suite also passes."
     },
     {
@@ -2994,7 +3009,8 @@
         "docs/air/validation.md",
         "docs/air/evidence/collections-2026-10-14.json",
         "docs/air/evidence/search-scrub-2026-10-15.json",
-        "docs/air/simple-actions-2026-11-02.md"
+        "docs/air/simple-actions-2026-11-02.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },
@@ -3112,7 +3128,8 @@
         "docs/air/evidence/canvas-tools-2026-11-21.json",
         "docs/air/evidence/canvas-table-link-2026-11-23/review.json",
         "docs/air/evidence/editor-actions-2026-12-02/review.json",
-        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json"
+        "docs/air/evidence/selection-and-document-tools-2026-12-02/review.json",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air implementation and automated/native desktop review complete. Physical touch/software keyboard, actual OS IME and spoken assistive acceptance remain open. Yellow/red marks are document ink, not UI palette. Reading order remains a spatial text-run heuristic; arbitrary complex multi-column logical order is not guaranteed."
     },
@@ -3362,7 +3379,8 @@
         "docs/air/evidence/page-numbers-2026-10-15.json",
         "docs/air/evidence/annotate-2026-10-15.json",
         "docs/air/evidence/fill-form-2026-10-19.json",
-        "docs/air/evidence/editor-usability-2026-12-02/review.json"
+        "docs/air/evidence/editor-usability-2026-12-02/review.json",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Consumer audit after Fill form: removed final Labeled/Toggle/SwitchTrack and obsolete switch CSS. Remaining rendered control is the Air PositionGrid, validated with Page numbers/Bates. Rgb and the document transparency checker retain live consumers. No legacy input adapter remains. Physical-device and spoken-assistive acceptance remain open."
     },
@@ -4158,7 +4176,8 @@
         "docs/air/evidence/2026-12-12-motion.md",
         "docs/air/evidence/2026-12-13-ui.md",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open."
     },
@@ -4202,7 +4221,7 @@
         "1025x768"
       ],
       "evidence": [
-        "docs/air/validation.md — refinement 02 candidate",
+        "docs/air/validation.md \u2014 refinement 02 candidate",
         "docs/air/components.html",
         "docs/air/evidence/editor-wrappers-2026-10-19.json",
         "docs/air/neutral-links-2026-10-19.md",
@@ -4218,7 +4237,8 @@
         "docs/air/evidence/2026-12-12-motion.md",
         "docs/air/evidence/2026-12-13-ui.md",
         "docs/air/evidence/2026-12-13-refinement.md",
-        "docs/air/evidence/2026-12-13-cleanup.md"
+        "docs/air/evidence/2026-12-13-cleanup.md",
+        "docs/air/evidence/2026-12-13-controls.md"
       ],
       "notes": "Air 1.3.3 source and rendered automated states reviewed; see dated action audit. Physical device, OS IME and spoken assistive acceptance remain separate and open. Air 1.5.0 surface-motion software audit recorded; physical/assistive acceptance remains separate."
     }

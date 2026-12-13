@@ -31,12 +31,11 @@ export function PositionGrid<T extends string>({
   return (
     <div className="pdf-property-field">
       <span className="air-label">Position</span>
-      <div className="pdf-position-grid" role="group" aria-label="Position">
+      <div className="air-segments pdf-position-grid" role="group" aria-label="Position">
         {POSITIONS.map((pos) => (
           <button
             key={pos}
             type="button"
-            className="air-icon-button"
             onClick={() => onChange(pos as T)}
             aria-label={pos.replace("-", " ")}
             title={pos.replace("-", " ")}

@@ -1,3 +1,4 @@
+import { ActionLabels } from "../../components/ActionButton.tsx";
 import { canvasAccent } from "../../config/theme.ts";
 // FindActTool.tsx — Search the document's text layer for any term and mark
 // every occurrence at once: Highlight it or Box it for review, in a colour you
@@ -324,14 +325,7 @@ export function Panel() {
             onClick={find}
           >
             <Search size={16} aria-hidden="true" />
-            <span className="air-action-labels">
-              <span data-active={!detecting || undefined} aria-hidden={detecting}>
-                Find
-              </span>
-              <span data-active={detecting || undefined} aria-hidden={!detecting}>
-                Finding…
-              </span>
-            </span>
+            <ActionLabels ready="Find" working="Finding…" busy={detecting} />
           </button>
         </div>
         <div className="pdf-mark-choices">

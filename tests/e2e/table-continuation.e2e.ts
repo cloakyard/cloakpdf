@@ -318,7 +318,7 @@ try {
   await button("Cancel recognition").click();
   await page.evaluate(() => window.dispatchEvent(new Event("resume-capture-test-read")));
   assert.equal(
-    await page.evaluate(() => document.activeElement?.textContent?.trim()),
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.innerText.trim()),
     "Recognize this page",
   );
   await button("Recognize this page").click();
