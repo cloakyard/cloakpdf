@@ -5181,7 +5181,7 @@ function Ad() {
 }
 var jd = null;
 function Md() {
-	return jd || (jd = (async () => {
+	return jd ||= (async () => {
 		if (!Ad()) return {
 			supported: !1,
 			reason: "unsupported"
@@ -5197,7 +5197,7 @@ function Md() {
 				reason: "no-adapter"
 			};
 		}
-	})(), jd);
+	})();
 }
 var Nd = /* @__PURE__ */ new Set([
 	"unsupported",
@@ -6960,7 +6960,7 @@ function Oh(e) {
 }
 function kh(e, t) {
 	let n = e * (1 - e), r = e + Um * n + Wm * n * (.5 - e) + Gm * n * n;
-	return r += n * (Km * mm(t) + qm * hm(t)), r;
+	return r += n * (Km * mm(t) + qm * hm(t));
 }
 function Ah(e, t) {
 	let n = Km * mm(t) + qm * hm(t), r = e;
@@ -8646,7 +8646,7 @@ function i_(e, t, n = {}) {
 			}
 		}
 	}
-	return d = d.map((e) => e.color), d;
+	return d = d.map((e) => e.color);
 }
 function a_(e, t, n = {}) {
 	if (s_(e)) {
@@ -9234,7 +9234,7 @@ function G_(e, t, n, r) {
 	let i, a, o, s, c, l, u, d;
 	I_(r[0][0], [e, t]) > 1 ? ([i, a, o, s, c] = r[0][1], [l, u, d] = n[0]) : I_(r[1][0], [e, t]) > 1 ? ([i, a, o, s, c] = r[1][1], [l, u, d] = n[1]) : ([i, a, o, s, c] = r[2][1], [l, u, d] = n[2]);
 	let f = i + a * e + o * t + s * e ** 2 + c * e * t, p = I_(A_.LabtoLMS[0].slice(1), [e, t]), m = I_(A_.LabtoLMS[1].slice(1), [e, t]), h = I_(A_.LabtoLMS[2].slice(1), [e, t]), g = 1 + f * p, _ = 1 + f * m, v = 1 + f * h, y = g ** 3, b = _ ** 3, x = v ** 3, S = 3 * p * g ** 2, C = 3 * m * _ ** 2, w = 3 * h * v ** 2, T = 6 * p ** 2 * g, E = 6 * m ** 2 * _, ee = 6 * h ** 2 * v, D = l * y + u * b + d * x, te = l * S + u * C + d * w, O = l * T + u * E + d * ee;
-	return f -= D * te / (te ** 2 - .5 * D * O), f;
+	return f -= D * te / (te ** 2 - .5 * D * O);
 }
 function K_(e, t, n) {
 	let [r, i, a] = e, o = R_(a), s = null, c = null;
@@ -14184,7 +14184,7 @@ function h3() {
 }
 var g3;
 function _3() {
-	return g3 ||= h3(), g3;
+	return g3 ||= h3();
 }
 function v3(e) {
 	return `(${e.map((e, t) => `_arg_${t}`).join(", ")})`;
@@ -15704,7 +15704,7 @@ var U6 = Math.PI / 180, W6 = Math.PI, G6 = Math.PI * 2, K6 = G6, q6 = 2.39996322
 ], M)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n) => {
 	"use gpu";
 	let r = e, i = t, a = n;
-	return a ^= i, a = __tsover_sub(a, J6(i, N(14))), r ^= a, r = __tsover_sub(r, J6(a, N(11))), i ^= r, i = __tsover_sub(i, J6(r, N(25))), a ^= i, a = __tsover_sub(a, J6(i, N(16))), r ^= a, r = __tsover_sub(r, J6(a, N(4))), i ^= r, i = __tsover_sub(i, J6(r, N(14))), a ^= i, a = __tsover_sub(a, J6(i, N(24))), a;
+	return a ^= i, a = __tsover_sub(a, J6(i, N(14))), r ^= a, r = __tsover_sub(r, J6(a, N(11))), i ^= r, i = __tsover_sub(i, J6(r, N(25))), a ^= i, a = __tsover_sub(a, J6(i, N(16))), r ^= a, r = __tsover_sub(r, J6(a, N(4))), i ^= r, i = __tsover_sub(i, J6(r, N(14))), a ^= i, a = __tsover_sub(a, J6(i, N(24)));
 }), {
 	v: 2,
 	name: void 0,
@@ -31234,7 +31234,7 @@ var _8 = /* @__PURE__ */ new Map(), v8 = z([
 ], P)(/*#__PURE__*/ ((e) => (globalThis.__TYPEGPU_META__ ??= /* @__PURE__ */ new WeakMap()).set(e.f = ((e, t, n, r) => {
 	"use gpu";
 	let i = n === 0, a = Q(e, Z(e), i), o = Q(t, Z(t), i), s = a;
-	return s = Q(s, o, r === 1), s = Q(s, __tsover_sub(o, a), r === 2), s = Q(s, __tsover_add(a, o), r === 3), s = Q(s, __tsover_mul(a, o), r === 4), s;
+	return s = Q(s, o, r === 1), s = Q(s, __tsover_sub(o, a), r === 2), s = Q(s, __tsover_add(a, o), r === 3), s = Q(s, __tsover_mul(a, o), r === 4);
 }), {
 	v: 2,
 	name: void 0,
@@ -62751,7 +62751,7 @@ z([
 	let g = __tsover_mul(i, 1.3);
 	f = __tsover_add(f, __tsover_mul(__tsover_mul(X(g, __tsover_mul(g, .2), G(u.sub(F(__tsover_add(.2, a), -.5)))), .7), o));
 	let _ = __tsover_mul(i, 1.1);
-	return f = __tsover_add(f, __tsover_mul(__tsover_mul(X(_, __tsover_mul(_, .2), G(u.sub(F(__tsover_add(-.35, a), -.25)))), .85), o)), f;
+	return f = __tsover_add(f, __tsover_mul(__tsover_mul(X(_, __tsover_mul(_, .2), G(u.sub(F(__tsover_add(-.35, a), -.25)))), .85), o));
 }), {
 	v: 2,
 	name: void 0,
@@ -63718,7 +63718,7 @@ var D9 = /* @__PURE__ */ new Float32Array(1), O9 = new Int32Array(D9.buffer);
 function k9(e) {
 	D9[0] = Math.max(-65504, Math.min(65504, e));
 	let t = O9[0], n = t >> 16 & 32768, r = t >> 12 & 2047, i = t >> 23 & 255;
-	return i < 103 ? n : i > 142 ? (n |= 31744, n |= (i === 255 ? 0 : 1) && t & 8388607, n) : i < 113 ? (r |= 2048, n |= (r >> 114 - i) + (r >> 113 - i & 1), n) : (n |= i - 112 << 10 | r >> 1, n += r & 1, n);
+	return i < 103 ? n : i > 142 ? (n |= 31744, n |= (i === 255 ? 0 : 1) && t & 8388607) : i < 113 ? (r |= 2048, n |= (r >> 114 - i) + (r >> 113 - i & 1)) : (n |= i - 112 << 10 | r >> 1, n += r & 1);
 }
 var A9 = 8192, j9 = 1 << 18, M9 = .005, N9 = .005, P9 = 1, F9 = [1.5, .75], I9 = 2, L9 = 4e5, R9 = "http://www.w3.org/2000/svg", z9 = "text, use, image, mask, clipPath, filter, pattern, foreignObject, switch, animate, set, animateTransform, animateMotion", B9 = [
 	"fill",
@@ -97069,7 +97069,7 @@ function Fk(e, t, n) {
 				}
 			};
 		}, m = (n, i = "") => {
-			if (Dk(n)) return r.childNode ? (f ??= p(r.convertToTexture(r.childNode), !0, "rgba16float"), f) : null;
+			if (Dk(n)) return r.childNode ? f ??= p(r.convertToTexture(r.childNode), !0, "rgba16float") : null;
 			if (Ok(n)) {
 				let e = t.props[n.name], i = Array.isArray(e?.ui?.type) ? e?.ui?.type[0] : e?.ui?.type;
 				if (i === "layer") return p(KD(r, n.name), !0, "rgba16float");
@@ -98559,7 +98559,7 @@ function Hj(e, t, n, r = 0, i = !1) {
 		if (xe(e) || Vt(e)) {
 			if (e.elementCount === 0) throw Error("Cannot write using a runtime-sized schema.");
 			let a = zo(e), o = e.elementCount * a, l = i ? `Math.min(${n}.byteLength, Math.max(0, endOffset - (${t})))` : `Math.min(${n}.byteLength, ${o})`, u = `if (ArrayBuffer.isView(${n})) {\n`;
-			return u += `  new Uint8Array(output.buffer).set(new Uint8Array(${n}.buffer, ${n}.byteOffset, ${l}), output.byteOffset + (${t}));\n`, u += "} else {\n", u += `for (let ${c} = 0; ${c} < ${e.elementCount}; ${c}++) {\n`, i && (u += `if ((${t} + ${c} * ${a}) >= endOffset) return;\n`), u += s(e.elementType, `(${t} + ${c} * ${a})`, `${n}[${c}]`, r + 1), u += "}\n", u += "}\n", u;
+			return u += `  new Uint8Array(output.buffer).set(new Uint8Array(${n}.buffer, ${n}.byteOffset, ${l}), output.byteOffset + (${t}));\n`, u += "} else {\n", u += `for (let ${c} = 0; ${c} < ${e.elementCount}; ${c}++) {\n`, i && (u += `if ((${t} + ${c} * ${a}) >= endOffset) return;\n`), u += s(e.elementType, `(${t} + ${c} * ${a})`, `${n}[${c}]`, r + 1), u += "}\n", u += "}\n";
 		}
 		if (ce(e)) {
 			if (le(e)) throw Error("Compiled writers do not support boolean vectors");
@@ -101328,7 +101328,7 @@ function MP(e, t) {
 						return a = null, null;
 					}
 				}
-				return a = e.createBindGroup(t.externalLayout, n), a;
+				return a = e.createBindGroup(t.externalLayout, n);
 			},
 			get current() {
 				return a;
@@ -101753,7 +101753,7 @@ function eF(e) {
 				return o = e.createBindGroup(n, {
 					...a,
 					[r]: s
-				}), o;
+				});
 			},
 			get current() {
 				return o;

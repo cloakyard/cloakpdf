@@ -90,7 +90,7 @@ export class ErrorBoundary extends Component<Props, State> {
     )}&body=${encodeURIComponent(issueBody)}`;
 
     return (
-      <div className="pdf-site">
+      <div className="pdf-site air-safe-frame">
         <a href="#error-main" className="air-button air-button--primary air-page-skip">
           Skip to error details
         </a>

@@ -16,8 +16,8 @@ original fixtures. Uncompressed text and seeded raster noise exercise both
 lossless text preservation and image-heavy compression.
 
 With the dev server running, use `E2E_DEMO_FIXTURES=1 pnpm test:e2e:smoke`
-and `E2E_DEMO_FIXTURES=1 pnpm test:e2e:extended`. The standalone and compression
-suites use the demos; the other editor suites still use the existing local
+and `E2E_DEMO_FIXTURES=1 pnpm test:e2e:extended`. The standalone, compression
+and responsive motion suites use the demos. Other editor suites still use the local
 `sample.pdf` and `multipage.pdf`. Ask PDF's content-specific ground-truth
 assertions still require the original documents. Synthetic coverage is not
 a claim that those original documents were tested.

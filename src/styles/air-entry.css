@@ -137,8 +137,7 @@ textarea.editor-inline-text {
   padding-block: var(--air-space-48) var(--air-space-64);
 }
 .pdf-hero .air-page-lede {
-  max-inline-size: 38ch;
-  margin: var(--air-space-24) 0 0;
+  max-inline-size: 48ch;
 }
 .pdf-home .pdf-hero h1 {
   margin: 0;
@@ -157,7 +156,7 @@ textarea.editor-inline-text {
   .pdf-hero {
     grid-template: "promise paper" auto "entry paper" auto / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--air-space-48);
-    padding-block: var(--air-space-96);
+    padding-block: var(--air-space-64);
   }
   .pdf-hero-copy {
     grid-area: promise;
@@ -677,7 +676,7 @@ textarea.editor-inline-text {
 }
 @media (max-width: 60rem) {
   .pdf-hero {
-    gap: var(--air-space-32);
+    gap: var(--air-hero-gap);
   }
   .pdf-toolkit-head,
   .pdf-privacy-summary {
@@ -775,22 +774,24 @@ textarea.editor-inline-text {
     display: none;
   }
 }
-@media (max-height: 480px) and (orientation: landscape) {
-  .pdf-hero {
-    grid-template: "promise entry" auto "paper paper" auto / minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--air-space-16);
-    align-items: center;
-    padding-block: var(--air-space-24) var(--air-space-32);
-  }
-  .pdf-hero-copy {
-    grid-area: promise;
-  }
-  .pdf-entry {
-    grid-area: entry;
-  }
-  .pdf-page-stack {
-    grid-area: paper;
-    max-inline-size: 12rem;
+@media (max-height: 500px) and (orientation: landscape) {
+  @container (min-width: 33.5rem) {
+    .pdf-hero {
+      grid-template: "promise entry" auto "paper paper" auto / minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--air-space-16);
+      align-items: center;
+      padding-block: var(--air-space-24) var(--air-space-32);
+    }
+    .pdf-hero-copy {
+      grid-area: promise;
+    }
+    .pdf-entry {
+      grid-area: entry;
+    }
+    .pdf-page-stack {
+      grid-area: paper;
+      max-inline-size: 12rem;
+    }
   }
 }
 @media (forced-colors: active) {
@@ -816,9 +817,6 @@ body:has(.pdf-site) {
   flex-direction: column;
   height: var(--pdf-visible-height, 100dvh);
   top: var(--pdf-visible-top, 0px);
-  padding-top: env(safe-area-inset-top);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
 }
 
 .pdf-utility {
@@ -2545,8 +2543,8 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.editor-topbar[data-layout="mobile"] .editor-topbar__identity .air-icon-button {
-  padding: 4px;
+.editor-topbar:not([data-layout="desktop"]) .editor-document-trigger {
+  padding: 3px;
 }
 .editor-topbar__actions {
   flex: 0 0 auto;
@@ -2659,30 +2657,14 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   --mobile-dock-height: max(64px, calc(34px + 2.5 * var(--air-text-meta)));
 }
 .editor-mobile-dock {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) 1px minmax(0, 1fr);
-  align-items: stretch;
   min-height: var(--mobile-dock-height);
-  padding: 3px max(6px, env(safe-area-inset-right)) 3px max(6px, env(safe-area-inset-left));
 }
-.editor-mobile-dock__shortcuts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.editor-mobile-dock .air-button {
-  flex-direction: column;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  padding: 2px;
-  font: 500 var(--air-text-meta)/1.25 var(--air-font);
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.editor-mobile-dock__separator {
-  height: 24px;
-  align-self: center;
-  background: var(--air-line);
+@container editor-work (width < 19.5rem) {
+  /* Two 44px shortcut rows and the same 3px padding at each edge. */
+  .editor-mobile-sheet,
+  .editor-stage-column {
+    --mobile-dock-height: 94px;
+  }
 }
 /* Opening the catalog in portrait covers the foot of the page without changing
    its fit. Once a tool needs the canvas, its panel shares the working area. */
@@ -2731,6 +2713,16 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 .editor-mobile-sheet[data-open="true"] {
   height: 50%;
 }
+/* Let the PDF show through the catalogue's moving surface all the way to rest. */
+.editor-mobile-sheet[data-picker] {
+  background: transparent;
+  border-top: 0;
+  padding-bottom: 0;
+}
+.editor-mobile-sheet[data-picker] .editor-mobile-sheet__panel {
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--air-line);
+}
 .editor-mobile-sheet__header {
   display: flex;
   flex: 0 0 auto;
@@ -2751,6 +2743,7 @@ body:has(.pdf-workspace) > .pdf-modal-root {
     grid-template-rows: minmax(0, 1fr);
   }
   .editor-mobile-sheet[data-open="true"] {
+    --editor-panel-offset: translateX(12px);
     height: auto;
     border-top: 0;
     border-inline-start: 1px solid var(--air-line);
@@ -2760,7 +2753,7 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   flex: 1 1 0;
   min-width: 0;
   margin: 0;
-  font: 500 var(--air-text-body)/1.4 var(--air-font);
+  font: 500 var(--air-text-body)/1.25 var(--air-font);
   overflow-wrap: anywhere;
 }
 .editor-mobile-sheet[data-picker] .editor-mobile-sheet__header h2 {
@@ -2771,9 +2764,24 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 16px;
+  padding: 16px;
 }
-.editor-mobile-sheet[data-open="false"] .editor-mobile-sheet__body {
+.editor-mobile-sheet[data-picker] .editor-mobile-sheet__body {
+  padding-top: 4px;
+}
+.editor-mobile-sheet__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  background: var(--air-surface);
+}
+.editor-mobile-sheet[data-open="true"] .editor-mobile-dock {
+  padding-bottom: calc(3px + env(safe-area-inset-bottom));
+  background: var(--air-surface);
+}
+.editor-mobile-sheet[data-open="false"] .editor-mobile-sheet__panel {
   display: none;
 }
 .editor-mobile-search {

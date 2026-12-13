@@ -838,7 +838,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			case P: return (e._context.displayName || "Context") + ".Consumer";
 			case I:
 				var t = e.render;
-				return e = e.displayName, e ||= (e = t.displayName || t.name || "", e === "" ? "ForwardRef" : "ForwardRef(" + e + ")"), e;
+				return e = e.displayName, e ||= (e = t.displayName || t.name || "", e === "" ? "ForwardRef" : "ForwardRef(" + e + ")");
 			case z: return t = e.displayName || null, t === null ? re(e.type) || "Memo" : t;
 			case B:
 				t = e._payload, e = e._init;
@@ -1239,7 +1239,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 		return t ||= e[yt] = {
 			hoistableStyles: /* @__PURE__ */ new Map(),
 			hoistableScripts: /* @__PURE__ */ new Map()
-		}, t;
+		};
 	}
 	function Dt(e) {
 		e[bt] = !0;
@@ -4212,7 +4212,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 			children: a.children
 		}, s), o = wi(o, s, c, null), o.flags |= 2, a.return = t, o.return = t, a.sibling = o, t.child = a, $a(t, e.child, null, c), a = t.child, a.memoizedState = Bc(c), a.childLanes = Vc(e, r, c), t.memoizedState = zc, kc(null, a)) : (wo(), t.child = e.child, t.flags |= 128, null);
 		if (xo(t), sm(o)) {
-			if (r = o.nextSibling && o.nextSibling.dataset, r) var l = r.dgst;
+			if (r = o.nextSibling && o.nextSibling.dataset) var l = r.dgst;
 			return r = l, r !== "" && (a = Error(i(419)), a.stack = "", a.digest = r, na({
 				value: a,
 				source: null,
@@ -6053,7 +6053,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 					break;
 				}
 				e: {
-					switch (r = e, o = a, o) {
+					switch (r = e, o = a) {
 						case 0:
 						case 1: throw Error(i(345));
 						case 4: if ((t & 4194048) !== t && (t & 62914560) !== t) break;
@@ -8570,7 +8570,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 		}, no(a), e;
 	}
 	function uh(e) {
-		return e ? (e = _i, e) : _i;
+		return e ? e = _i : _i;
 	}
 	function dh(e, t, n, r, i, a) {
 		i = uh(i), r.context === null ? r.context = i : r.pendingContext = i, r = io(t), r.payload = { element: n }, a = a === void 0 ? null : a, a !== null && (r.callback = a), n = ao(e, r, t), n !== null && (jd(n, e, t), oo(n, e, t));
@@ -8963,7 +8963,7 @@ var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescr
 	ae.findDOMNode = function(e) {
 		var t = e._reactInternals;
 		if (t === void 0) throw typeof e.render == "function" ? Error(i(188)) : (e = Object.keys(e).join(","), Error(i(268, e)));
-		return e = d(t), e = e === null ? null : p(e), e = e === null ? null : e.stateNode, e;
+		return e = d(t), e = e === null ? null : p(e), e = e === null ? null : e.stateNode;
 	};
 	var qh = {
 		bundleType: 0,
@@ -9364,7 +9364,7 @@ function bt(e) {
 	return null;
 }
 function xt() {
-	return vt ??= typeof CSS < "u" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none"), vt;
+	return vt ??= typeof CSS < "u" && CSS.supports && CSS.supports("-webkit-backdrop-filter", "none");
 }
 function St(e) {
 	return /^(html|body|#document)$/.test(at(e));
@@ -14189,7 +14189,7 @@ function Wc(e) {
 			scrollBehavior: r.style.scrollBehavior
 		};
 		let u = n.scrollHeight > n.clientHeight, d = n.scrollWidth > n.clientWidth, f = t.overflowY === "scroll" || c.overflowY === "scroll", p = t.overflowX === "scroll" || c.overflowX === "scroll", m = Math.max(0, i.innerWidth - r.clientWidth), h = Math.max(0, i.innerHeight - r.clientHeight), g = parseFloat(c.marginTop) + parseFloat(c.marginBottom), _ = parseFloat(c.marginLeft) + parseFloat(c.marginRight), v = zc(n, r);
-		s = Hc(e), s ? (n.style.scrollbarGutter = l, v.style.overflowY = "hidden", v.style.overflowX = "hidden") : (Object.assign(n.style, {
+		(s = Hc(e)) ? (n.style.scrollbarGutter = l, v.style.overflowY = "hidden", v.style.overflowX = "hidden") : (Object.assign(n.style, {
 			scrollbarGutter: l,
 			overflowY: "hidden",
 			overflowX: "hidden"

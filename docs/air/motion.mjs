@@ -20,6 +20,29 @@ function timing(element, token, sheet = false) {
   };
 }
 
+/** Scope smooth scrolling to a deliberate section link. The native anchor
+ * still owns focus and history. Skip links, modified clicks and Back stay instant. */
+export function prepareSectionScroll(event) {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey
+  )
+    return;
+  const link = event.target?.closest?.('a[href^="#"]');
+  if (!link?.hash || link.target || link.hasAttribute("download")) return;
+  const doc = link.ownerDocument;
+  const target = doc.getElementById(link.hash.slice(1));
+  if (!target || target.matches("main") || !target.closest("main")) return;
+  const win = doc.defaultView;
+  if (win.navigator.connection?.saveData || win.navigator.deviceMemory <= 4) return;
+  doc.documentElement.dataset.airSectionScroll = "";
+  win.requestAnimationFrame(() => delete doc.documentElement.dataset.airSectionScroll);
+}
+
 /** Resolve fragment offsets against the collapsed header, including in WebKit
  * where scroll anchoring cannot compensate for an outgoing menu. */
 export function closeNavigationMenu(menu, link) {

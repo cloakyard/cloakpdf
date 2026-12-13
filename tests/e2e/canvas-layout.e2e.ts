@@ -79,70 +79,77 @@ try {
           },
           { theme, root },
         );
-        for (const { name } of EDITOR_TOOLS) {
-          const issue = await page.evaluate(async (name) => {
-            const tick = () => new Promise(requestAnimationFrame);
-            const button = (label: string) =>
-              Array.from(document.querySelectorAll<HTMLButtonElement>("button[aria-label]")).find(
-                (node) =>
-                  node.getAttribute("aria-label") === label && node.getBoundingClientRect().width,
-              );
-            if (!document.querySelector(".editor-toolrail")) {
-              button("Back to tools")?.click();
-              await tick();
-              button("All tools")?.click();
-              await tick();
-            }
-            const action = button(name);
-            if (!action) return "Missing tool button";
-            action.click();
-            const deadline = performance.now() + 3000;
-            while (performance.now() < deadline) {
-              await tick();
-              const title = document.querySelector(
-                ".editor-properties__title,.editor-mobile-sheet__header h2",
-              );
-              const body = document.querySelector(
-                '.editor-properties__body,.editor-mobile-sheet__body[aria-label="Tool controls"]',
-              );
-              if (title?.textContent !== name || !body?.textContent?.trim()) continue;
-              await tick();
-              if (!body.isConnected || !title.isConnected) continue;
-              if (body.scrollWidth > body.clientWidth + 2)
-                return "Tool panel overflows horizontally";
-              if (document.documentElement.scrollWidth > innerWidth + 1)
-                return "Page overflows horizontally";
-              const sheet = document.querySelector(".editor-mobile-sheet");
-              if (sheet) {
-                const preview = sheet.previousElementSibling!.getBoundingClientRect();
-                const panel = sheet.getBoundingClientRect();
-                if (
-                  innerWidth >= 536 &&
-                  innerHeight < 500 &&
-                  innerWidth > innerHeight &&
-                  (preview.right > panel.left + 1 ||
-                    preview.width < (preview.width + panel.width) * 0.4 - 1)
-                )
-                  return "Short landscape must leave the preview beside the controls with at least 40% of the workspace";
-                if (Math.min(preview.height, preview.width) < 64 || body.clientHeight < 44)
-                  return `Preview ${Math.round(preview.width)}×${Math.round(preview.height)}, controls ${body.clientHeight}px`;
-                for (const control of sheet.querySelectorAll<HTMLButtonElement>(
-                  ".editor-mobile-sheet__header button",
-                )) {
-                  const rect = control.getBoundingClientRect();
-                  if (
-                    rect.width < 44 ||
-                    rect.height < 44 ||
-                    rect.right > innerWidth + 1 ||
-                    rect.bottom > innerHeight + 1
-                  )
-                    return "Tool action is too small or outside the viewport";
-                }
+        for (const tool of EDITOR_TOOLS) {
+          const { name } = tool;
+          const railLabel = "railLabel" in tool ? tool.railLabel : name;
+          const issue = await page.evaluate(
+            async (name, railLabel) => {
+              const tick = () => new Promise(requestAnimationFrame);
+              const button = (label: string) =>
+                Array.from(document.querySelectorAll<HTMLButtonElement>("button[aria-label]")).find(
+                  (node) =>
+                    node.getAttribute("aria-label") === label && node.getBoundingClientRect().width,
+                );
+              const rail = document.querySelector(".editor-toolrail");
+              if (!rail) {
+                button("Back to tools")?.click();
+                await tick();
+                button("All tools")?.click();
+                await tick();
               }
-              return null;
-            }
-            return "Tool controls did not open";
-          }, name);
+              const action = button(rail ? railLabel : name);
+              if (!action) return "Missing tool button";
+              action.click();
+              const deadline = performance.now() + 3000;
+              while (performance.now() < deadline) {
+                await tick();
+                const title = document.querySelector(
+                  ".editor-properties__title,.editor-mobile-sheet__header h2",
+                );
+                const body = document.querySelector(
+                  '.editor-properties__body,.editor-mobile-sheet__body[aria-label="Tool controls"]',
+                );
+                if (title?.textContent !== name || !body?.textContent?.trim()) continue;
+                await tick();
+                if (!body.isConnected || !title.isConnected) continue;
+                if (body.scrollWidth > body.clientWidth + 2)
+                  return "Tool panel overflows horizontally";
+                if (document.documentElement.scrollWidth > innerWidth + 1)
+                  return "Page overflows horizontally";
+                const sheet = document.querySelector(".editor-mobile-sheet");
+                if (sheet) {
+                  const preview = sheet.previousElementSibling!.getBoundingClientRect();
+                  const panel = sheet.getBoundingClientRect();
+                  if (
+                    innerWidth >= 536 &&
+                    innerHeight < 500 &&
+                    innerWidth > innerHeight &&
+                    (preview.right > panel.left + 1 ||
+                      preview.width < (preview.width + panel.width) * 0.4 - 1)
+                  )
+                    return "Short landscape must leave the preview beside the controls with at least 40% of the workspace";
+                  if (Math.min(preview.height, preview.width) < 64 || body.clientHeight < 44)
+                    return `Preview ${Math.round(preview.width)}×${Math.round(preview.height)}, controls ${body.clientHeight}px`;
+                  for (const control of sheet.querySelectorAll<HTMLButtonElement>(
+                    ".editor-mobile-sheet__header button",
+                  )) {
+                    const rect = control.getBoundingClientRect();
+                    if (
+                      rect.width < 44 ||
+                      rect.height < 44 ||
+                      rect.right > innerWidth + 1 ||
+                      rect.bottom > innerHeight + 1
+                    )
+                      return "Tool action is too small or outside the viewport";
+                  }
+                }
+                return null;
+              }
+              return "Tool controls did not open";
+            },
+            name,
+            railLabel,
+          );
           results.push({ tool: name, width, height, theme, root, issue });
         }
       }

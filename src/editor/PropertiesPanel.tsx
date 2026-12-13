@@ -75,7 +75,7 @@ export function PropertiesPanel({ collapsed = false }: { collapsed?: boolean }) 
       </div>
 
       <div className="editor-properties__body air-scroll" onFocusCapture={revealInspectorFocus}>
-        <div key={tool?.id ?? "document"}>
+        <div key={tool?.id ?? "document"} className="air-editor-switch">
           {tool && collapsed && <p className="air-help">{tool.description}</p>}
           {tool ? (
             <ToolControls />

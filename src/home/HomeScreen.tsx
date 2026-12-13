@@ -246,12 +246,12 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
 
   return (
     <div ref={homeRef} className="air-page pdf-home">
-      <section className="air-page-width pdf-hero" aria-labelledby="home-title">
+      <section className="air-page-width pdf-hero air-hero" aria-labelledby="home-title">
         <div className="pdf-hero-copy">
           <h1 id="home-title">
             Your PDF. <span>Your space.</span>
           </h1>
-          <p className="air-page-lede">
+          <p className="air-page-lede air-hero-lead">
             Mark up a page, bring files together, or sign the final copy. Work with your PDFs right
             on your device.
           </p>
@@ -272,7 +272,7 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
             label="Drop a PDF to start editing"
             hint="One PDF · Opens on your device"
           />
-          <a className="air-button air-button--quiet" href="#toolkit">
+          <a className="air-button air-button--quiet" href="#toolkit" data-air-arrow="down">
             Explore the tools <ArrowDown size={16} aria-hidden="true" />
           </a>
           <ConnectionStatus />
@@ -466,10 +466,11 @@ export function HomeScreen({ onSelectTool, onOpenEditor }: HomeScreenProps) {
               <a href={`${import.meta.env.BASE_URL}privacy/`}>Read the privacy policy</a>
             </p>
             <div className="pdf-privacy-links">
-              <a href="#workbench">
+              <a href="#workbench" data-air-arrow="up">
                 Back to the file picker <ArrowUp size={16} aria-hidden="true" />
               </a>
               <a
+                data-air-arrow="out"
                 href="https://github.com/cloakyard/cloakpdf"
                 target="_blank"
                 rel="noopener noreferrer"

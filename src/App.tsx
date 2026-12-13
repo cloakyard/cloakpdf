@@ -253,7 +253,7 @@ export function App() {
   // adapt to the available viewport without requesting an orientation lock.
   if (view.kind === "editor") {
     return (
-      <div className="pdf-workspace">
+      <div className="pdf-workspace air-safe-frame">
         <Suspense fallback={<EditorLoadingFallback />}>
           <EditorView initialFile={view.file} initialTool={view.tool ?? null} onExit={goHome} />
         </Suspense>
@@ -302,8 +302,7 @@ function ViewContent({ view, onSelectTool, onOpenEditor }: ViewContentProps) {
       );
     default: {
       // Exhaustiveness check — TypeScript will flag missing cases.
-      const _exhaustive: never = view;
-      void _exhaustive;
+      view satisfies never;
       return null;
     }
   }

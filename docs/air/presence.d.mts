@@ -1,4 +1,12 @@
-export type PresenceKind = "dialog" | "sheet" | "panel" | "popover" | "notice" | "none" | "fade";
+export type PresenceKind =
+  | "dialog"
+  | "sheet"
+  | "panel"
+  | "dock"
+  | "popover"
+  | "notice"
+  | "none"
+  | "fade";
 export function createPresenceMotion(
   element: HTMLElement,
   kind?: PresenceKind,

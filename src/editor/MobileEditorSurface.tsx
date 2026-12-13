@@ -24,7 +24,11 @@ const shortcuts: EditorTool[] = EDITOR_TOOLS.filter(
 function MobileQuickToolbar({
   onPick,
   onOpen,
+  dock,
+  overlay,
 }: {
+  dock: ReturnType<typeof useAirPresence<HTMLDivElement>>;
+  overlay: boolean;
   onPick: (tool: EditorTool) => void;
   onOpen: () => void;
 }) {
@@ -32,7 +36,10 @@ function MobileQuickToolbar({
   const [tabStop, setTabStop] = useState(shortcuts[0].id);
   return (
     <div
-      className="editor-mobile-dock"
+      ref={dock.ref}
+      inert={dock.closing}
+      data-overlay={overlay || undefined}
+      className="editor-mobile-dock air-editor-dock air-editor-shortcuts"
       role="toolbar"
       aria-label="Quick tools"
       {...{ focusgroup: "toolbar wrap" }}
@@ -131,6 +138,7 @@ export function MobileEditorSurface() {
   const tool = findEditorTool(activeTool);
   const open = pickerOpen || tool !== null;
   const presence = useAirPresence(open, "panel");
+  const dock = useAirPresence(!open, "dock");
   const lastTool = useRef(tool);
   if (open) lastTool.current = tool;
   const visibleTool = open ? tool : presence.mounted ? lastTool.current : null;
@@ -139,7 +147,7 @@ export function MobileEditorSurface() {
   const entry = useRef("all");
   const wasOpen = useRef(open);
   const searchRef = useRef<HTMLInputElement>(null);
-  const bodyRef = presence.ref;
+  const bodyRef = useRef<HTMLDivElement>(null);
   const previousTool = useRef(activeTool);
   const returnTool = useRef<string | null>(null);
   const pickedRow = useRef<ToolEntry | null>(null);
@@ -191,7 +199,6 @@ export function MobileEditorSurface() {
   };
   const close = () => {
     setPickerOpen(false);
-    resetQuery();
   };
   const clearSearch = () => {
     resetQuery();
@@ -223,10 +230,10 @@ export function MobileEditorSurface() {
     <section
       ref={sheetRef}
       data-testid="mobile-tool-sheet"
-      data-picker={(pickerOpen && !tool) || undefined}
+      data-picker={(presence.mounted && !visibleTool) || undefined}
       aria-label="Editor tools"
       className="editor-mobile-sheet"
-      data-open={open || (presence.mounted && !!visibleTool)}
+      data-open={presence.mounted}
       onKeyDown={(event) => {
         if (
           !pickerOpen ||
@@ -243,220 +250,234 @@ export function MobileEditorSurface() {
         else close();
       }}
     >
-      {!open && (
+      {dock.mounted && (
         <MobileQuickToolbar
+          dock={dock}
+          overlay={presence.mounted}
           onPick={(tool) => {
             entry.current = tool.id;
+            resetQuery();
             pick(tool);
           }}
           onOpen={() => {
             entry.current = "all";
+            resetQuery();
             setPickerOpen(true);
           }}
         />
       )}
-      {open && (
-        <div className="editor-mobile-sheet__header air-editor-panel-heading">
-          {tool ? (
-            <>
-              <button
-                type="button"
-                className="air-icon-button air-button--quiet"
-                aria-label="Back to tools"
-                title="Back to tools"
-                disabled={busyLabel !== null}
-                onClick={() => {
-                  if (finishing.current) return;
-                  entry.current = "all";
-                  const row = pickedRow.current;
-                  returnTool.current =
-                    row && "toolId" in row && row.toolId === tool.id ? row.id : tool.id;
-                  setPickerOpen(true);
-                  setActiveTool(null);
-                }}
-              >
-                <ChevronLeft aria-hidden="true" />
-              </button>
-              <h2 ref={headingRef} data-dialog-return-focus="editor-tool-picker" tabIndex={-1}>
-                {tool.name}
-              </h2>
-              <ToolCompletion onClose={close} finishingRef={finishing} />
-            </>
-          ) : (
-            <>
-              <h2 ref={headingRef} data-dialog-return-focus="editor-tool-picker" tabIndex={-1}>
-                Tools
-              </h2>
-              <button
-                type="button"
-                className="air-icon-button air-button--quiet"
-                onClick={close}
-                aria-expanded={true}
-                aria-controls="mobile-editor-tool-body"
-                aria-label="Close tools"
-              >
-                <ChevronDown aria-hidden="true" />
-              </button>
-              <form
-                role="search"
-                aria-label="Editor tools"
-                className="editor-mobile-search"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  if (queryBeforeComposition !== null || confirmingCandidate.current) return;
-                  const first = visibleTools[0];
-                  const query = activeToolQuery.toLowerCase();
-                  if (
-                    first &&
-                    (visibleTools.length === 1 ||
-                      ("aliases" in first &&
-                        (first.name.toLowerCase() === query || first.aliases.includes(query))))
-                  )
-                    pick(first);
-                  else
-                    bodyRef.current
-                      ?.querySelector<HTMLButtonElement>(".editor-mobile-tool-list button")
-                      ?.focus();
-                }}
-              >
-                <label htmlFor="mobile-editor-tool-search" className="sr-only">
-                  Search editor tools
-                </label>
-                <div className="air-field-group">
-                  <Search aria-hidden="true" className="editor-mobile-search__icon" />
-                  <input
-                    ref={searchRef}
-                    id="mobile-editor-tool-search"
-                    name="editor-tool-search"
-                    type="search"
-                    enterKeyHint="search"
-                    value={toolQuery}
-                    onChange={(event) => {
-                      setToolQuery(event.currentTarget.value);
-                      if (queryBeforeComposition === null) bodyRef.current?.scrollTo({ top: 0 });
-                    }}
-                    onCompositionStart={() => setQueryBeforeComposition(toolQuery)}
-                    onCompositionEnd={(event) => {
-                      setQueryBeforeComposition(null);
-                      setToolQuery(event.currentTarget.value);
-                      bodyRef.current?.scrollTo({ top: 0 });
-                    }}
-                    onKeyDown={(event) => {
-                      // Let the keyboard accept its candidate, including engines that
-                      // dispatch compositionend before the confirming Enter submits.
-                      confirmingCandidate.current =
-                        event.key === "Enter" &&
-                        (event.nativeEvent.isComposing ||
-                          event.nativeEvent.keyCode === 229 ||
-                          queryBeforeComposition !== null);
-                    }}
-                    onKeyUp={() => {
-                      confirmingCandidate.current = false;
-                    }}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    placeholder="Search tools"
-                    aria-describedby="mobile-editor-tool-search-count"
-                    autoComplete="off"
-                    spellCheck={false}
-                    className="air-field"
-                  />
-                  {toolQuery && (
-                    <button
-                      type="button"
-                      onClick={clearSearch}
-                      className="air-icon-button air-button--quiet"
-                      aria-label="Clear editor tool search"
-                    >
-                      <X aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </form>
-            </>
-          )}
-        </div>
-      )}
       <div
-        ref={bodyRef}
-        id="mobile-editor-tool-body"
-        role="region"
-        inert={!open ? true : undefined}
+        ref={presence.ref}
+        className="editor-mobile-sheet__panel"
+        inert={!open}
         aria-hidden={!open}
-        className="editor-mobile-sheet__body air-scroll"
-        onFocusCapture={revealInspectorFocus}
-        aria-label={visibleTool ? "Tool controls" : "Tools"}
       >
-        {visibleTool ? (
-          <ToolControls key={visibleTool.id} toolId={visibleTool.id} />
-        ) : presence.mounted ? (
-          <>
-            <p
-              id="mobile-editor-tool-search-count"
-              className={activeToolQuery ? "air-help" : "sr-only"}
-              role="status"
-            >
-              {activeToolQuery
-                ? `${visibleTools.length} matching ${visibleTools.length === 1 ? "result" : "results"}`
-                : `${EDITOR_TOOLS.length} editor tools`}
-            </p>
-
-            {visibleTools.length > 0 ? (
-              (activeToolQuery
-                ? [{ label: "Matching editor tools", tools: visibleTools }]
-                : toolGroups
-              ).map(({ label, tools }) => (
-                <div key={label} className="editor-mobile-tool-group">
-                  {!activeToolQuery && <h3>{label}</h3>}
-                  <ul className="editor-mobile-tool-list" aria-label={label}>
-                    {tools.map((candidate) => {
-                      const Icon = candidate.icon;
-                      return (
-                        <li key={candidate.id}>
-                          <button
-                            type="button"
-                            onClick={() => pick(candidate)}
-                            data-tool-id={candidate.id}
-                            aria-label={candidate.name}
-                            aria-describedby={`mobile-tool-help-${candidate.id}`}
-                          >
-                            <Icon aria-hidden="true" />
-                            <span>
-                              <span className="editor-mobile-tool-list__name">
-                                <ToolSearchMatch text={candidate.name} query={activeToolQuery} />
-                              </span>
-                              <span
-                                className={activeToolQuery ? "air-help" : "sr-only"}
-                                id={`mobile-tool-help-${candidate.id}`}
-                              >
-                                <ToolSearchMatch
-                                  text={candidate.description}
-                                  query={activeToolQuery}
-                                />
-                              </span>
-                            </span>
-                            <ChevronRight
-                              aria-hidden="true"
-                              className="editor-mobile-tool-list__arrow"
-                            />
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))
-            ) : (
-              <div className="editor-mobile-empty">
-                <p>No tool found</p>
-                <p className="air-help">Try “redact”, “crop”, or “page numbers”.</p>
-                <button type="button" onClick={clearSearch} className="air-button">
-                  Clear search
+        {presence.mounted && (
+          <div className="editor-mobile-sheet__header air-editor-panel-heading">
+            {visibleTool ? (
+              <>
+                <button
+                  type="button"
+                  className="air-icon-button air-button--quiet"
+                  aria-label="Back to tools"
+                  title="Back to tools"
+                  disabled={busyLabel !== null}
+                  onClick={() => {
+                    if (finishing.current) return;
+                    entry.current = "all";
+                    const row = pickedRow.current;
+                    returnTool.current =
+                      row && "toolId" in row && row.toolId === visibleTool.id
+                        ? row.id
+                        : visibleTool.id;
+                    setPickerOpen(true);
+                    setActiveTool(null);
+                  }}
+                >
+                  <ChevronLeft aria-hidden="true" />
                 </button>
-              </div>
+                <h2 ref={headingRef} data-dialog-return-focus="editor-tool-picker" tabIndex={-1}>
+                  {visibleTool.name}
+                </h2>
+                <ToolCompletion onClose={close} finishingRef={finishing} />
+              </>
+            ) : (
+              <>
+                <h2 ref={headingRef} data-dialog-return-focus="editor-tool-picker" tabIndex={-1}>
+                  Tools
+                </h2>
+                <button
+                  type="button"
+                  className="air-icon-button air-button--quiet"
+                  onClick={close}
+                  aria-expanded={true}
+                  aria-controls="mobile-editor-tool-body"
+                  aria-label="Close tools"
+                >
+                  <ChevronDown aria-hidden="true" />
+                </button>
+                <form
+                  role="search"
+                  aria-label="Editor tools"
+                  className="editor-mobile-search"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    if (queryBeforeComposition !== null || confirmingCandidate.current) return;
+                    const first = visibleTools[0];
+                    const query = activeToolQuery.toLowerCase();
+                    if (
+                      first &&
+                      (visibleTools.length === 1 ||
+                        ("aliases" in first &&
+                          (first.name.toLowerCase() === query || first.aliases.includes(query))))
+                    )
+                      pick(first);
+                    else
+                      bodyRef.current
+                        ?.querySelector<HTMLButtonElement>(".editor-mobile-tool-list button")
+                        ?.focus();
+                  }}
+                >
+                  <label htmlFor="mobile-editor-tool-search" className="sr-only">
+                    Search editor tools
+                  </label>
+                  <div className="air-field-group">
+                    <Search aria-hidden="true" className="editor-mobile-search__icon" />
+                    <input
+                      ref={searchRef}
+                      id="mobile-editor-tool-search"
+                      name="editor-tool-search"
+                      type="search"
+                      enterKeyHint="search"
+                      value={toolQuery}
+                      onChange={(event) => {
+                        setToolQuery(event.currentTarget.value);
+                        if (queryBeforeComposition === null) bodyRef.current?.scrollTo({ top: 0 });
+                      }}
+                      onCompositionStart={() => setQueryBeforeComposition(toolQuery)}
+                      onCompositionEnd={(event) => {
+                        setQueryBeforeComposition(null);
+                        setToolQuery(event.currentTarget.value);
+                        bodyRef.current?.scrollTo({ top: 0 });
+                      }}
+                      onKeyDown={(event) => {
+                        // Let the keyboard accept its candidate, including engines that
+                        // dispatch compositionend before the confirming Enter submits.
+                        confirmingCandidate.current =
+                          event.key === "Enter" &&
+                          (event.nativeEvent.isComposing ||
+                            event.nativeEvent.keyCode === 229 ||
+                            queryBeforeComposition !== null);
+                      }}
+                      onKeyUp={() => {
+                        confirmingCandidate.current = false;
+                      }}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      placeholder="Search tools"
+                      aria-describedby="mobile-editor-tool-search-count"
+                      autoComplete="off"
+                      spellCheck={false}
+                      className="air-field"
+                    />
+                    {toolQuery && (
+                      <button
+                        type="button"
+                        onClick={clearSearch}
+                        className="air-icon-button air-button--quiet"
+                        aria-label="Clear editor tool search"
+                      >
+                        <X aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </>
             )}
-          </>
-        ) : null}
+          </div>
+        )}
+        <div
+          ref={bodyRef}
+          id="mobile-editor-tool-body"
+          role="region"
+          className="editor-mobile-sheet__body air-scroll"
+          onFocusCapture={revealInspectorFocus}
+          aria-label={visibleTool ? "Tool controls" : "Tools"}
+        >
+          {visibleTool ? (
+            <div key={visibleTool.id} className="air-editor-switch">
+              <ToolControls toolId={visibleTool.id} />
+            </div>
+          ) : presence.mounted ? (
+            <div className="air-editor-switch">
+              <p
+                id="mobile-editor-tool-search-count"
+                className={activeToolQuery ? "air-help" : "sr-only"}
+                role="status"
+              >
+                {activeToolQuery
+                  ? `${visibleTools.length} matching ${visibleTools.length === 1 ? "result" : "results"}`
+                  : `${EDITOR_TOOLS.length} editor tools`}
+              </p>
+
+              {visibleTools.length > 0 ? (
+                (activeToolQuery
+                  ? [{ label: "Matching editor tools", tools: visibleTools }]
+                  : toolGroups
+                ).map(({ label, tools }) => (
+                  <div key={label} className="editor-mobile-tool-group">
+                    {!activeToolQuery && <h3>{label}</h3>}
+                    <ul className="editor-mobile-tool-list" aria-label={label}>
+                      {tools.map((candidate) => {
+                        const Icon = candidate.icon;
+                        return (
+                          <li key={candidate.id}>
+                            <button
+                              type="button"
+                              onClick={() => pick(candidate)}
+                              className="air-press"
+                              data-tool-id={candidate.id}
+                              aria-label={candidate.name}
+                              aria-describedby={`mobile-tool-help-${candidate.id}`}
+                            >
+                              <Icon aria-hidden="true" />
+                              <span>
+                                <span className="editor-mobile-tool-list__name">
+                                  <ToolSearchMatch text={candidate.name} query={activeToolQuery} />
+                                </span>
+                                <span
+                                  className={activeToolQuery ? "air-help" : "sr-only"}
+                                  id={`mobile-tool-help-${candidate.id}`}
+                                >
+                                  <ToolSearchMatch
+                                    text={candidate.description}
+                                    query={activeToolQuery}
+                                  />
+                                </span>
+                              </span>
+                              <ChevronRight
+                                aria-hidden="true"
+                                className="editor-mobile-tool-list__arrow"
+                              />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))
+              ) : (
+                <div className="editor-mobile-empty">
+                  <p>No tool found</p>
+                  <p className="air-help">Try “redact”, “crop”, or “page numbers”.</p>
+                  <button type="button" onClick={clearSearch} className="air-button">
+                    Clear search
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );
