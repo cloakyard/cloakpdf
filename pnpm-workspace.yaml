@@ -49,3 +49,9 @@ catalog:
 patchedDependencies:
   "@rollup/plugin-node-resolve@16.1.0": patches/@rollup__plugin-node-resolve@16.1.0.patch
   tesseract.js@7.0.0: patches/tesseract.js@7.0.0.patch
+
+# Reviewed 2026-12-13. Remove after the 24-hour release window.
+minimumReleaseAgeExclude:
+  - lucide-react@1.91.0
+  - "@llamaindex/liteparse-wasm@2.23.4"
+  - minimatch@11.0.13
