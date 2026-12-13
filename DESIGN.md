@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.9.1
+version: 1.11.1
 status: approved
-date: 2026-12-09
+date: 2026-12-13
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 15a05275a332a9a192107f23a42ae51cbad445d1ff13a1224bde244246c05791
+family-contract-sha256: 15cd05708b31d7285c01d2b94c100c0745480a14df0d18c94932c6769ba1affa
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.9.1 — Web navigation motion** · Direction: **Air** · Updated: **2026-12-09**
+Version: **1.11.1 — Responsive page gutters and compact navigation** · Direction: **Air** · Updated: **2026-12-13**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -71,9 +71,10 @@ files are generated snapshots, not separate design authorities.
    checks pass. Synchronization updates the candidate reference; it is not runtime
    adoption. Never fetch the live specification or CSS at app startup.
 5. Record changes and migration requirements with the source commit. During design
-   review, content hashes identify exact candidate revisions; `1.0.0` is the target
-   contract version, not a production-release claim. After approval, breaking
-   changes increment major, additive patterns minor, and compatible fixes patch.
+   review, content hashes identify exact candidate revisions. The version at
+   the top of this document identifies the contract independently of product
+   releases. Breaking changes increment major, additive patterns minor, and
+   compatible fixes patch.
 
 A new app starts with the complete portable contract, its own surface inventory
 and product appendix, the same local bundle and the same drift/portability checks.
@@ -795,6 +796,19 @@ document scrolling. Each product uses its own subject, glass pigment and actions
 within this sequence. The directory introduces a family of apps. A product
 landing follows one workflow from the visitor’s starting point to a useful result.
 
+Use the shared `air-hero` composition with `air-hero-lead` and, for a row
+of actions, `air-hero-actions`. Give the introduction and actions 24px gaps,
+16px on phones and short landscape. Use 18px prose at the default text size
+and 16px in the compact layout, with a 1.6 line height. Keep a 32px top
+inset on narrow portrait screens. A product may have a platform label above
+its headline or a file picker in place of a button row. Balance short headlines
+within their available width. Keep deliberate line breaks and let long words wrap.
+
+Inside the header and contents disclosures, pressing a link immediately shows
+the neutral hover fill. On release, clear it over the 120ms press interval.
+Keep the label and hit target still. Reduced motion and forced colours use
+immediate feedback for the press, arrow and disclosure. Keyboard focus must remain visible during a reveal.
+
 1. **Open with the task.** A quiet family header leads to a short promise, the
    real primary action and one product-specific illustration. Place related
    actions with the promise. A browser tool can offer file intake, a new
@@ -1176,7 +1190,7 @@ Public shell content follows the same recipe across the family:
   without JavaScript. Escape may close it and return focus. Anchor targets have
   scroll clearance and are focusable for the next keyboard action. Never hide
   important prose in hover-only content or impose a fixed-height reading area.
-- Page gutters are 32px wide, 24px below 60rem and 16px below 40rem. Header/footer
+- Use `--air-gutter` for public page edges. It resolves to 32px on large screens, 24px at or below 60rem and 16px at or below 40rem. `air-page-width` also adapts to narrow containers. Header/footer
   links wrap without clipping or horizontal scrolling. At enlarged text, switch
   composition earlier; retain readable type and complete destinations.
 - Keep a real product policy's meaning, supported features and revision date.
@@ -1399,13 +1413,13 @@ Never animate routine list navigation or rearrangement.
 
 ## 6. Responsive and accessibility contract
 
-| Class           | Required inspection sizes (CSS pixels) |
-| --------------- | -------------------------------------- |
-| Minimum/phones  | 320×568, 375×812, 390×844, 430×932     |
-| Landscape phone | 844×390 with coarse pointer            |
-| Tablet          | 768×1024, 1024×768                     |
-| Laptop          | 1280×720, 1366×768                     |
-| Desktop         | 1440×900, 1920×1080                    |
+| Class           | Required inspection sizes (CSS pixels)                 |
+| --------------- | ------------------------------------------------------ |
+| Minimum/phones  | 320×568, 375×812, 390×844, 430×932                     |
+| Landscape phone | 536×320, 568×320, 667×375, 844×390 with coarse pointer |
+| Tablet          | 768×1024, 1024×768                                     |
+| Laptop          | 1280×720, 1366×768                                     |
+| Desktop         | 1440×900, 1920×1080                                    |
 
 Use content-driven reflow with shared breakpoints at 640, 768, 1024, and 1280px. Inspect
 one pixel either side of changed breakpoints. A product may add a breakpoint only
@@ -1417,6 +1431,21 @@ panel with a persistent tool selector and relevant actions; 1024px restores full
 composition. Preserve all tools when reflowing. Tablet is designed deliberately,
 not treated as a stretched phone. A writing app may keep a form/preview split
 instead of an image-editor ordering, with the same component geometry.
+
+When a page uses `viewport-fit=cover`, put `air-safe-frame` on the outer
+screen shell, once. Reserve the physical top, left and right insets there.
+Apply the bottom inset at the footer, dock or panel that meets the bottom
+edge. Fixed skip links need their own offsets. Keep print and exported
+content independent of screen insets. Check portrait and landscape with
+asymmetric cutouts, a home indicator, and enlarged text.
+
+The editor header spans the workspace above both rails and the stage. Align
+the Export control at the trailing edge. Keep a minimum 64px header and
+allow larger text to reflow. Four-command mobile bars use
+`air-editor-shortcuts` in an `editor-work` container. Below 19.5rem of
+available width, use two rows of two. The photo editor uses two rows of
+three below 16.5rem. Keep the same reading order and at least 44px targets.
+Do not scroll the dock sideways or add the frame's side insets again.
 
 Mobile tool selection and Apply/Cancel (for transactional tools) stay outside the
 panel's scrolling body. An always-visible second dock is not required; use the
@@ -1508,6 +1537,13 @@ pages use the product artwork and chapter behaviour in section 5.
   stale edits or accept a second Apply. Reopening retargets the current pose.
   Switching already-open sections uses at most a short opacity reveal, never
   staggered fields, a moving preview, or delayed typing.
+- The compact shortcut bar enters as one unit from 4px below over 180ms.
+  When a panel replaces it, fade the outgoing bar down over 160ms at the
+  bottom edge. Keep the header, actions and controls together for the
+  entire panel transition. Only the incoming controls accept input. A
+  persistent bar stays put when a tool changes. A newly selected inspector
+  can fade from 70% opacity over 180ms without delaying input or moving focus.
+  Short landscape layouts reveal side panels from the side.
 - Animate transform/opacity; scale from 0.98, translate at most 4px for small
   surfaces (12px for in-flow working panels). Modal sheets enter from their edge.
   Only the in-flow navigation disclosures in section 5 animate layout. Avoid

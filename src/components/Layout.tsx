@@ -1,4 +1,4 @@
-import { closeNavigationMenu } from "../../docs/air/motion.mjs";
+import { closeNavigationMenu, prepareSectionScroll } from "../../docs/air/motion.mjs";
 import { ProductMark } from "./ProductMark.tsx";
 /** Air shell shared by the entry, reading and standalone routes. */
 import { ArrowUpRight, ChevronDown } from "lucide-react";
@@ -35,7 +35,10 @@ export function Layout({
     </>
   );
   return (
-    <div className="pdf-site">
+    <div
+      className="pdf-site air-safe-frame"
+      onClick={view === "home" ? (event) => prepareSectionScroll(event.nativeEvent) : undefined}
+    >
       <a href="#main" className="air-button air-button--primary air-page-skip">
         Skip to main content
       </a>

@@ -1,4 +1,4 @@
-/* Cloakyard Air 1.2.0 — portable family foundations and opt-in component shells.
+/* Cloakyard Air 1.11.1 — portable family foundations and opt-in component shells.
  * Source: cloakyard/design/air/air.css. Never override --air-* in product styles.
  * Document templates, image pixels and PDF content keep their own styles. */
 :root {
@@ -48,7 +48,7 @@
   --air-control: 40px;
   --air-control-compact: 32px;
   --air-page-max: 1200px;
-  --air-gutter: 16px;
+  --air-gutter: var(--air-space-32);
   --air-header: 64px;
   --air-editor-header: 64px;
   --air-rail: 72px;
@@ -174,10 +174,15 @@
   color: var(--air-ink-muted);
 }
 /* Pointer press is deliberate; release, keyboard feedback and colours are immediate. */
-.air-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible),
-.air-icon-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
-  transform: scale(0.98);
-  transition: transform var(--air-motion-press) var(--air-ease-out);
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.air-button, .air-icon-button, .air-press):active:not(:disabled):not(
+      [aria-disabled="true"],
+      [aria-busy="true"],
+      :focus-visible
+    ) {
+    transform: scale(0.98);
+    transition: transform var(--air-motion-press) var(--air-ease-out);
+  }
 }
 .air-field {
   box-sizing: border-box;
@@ -1240,13 +1245,17 @@ textarea.air-field {
 }
 @media (min-width: 640px) {
   :root {
-    --air-gutter: 24px;
     --air-header: 72px;
   }
 }
-@media (min-width: 1024px) {
+@media (max-width: 60rem) {
   :root {
-    --air-gutter: 32px;
+    --air-gutter: var(--air-space-24);
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --air-gutter: var(--air-space-16);
   }
 }
 @media (pointer: coarse) {
@@ -1300,11 +1309,6 @@ textarea.air-field {
   .air-icon-button {
     transition: none;
   }
-  .air-button:active:not(:disabled):not(:focus-visible),
-  .air-icon-button:active:not(:disabled):not([aria-disabled="true"]):not(:focus-visible) {
-    transform: none;
-    transition: none;
-  }
 }
 
 /* Keep system contrast choices and native glyphs when colours are constrained. */
@@ -1352,6 +1356,24 @@ textarea.air-field {
   }
 }
 
+/* Opt into viewport-fit=cover once per public page or editor. Keep the
+   bottom inset with the surface that actually reaches the home indicator. */
+@media screen {
+  .air-safe-frame {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+  }
+  .air-safe-frame .air-page-footer {
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+  }
+  .air-safe-frame .air-page-skip:focus {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+  }
+}
+
 /* Standalone reading and recovery pages. Output documents never use this root. */
 .air-page {
   container-type: inline-size;
@@ -1373,7 +1395,7 @@ textarea.air-field {
   inline-size: 100%;
   max-inline-size: calc(var(--air-page-max) + 64px);
   margin-inline: auto;
-  padding-inline: 32px;
+  padding-inline: var(--air-gutter);
 }
 .air-page :where(a:not(.air-button)) {
   color: inherit;
@@ -1457,6 +1479,36 @@ textarea.air-field {
   flex: none;
   stroke-width: 1.6;
 }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html[data-air-section-scroll] {
+    scroll-behavior: smooth;
+  }
+}
+/* Only the directional cue moves. Leave the text, hit area and focus ring still. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :where(.air-page-nav a, .air-page-footer nav a, .text-link, [data-air-arrow]):not(:focus-visible)
+    > svg:last-child {
+    transition: transform var(--air-motion-hover) var(--air-ease-out);
+  }
+  :where(.air-page-nav a, .air-page-footer nav a, .text-link, [data-air-arrow]):hover:not(
+      :focus-visible,
+      :disabled,
+      [aria-disabled="true"],
+      [aria-busy="true"]
+    )
+    > svg:last-child {
+    transform: var(--air-arrow-offset, translate(2px, -2px));
+  }
+  [data-air-arrow="right"] {
+    --air-arrow-offset: translateX(2px);
+  }
+  [data-air-arrow="down"] {
+    --air-arrow-offset: translateY(2px);
+  }
+  [data-air-arrow="up"] {
+    --air-arrow-offset: translateY(-2px);
+  }
+}
 :is(.air-page-header details, details.air-contents)[open] > summary svg {
   rotate: 180deg;
 }
@@ -1470,6 +1522,20 @@ textarea.air-field {
 .air-page-header details nav a {
   justify-content: flex-start;
   padding: var(--air-space-8) var(--air-space-12);
+}
+/* Give touch navigation immediate feedback, then ease the fill away.
+   Keep text and targets still throughout the press. */
+:is(.air-page-header details, details.air-contents) nav a {
+  border-radius: var(--air-radius-control);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(.air-page-header details, details.air-contents) nav a {
+    transition: background-color var(--air-motion-press) var(--air-ease-out);
+  }
+}
+:is(.air-page-header details, details.air-contents) nav a:active {
+  background-color: var(--air-surface-hover);
+  transition: none;
 }
 .air-page-nav [aria-current="page"] {
   color: var(--air-ink);
@@ -1527,6 +1593,43 @@ textarea.air-field {
   letter-spacing: -0.045em;
   text-wrap: balance;
   overflow-wrap: anywhere;
+}
+/* The shared introduction follows the product title. A preceding platform
+   label and the choice of artwork or file intake remain product-specific. */
+.air-hero {
+  --air-hero-gap: var(--air-space-24);
+  --air-hero-prose: 1.125rem;
+}
+.air-hero h1 {
+  text-wrap: balance;
+}
+.air-hero .air-hero-lead {
+  margin: var(--air-hero-gap) 0 0;
+  color: var(--air-ink-secondary);
+  font-size: var(--air-hero-prose);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.air-hero .air-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--air-space-8);
+  margin-top: var(--air-hero-gap);
+}
+@container (max-width: 40rem) {
+  .air-hero {
+    --air-hero-gap: var(--air-space-16);
+    --air-hero-prose: 1rem;
+  }
+  .air-hero-actions .air-button--quiet {
+    padding-inline: var(--air-space-12);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .air-hero {
+    --air-hero-gap: var(--air-space-16);
+    --air-hero-prose: 1rem;
+  }
 }
 .air-page-lede,
 .air-policy .air-page-lede {
@@ -1708,8 +1811,6 @@ textarea.air-field {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px 32px;
-}
-.air-page-footer {
   container: air-footer / inline-size;
   padding-block: 32px;
   border-block-start: 1px solid var(--air-line);
@@ -1765,9 +1866,6 @@ textarea.air-field {
   }
 }
 @media (max-width: 60rem) {
-  .air-page-width {
-    padding-inline: 24px;
-  }
   .air-reading-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -1787,9 +1885,6 @@ textarea.air-field {
   }
 }
 @media (max-width: 40rem) {
-  .air-page-width {
-    padding-inline: 16px;
-  }
   .air-page-intro {
     padding-block: 40px;
   }
@@ -2314,6 +2409,73 @@ header.air-editor-header--compact {
   border: 0;
   background: var(--air-surface-soft);
 }
+/* Four commands get an equal share of the bottom edge. Keep words intact
+   when the user's text size makes a single row too tight. */
+.air-editor-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 1px minmax(0, 1fr);
+  align-items: stretch;
+  flex: none;
+  min-height: 64px;
+  padding: 3px 6px;
+  background: var(--air-surface);
+}
+.air-editor-shortcuts > [role="group"] {
+  display: contents;
+}
+.air-editor-shortcuts .air-button {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--air-ink-secondary);
+  font: 500 var(--air-text-meta)/1.25 var(--air-font);
+}
+.air-editor-shortcuts > [role="separator"] {
+  width: 1px;
+  height: 24px;
+  align-self: center;
+  background: var(--air-line);
+}
+@container editor-work (width < 19.5rem) {
+  .air-editor-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .air-editor-shortcuts .air-button {
+    flex-direction: row;
+    min-height: 44px;
+    gap: 4px;
+  }
+  .air-editor-shortcuts > [role="separator"] {
+    display: none;
+  }
+}
+/* The incoming controls remain available while the previous surface exits. */
+.air-editor-dock[data-overlay] {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+}
+.air-editor-dock[inert] {
+  pointer-events: none;
+  z-index: 0;
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .air-editor-switch {
+    animation: air-inspector-in var(--air-motion-popover) var(--air-ease-out);
+  }
+  /* Keep focus fully visible without restarting the animation on blur. */
+  .air-editor-switch:focus-within {
+    opacity: 1 !important;
+  }
+  @keyframes air-inspector-in {
+    from {
+      opacity: 0.7;
+    }
+  }
+}
 .air-editor-menu {
   display: grid;
   gap: 4px;
@@ -2432,24 +2594,26 @@ header.air-editor-header--compact {
   transition-duration: var(--air-motion-exit);
 }
 /* Native disclosure semantics and no-script operation remain intact. */
-@supports selector(details::details-content) {
-  details::details-content {
-    opacity: 0;
-    transition:
-      opacity var(--air-motion-exit) var(--air-ease-out),
-      content-visibility var(--air-motion-exit) allow-discrete;
-  }
-  details[open]::details-content {
-    opacity: 1;
-    /* Make newly revealed controls focusable in the opening event turn. */
-    transition-property: opacity;
-    transition-duration: var(--air-motion-popover);
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  @supports selector(details::details-content) {
+    details::details-content {
+      opacity: 0;
+      transition:
+        opacity var(--air-motion-exit) var(--air-ease-out),
+        content-visibility var(--air-motion-exit) allow-discrete;
+    }
+    details[open]::details-content {
+      opacity: 1;
+      /* Make newly revealed controls focusable in the opening event turn. */
+      transition-property: opacity;
+      transition-duration: var(--air-motion-popover);
+    }
   }
 }
 /* Only navigation displaces the page gradually. Keep the link grid at its
    natural size inside a single clipping track, including at enlarged text. */
 @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     :is(.air-page-header details, details.air-contents)::details-content {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -2494,9 +2658,7 @@ header.air-editor-header--compact {
     .air-menu,
     .air-popover,
     .air-tooltip
-  ),
-  details::details-content,
-  details[open]::details-content {
+  ) {
     transition: none;
   }
   :is(.air-motion-dialog, .air-menu, .air-popover, .air-tooltip):is(

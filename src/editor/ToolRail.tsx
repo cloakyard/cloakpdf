@@ -26,7 +26,7 @@ export const ToolRail = memo(function ToolRail({ onOpenPalette }: { onOpenPalett
         data-dialog-return-focus="editor-tool-picker"
         aria-label="Search tools"
         aria-keyshortcuts="Meta+K Control+K"
-        className="editor-toolrail__button"
+        className="editor-toolrail__button air-press"
       >
         <Search aria-hidden="true" />
         <span>Search</span>
@@ -54,7 +54,7 @@ export const ToolRail = memo(function ToolRail({ onOpenPalette }: { onOpenPalett
                 title={tool.name}
                 aria-label={tool.railLabel ?? tool.name}
                 aria-pressed={active}
-                className="editor-toolrail__button"
+                className="editor-toolrail__button air-press"
               >
                 <Icon aria-hidden="true" />
                 <span>{tool.railLabel ?? tool.name}</span>

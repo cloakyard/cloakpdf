@@ -20,6 +20,17 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     element.dataset.airPresence = target ? "open" : "closed";
     if (!target && !disposed && !alreadyClosed) onExit();
   }
+  function offset(style, sheet) {
+    if (sheet) return "translateY(100%)";
+    if (kind === "panel")
+      return style.getPropertyValue("--editor-panel-offset").trim() || "translateY(12px)";
+    if (kind === "dock") return "translateY(4px)";
+    if (kind === "notice") return "translateY(-4px)";
+    if (kind === "fade") return "none";
+    return surface.dataset.placement === "above"
+      ? "translateY(-4px) scale(.98)"
+      : "translateY(4px) scale(.98)";
+  }
   function update(open) {
     if (disposed || target === open) return;
     const continuing = animations.length > 0;
@@ -31,25 +42,11 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     const sheet = kind === "sheet" || (kind === "dialog" && narrow?.matches);
     const displaced = {
       opacity: sheet ? 1 : 0,
-      transform:
-        kind === "fade"
-          ? "none"
-          : sheet
-            ? "translateY(100%)"
-            : kind === "panel"
-              ? "translateY(12px)"
-              : kind === "notice"
-                ? "translateY(-4px)"
-                : surface.dataset.placement === "above"
-                  ? "translateY(-4px) scale(.98)"
-                  : "translateY(4px) scale(.98)",
+      transform: offset(current, sheet),
     };
     const rest = { opacity: 1, transform: "none" };
-    const token = open
-      ? kind === "popover" || kind === "notice" || kind === "fade"
-        ? "popover"
-        : "dialog"
-      : "exit";
+    const large = kind === "dialog" || kind === "sheet" || kind === "panel";
+    const token = open ? (large ? "dialog" : "popover") : "exit";
     const duration = motionMilliseconds(current.getPropertyValue(`--air-motion-${token}`));
     if (
       kind === "none" ||
@@ -90,6 +87,13 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
       })
       .catch(() => {});
   }
+  // A text field may be focused in the very first frame. Keep the caret
+  // and software keyboard anchored, including during an interrupted opening.
+  function onFieldFocus(event) {
+    if (target && animations.length && event.target.matches("input, textarea, [contenteditable]"))
+      settle();
+  }
+  if (kind === "panel") surface.addEventListener("focusin", onFieldFocus);
   const preferenceChanged = () => {
     if (reduced?.matches && target !== undefined) settle();
   };
@@ -103,6 +107,7 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     update,
     destroy() {
       disposed = true;
+      if (kind === "panel") surface.removeEventListener("focusin", onFieldFocus);
       cancel();
       reduced?.removeEventListener("change", preferenceChanged);
       narrow?.removeEventListener("change", resized);

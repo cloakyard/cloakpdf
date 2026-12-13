@@ -18,7 +18,12 @@ import { launch } from "puppeteer-core";
 const DEV_URL = process.env.E2E_URL ?? "http://localhost:5173";
 const CHROME_PATH =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FIXTURE_PATH = resolve(import.meta.dirname, "../fixtures/multipage.pdf");
+const FIXTURE_PATH = resolve(
+  import.meta.dirname,
+  "../fixtures",
+  process.env.E2E_DEMO_FIXTURES === "1" ? "demo" : "",
+  "multipage.pdf",
+);
 
 type ExpectedLayout = "desktop" | "tablet" | "mobile";
 

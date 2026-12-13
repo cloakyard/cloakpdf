@@ -31,12 +31,12 @@ allowBuilds:
 overrides:
   # Pinned node-resolve patch clones its fixed defaults with Node structuredClone.
   # Remove this override and patch when upstream drops deepmerge (GHSA-gcqx-w48m-w2h4).
-  "@rollup/plugin-node-resolve@16.0.3>deepmerge": "-"
+  "@rollup/plugin-node-resolve@16.1.0>deepmerge": "-"
   serialize-javascript: ">=7.1.4"
   form-data: ">=4.0.6"
   adm-zip: ">=0.6.0"
-  glob: "15.0.0"
-  minimatch: "11.0.10"
+  glob: "15.0.3"
+  minimatch: "11.0.13"
   filelist: "2.0.2"
   global-agent: ">=4.1.7"
   sharp: "^0.35.6"
@@ -44,13 +44,8 @@ overrides:
   vite@*: "catalog:"
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
-  vite-plus: 1.9.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
+  vite-plus: 1.10.0
 patchedDependencies:
-  "@rollup/plugin-node-resolve@16.0.3": patches/@rollup__plugin-node-resolve@16.0.3.patch
+  "@rollup/plugin-node-resolve@16.1.0": patches/@rollup__plugin-node-resolve@16.1.0.patch
   tesseract.js@7.0.0: patches/tesseract.js@7.0.0.patch
-minimumReleaseAgeExclude:
-  - "@langchain/langgraph@1.7.7"
-  - "knip@6.53.0"
-  - "lucide-react@1.88.0"
-  - globster@1.0.0

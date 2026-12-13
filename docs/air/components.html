@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Cloakyard Air — refined design study</title>
-    <link rel="stylesheet" href="../../src/styles/air.css?air=4eb7ef2077d6" />
+    <link rel="stylesheet" href="../../src/styles/air.css?air=9480f3d71544" />
     <style>
       * {
         box-sizing: border-box;
@@ -185,58 +185,19 @@
         max-width: 390px;
       }
       .experience {
-        background: var(--air-surface);
-        border: 1px solid var(--air-line);
-        border-radius: var(--air-radius-panel);
         overflow: clip;
-        box-shadow: var(--air-shadow-surface);
       }
       .family-nav {
-        min-height: 72px;
-        padding-block: 12px;
         padding-inline: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-      }
-      .wordmark {
-        min-height: 44px;
-        min-width: 44px;
-        justify-content: center;
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
-        font-size: 1.1875rem;
-        font-weight: 500;
-        letter-spacing: -0.035em;
-        white-space: nowrap;
-      }
-      .mark {
-        width: 36px;
-        height: 36px;
-      }
-      .family-links {
-        display: flex;
-        gap: 24px;
-        flex-wrap: wrap;
-        color: var(--air-ink-secondary);
-        font-size: 0.8125rem;
-      }
-      .family-links a {
-        min-height: 44px;
-        display: flex;
-        align-items: center;
-      }
-      .family-links a:hover {
-        color: var(--air-ink);
       }
       .family-menu {
         display: none;
       }
       .family-menu summary {
         list-style: none;
-        font-size: 0.875rem;
+        display: flex;
+        inline-size: fit-content;
+        margin-inline-start: auto;
       }
       .family-menu summary::-webkit-details-marker {
         display: none;
@@ -244,23 +205,6 @@
       .family-menu summary svg {
         width: 16px;
         height: 16px;
-      }
-      .family-menu[open] summary svg {
-        transform: rotate(180deg);
-      }
-      .family-menu-links {
-        display: grid;
-        gap: 4px;
-        padding-block: 12px 4px;
-      }
-      .family-menu-links a {
-        min-height: 44px;
-        padding: 8px 12px;
-        display: flex;
-        align-items: center;
-        border-radius: var(--air-radius-control);
-        font-size: 0.875rem;
-        color: var(--air-ink-secondary);
       }
       .hero {
         position: relative;
@@ -284,35 +228,18 @@
         font-size: clamp(2.5rem, 5.5cqw, 4.5rem);
         line-height: 1.05;
         letter-spacing: -0.045em;
-        margin: 24px auto 20px;
+        margin: var(--air-hero-gap) auto 0;
         max-width: 850px;
       }
       .hero h1 span {
         color: var(--air-ink-secondary);
       }
-      .hero p {
+      .hero .air-hero-lead {
         max-width: 440px;
-        margin: auto;
-        color: var(--air-ink-secondary);
-        font-size: 1rem;
-        line-height: 1.6;
+        margin-inline: auto;
       }
-      .hero-actions {
-        margin-top: 28px;
-        display: flex;
-        align-items: center;
+      .hero .air-hero-actions {
         justify-content: center;
-        gap: 12px;
-        flex-wrap: wrap;
-      }
-      .hero-actions .air-button {
-        font-size: 0.875rem;
-        max-width: 100%;
-        padding-inline: 20px;
-      }
-      .hero .air-button svg {
-        width: 16px;
-        height: 16px;
       }
       .light-field {
         position: relative;
@@ -394,7 +321,7 @@
       }
       .family-products {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 0;
         padding: 0 32px 36px;
         position: relative;
@@ -417,6 +344,11 @@
         bottom: 20px;
         width: 1px;
         background: var(--air-line);
+      }
+      @container preview (width > 1023px) {
+        .product-entry:nth-child(4):before {
+          display: none;
+        }
       }
       .product-entry-head {
         display: flex;
@@ -662,6 +594,7 @@
         width: 460px;
       }
       .paper {
+        outline: 1px solid var(--air-paper-line);
         background: white;
         color: #252c34;
         width: 100%;
@@ -1618,6 +1551,7 @@
       }
       .dialog-actions {
         position: sticky;
+        z-index: var(--air-z-sticky);
         bottom: -24px;
         padding: 16px 0;
         background: var(--air-surface);
@@ -1650,14 +1584,14 @@
         .tool:hover {
           background: var(--air-surface-soft);
         }
-        .hero-actions .air-button:hover svg {
+        .air-hero-actions .air-button:hover svg {
           transform: translateX(2px);
         }
-        .hero-actions .air-button svg {
+        .air-hero-actions .air-button svg {
           transition: transform var(--air-motion-hover) var(--air-ease-out);
         }
         .product-entry:focus-visible small svg,
-        .hero-actions .air-button:focus-visible svg {
+        .air-hero-actions .air-button:focus-visible svg {
           transition: none;
           transform: none;
         }
@@ -1667,7 +1601,7 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
           padding: 0 16px 24px;
         }
-        .product-entry:nth-child(3):before {
+        .product-entry:nth-child(odd):before {
           display: none;
         }
         .family-nav {
@@ -1792,9 +1726,7 @@
         .canvas-zoom {
           display: none;
           position: absolute;
-          arrow:
-            '<path d="M7 7h10v10M7 17 17 7"/>',
-            right: 12px;
+          right: 12px;
           bottom: 12px;
           box-shadow: none;
         }
@@ -1943,32 +1875,26 @@
       }
       @container preview (max-width:40rem) {
         .family-nav {
-          position: relative;
-          display: block;
-          min-height: 64px;
-          padding: 10px 16px;
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          padding-inline: 16px;
         }
         .family-links {
           display: none;
         }
+        .family-nav .wordmark {
+          grid-area: 1 / 1;
+          place-self: start;
+        }
         .family-menu {
           display: block;
+          grid-area: 1 / 1 / auto / -1;
+          min-width: 0;
+          pointer-events: none;
         }
-        .family-nav .wordmark {
-          /* Match the summary's text line plus padding when text is enlarged. */
-          min-height: max(44px, calc(1.225rem + 18px));
-        }
-        .family-menu summary {
-          position: absolute;
-          top: 10px;
-          arrow:
-            '<path d="M7 7h10v10M7 17 17 7"/>',
-            right: 16px;
-          min-height: 44px;
-        }
-        .family-menu[open] .family-menu-links {
-          border-top: 1px solid var(--air-line);
-          margin-top: 10px;
+        .family-menu summary,
+        .family-menu[open] nav {
+          pointer-events: auto;
         }
       }
       @container preview (max-width:22rem) {
@@ -1978,7 +1904,7 @@
       }
       @container preview (max-width:639px) {
         .hero {
-          padding: 28px 20px 0;
+          padding: 32px 20px 0;
         }
         .light-field {
           margin-inline: -20px;
@@ -1990,12 +1916,6 @@
         }
         .hero p {
           max-width: 30ch;
-        }
-        .hero-actions {
-          margin-top: 24px;
-        }
-        .hero-actions .air-button {
-          min-height: 44px;
         }
         .family-products {
           grid-template-columns: 1fr;
@@ -2011,9 +1931,7 @@
         .product-entry + .product-entry:before {
           display: block;
           left: 8px;
-          arrow:
-            '<path d="M7 7h10v10M7 17 17 7"/>',
-            right: 8px;
+          right: 8px;
           top: 0;
           bottom: auto;
           height: 1px;
@@ -2057,13 +1975,6 @@
           width: 40px;
           height: 40px;
         }
-        .wordmark {
-          font-size: 1.1875rem;
-        }
-        .mark {
-          width: 32px;
-          height: 32px;
-        }
       }
       @media (max-height: 500px) and (min-width: 640px) {
         .hero {
@@ -2072,9 +1983,6 @@
         .hero h1 {
           font-size: 2.5rem;
           margin-block: 16px;
-        }
-        .hero-actions {
-          margin-top: 20px;
         }
         .light-field {
           height: 120px;
@@ -2233,7 +2141,7 @@
       }
       @media (prefers-reduced-motion: reduce) {
         .product-entry small svg,
-        .hero-actions .air-button svg {
+        .air-hero-actions .air-button svg {
           transition: none !important;
           transform: none !important;
         }
@@ -2300,10 +2208,10 @@
     </div>
     <main id="study-main" tabindex="-1">
       <div class="preview-wrap" data-size="desktop" id="experience">
-        <div class="experience">
-          <nav class="family-nav" aria-label="Landing preview">
-            <a class="wordmark" href="#experience" aria-label="Cloakyard home">
-              <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <div class="experience air-panel">
+          <header class="family-nav air-page-header">
+            <a class="wordmark air-page-brand" href="#experience" aria-label="Cloakyard home">
+              <svg class="mark air-page-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
                 <defs>
                   <linearGradient
                     id="brand-fill"
@@ -2335,15 +2243,15 @@
                 </g></svg
               ><span class="wordmark-name">Cloakyard</span>
             </a>
-            <div class="family-links">
+            <nav class="family-links air-page-nav" aria-label="Landing preview">
               <a href="#workspace">The tools</a><a href="#components">Our approach</a
               ><a href="https://github.com/cloakyard"
                 >Source <span data-icon="arrow" style="margin-left: 6px; width: 14px"></span
               ></a>
-            </div>
+            </nav>
             <details class="family-menu">
               <summary class="air-button air-button--quiet">
-                Explore
+                Menu
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
@@ -2356,23 +2264,23 @@
                   <path d="m6 9 6 6 6-6" />
                 </svg>
               </summary>
-              <div class="family-menu-links">
+              <nav class="air-page-nav" aria-label="Landing preview">
                 <a href="#workspace">The tools</a>
                 <a href="#components">Our approach</a>
                 <a href="https://github.com/cloakyard">Source</a>
-              </div>
+              </nav>
             </details>
-          </nav>
-          <section class="hero">
+          </header>
+          <section class="hero air-hero">
             <div class="hero-overline">
               <span data-icon="lock"></span>Private by nature. Open by choice.
             </div>
             <h1>Your work.<br /><span>A little lighter.</span></h1>
-            <p>
+            <p class="air-hero-lead">
               Thoughtful tools for the things you need to do. With a little more space, and a lot
               less noise.
             </p>
-            <div class="hero-actions">
+            <div class="air-hero-actions">
               <a class="air-button air-button--primary" href="#workspace"
                 >Find your flow <span data-icon="right"></span></a
               ><a class="air-button air-button--quiet" href="#components">Meet the family</a>
@@ -2437,6 +2345,16 @@
               <p>Downloads that feel at home on Mac.</p>
               <small>Explore for macOS <span data-icon="arrow"></span></small
             ></a>
+            <a class="product-entry" href="https://roll.cloakyard.com">
+              <div class="product-entry-head"><span data-icon="layers"></span>CloakRoll</div>
+              <p>Back up iPhone photos to your Mac.</p>
+              <small>Explore for macOS <span data-icon="arrow"></span></small>
+            </a>
+            <a class="product-entry" href="https://tools.cloakyard.com">
+              <div class="product-entry-head"><span data-icon="work"></span>CloakTools</div>
+              <p>Quick tools for files, images and links.</p>
+              <small>Explore for macOS <span data-icon="arrow"></span></small>
+            </a>
           </div>
           <div class="experiment-link">
             <span>A little room for curiosity, too.</span
@@ -3119,7 +3037,9 @@
           </div>
           <div>
             <strong>Editing · immediate</strong
-            ><span>Typing, shortcuts and tool changes never wait.</span>
+            ><span
+              >Typing and selection respond immediately. The shortcut bar settles in 180ms.</span
+            >
           </div>
         </div>
         <p class="air-help" style="margin-top: 28px">
@@ -3982,7 +3902,11 @@
         }
       });
       familyMenu.addEventListener("click", (event) => {
-        if (event.target.closest("a")) familyMenu.open = false;
+        if (!event.target.closest("a")) return;
+        // Commit the collapsed layout before the browser scrolls to the anchor.
+        familyMenu.dataset.airMotion = "immediate";
+        familyMenu.open = false;
+        requestAnimationFrame(() => delete familyMenu.dataset.airMotion);
       });
       document.addEventListener("input", (event) => {
         const target = event.target;
@@ -5081,6 +5005,6 @@
       renderColour();
     </script>
     <script type="module" src="./light-controller.mjs"></script>
-    <script type="module" src="./overlays-loader.mjs?air=98d721e32949"></script>
+    <script type="module" src="./overlays-loader.mjs?air=9abd1abebb84"></script>
   </body>
 </html>
