@@ -22,7 +22,8 @@
  * the step only asserts the controls are reachable on a phone.
  *
  * Requirements: Chrome at CHROME_PATH (default macOS path) and the dev server
- * at http://localhost:5173 (`vp dev`). Fixture: tests/fixtures/multipage.pdf.
+ * at http://localhost:5173 (`vp dev`). Use tests/fixtures/multipage.pdf or set
+ * E2E_DEMO_FIXTURES=1 to use the generated synthetic multipage document.
  *
  * Run:  node --experimental-strip-types tests/e2e/editor-smoke-mobile.e2e.ts
  */
@@ -37,7 +38,12 @@ import { launch } from "puppeteer-core";
 const DEV_URL = process.env.E2E_URL ?? "http://localhost:5173";
 const CHROME_PATH =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FIXTURE_PATH = resolve(import.meta.dirname, "../fixtures/multipage.pdf");
+const DEMO = process.env.E2E_DEMO_FIXTURES === "1";
+const FIXTURE_PATH = resolve(
+  import.meta.dirname,
+  "../fixtures",
+  DEMO ? "demo/mobile.pdf" : "multipage.pdf",
+);
 const USER_DATA_DIR =
   process.env.E2E_USER_DATA_DIR ??
   resolve(import.meta.dirname, "../.puppeteer-profile-editor-mobile");
@@ -327,7 +333,7 @@ async function main() {
     if (!(await clickByText(page, "Highlight"))) fail("Find & Act Highlight mode not found.");
     await page.type('input[placeholder^="Search text"]', "Exam");
     await page.click('button[aria-label="Find matches"]');
-    await waitForText(page, /\d+ matches? ·/i, 60_000);
+    await waitForText(page, /\b[1-9]\d* match(?:es)? ·/i, 60_000);
     await completeTool(page); // Apply burns the highlights
     await page.waitForSelector('img[alt="Page 1"]', { timeout: 10_000 });
     console.log("  ✓ find & act burn via completion action");

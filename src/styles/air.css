@@ -1,4 +1,4 @@
-/* Cloakyard Air 1.11.2 — portable family foundations and opt-in component shells.
+/* Cloakyard Air 1.11.3 — portable family foundations and opt-in component shells.
  * Source: cloakyard/design/air/air.css. Never override --air-* in product styles.
  * Document templates, image pixels and PDF content keep their own styles. */
 :root {
@@ -897,19 +897,22 @@ textarea.air-field {
   background: var(--air-scrim);
 }
 .air-modal-viewport {
+  box-sizing: border-box;
   position: fixed;
-  inset: 0;
+  inset: var(--air-visible-top, 0px) 0 auto;
+  block-size: var(--air-visible-height, 100dvh);
   z-index: calc(var(--air-z-dialog) + 1);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: max(16px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 16px
+    max(24px, env(safe-area-inset-left));
 }
 .air-modal {
   box-sizing: border-box;
   inline-size: 576px;
   max-inline-size: 100%;
-  max-block-size: calc(100dvh - 32px);
+  max-block-size: 100%;
   padding: 24px;
   overflow: auto;
   overscroll-behavior: contain;
@@ -1301,12 +1304,12 @@ textarea.air-field {
 }
 @media (max-width: 640px) {
   .air-modal-viewport {
-    padding: 0;
+    padding: max(16px, env(safe-area-inset-top)) env(safe-area-inset-right) 0
+      env(safe-area-inset-left);
     align-items: flex-end;
   }
   .air-modal {
     inline-size: 100%;
-    max-block-size: calc(100dvh - 16px);
     border-radius: 20px 20px 0 0;
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
@@ -2447,6 +2450,15 @@ header.air-editor-header--compact {
   gap: 4px;
   border: 0;
   background: var(--air-surface-soft);
+}
+/* The keyboard covers the bottom inset. Keep the header at its 64px
+   minimum even with enlarged labels and a short visual viewport. */
+[data-air-short-viewport] header.air-editor-header--compact {
+  padding-block: 2px;
+}
+/* Leave room for a focused field's ring when scrolling it above the keyboard. */
+[data-air-short-viewport] .air-scroll :where(input, textarea, [contenteditable="true"]):focus {
+  scroll-margin-block: 4px;
 }
 /* Four commands get an equal share of the bottom edge. Keep words intact
    when the user's text size makes a single row too tight. */

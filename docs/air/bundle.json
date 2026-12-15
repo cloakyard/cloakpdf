@@ -1,29 +1,30 @@
 {
-  "version": "1.11.2",
+  "version": "1.11.3",
   "source": {
     "repository": "https://github.com/cloakyard/cloakyard",
     "directory": "design/air",
     "status": "approved",
-    "contractSha256": "741b828e1dc48f551d1cafa22913c279d0d8df867124ed8def71df0170f5bc0a"
+    "contractSha256": "a3c0e252879993f69c1223d792f8fd809523471526a363a98798dd2b9514ee4c"
   },
   "stylesheet": "src/styles/air.css",
   "studyAssets": {
-    "components.html": "1b87020003bfc654de62a44a4a2a7302dd1f949662617a49481f61b4dba92282",
+    "components.html": "b8b22bce08bf43eb3b300d855bc0e012f7e6d78fa03d91916dfa51a6cb12839e",
     "social.html": "441cfed178be614735d9f9b54163a07bff5b9af54a933fb55687a9357e01bd3c",
     "render-social.mjs": "3fb659e3632129759469cd0785555218e006e4308073a6981125c568ef770664",
     "check-social.mjs": "93b4467b8ce043800a7aa7f7617f86916374a2b476bb9aa215a4492a3ce1f242",
     "social-previews.md": "89d5a5b8d9b23a09867ca0c2ab511ab5f753e142450b16136e278c2a31b27193",
-    "reading.html": "0bfa6dbd0175d1324fd85f4e640f79f88df9fe8a246e9fdf933c8ac345b07af8",
-    "recovery.html": "c1c014888315dfc53dffde90bff9247f47a079d79b4209be30da46dc0d0b9f1d",
+    "reading.html": "27b56bcacdb690904cdf7521833437944d02286ecabcb4bc726a211d46e831fe",
+    "recovery.html": "4849444662381007943b50689ea0aca81fafea756c82c6d8f856402db1ee8768",
     "pages.mjs": "11af689c60479af4e3c0a12fb85c31f2f7028ffabc79c4f05b67ee5b8a4e4824",
-    "files.html": "bc57d5462736c34a0e322ca5e933ea6f4a6d1a75d6f97c946979c73838195119",
-    "collections.html": "14e67658c54bbbf27c62fc0b4f0107d2c6ad012f75f0d1d55da6a69b792accc4",
+    "files.html": "b504f454f2b720db4d50e7356519abb3850cfbb35f36873dc6f627e828cd7941",
+    "collections.html": "a35fda523f5b5ccffcef1918cd46e0ade9a7c42b374888a87c3873fcabe1ffba",
     "files.mjs": "7ae954ca6df8e1a1e1d4643d6a0c5d02e962b7573e36bdd99768f17fee6656ab",
     "motion.mjs": "cc3d683043538e1d09035aaa0de0171f9428e837997ccbce3cf801353f493acc",
     "motion.d.mts": "0e49d2b0c8a8ef01d78a1e77ebb7641274f2ec34dbbb6a8e71e650b536d69012",
     "presence.mjs": "a8d5e112a61d271de8411aa7fa01c6ab01671af00cf469635efa3cf20a8f8c2d",
     "presence.d.mts": "ff910f78dfa506e0dcd862952348619e713a0a49975cc17648c1e232df265a60",
     "presence.tsx": "7726021c74356931fed7614779d03b6a14568c401f8760be2a6564a854e8221d",
+    "visible-viewport.ts": "08644fe05e2fd46fda06dc9fd8bdfde048f49657cccbc6275ca58553e4b8e8fa",
     "artwork.mjs": "f86d1cef4ba69bf676cc240601c4d7fb942e5139fcffedd16b996e7f654a4e07",
     "artwork.d.mts": "a5638e0399776647ac1ed883a2026fa94e6515d47cd6054eb63ef27184cbf30f",
     "composer.mjs": "93ad29bd9ca64702b7879783288d05b803ece221f59b18ebc99126e6f3749185",
@@ -46,6 +47,6 @@
     "assets/air-collections.js": "220d9ba0f57f0cb047a30fb902ebb8daab6c47523f41ee872cfb028ec1c9b9a1",
     "assets/OVERLAY_LICENSES.txt": "ef78a704ca6d56335461411417b86d80a4e8870500365c25d1ee4c50aa1924ab"
   },
-  "sha256": "dc8d02ff9bfc51f728fe4696bd50416842b4d7a022d1ee84e042160783ac71b9",
+  "sha256": "b602a592159b54639a52cc5bb23a98de3c52953f071b69d4bd287014ec6e70ec",
   "note": "Pinned family bundle. Runtime migration is tracked separately in surfaces.json."
 }

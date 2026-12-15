@@ -9,7 +9,12 @@ import { CHAT_VARIANT_IDS } from "../../src/utils/ai-models.ts";
 const DEV_URL = process.env.E2E_URL ?? "http://localhost:5173";
 const CHROME_PATH =
   process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-const FIXTURE_PATH = resolve(import.meta.dirname, "../fixtures/multipage.pdf");
+const DEMO = process.env.E2E_DEMO_FIXTURES === "1";
+const FIXTURE_PATH = resolve(
+  import.meta.dirname,
+  "../fixtures",
+  DEMO ? "demo/multipage.pdf" : "multipage.pdf",
+);
 const MODAL_SELECTOR = '[role="dialog"][aria-modal="true"]';
 const TABBABLE_SELECTOR =
   'a[href]:not([tabindex="-1"]),button:not([disabled]):not([tabindex="-1"]),textarea:not([disabled]):not([tabindex="-1"]),input:not([disabled]):not([tabindex="-1"]),select:not([disabled]):not([tabindex="-1"]),[contenteditable="true"]:not([tabindex="-1"]),[tabindex]:not([tabindex="-1"])';
@@ -130,6 +135,8 @@ async function main() {
     defaultViewport: { width: 1280, height: 900 },
   });
   const page = await browser.newPage();
+  // The production worker caches model files outside page interception.
+  await page.setBypassServiceWorker(true);
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text());
   });
@@ -458,6 +465,13 @@ async function main() {
     );
     if (!detailsRestored) fail("AI model details did not restore its trigger focus.");
 
+    // This check needs an in-progress download to test Escape and Cancel.
+    // Hold model requests, as in ai-modal-states, without fetching model weights.
+    const modelHost = /huggingface\.co|hf\.co/;
+    await page.setRequestInterception(true);
+    page.on("request", (request) => {
+      if (!modelHost.test(request.url())) void request.continue();
+    });
     await clickButtonWithText(page, "Download models");
     await page.waitForSelector('[data-testid="ai-consent-dialog"]');
     await assertInViewport(page, '[data-testid="ai-consent-dialog"]', "AI consent");
@@ -486,7 +500,7 @@ async function main() {
     console.log("→ Checking partial-cache return…");
     let unrequestedModelFetches = 0;
     const trackModelRequest = (request: { url(): string }) => {
-      if (/huggingface\.co|hf\.co/.test(request.url())) unrequestedModelFetches++;
+      if (modelHost.test(request.url())) unrequestedModelFetches++;
     };
     page.on("request", trackModelRequest);
     await page.evaluate(

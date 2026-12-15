@@ -117,7 +117,7 @@ function ModalFrame({
 
   return (
     <m.div
-      className="pdf-modal-root"
+      className="air-modal-viewport pdf-modal-root"
       data-placement={placement}
       custom={motion}
       data-cloak-modal-root="true"
