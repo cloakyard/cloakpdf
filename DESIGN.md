@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.11.2
+version: 1.11.4
 status: approved
-date: 2026-12-13
+date: 2026-12-15
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 741b828e1dc48f551d1cafa22913c279d0d8df867124ed8def71df0170f5bc0a
+family-contract-sha256: 446687b30876dfc23d6dba53430d9b9d33d13bc727e810bb8fb610ff641203de
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.11.2 — Control states and selection visibility** · Direction: **Air** · Updated: **2026-12-13**
+Version: **1.11.4 — Compact menus and drawer motion** · Direction: **Air** · Updated: **2026-12-15**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -1465,6 +1465,18 @@ working control region. Each scrolls intentionally. Expanded preview returns to
 the same tool and input values. A short landscape screen and an open software
 keyboard must not hide the close, apply, export or navigation actions.
 
+Use the local `useAirVisibleViewport` hook once in each web editor app. When a
+software keyboard shrinks only the visible area at normal zoom, align the editor
+and portaled dialogs with its top and height. Keep the focused field in view.
+Use `air-modal-viewport` for the frame so the heading, dismiss action and
+scrollable body clear display cutouts on either side. In short landscape layouts
+leave at least one 44px row for scrolling between the heading and actions.
+Leave pinch zoom to the browser and restore the original layout on dismissal.
+With little height, keep the tool picker and completion actions available while
+giving the active field priority over preview size and repeated shortcuts. Keep
+the preview mounted. Verify draft values, dismissal, rotation and zoom recovery
+separately from physical keyboard and screen reader testing.
+
 No horizontal document overflow, cropped controls, inaccessible tool options, or
 forced orientation as a substitute for responsive design. Editing regions may
 scroll deliberately; the surrounding page may not hide layout bugs with overflow
@@ -1550,7 +1562,16 @@ pages use the product artwork and chapter behaviour in section 5.
   entire panel transition. Only the incoming controls accept input. A
   persistent bar stays put when a tool changes. A newly selected inspector
   can fade from 70% opacity over 180ms without delaying input or moving focus.
-  Short landscape layouts reveal side panels from the side.
+  At widths from 536px through 1023px and heights below 500px, reveal
+  working panels from the inline edge. Keep the same bottom bar position
+  throughout the handoff, including the full home-indicator inset. Give the
+  controls and heading a single entrance. Only fade the contents separately
+  when changing tools in an open panel. On reversal, continue from the
+  current pose and shorten the return to the distance remaining.
+- Compact Actions menus share a fixed heading, close target and a single
+  scrollable list. Keep the final command clear of the bottom safe area.
+  Use sheet easing for movement on phones and ease-out for the scrim in
+  both directions. Forced colours and reduced motion settle immediately.
 - Animate transform/opacity; scale from 0.98, translate at most 4px for small
   surfaces (12px for in-flow working panels). Modal sheets enter from their edge.
   Only the in-flow navigation disclosures in section 5 animate layout. Avoid

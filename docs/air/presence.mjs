@@ -2,8 +2,17 @@
 import { motionMilliseconds } from "./motion.mjs";
 
 export function createPresenceMotion(element, kind = "dialog", onExit = () => {}) {
-  const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
-  const narrow = globalThis.matchMedia?.("(max-width: 640px)");
+  const reduced = globalThis.matchMedia?.(
+    "(prefers-reduced-motion: reduce), (forced-colors: active)",
+  );
+  const composition =
+    kind === "panel"
+      ? globalThis.matchMedia?.(
+          "(min-width: 536px) and (max-width: 1023px) and (max-height: 499px)",
+        )
+      : kind === "dialog"
+        ? globalThis.matchMedia?.("(max-width: 640px)")
+        : undefined;
   const surface = element.querySelector("[data-air-surface]") || element;
   const backdrop = element.querySelector("[data-air-backdrop]");
   let animations = [];
@@ -39,7 +48,7 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     const scrimOpacity = backdrop ? getComputedStyle(backdrop).opacity : "1";
     cancel();
     target = open;
-    const sheet = kind === "sheet" || (kind === "dialog" && narrow?.matches);
+    const sheet = kind === "sheet" || (kind === "dialog" && composition?.matches);
     const displaced = {
       opacity: sheet ? 1 : 0,
       transform: offset(current, sheet),
@@ -47,7 +56,12 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     const rest = { opacity: 1, transform: "none" };
     const large = kind === "dialog" || kind === "sheet" || kind === "panel";
     const token = open ? (large ? "dialog" : "popover") : "exit";
-    const duration = motionMilliseconds(current.getPropertyValue(`--air-motion-${token}`));
+    let duration = motionMilliseconds(current.getPropertyValue(`--air-motion-${token}`));
+    // Dock and panel opacity share the transform's eased progress. A reversal
+    // a few pixels from rest should take only the remaining part of the trip.
+    if (continuing && (kind === "panel" || kind === "dock")) {
+      duration = Math.round(duration * Math.abs(Number(open) - Number(from.opacity)));
+    }
     if (
       kind === "none" ||
       !reduced ||
@@ -102,7 +116,7 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
     if (target !== undefined) settle();
   };
   reduced?.addEventListener("change", preferenceChanged);
-  narrow?.addEventListener("change", resized);
+  composition?.addEventListener("change", resized);
   return {
     update,
     destroy() {
@@ -110,7 +124,7 @@ export function createPresenceMotion(element, kind = "dialog", onExit = () => {}
       if (kind === "panel") surface.removeEventListener("focusin", onFieldFocus);
       cancel();
       reduced?.removeEventListener("change", preferenceChanged);
-      narrow?.removeEventListener("change", resized);
+      composition?.removeEventListener("change", resized);
       delete element.dataset.airPresence;
     },
   };

@@ -42,6 +42,23 @@ text_pdf("single.pdf", 1)
 text_pdf("multipage.pdf", 4)
 text_pdf("text.pdf", 16)
 
+# Keep real headings inside the mobile crop, including after deleting page one.
+pdf = canvas.Canvas(str(OUTPUT / "mobile.pdf"), pagesize=(612, 792), invariant=1)
+pdf.setTitle("CloakPDF mobile editing sample")
+for topic in ("Geometry", "Trigonometry", "Calculus", "Probability"):
+    pdf.setFont("Helvetica-Bold", 24)
+    pdf.drawString(96, 620, topic)
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(96, 584, f"Exam preparation for {topic.lower()} starts with a practice problem.")
+    pdf.drawString(96, 560, "State each assumption and show how you obtained your result.")
+    pdf.setFont("Helvetica-Bold", 18)
+    pdf.drawString(96, 460, f"{topic} review")
+    pdf.setFont("Helvetica", 12)
+    pdf.drawString(96, 428, "Check the answer by solving the problem using another method.")
+    pdf.drawString(96, 404, "Compare the two results and record any differences.")
+    pdf.showPage()
+pdf.save()
+
 # Raster-only pages exercise image extraction and lossy compression. Seeded
 # light paper noise deliberately makes the lossless source larger than JPEG.
 pdf = canvas.Canvas(str(OUTPUT / "scanned.pdf"), pagesize=(612, 792), invariant=1)
@@ -62,4 +79,4 @@ for number in range(1, 4):
     pdf.drawImage(ImageReader(buffer), 0, 0, width=612, height=792)
     pdf.showPage()
 pdf.save()
-print(f"Generated single (1), multipage (4), text (16), scanned (3) PDFs in {OUTPUT}")
+print(f"Generated single (1), multipage (4), mobile (4), text (16), scanned (3) PDFs in {OUTPUT}")

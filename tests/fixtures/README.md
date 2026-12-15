@@ -10,14 +10,16 @@ but the documents themselves are not committed.
 
 Run `python3 scripts/generate-demo-fixtures.py` (requires ReportLab and Pillow)
 to generate synthetic PDFs under `tests/fixtures/demo/`: a single-page text
-document, a 4-page text document, a 16-page text document, and a 3-page
-raster-only scan. These contain no personal data and never overwrite the
+document, a 4-page text document, a 4-page mobile editing sample, a 16-page
+text document, and a 3-page raster-only scan. These contain no personal data and never overwrite the
 original fixtures. Uncompressed text and seeded raster noise exercise both
 lossless text preservation and image-heavy compression.
 
 With the dev server running, use `E2E_DEMO_FIXTURES=1 pnpm test:e2e:smoke`
-and `E2E_DEMO_FIXTURES=1 pnpm test:e2e:extended`. The standalone, compression
-and responsive motion suites use the demos. Other editor suites still use the local
+and `E2E_DEMO_FIXTURES=1 pnpm test:e2e:extended`. The standalone, compression,
+responsive motion, mobile editor and modal system suites use the demos.
+The mobile sample includes the Find & Act query and distinct headings that
+survive the crop and first-page deletion for Markdown verification. Other editor suites still use the local
 `sample.pdf` and `multipage.pdf`. Ask PDF's content-specific ground-truth
 assertions still require the original documents. Synthetic coverage is not
 a claim that those original documents were tested.

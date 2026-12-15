@@ -9,6 +9,7 @@
  * Tool metadata and lazy components live in `config/tool-registry.ts`.
  */
 
+import { useAirVisibleViewport } from "../docs/air/visible-viewport.ts";
 import {
   type ComponentType,
   Suspense,
@@ -169,6 +170,7 @@ type View =
  * state (e.g. search) doesn't bubble up unnecessarily.
  */
 export function App() {
+  useAirVisibleViewport();
   useEffect(() => {
     // Missing the acquisition target must not replace the app with a dropped
     // file. Text/link dragging keeps its normal browser behaviour.

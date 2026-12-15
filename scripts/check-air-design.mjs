@@ -70,6 +70,7 @@ else {
     "presence.mjs",
     "presence.d.mts",
     "presence.tsx",
+    "visible-viewport.ts",
     "artwork.mjs",
     "artwork.d.mts",
     "landing-reveal.css",

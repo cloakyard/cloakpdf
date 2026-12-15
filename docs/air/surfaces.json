@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractVersion": "1.11.2",
+  "contractVersion": "1.11.4",
   "note": "Presence in this inventory is not audit or validation. Preserve evidence when updating.",
   "surfaces": [
     {
@@ -4221,7 +4221,7 @@
         "1025x768"
       ],
       "evidence": [
-        "docs/air/validation.md \u2014 refinement 02 candidate",
+        "docs/air/validation.md — refinement 02 candidate",
         "docs/air/components.html",
         "docs/air/evidence/editor-wrappers-2026-10-19.json",
         "docs/air/neutral-links-2026-10-19.md",

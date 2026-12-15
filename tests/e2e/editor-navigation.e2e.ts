@@ -587,9 +587,7 @@ try {
       assert.equal(
         await page.$eval(
           selector,
-          (n) =>
-            getComputedStyle(n).opacity ===
-            (n.matches(".air-icon-button:focus-visible") ? "1" : "0.5"),
+          (n) => getComputedStyle(n).opacity === (n.matches(":focus-visible") ? "1" : "0.5"),
         ),
         true,
       );

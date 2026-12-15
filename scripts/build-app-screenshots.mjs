@@ -7,7 +7,7 @@ import { PDFDocument, StandardFonts, rgb } from "@pdfme/pdf-lib";
 import { launch } from "puppeteer-core";
 
 const root = resolve(import.meta.dirname, "..");
-const output = resolve(root, "public/screenshots");
+const output = resolve(process.env.PREVIEW_OUTPUT_DIR || resolve(root, "public"), "screenshots");
 const url = process.env.SCREENSHOT_URL ?? "http://127.0.0.1:4173/";
 const temporary = await mkdtemp(resolve(tmpdir(), "cloakpdf-previews-"));
 const fixture = resolve(temporary, "Studio notes.pdf");

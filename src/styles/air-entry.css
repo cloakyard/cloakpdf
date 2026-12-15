@@ -815,8 +815,8 @@ body:has(.pdf-site) {
   z-index: var(--air-z-editor);
   display: flex;
   flex-direction: column;
-  height: var(--pdf-visible-height, 100dvh);
-  top: var(--pdf-visible-top, 0px);
+  height: var(--air-visible-height, 100dvh);
+  top: var(--air-visible-top, 0px);
 }
 
 .pdf-utility {
@@ -1335,7 +1335,7 @@ body:has(.pdf-site) {
 }
 /* Leave the document visible above the picker on phones with long outlines. */
 .pdf-modal-root > .pdf-dialog.pdf-page-jump-dialog--search {
-  max-block-size: min(32rem, 76dvh, calc(var(--pdf-visible-height, 100dvh) - 16px));
+  max-block-size: min(32rem, 76dvh, calc(var(--air-visible-height, 100dvh) - 16px));
 }
 .pdf-page-jump-context {
   min-inline-size: 0;
@@ -1631,17 +1631,7 @@ body:has(.pdf-site) {
 
 /* One modal frame for AI, export and commands. Feature interiors migrate separately. */
 .pdf-modal-root {
-  position: fixed;
-  inset: 0;
   z-index: var(--air-z-dialog);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px 24px;
-}
-body:has(.pdf-workspace) > .pdf-modal-root {
-  top: var(--pdf-visible-top, 0px);
-  height: var(--pdf-visible-height, 100dvh);
 }
 .pdf-modal-scrim {
   background: var(--air-scrim);
@@ -1652,7 +1642,7 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   flex-direction: column;
   box-sizing: border-box;
   width: min(576px, 100%);
-  max-height: calc(100dvh - 32px);
+  max-height: 100%;
   overflow: hidden;
   border: 1px solid var(--air-line);
   border-radius: var(--air-radius-dialog);
@@ -1710,23 +1700,39 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   display: flex;
   flex-direction: column;
   width: min(680px, 100%);
-  max-height: min(640px, 80dvh);
+  max-height: min(640px, 80dvh, 100%);
 }
 @media (max-width: 640px) {
-  .pdf-modal-root,
   .pdf-modal-root[data-placement="command"] {
     align-items: flex-end;
-    padding: 16px 0 0;
+    padding-top: max(16px, env(safe-area-inset-top));
   }
   .pdf-modal-root > .pdf-dialog {
     width: 100%;
-    max-height: calc(var(--pdf-visible-height, 100dvh) - 16px);
+    max-height: 100%;
     border-bottom: 0;
     border-radius: var(--air-radius-dialog) var(--air-radius-dialog) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+  .pdf-modal-root > .pdf-dialog:has(> .air-editor-menu) {
+    padding-bottom: 0;
+  }
   .pdf-dialog__footer > button {
     flex-basis: 100%;
+  }
+}
+/* Keep one full setting visible between the heading and actions on short phones. */
+@media (max-height: 500px) {
+  .pdf-dialog__header,
+  .pdf-dialog__footer {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+  .pdf-dialog__title {
+    font-size: 1.125rem;
+  }
+  .pdf-dialog__body {
+    padding: 8px 16px;
   }
 }
 /* Command search shares the family field; only its result composition is local. */
@@ -2104,7 +2110,7 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 }
 .pdf-dialog--split {
   inline-size: min(1040px, 100%);
-  block-size: min(46rem, calc(var(--pdf-visible-height, 100dvh) - 32px));
+  block-size: min(46rem, calc(var(--air-visible-height, 100dvh) - 32px));
 }
 .pdf-dialog--split .pdf-dialog__header {
   align-items: center;
@@ -2656,9 +2662,6 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   position: relative;
   --mobile-dock-height: max(64px, calc(34px + 2.5 * var(--air-text-meta)));
 }
-.editor-mobile-dock {
-  min-height: var(--mobile-dock-height);
-}
 @container editor-work (width < 19.5rem) {
   /* Two 44px shortcut rows and the same 3px padding at each edge. */
   .editor-mobile-sheet,
@@ -2708,9 +2711,9 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   border-top: 1px solid var(--air-line);
   background: var(--air-surface);
   color: var(--air-ink);
-  padding-bottom: env(safe-area-inset-bottom);
 }
 .editor-mobile-sheet[data-open="true"] {
+  padding-bottom: env(safe-area-inset-bottom);
   height: 50%;
 }
 /* Let the PDF show through the catalogue's moving surface all the way to rest. */
@@ -2759,6 +2762,46 @@ body:has(.pdf-workspace) > .pdf-modal-root {
 .editor-mobile-sheet[data-picker] .editor-mobile-sheet__header h2 {
   font-size: 1.125rem;
 }
+/* A short viewport needs a full field below the fixed action row.
+   A side-by-side landscape sheet already occupies the full height. */
+@container editor-work (height < 270px) {
+  .editor-mobile-sheet[data-open="true"]:not([data-picker]) {
+    min-height: min(100%, 132px);
+  }
+}
+[data-air-short-viewport] .editor-mobile-sheet[data-open="true"],
+[data-air-short-viewport] .editor-mobile-sheet[data-picker] .editor-mobile-sheet__panel {
+  padding-bottom: 0;
+}
+[data-air-short-viewport] .editor-mobile-sheet[data-picker] .editor-mobile-search {
+  padding-block: 0;
+}
+[data-air-short-viewport] .editor-mobile-sheet__header {
+  min-height: 52px;
+  padding-block: 2px;
+}
+/* Read the live count and help to assistive tech, but show the matching
+   command first when a keyboard leaves only a single row of results. */
+[data-air-short-viewport]
+  :is(#mobile-editor-tool-search-count, .editor-mobile-tool-list .air-help) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+[data-air-short-viewport] .editor-mobile-tool-list button {
+  padding-block: 2px;
+}
+@container editor-work (width < 20rem) {
+  [data-air-short-viewport] .editor-mobile-sheet__header h2 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .editor-mobile-sheet__body {
   min-height: 0;
   flex: 1;
@@ -2775,10 +2818,6 @@ body:has(.pdf-workspace) > .pdf-modal-root {
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  background: var(--air-surface);
-}
-.editor-mobile-sheet[data-open="true"] .editor-mobile-dock {
-  padding-bottom: calc(3px + env(safe-area-inset-bottom));
   background: var(--air-surface);
 }
 .editor-mobile-sheet[data-open="false"] .editor-mobile-sheet__panel {
