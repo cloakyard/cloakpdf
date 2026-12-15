@@ -33,7 +33,7 @@ export function useMediaSnapshot(query: string) {
 export function useDialogMotion() {
   // A dialog can open before a queued media-query change event arrives.
   // Read the current preference/viewport in each consumer's render.
-  const reduced = useMediaSnapshot("(prefers-reduced-motion: reduce)");
+  const reduced = useMediaSnapshot("(prefers-reduced-motion: reduce), (forced-colors: active)");
   const sheet = useMediaSnapshot("(max-width: 640px)");
   const style = getComputedStyle(document.documentElement);
   return {

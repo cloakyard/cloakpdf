@@ -38,13 +38,11 @@ export function EditorActionsMenu() {
           action?.();
         }}
       >
-        <header className="pdf-dialog__header">
-          <h2 id="editor-actions-title" className="pdf-dialog__title">
-            Actions
-          </h2>
+        <header className="air-editor-menu-heading">
+          <h2 id="editor-actions-title">Actions</h2>
           <ModalCloseButton onClick={() => setOpen(false)} label="Close actions" />
         </header>
-        <div className="air-scroll pdf-dialog__body air-editor-menu">
+        <div className="air-scroll air-editor-menu">
           <p className="air-editor-menu__context">{doc?.fileName ?? "No file loaded"}</p>
           {pending > 0 && (
             <p className="air-help">{pending} pending marks will be applied when you export.</p>

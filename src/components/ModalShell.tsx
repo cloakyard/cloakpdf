@@ -38,10 +38,7 @@ const scrimMotion: Variants = {
   }),
   exit: (state: MotionState) => ({
     opacity: 0,
-    transition: {
-      duration: state.immediate ? 0 : state.exit,
-      ease: state.sheet ? [0.32, 0.72, 0, 1] : easing,
-    },
+    transition: { duration: state.immediate ? 0 : state.exit, ease: easing },
   }),
 };
 type ModalPlacement = "center" | "command";

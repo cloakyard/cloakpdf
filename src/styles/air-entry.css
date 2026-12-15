@@ -1714,6 +1714,9 @@ body:has(.pdf-site) {
     border-radius: var(--air-radius-dialog) var(--air-radius-dialog) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
+  .pdf-modal-root > .pdf-dialog:has(> .air-editor-menu) {
+    padding-bottom: 0;
+  }
   .pdf-dialog__footer > button {
     flex-basis: 100%;
   }
@@ -2659,9 +2662,6 @@ body:has(.pdf-site) {
   position: relative;
   --mobile-dock-height: max(64px, calc(34px + 2.5 * var(--air-text-meta)));
 }
-.editor-mobile-dock {
-  min-height: var(--mobile-dock-height);
-}
 @container editor-work (width < 19.5rem) {
   /* Two 44px shortcut rows and the same 3px padding at each edge. */
   .editor-mobile-sheet,
@@ -2711,9 +2711,9 @@ body:has(.pdf-site) {
   border-top: 1px solid var(--air-line);
   background: var(--air-surface);
   color: var(--air-ink);
-  padding-bottom: env(safe-area-inset-bottom);
 }
 .editor-mobile-sheet[data-open="true"] {
+  padding-bottom: env(safe-area-inset-bottom);
   height: 50%;
 }
 /* Let the PDF show through the catalogue's moving surface all the way to rest. */
@@ -2769,7 +2769,7 @@ body:has(.pdf-site) {
     min-height: min(100%, 132px);
   }
 }
-[data-air-short-viewport] .editor-mobile-sheet,
+[data-air-short-viewport] .editor-mobile-sheet[data-open="true"],
 [data-air-short-viewport] .editor-mobile-sheet[data-picker] .editor-mobile-sheet__panel {
   padding-bottom: 0;
 }
@@ -2818,10 +2818,6 @@ body:has(.pdf-site) {
   flex-direction: column;
   min-height: 0;
   flex: 1;
-  background: var(--air-surface);
-}
-.editor-mobile-sheet[data-open="true"] .editor-mobile-dock {
-  padding-bottom: calc(3px + env(safe-area-inset-bottom));
   background: var(--air-surface);
 }
 .editor-mobile-sheet[data-open="false"] .editor-mobile-sheet__panel {

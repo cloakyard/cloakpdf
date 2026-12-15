@@ -1,4 +1,4 @@
-/* Cloakyard Air 1.11.3 — portable family foundations and opt-in component shells.
+/* Cloakyard Air 1.11.4 — portable family foundations and opt-in component shells.
  * Source: cloakyard/design/air/air.css. Never override --air-* in product styles.
  * Document templates, image pixels and PDF content keep their own styles. */
 :root {
@@ -1329,7 +1329,7 @@ textarea.air-field {
     padding-bottom: max(24px, env(safe-area-inset-bottom));
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :is(.air-modal, .air-motion-dialog):not([data-air-motion="immediate"]) {
     transition: none;
   }
@@ -2467,8 +2467,8 @@ header.air-editor-header--compact {
   grid-template-columns: repeat(3, minmax(0, 1fr)) 1px minmax(0, 1fr);
   align-items: stretch;
   flex: none;
-  min-height: 64px;
-  padding: 3px 6px;
+  min-height: calc(var(--mobile-dock-height, 64px) + env(safe-area-inset-bottom));
+  padding: 3px 6px calc(3px + env(safe-area-inset-bottom));
   background: var(--air-surface);
 }
 .air-editor-shortcuts > [role="group"] {
@@ -2517,7 +2517,9 @@ header.air-editor-header--compact {
   .air-editor-switch {
     animation: air-inspector-in var(--air-motion-popover) var(--air-ease-out);
   }
-  /* Keep focus fully visible without restarting the animation on blur. */
+  /* The panel already carries its contents in. Only fade changes made
+     inside a settled panel, without replaying them on focus or blur. */
+  [data-air-presence="entering"] .air-editor-switch,
   .air-editor-switch:focus-within {
     opacity: 1 !important;
   }
@@ -2527,10 +2529,41 @@ header.air-editor-header--compact {
     }
   }
 }
+/* Actions menus keep the heading fixed and scroll only the list. */
+.air-editor-menu-heading {
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--air-line);
+}
+.air-editor-menu-heading h2 {
+  margin: 0;
+  font: 500 1.5rem/1.25 var(--air-font);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
 .air-editor-menu {
   display: grid;
   gap: 4px;
-  padding: 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 8px;
+  padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+}
+@media (max-height: 500px) {
+  .air-editor-menu-heading {
+    padding: 8px 16px;
+  }
+  .air-editor-menu-heading h2 {
+    font-size: 1.125rem;
+  }
+  .air-editor-menu {
+    padding-top: 8px;
+  }
 }
 .air-editor-menu__item {
   inline-size: 100%;
@@ -2700,7 +2733,7 @@ header.air-editor-header--compact {
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   :is(
     .air-modal,
     .air-motion-dialog,
@@ -2762,7 +2795,7 @@ header.air-editor-header--compact {
     }
   }
 }
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   @starting-style {
     .air-motion-dialog:not([data-air-motion="immediate"]) {
       opacity: 1;
