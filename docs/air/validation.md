@@ -1,5 +1,23 @@
 # Air validation record
 
+## 2026-12-22 — Images to PDF
+
+The standalone browser suite checks a mixed eight-page download, including
+HEIC and a MIME-less HEIF drop, embedded colors, Fit page dimensions, queue
+order, preview decoding, a damaged batch and editor handoff. Also confirmed
+a 4032 × 3024 HEIF export at original dimensions and rendered the PDF with Poppler.
+
+Chromium checked empty, ready, error and success states at all 14 contract
+sizes in light and dark, at normal and 200% root text size. No horizontal
+overflow or external requests during conversion. Reviewed phone, landscape
+and laptop captures, including long filenames, keyboard removal and undo.
+The service worker reused the cached decoder. Physical camera devices, screen
+readers and uncommon RAW variants remain outside this browser check.
+
+Passed `vp check`, `pnpm check:dead`, `pnpm test` (494), `pnpm run build`,
+the Air contract check and the standalone, home routing, landing search and
+raster lifetime browser suites with synthetic fixtures.
+
 ## 2026-11-09 — Refinement, cleanup and README consistency
 
 See [the refinement record](refinement-2026-11-09.md) for fresh all-view browser,

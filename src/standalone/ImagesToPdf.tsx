@@ -10,43 +10,55 @@ import { useAsyncProcess } from "../hooks/useAsyncProcess.ts";
 import { useFileQueue } from "../hooks/useFileQueue.ts";
 import { downloadPdf } from "../utils/file-helpers.ts";
 import { openEditorWithFile } from "../utils/nav.ts";
+import { IMAGE_ACCEPT, isImageFile } from "../utils/image-formats.ts";
+import { pdfImageFiles } from "../utils/pdf/image-input.ts";
 import { imagesToPdf } from "../utils/pdf-operations.ts";
 
 export default function ImagesToPdf() {
   const queue = useFileQueue();
   const task = useAsyncProcess();
+  // Keep original names and file sizes in the queue. Prepared pixels live
+  // only as long as their source (including the single Undo removal).
+  const [images] = useState(() => new WeakMap<File, File>());
+  const imageFor = (file: File) => images.get(file) ?? file;
   const [pageSize, setPageSize] = useState<"a4" | "letter" | "fit">("a4");
-  const [progress, setProgress] = useState({ done: 0, total: 0 });
+  const [progress, setProgress] = useState({ done: 0, total: 0, importing: false });
   const [completed, setCompleted] = useState<{
     revision: symbol;
     pageSize: string;
   } | null>(null);
   const handleFiles = (files: File[]) => {
     if (task.processing) return;
-    if (
-      files.some(
-        (file) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(file.type) &&
-          !/\.(jpe?g|png|webp)$/i.test(file.name),
-      )
-    ) {
-      task.setError("Choose JPEG, PNG or WebP images. Your existing image order has been kept.");
+    const invalid = files.find((file) => !isImageFile(file));
+    if (invalid) {
+      task.setError(
+        `Choose an image file instead of “${invalid.name}”. Your existing image order has been kept.`,
+      );
       return;
     }
-    task.setError(null);
-    queue.append(files);
+    void task.run(async (signal) => {
+      let done = 0;
+      setProgress({ done: 0, total: files.length, importing: true });
+      for await (const file of pdfImageFiles(files, signal, "import")) {
+        images.set(files[done], file);
+        done++;
+        setProgress({ done, total: files.length, importing: true });
+      }
+      signal.throwIfAborted();
+      queue.append(files);
+    }, "Could not read these images. Choose another copy and try again.");
   };
   const runConvert = async (edit: boolean) => {
     if (!queue.displayed.length) return;
     setCompleted(null);
     const input = queue.displayed;
-    setProgress({ done: 0, total: input.length });
+    setProgress({ done: 0, total: input.length, importing: false });
     await task.run(async (signal) => {
       const bytes = await imagesToPdf(
-        input.map((item) => item.file),
+        input.map((item) => imageFor(item.file)),
         pageSize,
         (done, total) => {
-          setProgress({ done, total });
+          setProgress({ done, total, importing: false });
         },
         signal,
       );
@@ -62,12 +74,12 @@ export default function ImagesToPdf() {
   return (
     <div className="pdf-constructor">
       <FileDropZone
-        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+        accept={IMAGE_ACCEPT}
         multiple
         disabled={task.processing}
         onFiles={handleFiles}
         label="Drop images here"
-        hint="Supports JPEG, PNG, and WebP images"
+        hint="HEIC, HEIF, JPEG, PNG, WebP, TIFF and more. One page per file."
       />
       {queue.items.length > 0 && (
         <div className="pdf-page-size">
@@ -86,14 +98,19 @@ export default function ImagesToPdf() {
           />
         </div>
       )}
-      <FileQueue queue={queue} disabled={task.processing} previews />
+      <FileQueue queue={queue} disabled={task.processing} preview={imageFor} />
       {task.processing && (
-        <ProgressBar current={progress.done} total={progress.total} label="Creating PDF…" />
+        <ProgressBar
+          current={progress.done}
+          total={progress.total}
+          label={progress.importing ? "Reading images…" : "Creating PDF…"}
+        />
       )}
       {queue.items.length > 0 && (
         <ActionButton
           onClick={() => runConvert(false)}
-          processing={task.processing}
+          processing={task.processing && !progress.importing}
+          disabled={task.processing}
           label={
             queue.items.length === 1
               ? "Create PDF & download"

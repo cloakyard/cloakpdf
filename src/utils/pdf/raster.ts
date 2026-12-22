@@ -108,25 +108,37 @@ export async function withRasterPage<T>(
  * (e.g. WebP) into PNG bytes via an off-screen canvas, so it can be passed to
  * `embedPng`. Prefers `OffscreenCanvas`; falls back to a DOM canvas.
  */
-export async function decodeImageToPngBytes(file: File, signal?: AbortSignal): Promise<Uint8Array> {
+export async function decodeImageToPngBytes(file: File, signal?: AbortSignal) {
   signal?.throwIfAborted();
-  const bitmap = await createImageBitmap(file);
+  // SVG may be supported by <img> but not createImageBitmap(Blob). Keep
+  // markup inert in an image element, never insert it into the document.
+  const svg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+  const url = svg ? URL.createObjectURL(file.slice(0, file.size, "image/svg+xml")) : null;
+  let source: ImageBitmap | HTMLImageElement | undefined;
   let canvas: HTMLCanvasElement | OffscreenCanvas | undefined;
   try {
     try {
+      if (url) {
+        source = new Image();
+        source.src = url;
+        await source.decode();
+      } else {
+        source = await createImageBitmap(file);
+      }
       signal?.throwIfAborted();
       if (typeof OffscreenCanvas !== "undefined") {
-        canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+        canvas = new OffscreenCanvas(source.width, source.height);
       } else {
         canvas = document.createElement("canvas");
-        canvas.width = bitmap.width;
-        canvas.height = bitmap.height;
+        canvas.width = source.width;
+        canvas.height = source.height;
       }
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new Error(`Could not decode image "${file.name}".`);
-      ctx.drawImage(bitmap, 0, 0);
+      ctx.drawImage(source, 0, 0);
     } finally {
-      bitmap.close();
+      if (url) URL.revokeObjectURL(url);
+      if (source && "close" in source) source.close();
     }
     const blob = await canvasToImageBlob(canvas, "image/png", undefined, signal);
     return new Uint8Array(await blob.arrayBuffer());

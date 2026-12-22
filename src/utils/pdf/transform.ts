@@ -3,6 +3,7 @@
  * images-to-PDF, N-up, and crop/uncrop.
  */
 
+import { pdfImageFiles } from "./image-input.ts";
 import { prepareDetailLinkCopy } from "./links.ts";
 import { visiblePageGeometry, visibleRectToPdf } from "./page-geometry.ts";
 import {
@@ -16,12 +17,7 @@ import {
   rgb,
 } from "@pdfme/pdf-lib";
 import type { CropMargins } from "../../types.ts";
-import {
-  canvasToImageBytes,
-  decodeImageToPngBytes,
-  withPdfFile,
-  withRasterPage,
-} from "./raster.ts";
+import { canvasToImageBytes, withPdfFile, withRasterPage } from "./raster.ts";
 
 /**
  * Below this lossless byte weight, rasterising a page can't plausibly beat
@@ -265,14 +261,14 @@ export async function grayscalePdf(
 }
 
 /**
- * Convert one or more image files (PNG / JPEG / WebP) into a single PDF.
+ * Convert one or more image files into a single PDF.
  *
  * Each image is placed on its own page. When `pageSize` is "a4" or "letter",
  * the image is scaled to fit within the standard page dimensions while
  * preserving its aspect ratio and centred on the page. When "fit" is
  * selected, the page dimensions match the image exactly.
  *
- * @param images - Array of image File objects (PNG, JPEG, or WebP).
+ * @param images - Array of image File objects in page order.
  * @param pageSize - Target page size: "a4" (595×842pt), "letter" (612×792pt), or "fit".
  * @param onProgress - Optional callback invoked with (completed, total) after each image.
  * @returns PDF bytes containing all images, one per page.
@@ -291,25 +287,13 @@ export async function imagesToPdf(
     letter: [612, 792],
   };
 
-  for (let i = 0; i < images.length; i++) {
+  let completed = 0;
+  for await (const imageFile of pdfImageFiles(images, signal)) {
     signal?.throwIfAborted();
-    const imageFile = images[i];
-
-    // pdf-lib embeds PNG and JPEG directly. WebP (and any other format the
-    // dropzone accepts) isn't natively embeddable, so decode it to PNG via a
-    // canvas first — the tool advertises WebP, so honour it instead of
-    // throwing at Create-PDF time.
-    let image: Awaited<ReturnType<typeof pdf.embedPng>>;
-    const jpeg = imageFile.type === "image/jpeg" || imageFile.type === "image/jpg";
-    if (imageFile.type === "image/png" || jpeg) {
-      const bytes = await imageFile.arrayBuffer();
-      signal?.throwIfAborted();
-      image = jpeg ? await pdf.embedJpg(bytes) : await pdf.embedPng(bytes);
-    } else {
-      const png = await decodeImageToPngBytes(imageFile, signal);
-      signal?.throwIfAborted();
-      image = await pdf.embedPng(png);
-    }
+    const bytes = await imageFile.arrayBuffer();
+    signal?.throwIfAborted();
+    const image =
+      imageFile.type === "image/png" ? await pdf.embedPng(bytes) : await pdf.embedJpg(bytes);
     signal?.throwIfAborted();
 
     let pageWidth: number;
@@ -336,7 +320,8 @@ export async function imagesToPdf(
       height: scaledHeight,
     });
 
-    onProgress?.(i + 1, images.length);
+    completed++;
+    onProgress?.(completed, images.length);
     // Yield so the main thread can paint progress between (often multi-MB) images.
     if (globalThis.scheduler?.yield) await globalThis.scheduler.yield();
     else await new Promise((resolve) => setTimeout(resolve, 0));

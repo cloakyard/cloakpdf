@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { defaultClientConditions, defaultExclude, defineConfig } from "vite-plus";
+import type { Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
@@ -93,6 +94,19 @@ export default defineConfig({
   },
   plugins: [
     pdfjsWasmAssets(),
+    {
+      name: "image-codec-licenses",
+      generateBundle() {
+        const dir = new URL("./node_modules/@imagemagick/magick-wasm/", import.meta.url);
+        for (const name of ["LICENSE", "NOTICE"]) {
+          this.emitFile({
+            type: "asset",
+            fileName: `licenses/magick-wasm/${name}.txt`,
+            source: readFileSync(new URL(name, dir)),
+          });
+        }
+      },
+    } satisfies Plugin,
     react(),
     privacyPage(),
     tailwindcss(),
@@ -215,10 +229,9 @@ export default defineConfig({
             },
           },
           {
-            // pdfjs WASM image decoders — immutable per pdfjs version, fetched
-            // on demand. CacheFirst so scanned-document decoding keeps working
-            // offline after the first use.
-            urlPattern: /\/pdfjs-wasm\/.*/,
+            // Cache local image decoders on first use without adding their
+            // WASM binaries to every PWA install.
+            urlPattern: /\/(?:pdfjs-wasm\/.*|assets\/magick-[\w-]+\.wasm)$/,
             handler: "CacheFirst",
             options: {
               cacheName: "pdfjs-wasm-cache",
