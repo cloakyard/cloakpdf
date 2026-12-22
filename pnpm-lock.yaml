@@ -223,8 +223,8 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4(ws@8.23.2)
       '@langchain/langgraph':
-        specifier: ^1.8.0
-        version: 1.8.0(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
+        specifier: ^1.8.1
+        version: 1.8.1(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)
       '@llamaindex/liteparse-wasm':
         specifier: ^2.23.4
         version: 2.23.4
@@ -1048,8 +1048,8 @@ packages:
     peerDependencies:
       '@langchain/core': ^1.1.48
 
-  '@langchain/langgraph-sdk@1.18.1':
-    resolution: {integrity: sha512-FSqgiaXW3/2DfkDaYUTfLDS97/r7Buz5OWNNlwJE8tooZDwwYlQEDqWm7ZQfhK2YNord9W6qhhwM+UEb1C29hg==}
+  '@langchain/langgraph-sdk@1.18.3':
+    resolution: {integrity: sha512-os1OPccElTkGqhzzvTHbfo/Xki/IAKzt5jJYl4wSGCEf7oD1Ln26E6oDmFbRtnIqQS7HjM6DR9RwdcgYSCljjA==}
     peerDependencies:
       '@langchain/core': ^1.3.2
       react: ^18 || ^19
@@ -1060,8 +1060,8 @@ packages:
       react-dom:
         optional: true
 
-  '@langchain/langgraph@1.8.0':
-    resolution: {integrity: sha512-xjlh+5lmyRktlWQTSEKuaHjoJf8m0TEA+gG9XhjWmAq8X3J8lUQJs1Iy+sbo9t7bFR6gNyfjANIFZh6cNgaw+g==}
+  '@langchain/langgraph@1.8.1':
+    resolution: {integrity: sha512-3gnGpdxztEeVchbu3NWvRGcoZRtCRXQ0En/8XL2kR/H0Hmno+S9OYF2D/+rL2SkTN61ixGk4z+K/XEPlzjGG6A==}
     engines: {node: '>=18'}
     peerDependencies:
       '@langchain/core': ^1.3.4
@@ -5182,7 +5182,7 @@ snapshots:
     dependencies:
       '@langchain/core': 1.5.4(ws@8.23.2)
 
-  '@langchain/langgraph-sdk@1.18.1(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@langchain/langgraph-sdk@1.18.3(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@langchain/core': 1.5.4(ws@8.23.2)
       '@langchain/protocol': 0.0.21
@@ -5193,11 +5193,11 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@langchain/langgraph@1.8.0(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
+  '@langchain/langgraph@1.8.1(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(zod@4.6.7)':
     dependencies:
       '@langchain/core': 1.5.4(ws@8.23.2)
       '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.4(ws@8.23.2))
-      '@langchain/langgraph-sdk': 1.18.1(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@langchain/langgraph-sdk': 1.18.3(@langchain/core@1.5.4(ws@8.23.2))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@langchain/protocol': 0.0.21
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
