@@ -39,6 +39,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
+    "@imagemagick/magick-wasm": "0.0.47",
     "@langchain/core": "^1.5.4",
     "@langchain/langgraph": "^1.8.0",
     "@llamaindex/liteparse-wasm": "^2.23.4",

@@ -78,8 +78,9 @@ async function main() {
     await page.waitForSelector(".pdf-tool-entry-title");
 
     const input = ".pdf-file-drop--hero input[type=file]";
-    await page.focus(input);
+    // Let Chrome enable file chooser interception before the keyboard opens it.
     const chooser = page.waitForFileChooser();
+    await page.focus(input);
     await page.keyboard.press("Enter");
     await (await chooser).cancel();
     await page.$eval(".pdf-file-drop--hero", (zone) => {

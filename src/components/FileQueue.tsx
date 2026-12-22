@@ -33,11 +33,11 @@ function FilePreview({ file }: { file: File }) {
 export function FileQueue({
   queue,
   disabled = false,
-  previews = false,
+  preview,
 }: {
   queue: Queue;
   disabled?: boolean;
-  previews?: boolean;
+  preview?: (file: File) => File;
 }) {
   const { displayed: items, sortMode, removed } = queue;
   const sorted = sortMode !== "off";
@@ -145,7 +145,7 @@ export function FileQueue({
                     <span className="pdf-queue-number" aria-hidden="true">
                       {index + 1}
                     </span>
-                    {previews && <FilePreview file={item.file} />}
+                    {preview && <FilePreview file={preview(item.file)} />}
                     <div className="air-collection-name">
                       <p>{item.file.name}</p>
                       <span className="air-help">{formatFileSize(item.file.size)}</span>

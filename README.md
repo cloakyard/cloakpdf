@@ -40,6 +40,19 @@ A few **standalone tools** cover the jobs the single-PDF editor can't — these 
 - **🔑 Secure & Sign** — add a password & permissions, sign with a certificate, or compare two PDFs
 - **🤖 On-device AI** — _Ask your PDF_: chat with a document using a small model that runs entirely in your browser, no API key or server
 
+### Images to PDF
+
+Combine HEIC and HEIF photos with JPEG, PNG, WebP, GIF, AVIF, BMP, SVG, TIFF,
+JPEG XL, JPEG 2000, PSD and other images. Each file makes one page, using the
+primary image or first frame. Preview and reorder the pages, then choose A4,
+Letter or Fit to use the original pixel dimensions as PDF points.
+
+CloakPDF uses the browser first and loads [ImageMagick](https://github.com/dlemstra/magick-wasm)
+on demand for additional formats. The decoder needs an initial download.
+Image data stays on your device. Support for uncommon codecs and camera RAW
+variants depends on the browser and decoder. If a file cannot be read, the
+previous queue stays intact.
+
 ### On-device AI
 
 **Ask your PDF** runs a full retrieval-augmented Q&A pipeline in the browser — the model weights download once from Hugging Face, cache, and work offline after. For the architecture (LangGraph state machine, hybrid retrieval, model choices), see **[docs/local-ai.md](docs/local-ai.md)**.

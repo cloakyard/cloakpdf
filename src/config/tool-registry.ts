@@ -45,7 +45,7 @@ export const HOME_CARD_TOOLS = [
   {
     id: "images-to-pdf",
     title: "Images to PDF",
-    description: "Convert images into a PDF document",
+    description: "Combine HEIC, HEIF, JPEG, PNG and other images into a PDF",
     icon: Images,
     category: "combine",
   },

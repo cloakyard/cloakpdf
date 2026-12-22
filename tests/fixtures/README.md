@@ -36,9 +36,12 @@ The hashes make an accidental replacement obvious.
 | `Sample Scanned Doc.pdf`                | 7-page US Letter scanned/image-rich document with very little extractable text | Positive Extract Images path; image-dominant compression; standalone merge                            | `ef1340fcbb99bdb25e74c524072d72eaa99502fb215d20f1d8c124e91bda721f` |
 | `The Complete Generative AI Leader.pdf` | 16-page US Letter text-heavy guide                                             | Text-dominant compression; standalone merge                                                           | `08a4b489b67b58a82155f9bf22516a8f75fa19e20c11e0a450c09210e1b2fc05` |
 
-The standalone suite also uses the tracked bitmap assets
-`public/icons/apple-touch-icon.png` and `public/icons/og-image.png` for the
-Images to PDF workflow, so no separate image fixture is required here.
+Images to PDF uses the shipped Apple touch icon and social preview PNGs.
+The tracked `colours.heic` is a synthetic 96 × 64 HEVC still encoded with
+libheif and Kvazaar at quality 95. Its left half is red and its right half
+is blue. The browser suite also drops those bytes as a MIME-less `.HEIF`
+and checks both images in the exported PDF. It generates the other formats
+locally with Sharp and inline SVG.
 
 ## Which suites require what
 

@@ -702,7 +702,8 @@
         "error",
         "undo",
         "reduced-motion",
-        "forced-colors"
+        "forced-colors",
+        "Mixed image previews, HEIF import progress and failed batch recovery"
       ],
       "viewports": [
         "320x568",
@@ -718,10 +719,17 @@
         "1920x1080",
         "639x800",
         "640x800",
-        "641x800"
+        "641x800",
+        "536x320",
+        "568x320",
+        "667x375"
       ],
-      "evidence": ["docs/air/validation.md", "docs/air/evidence/constructors-2026-10-13.json"],
-      "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open."
+      "evidence": [
+        "docs/air/validation.md",
+        "docs/air/evidence/constructors-2026-10-13.json",
+        "tests/e2e/standalone-tools.e2e.ts"
+      ],
+      "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open. HEIF previews, file order, undo, mixed-format export and editor handoff checked in Chromium."
     },
     {
       "path": "src/components/Layout.tsx",
@@ -3966,7 +3974,8 @@
         "error",
         "undo",
         "reduced-motion",
-        "forced-colors"
+        "forced-colors",
+        "Mixed image previews, HEIF import progress and failed batch recovery"
       ],
       "viewports": [
         "320x568",
@@ -3982,15 +3991,19 @@
         "1920x1080",
         "639x800",
         "640x800",
-        "641x800"
+        "641x800",
+        "536x320",
+        "568x320",
+        "667x375"
       ],
       "evidence": [
         "docs/air/validation.md",
         "docs/air/evidence/constructors-2026-10-13.json",
         "docs/air/refinement-2026-11-09.md",
-        "docs/air/evidence/tool-lifetimes-2026-12-02.json"
+        "docs/air/evidence/tool-lifetimes-2026-12-02.json",
+        "tests/e2e/standalone-tools.e2e.ts"
       ],
-      "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open. 2026-11-09: bounded cleanup/copy refinement and fresh responsive/browser/output verification pass; physical acceptance remains separate."
+      "notes": "Air constructor/shared control implementation. Real processing/order/undo/focus and output checks pass. Shared controls reviewed through constructor integration; specialised consumers remain pending. Physical touch/software keyboard and assistive speech acceptance remain open. 2026-11-09: bounded cleanup/copy refinement and fresh responsive/browser/output verification pass; physical acceptance remains separate. HEIF previews, file order, undo, mixed-format export and editor handoff checked in Chromium."
     },
     {
       "path": "src/standalone/MergePdf.tsx",

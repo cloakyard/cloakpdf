@@ -23,6 +23,8 @@ import { execFileSync } from "node:child_process";
 import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
+import { inflateSync } from "node:zlib";
+import sharp from "sharp";
 import { PDFDocument, PDFDict, PDFName, PDFNumber, PDFRawStream, rgb } from "@pdfme/pdf-lib";
 import forge from "node-forge";
 import { buildSelfSignedCert } from "../../src/utils/self-signed-cert.ts";
@@ -408,6 +410,95 @@ async function main(): Promise<void> {
         assert(basename(output) === "images.pdf", `Unexpected image PDF name: ${basename(output)}`);
         assert((await pdfPageCount(output)) === 2, "Images to PDF output did not have 2 pages.");
         console.log("  ✓ uploaded 2 shipped PNG assets; images.pdf has 2 pages");
+      },
+    );
+
+    await withTool(
+      browser,
+      downloadRoot,
+      "Images to PDF",
+      "image-formats",
+      async (page, directory) => {
+        const selector = 'input[aria-label="Browse files · Drop images here"]';
+        const heic = join(FIXTURE_DIR, "colours.heic");
+        const formats = ["jpeg", "webp", "gif", "avif", "tiff"] as const;
+        const paths: string[] = [];
+        for (const [i, format] of formats.entries()) {
+          const path = join(downloadRoot, `frame.${format}`);
+          await sharp({
+            create: { width: 40 + i, height: 32, channels: 3, background: "red" },
+          }).toFile(path);
+          paths.push(path);
+        }
+        await uploadFiles(page, selector, heic, ...paths);
+        await page.waitForFunction(() => document.querySelectorAll(".pdf-queue-row").length === 6);
+
+        // A bad batch must not partially append its first image.
+        await page.$eval(".pdf-file-drop", (zone) => {
+          const dataTransfer = new DataTransfer();
+          dataTransfer.items.add(
+            new File(
+              ['<svg xmlns="http://www.w3.org/2000/svg" width="23" height="17"/>'],
+              "valid.svg",
+            ),
+          );
+          dataTransfer.items.add(new File(["corrupt"], "broken.heif", { type: "image/heif" }));
+          zone.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+        });
+        await page.waitForFunction(() =>
+          document.querySelector('[role="alert"]')?.textContent?.includes("broken.heif"),
+        );
+        assert((await page.$$(".pdf-queue-row")).length === 6, "Invalid import changed the queue.");
+
+        // Some pickers send HEIF with no MIME type. Exercise that path by dropping it.
+        await page.$eval(
+          ".pdf-file-drop",
+          (zone, bytes) => {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(new File([new Uint8Array(bytes)], "camera.HEIF"));
+            dataTransfer.items.add(
+              new File(
+                [
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="23" height="17"><rect width="23" height="17" fill="red"/></svg>',
+                ],
+                "shape.svg",
+              ),
+            );
+            zone.dispatchEvent(new DragEvent("drop", { bubbles: true, dataTransfer }));
+          },
+          Array.from(readFileSync(heic)),
+        );
+        await page.waitForFunction(
+          () => document.querySelectorAll(".pdf-queue-preview").length === 8,
+        );
+        await page.$$eval(".pdf-queue-preview", async (imgs) => {
+          for (const img of imgs) await (img as HTMLImageElement).decode();
+        });
+        await page.click('button[aria-label="Move to start: camera.HEIF"]');
+        await clickButton(page, "Fit");
+        const output = await clickAndDownload(page, directory, "Combine 8 images & download");
+        const pdf = await PDFDocument.load(readFileSync(output));
+        const widths = pdf.getPages().map((p) => p.getWidth());
+        assert(
+          widths.join() === "96,96,40,41,42,43,44,23",
+          `Unexpected image pages: ${widths.join()}`,
+        );
+        for (const page of pdf.getPages().slice(0, 2)) {
+          assert(page.getHeight() === 64, "Incorrect HEIF aspect ratio.");
+          const objects = page.node.Resources()!.lookup(PDFName.of("XObject"), PDFDict);
+          const image = objects.lookup(objects.keys()[0]);
+          assert(image instanceof PDFRawStream, "Missing HEIF image stream.");
+          const rgb = inflateSync(image.getContents());
+          assert(
+            rgb[0] > 200 && rgb[2] < 60 && rgb[95 * 3] < 60 && rgb[95 * 3 + 2] > 200,
+            "HEIF red and blue halves were not preserved.",
+          );
+        }
+        await clickButton(page, "Combine & edit");
+        await page.waitForSelector('img[alt="Page 1"]');
+        console.log(
+          "  ✓ mixed images, HEIF pixels, previews, failed drop recovery, order, Fit and editor handoff",
+        );
       },
     );
 
