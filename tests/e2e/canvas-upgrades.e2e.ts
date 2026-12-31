@@ -26,9 +26,9 @@ try {
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(process.env.E2E_URL ?? "http://127.0.0.1:5173");
   await (await page.waitForSelector("input[type=file]"))!.uploadFile(path);
-  const tool = async (name: string) => {
+  const tool = async (name: string, railLabel = name) => {
     await page.waitForSelector('[data-testid="export-dialog"]', { hidden: true });
-    await page.locator(`.editor-toolrail [aria-label="${name}"]`).click();
+    await page.locator(`.editor-toolrail [aria-label="${railLabel}"]`).click();
     await page.waitForFunction(
       (name) => document.querySelector(".editor-properties__title")?.textContent === name,
       {},
@@ -46,7 +46,7 @@ try {
   );
   await page.locator(".pdf-fillform-panel .air-button--primary").click();
   await page.waitForFunction(() => document.body.innerText.includes("Form saved"));
-  await tool("Select text");
+  await tool("Select text", "Select");
   await page.waitForSelector(".pdf-selection-actions");
   const cdp = await page.createCDPSession();
   await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
@@ -68,7 +68,7 @@ try {
     "Verified two real touch taps select individual words and invoke a contextual action.",
   );
   const content = "CLOAK-42";
-  await tool("QR / barcode");
+  await tool("QR / barcode", "QR code");
   await page.locator("#code-content").fill(content);
   await button("Place on this page");
   await button("Test scan");
@@ -167,7 +167,7 @@ try {
   await page.locator('button[aria-label="Export"]:enabled').click();
   await page.waitForSelector('[aria-label="Unapplied edits"]');
   await button("Review and apply codes");
-  await tool("Signature");
+  await tool("Signature", "Sign");
   await button("Type");
   await page.type("#signature-name", "ML");
   await page.waitForSelector('img[alt="Typed signature preview"]');
@@ -183,7 +183,7 @@ try {
   await page.mouse.move(paper.x + paper.width * 0.78, paper.y + paper.height * 0.78, { steps: 8 });
   await page.mouse.up();
   await page.waitForSelector('[data-testid="pending-marks"]');
-  await tool("Signature");
+  await tool("Signature", "Sign");
   await page.locator(".pdf-signature-panel .air-button--primary").click();
   await page.waitForFunction(() => document.body.innerText.includes("0 signatures placed"));
   await page.locator('button[aria-label="Export"]:enabled').click();

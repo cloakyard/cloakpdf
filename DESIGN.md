@@ -1,19 +1,19 @@
 ---
 name: CloakPDF — Cloakyard Air
-version: 1.11.4
+version: 1.11.5
 status: approved
-date: 2026-12-15
+date: 2026-12-31
 scope: complete-web-product
 source-repository: https://github.com/cloakyard/cloakyard
 source-directory: design/air
-family-contract-sha256: 446687b30876dfc23d6dba53430d9b9d33d13bc727e810bb8fb610ff641203de
+family-contract-sha256: e4389a966b3fa24c4cf93a80557e173e7d9dcf72ff4b9b4293116567324319c2
 ---
 
 <!-- BEGIN CLOAKYARD AIR CONTRACT -->
 
 # Cloakyard Air design contract
 
-Version: **1.11.4 — Compact menus and drawer motion** · Direction: **Air** · Updated: **2026-12-15**
+Version: **1.11.5 — Updated reference libraries** · Direction: **Air** · Updated: **2026-12-31**
 
 The detailed Air system is **locked for implementation**. On 2026-10-13 the user
 authorized one final agent review followed by implementation; that review is
@@ -598,7 +598,7 @@ a requirement to replace each editor's established panel ordering.
 - A settings popover is a small, non-modal form; an action menu is a keyboard
   command list; a tooltip is supplemental text. Do not interchange their roles.
   Use established accessible primitives for focus, dismissal, typeahead, pointer
-  handling and positioning. The reference uses locally bundled Base UI 1.9.0;
+  handling and positioning. The reference uses locally bundled Base UI 1.10.0;
   wrappers may adapt frameworks, but must preserve this contract and its behavior.
 - Floating content uses an opaque `surface`, `line` edge, 12px corners and the
   shared menu shadow. Keep 8px from the trigger and at least 16px from viewport
@@ -1592,8 +1592,8 @@ pages use the product artwork and chapter behaviour in section 5.
   pending initialization. Reduced motion, Save-Data, unavailable WebGPU, and
   reported memory/core counts of 4 or fewer use the static artwork. These browser
   hints supplement, rather than replace, real-device performance validation.
-- Bundle Shaders locally, pinned to 5.0.1 for this candidate, with no telemetry,
-  hosted presets or remote assets. The lazy study bundle is approximately 371 kB
+- Bundle Shaders locally, pinned to 5.3.0 for this candidate, with no telemetry,
+  hosted presets or remote assets. The lazy study bundle is approximately 339 kB
   gzip, with a 400 kB build ceiling. This is a measured study budget, not an
   approved production payload. Preserve dependency licenses and asset hashes.
 - Measure impact on startup, scrolling, input, memory, and battery-sensitive

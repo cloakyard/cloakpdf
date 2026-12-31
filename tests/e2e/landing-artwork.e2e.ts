@@ -53,19 +53,18 @@ try {
           await document.fonts.ready;
           await new Promise(requestAnimationFrame);
           const root = document.querySelector<HTMLElement>(".pdf-page-stack")!;
-          const sheets = [
-            ...root.querySelectorAll<HTMLElement>(".pdf-report, .pdf-photo, .pdf-loose-sheet"),
-          ];
+          const poster = root.querySelector<HTMLImageElement>("picture img")!;
+          await poster.decode();
+          const box = poster.getBoundingClientRect();
           const browse = document.querySelector(".pdf-file-browse")!.getBoundingClientRect();
           return {
             overflow: document.documentElement.scrollWidth > innerWidth + 1,
-            contained: sheets.every((sheet) => {
-              const b = sheet.getBoundingClientRect();
-              return b.left >= 0 && b.right <= innerWidth + 1;
-            }),
-            count: sheets.length,
+            contained: box.width > 0 && box.left >= 0 && box.right <= innerWidth + 1,
+            source: new URL(poster.currentSrc).pathname,
+            dimensions: [poster.naturalWidth, poster.naturalHeight],
             state: root.dataset.artState,
-            hidden: root.querySelector(".pdf-page-stack-board")!.getAttribute("aria-hidden"),
+            alt: poster.getAttribute("alt"),
+            motionSheet: Boolean(root.querySelector(".air-composer-frames")),
             replayHidden: root.querySelector<HTMLButtonElement>(".air-artwork-replay")!.hidden,
             animations: root.getAnimations({ subtree: true }).length,
             input: Boolean(document.querySelector("input[type=file]:not(:disabled)")),
@@ -78,9 +77,11 @@ try {
         }, text);
         assert.equal(state.overflow, false, JSON.stringify({ width, height, theme, text, state }));
         assert.equal(state.contained, true);
-        assert.equal(state.count, 3);
+        assert.equal(state.source, `/composer/cloakpdf-opening-${theme}.webp`);
+        assert.deepEqual(state.dimensions, [1200, 900]);
         assert.equal(state.state, "reduced");
-        assert.equal(state.hidden, "true");
+        assert.equal(state.alt, "");
+        assert.equal(state.motionSheet, false);
         assert.equal(state.replayHidden, true);
         assert.equal(state.animations, 0);
         assert.equal(state.input, true);
@@ -88,7 +89,7 @@ try {
         assert.equal(state.bound, "1");
         assert.ok(state.finishedChapters);
         if (width === 1440 && text === 16) {
-          const artwork = await page.$(".pdf-page-stack-board svg");
+          const artwork = await page.$(".pdf-page-stack picture img");
           assert.ok(artwork);
           const { data, info } = await sharp(await artwork.screenshot())
             .removeAlpha()
@@ -165,11 +166,12 @@ try {
       );
       const geometry = () =>
         p.evaluate(() =>
-          [".pdf-report", "#workbench"].map((s) => {
+          [".pdf-page-stack picture img", "#workbench"].map((s) => {
             const b = document.querySelector(s)!.getBoundingClientRect();
             return { x: b.x, y: b.y, width: b.width, height: b.height };
           }),
         );
+      await p.waitForSelector('.pdf-page-stack .air-composer-frames[aria-hidden="true"] img');
       const before = await geometry();
       await p.screenshot({ path: resolve(output, "unveiling.png") });
       await p.evaluate(() => scrollTo(0, document.body.scrollHeight));
@@ -197,7 +199,8 @@ try {
         () =>
           document.querySelector<HTMLElement>(".pdf-page-stack")!.dataset.artState === "complete",
       );
-      assert.deepEqual(await geometry(), before, "Front sheet and real entry must remain anchored");
+      assert.deepEqual(await geometry(), before, "Poster and real entry must remain anchored");
+      assert.equal(await p.$(".air-composer-frames"), null);
       const mergePose = (fraction: number) =>
         p.$eval(
           ".pdf-merge-study",

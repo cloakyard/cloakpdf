@@ -12,8 +12,8 @@ async function load() {
     const collections = host.dataset.study === "collections";
     const url = new URL(
       collections
-        ? "./assets/air-collections.js?air=220d9ba0f57f"
-        : "./assets/air-overlays.js?air=11ca12850c46",
+        ? "./assets/air-collections.js?air=50dc506a0176"
+        : "./assets/air-overlays.js?air=b6e07ad56268",
       import.meta.url,
     );
     const attempt = attempts++;
