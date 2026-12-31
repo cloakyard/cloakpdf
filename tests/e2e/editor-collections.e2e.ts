@@ -356,7 +356,7 @@ try {
   await page.waitForFunction(() => document.querySelectorAll(".editor-page-organize").length === 5);
   await settle();
   assert.equal(
-    await page.$eval("button::-p-text(Apply changes)", (n) => (n as HTMLButtonElement).disabled),
+    await page.$eval("button::-p-text(Apply changes)", (n) => n.closest("button")?.disabled),
     true,
   );
   const result = await PDFDocument.load(await exportPdf("organized.pdf"));
@@ -376,7 +376,7 @@ try {
   await page.waitForSelector(".editor-page-open");
   await clickText("Organize pages");
   assert.equal(
-    await page.$eval("button::-p-text(Apply changes)", (n) => (n as HTMLButtonElement).disabled),
+    await page.$eval("button::-p-text(Apply changes)", (n) => n.closest("button")?.disabled),
     true,
   );
   // Same-count Apply/Undo must not carry a plan onto different page geometry.

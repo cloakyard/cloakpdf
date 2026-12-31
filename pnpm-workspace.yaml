@@ -1,9 +1,9 @@
 # Transformers imports the Web backend's shared API without declaring it.
 # Keep the module identical to the one resolved by its pinned onnxruntime-web.
 packageExtensions:
-  "@huggingface/transformers@4.3.2":
+  "@huggingface/transformers@4.4.0":
     dependencies:
-      onnxruntime-common: 1.31.0-dev.20260911-2a43ec07e
+      onnxruntime-common: 1.31.1
 
 allowBuilds:
   # Node-only backends and funding hooks are not needed by this browser app.
@@ -35,8 +35,8 @@ overrides:
   serialize-javascript: ">=7.1.4"
   form-data: ">=4.0.6"
   adm-zip: ">=0.6.0"
-  glob: "15.0.3"
-  minimatch: "11.0.13"
+  glob: "15.0.20"
+  minimatch: "11.0.31"
   filelist: "2.0.2"
   global-agent: ">=4.1.7"
   sharp: "^0.35.6"
@@ -44,14 +44,15 @@ overrides:
   vite@*: "catalog:"
 
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  vite-plus: 1.10.0
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
 patchedDependencies:
   "@rollup/plugin-node-resolve@16.1.0": patches/@rollup__plugin-node-resolve@16.1.0.patch
   tesseract.js@7.0.0: patches/tesseract.js@7.0.0.patch
-
-# Reviewed 2026-12-13. Remove after the 24-hour release window.
 minimumReleaseAgeExclude:
-  - lucide-react@1.91.0
-  - "@llamaindex/liteparse-wasm@2.23.4"
-  - minimatch@11.0.13
+  - framer-motion@15.0.4
+  - lucide-react@1.98.0
+  - motion-dom@15.0.4
+  - motion-utils@15.0.4
+  - motion@15.0.4
+  - node-forge@1.7.0
